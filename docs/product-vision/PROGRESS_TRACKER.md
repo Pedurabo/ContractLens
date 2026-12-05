@@ -15,7 +15,7 @@
 | Current milestone | P0.1 — Confirm repository and architecture baseline |
 | Overall completion | Not estimated; baseline evidence is insufficient |
 | Current blocker | Dependabot alerts DISABLED; code scanning NEEDS SETUP; dependency-graph and GitHub Actions enablement states not independently verified; no GitHub Actions workflows/runs found; Vercel Security Dashboard overview received and reports one high-priority account/2FA issue, but project vulnerability/scan inventory remains UNKNOWN; Security Review public-beta entitlement is not available on the team's verified Hobby plan; Vercel rate-limit category/reset pending account-owner reply; monitoring/retention and backup/restore evidence; isolated build/lint; remaining dependency-risk disposition |
-| Next authorised activity | CL-P0-R10-D4 — obtain a supported live findings inventory through an eligible Security Review team/plan or direct account-owner evidence; preserve UNKNOWN until then; do not upgrade plans, enable features, launch scans, dismiss findings or remediate |
+| Next authorised activity | CL-P0-R10-D5 — continue advisory applicability review for remaining locked packages. CL-P0-R10-D4 (Vercel Security Review inventory) remains BLOCKED pending eligible team access or authoritative account-owner evidence; preserve UNKNOWN and make no plan/feature/scan changes |
 | Production changes authorised by this roadmap | No |
 
 ## Completed
@@ -70,7 +70,8 @@
 
 ## Next actions
 
-1. **Current next task — CL-P0-R10-D4:** obtain a supported live findings inventory through an eligible Security Review team/plan or direct account-owner evidence. Preserve UNKNOWN until evidence is available. Do not upgrade plans, enable features, launch scans, dismiss findings or remediate.
+1. **CL-P0-R10-D4 — BLOCKED:** obtain a supported live findings inventory only if the team later has eligible Security Review access or the account owner supplies authoritative evidence. Preserve UNKNOWN; do not upgrade plans, enable features, launch scans, dismiss findings or remediate.
+2. **Current next task — CL-P0-R10-D5:** continue the read-only applicability review of remaining locked dependency advisories, beginning with packages not yet reviewed. Do not change dependencies.
 2. Reconcile any subsequently confirmed Vercel findings with the existing deployment and dependency-risk register; do not infer zero findings from connector access failures.
 3. Treat the current Hobby plan as ineligible for the Security Review public beta; the dashboard's repeated examples are not a live findings inventory.
 4. Seek deployment-specific confirmation from Vercel of the Next.js image-optimization mitigation coverage, if available.
@@ -1167,3 +1168,41 @@ Inspect the native Vercel Security → **Scans** page for the Perdurabo team / C
 - No account-owner confirmation was received, no plan upgrade or paid purchase was made, no feature was enabled, no scan was launched, and no finding was dismissed or remediated.
 
 **Disposition:** CL-P0-R10-D3 complete based on verified team-plan metadata and Vercel's published beta eligibility. The remaining Vercel Security Review inventory is blocked by the current Hobby-plan entitlement; retain UNKNOWN. Next task is to obtain a supported inventory only if the team later has eligible access or the account owner supplies direct authoritative evidence. No production or application changes were made.
+
+### CL-P0-R10-D4 — Vercel Security Review inventory access disposition (2026-12-06)
+
+- Rechecked the current planning tracker and authoritative team-plan evidence. The Perdurabo Vercel team remains on Hobby; Vercel's published Security Review public-beta eligibility is Pro and Enterprise. The connected GitHub tool surface does not provide Dependabot or code-scanning alert-list endpoints; prior attempts to retrieve those inventories through the available connected API surface were unsupported.
+- No authoritative account-owner evidence was supplied that changes the team entitlement or establishes that the generic entries on the Vulnerabilities/Scans pages are live findings.
+- **Disposition: BLOCKED.** Vercel Security Review finding and scan inventories remain UNKNOWN, not zero. GitHub Dependabot and code-scanning individual alert inventories also remain UNKNOWN; the supplied GitHub Security overview showed Dependabot alerts DISABLED and code scanning NEEDS SETUP, but did not expose alert records.
+- No plan upgrade, paid purchase, feature enablement, scan launch, finding dismissal, remediation, repository setting change or application change was performed.
+- Resume D4 only when eligible team access or authoritative account-owner evidence becomes available. Continue independent P0 work in parallel.
+
+### CL-P0-R10-D5 — authoritative lockfile applicability review: fast-uri and minimatch (2026-12-06)
+
+**Evidence source:** package-lock.json from authoritative GitHub main; package-lock dependency graph parsed read-only. Repository source search for direct fast-uri and minimatch usage returned no results.
+
+**fast-uri**
+- Locked version: fast-uri@3.1.8.
+- Dependency ancestry: fast-uri is a dependency of ajv@8.20.0, nested under @prisma/streams-local@0.1.11, which is a dependency of @prisma/dev@0.24.17, beneath root development dependency prisma@7.10.0. This places the observed path in the Prisma CLI/development toolchain, not an identified application runtime dependency path.
+- Four advisories affect the locked 3.1.8 version: GHSA-333x-w4r6-6crp (suffix-reference scheme injection), GHSA-w74x-v6f9-j3xg (percent-encoded scheme spoofing), GHSA-wjr9-j795-jxcr (host canonicalization confusion), and GHSA-xhq7-xmqj-769h (relative-reference path equivalence). The published fixed version for the 3.x line is 3.1.9.
+- The relevant advisory preconditions require use of the affected URI parsing/normalization operations and, for some issues, particular non-default options or untrusted relative references. No direct application call site was found in repository search. The exact Prisma CLI execution context and whether any affected operation processes untrusted data are not established.
+- The earlier GHSA-hrr3-gc8f-f4qj is fixed in 3.1.8 and is not an affected-version overlap for this lock entry.
+
+**minimatch**
+- Locked versions include minimatch@10.2.6 under @typescript-eslint/typescript-estree@8.70.1, and a separate minimatch@3.1.5. The 10.2.6 dependency path is marked development-only in the lockfile; its parent is part of the ESLint/TypeScript-ESLint tooling chain. The 3.1.5 instance is outside the affected ranges of the two advisories below.
+- Two advisories affect 10.2.6: GHSA-g3hv-75wg-m249 (glob-parts amplification; fixed in 11.0.1) and GHSA-c859-jr93-m5j4 (escape() pattern semantics; fixed in 11.0.8).
+- The first requires attacker-controlled patterns reaching the affected high-optimization processing path. The second requires application use of minimatch.escape() on untrusted input in a security-sensitive matching decision. Repository source search found no direct minimatch call site; the package is present in development tooling. No such application-level precondition was established.
+- The two advisories are dependency-level findings, not evidence that ContractLens exposes a production endpoint to attacker-controlled glob patterns.
+
+**Disposition**
+- Confirmed vulnerable-version overlap exists in the authoritative lockfile for both packages. Current evidence places the observed dependency paths in development/CLI tooling and does not establish a production application call path or exploit precondition.
+- Retain both as dependency-risk items for separately approved dependency maintenance; do not call them confirmed production vulnerabilities or dismiss them as harmless solely because their current paths are development-oriented.
+- No dependency, manifest, lockfile, source, build, deployment or environment was changed.
+
+**Primary advisory references**
+- https://github.com/advisories/GHSA-333x-w4r6-6crp
+- https://github.com/advisories/GHSA-w74x-v6f9-j3xg
+- https://github.com/advisories/GHSA-wjr9-j795-jxcr
+- https://github.com/advisories/GHSA-xhq7-xmqj-769h
+- https://github.com/advisories/GHSA-g3hv-75wg-m249
+- https://github.com/advisories/GHSA-c859-jr93-m5j4
