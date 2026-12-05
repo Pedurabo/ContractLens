@@ -15,7 +15,7 @@
 | Current milestone | P0.1 — Confirm repository and architecture baseline |
 | Overall completion | Not estimated; baseline evidence is insufficient |
 | Current blocker | Dependabot alerts DISABLED; code scanning NEEDS SETUP; dependency-graph and GitHub Actions enablement states not independently verified; no GitHub Actions workflows/runs found; Vercel Security Dashboard overview received and reports one high-priority account/2FA issue, but project vulnerability/scan inventory remains UNKNOWN; Security Review public-beta entitlement is not available on the team's verified Hobby plan; Vercel rate-limit category/reset pending account-owner reply; monitoring/retention and backup/restore evidence; isolated build/lint; remaining dependency-risk disposition |
-| Next authorised activity | CL-P0-R10-D7 — continue the remaining locked-package exposure review. CL-P0-R10-D4 (Vercel Security Review inventory) remains BLOCKED; preserve UNKNOWN and make no plan/feature/scan changes. CL-P0-R10-D6 records the Prisma CLI dependency-chain review |
+| Next authorised activity | CL-P0-R10-D8 — reconcile the complete npm/OSV advisory set, deduplicate shared root causes and consolidate all package exposure dispositions. CL-P0-R10-D4 (Vercel Security Review inventory) remains BLOCKED; preserve UNKNOWN |
 | Production changes authorised by this roadmap | No |
 
 ## Completed
@@ -71,7 +71,7 @@
 ## Next actions
 
 1. **CL-P0-R10-D4 — BLOCKED:** obtain a supported live Vercel Security Review inventory only if the team later has eligible access or the account owner supplies authoritative evidence. Preserve UNKNOWN; do not upgrade plans, enable features, launch scans, dismiss findings or remediate.
-2. **CL-P0-R10-D7 — NEXT:** continue the read-only applicability/exposure review for remaining locked packages and reconcile runtime versus development-tooling ancestry. Do not change dependencies.
+2. **CL-P0-R10-D8 — NEXT:** reconcile the complete npm/OSV advisory set, deduplicate shared root causes and consolidate all package exposure dispositions. Do not change dependencies.
 3. Reconcile any subsequently confirmed Vercel findings with the existing deployment and dependency-risk register; do not infer zero findings from connector access failures.
 4. Treat the current Hobby plan as ineligible for the Security Review public beta; the dashboard's repeated examples are not a live findings inventory.
 5. Seek deployment-specific confirmation of Next.js image-optimization mitigation coverage, if available.
@@ -1233,4 +1233,40 @@ Inspect the native Vercel Security → **Scans** page for the Perdurabo team / C
 - https://github.com/advisories/GHSA-ggr8-5vv4-36mx
 - https://github.com/advisories/GHSA-7589-6fvf-x4pw
 
-**Next task:** CL-P0-R10-D7 — review remaining locked-package advisories and dependency ancestry, prioritising the remaining production-tree entries and documenting any unverified runtime preconditions.
+**Next task:** CL-P0-R10-D8 — reconcile the complete npm/OSV advisory set, deduplicate shared root causes and consolidate all package exposure dispositions.
+
+
+### CL-P0-R10-D7 — production-tree dependency exposure review: sharp, source-map-js and ws (2026-12-06)
+
+**Evidence sources:** authoritative `main` package manifest (`package.json`, blob `91339394e6cdd7a420d423638c5efb83b2fce200`), lockfile (`package-lock.json`, blob `1d4743b5219e5f8facaeeac71249b583fb7e732a`), Next config and relevant app route/page source files from `main`. Read-only inspection only.
+
+**sharp**
+- Locked `sharp@0.35.4`, an optional dependency of production dependency `next@16.3.6`. The lockfile also includes platform-specific optional sharp binaries and sharp-libvips packages, including Linux variants.
+- GHSA-wq5f-xc86-pv6w affects sharp versions below 0.35.5; patched in 0.35.5. The advisory describes a librsvg memory issue that can lead to possible RCE under specific runtime conditions on glibc-based Linux. Its stated workarounds include blocking SVG decoding or using a PIE Node executable.
+- No direct `sharp` import or use was found in the application route/page files inspected. The five App Router page files contain no `next/image` import; `next.config.ts` contains no image-optimizer customization and no explicit SVG-blocking call.
+- This reduces evidence of application-triggered use but does not prove the Next/Vercel image-optimization path is unreachable, nor establish the exact production Node binary, libc, image-decoder runtime or platform mitigation coverage for this distinct sharp advisory. Treat as a **production-tree conditional exposure, runtime reachability UNKNOWN**, not a confirmed exploitable RCE and not a clean result.
+
+**source-map-js**
+- Locked `source-map-js@1.2.1`. It is required by Next's nested production `postcss@8.5.23` (`next@16.3.6`); separate copies are also present in development-only PostCSS/Tailwind paths.
+- GHSA-68fv-2mgg-jv7q affects versions >=1.0.0 and <1.2.2; patched in 1.2.2. The issue is event-loop denial of service when processing indexed source maps with extremely large section offsets.
+- The identified production ancestry is Next's PostCSS dependency. Repository route/page source inspection found no direct `source-map-js` import, source-map parsing endpoint or application feature that accepts source-map files. PostCSS/source-map processing appears associated with framework build/CSS processing; whether this package is loaded in the deployed request runtime or exposed to untrusted indexed maps was not established.
+- Treat as a **production dependency-tree/build-tooling exposure with request-runtime reachability unproven**. Do not label it an internet-exploitable ContractLens endpoint finding.
+
+**ws**
+- Locked `ws@8.21.3`, a production dependency of root production dependency `@google/genai@2.24.0`.
+- GHSA-37g9-w4hg-h9qr affects ws 8.x versions below 8.23.0; patched in 8.23.0. The issue allows a malicious WebSocket peer to cause unbounded buffering of automatic Pong responses when the receiving peer stops reading, potentially exhausting process memory.
+- Relevant ContractLens server routes use `gemini.models.generateContentStream()` (single- and multi-document chat) and `gemini.models.generateContent()` (comparison and research). No `live.connect()`, direct `WebSocket` construction or application WebSocket server use was found in those routes or the inspected application pages.
+- The vulnerable ws code path is therefore not evidenced as used by the current ContractLens request workflows. The SDK's separate Live/WebSocket feature is not evidenced as invoked. This is a **production dependency with no application-level WebSocket attack path established**, not proof that every internal SDK code path is unreachable.
+
+**Consolidated disposition**
+- All three packages have confirmed vulnerable-version overlap in the authoritative lockfile and production dependency ancestry (with `sharp` optional under Next).
+- `sharp` remains the highest-priority unresolved production-tree item because the advisory includes a conditional RCE outcome and exact Vercel runtime/mitigation coverage is unknown. `source-map-js` currently appears tied to framework CSS/source-map processing, with request-time reachability unproven. `ws` is present through the GenAI SDK, but the app's inspected workflows use HTTP generation methods rather than its Live/WebSocket API.
+- These are dependency exposure assessments, not confirmation that any attack has occurred. No dependency changes, overrides, source changes, builds, deployments, runtime tests, image-decoder tests or environment changes were made.
+- Previous reviews already cover Next.js, cross-spawn, fast-uri, minimatch, mysql2, deepmerge-ts and effect; zod was previously assessed as a development-tooling path. The next reconciliation must verify the full npm/OSV record set and ensure no package/advisory has been omitted or double-counted.
+
+**Primary advisory references**
+- https://github.com/advisories/GHSA-wq5f-xc86-pv6w
+- https://github.com/advisories/GHSA-68fv-2mgg-jv7q
+- https://github.com/advisories/GHSA-37g9-w4hg-h9qr
+
+**Next task:** CL-P0-R10-D8 — reconcile the complete npm/OSV advisory set, deduplicate shared root causes and consolidate all package exposure dispositions.
