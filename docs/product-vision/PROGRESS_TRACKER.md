@@ -711,3 +711,37 @@ The connected repository/Vercel interfaces cannot execute OSV Scanner or npm aud
 4. Share the two reports or their complete output for triage. A non-zero scanner exit code can mean vulnerabilities were found; it is not, by itself, a scanner failure.
 
 These commands read the lockfile and query advisory databases; they do not install ContractLens dependencies, edit package manifests/lockfiles, run project scripts, build or deploy. Do not run `npm audit fix`, OSV guided remediation, `npm install`, or package upgrades in this discovery phase.
+
+
+## Local dependency audit results and source-precondition recheck — 2026-12-06
+
+### User-provided local evidence
+
+- [x] User ran `npm audit --package-lock-only --json` from `D:\\2026 projects\\ContractLens-Current` using Node 22.17.0 and npm 10.9.2.
+- [x] The command exited 1 because npm reported vulnerabilities; this is not, by itself, a scanner execution failure.
+- [x] The report at `%TEMP%\\contractlens-npm-audit.json` reported 19 findings: 2 critical, 9 high and 8 moderate.
+- [x] The audit's Prisma aggregate entry is High, marked direct, with `via: @prisma/config, mysql2`; fixAvailable is true.
+- [x] `npm explain deepmerge-ts` confirms `deepmerge-ts@7.1.5` is transitive through `@prisma/config@7.10.0`, under the Prisma CLI development dependency path.
+- [x] `npm explain mysql2` confirms `mysql2@3.15.3` is transitive through `prisma@7.10.0`, also in the Prisma CLI development dependency path.
+- [x] The local package tree reports `next@16.3.6`, `prisma@7.10.0`, `sharp@0.35.4`, `mysql2@3.15.3`, and `minimatch@3.1.5` / `10.2.6`.
+- [x] User's local source search found no `use cache`, `cacheComponents`, `experimental.useCache`, `unstable_cache`, `draftMode`, `next/image` or `ImageResponse` matches in `app` and `src`.
+- [x] User's local `next.config.ts` does not configure image options; it lists `pdf-parse`, `pdfjs-dist`, and `@napi-rs/canvas` as server external packages.
+
+### Critical scope qualification
+
+The audit was run against the **modified local working-tree lockfile**, not a verified byte-for-byte copy of the authoritative GitHub `main` lockfile at `9d1e4a5ff300920fcd28cf28b838cab795c88c8f`. The local checkout has pre-existing modified manifests, lockfile and generated Prisma files. The local audit counts and package versions must therefore be treated as local-working-copy evidence only. They must not be represented as the authoritative committed-main or production dependency inventory.
+
+The local manifest was previously observed to remove SQLite adapter/dependency declarations that remain in the committed GitHub manifest. The full local lockfile diff/hash against GitHub `main` remains unverified. Do not overwrite, reset, clean, stage or otherwise alter these local changes.
+
+### Updated disposition
+
+- The Prisma audit aggregate is explained by vulnerable transitive dependencies in the Prisma CLI tree; it does not establish use of MySQL by the ContractLens application. The configured application datasource/runtime adapter is PostgreSQL.
+- The absence of the searched Next.js feature patterns narrows some advisory preconditions but does not establish that the built-in image optimizer is unreachable or that Vercel's runtime mitigation covers every affected path.
+- The local report is a useful completed audit of that local lockfile, but it does not close the authoritative dependency review.
+- CL-P0-R10 remains OPEN. Keep the authoritative risk rating provisional pending reconciliation and an audit of the exact committed `main` lockfile. Do not update dependencies during P0 discovery.
+
+### Next single task
+
+Reconcile the local modified `package-lock.json` against the exact GitHub `main` lockfile without modifying the local checkout, then obtain a non-mutating audit of the authoritative lockfile. Continue to keep the local 19-finding report separate from committed-main evidence. OSV scan and GitHub Dependabot/code-scanning inventory remain outstanding.
+
+**Parked item:** Vercel deployment rate-limit category, quota counter, scope and reset time remain OPEN — BLOCKED pending the user's/account owner's Vercel reply.
