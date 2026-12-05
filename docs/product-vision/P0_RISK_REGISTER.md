@@ -112,3 +112,13 @@ The root cause is still unresolved. The available filter results do not prove an
 - GHSA-vcvr-r3jv-pc5j is patched in 16.3.6, so the pinned version is not in that advisory's affected range.
 - A complete npm audit/OSV/Dependabot scan was not executed. Direct and transitive vulnerability counts remain unknown; do not represent this review as a clean bill of health.
 - No dependencies, manifest, lockfile, build or deployment were changed.
+
+
+### CL-P0-R08 — GitHub Actions, tests and branch governance
+
+- Complete recursive tree for main commit `9d1e4a5ff300920fcd28cf28b838cab795c88c8f` contains 78 entries (`truncated=false`) and no `.github/` directory, Actions workflow, test/spec/e2e directory or common test-runner config/test file.
+- GitHub Actions workflow-runs API returned zero runs at inspection time.
+- GitHub reports `main` as unprotected, with required status checks disabled and no required contexts/checks.
+- These findings establish absence of repository-visible Actions/test assets at that commit and lack of GitHub branch protection. They do not exclude external CI or test assets outside this repository.
+- Dependabot and code-scanning alert endpoints could not be accessed through the connected GitHub API surface; advisory alert inventory remains unknown.
+- No test/CI workflow was created, no branch protection was changed, and no build/test was run.
