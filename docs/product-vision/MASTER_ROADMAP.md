@@ -1,0 +1,245 @@
+# ContractLens Enterprise Platform — Master Roadmap
+
+**Programme status:** Strategic direction agreed; execution sequencing begins with baseline discovery.  
+**Planning rule:** No phase is considered complete until its exit criteria are evidenced and accepted.
+
+## Roadmap overview
+
+| Phase | Name | Primary outcome | Dependency |
+|---|---|---|---|
+| P0 | Product and technical baseline | Verified understanding of the existing product and delivery constraints | Strategic direction |
+| P1 | Enterprise foundations | Secure, operable multi-tenant platform foundation | P0 |
+| P2 | Contract intelligence | Enterprise-grade repository, extraction, analysis and risk workflows | P1 plus preserved existing capabilities |
+| P3 | Contract lifecycle management | Governed drafting, negotiation, approvals and execution lifecycle | P1, P2 |
+| P4 | Obligations and compliance | Operational control of commitments and mapped requirements | P1, P2 |
+| P5 | Specialist intelligence | Counterparty, jurisdiction and dispute/evidence capabilities | P1–P4 foundations |
+| P6 | Integrations and commercialisation | Enterprise connectivity, subscription controls and customer operations | P1–P5 as applicable |
+| P7 | Hardening and acceptance | Demonstrably secure, reliable, usable and supportable release | All agreed scope |
+
+Phases may overlap only where dependencies and risk are understood. The roadmap is not permission to skip prerequisites.
+
+---
+
+## P0 — Product and technical baseline
+
+**Objective:** establish what ContractLens actually is today before expanding it.
+
+### Workstreams
+- Confirm authoritative GitHub repository, local working directory and relationship of any companion/Anna integration code.
+- Record current branch, commit, working-tree state and deployment topology.
+- Inventory routes, pages, components, services, data models, migrations and background jobs.
+- Map upload, extraction, chunking, retrieval, Q&A, citation verification, comparison and research workflows.
+- Inspect authentication, authorisation, tenant boundaries and data access patterns.
+- Inspect storage, database, provider configuration, secrets handling and environment references without exposing secret values.
+- Review tests, linting, type checking, build pipeline, CI and deployment history.
+- Record known limitations, technical debt, risks and existing customer-facing behaviour.
+- Map existing billing/Paddle work and Anna integration status without duplicating or assuming completion.
+- Identify data preservation and backwards-compatibility constraints.
+
+### Deliverables
+- Architecture and deployment diagrams.
+- Verified feature inventory and workflow map.
+- Data model and API inventory.
+- Test and CI baseline.
+- Security and operational risk register.
+- Existing-versus-target capability matrix.
+- Prioritised implementation backlog with dependencies.
+
+### Exit criteria
+- Every major existing capability is classified as implemented and verified, implemented but unverified, partial, designed only, missing or deferred.
+- Critical data and production constraints are documented.
+- No roadmap item duplicates an existing capability unknowingly.
+- The first implementation milestone is selected from evidence.
+
+## P1 — Enterprise foundations
+
+**Objective:** create the security, governance and operational substrate required by every module.
+
+### Workstreams
+- Tenant model and strict tenant-scoped data access.
+- Authentication, sessions, user lifecycle, invitations and account recovery.
+- Role-based and, where needed, attribute-based permissions.
+- Organisation, workspace and team administration.
+- Document access control and secure non-public storage.
+- Audit event model, actor attribution and administrative history.
+- Data classification, retention, deletion, export and privacy controls.
+- Encryption in transit and at rest; key and secret management.
+- Background job reliability, idempotency, retries and observability.
+- Backup, restore and disaster-recovery procedures.
+- Usage metering and entitlement architecture.
+- Secure API conventions and rate limiting.
+
+### Exit criteria
+- Cross-tenant access tests demonstrate isolation.
+- Authorisation is enforced server-side, not merely hidden in the UI.
+- Sensitive file access is controlled and verified.
+- Important administrative and data-access actions are auditable.
+- Backup restoration is exercised and documented.
+- Operational alerts and failure handling are tested.
+
+## P2 — Contract intelligence
+
+**Objective:** make contract understanding reliable, repeatable and useful at portfolio scale.
+
+### Workstreams
+- Repository metadata, folders/tags, ownership and search.
+- Version lineage, amendments and relationship mapping.
+- OCR and scanned-document processing where supported.
+- Structured extraction of parties, dates, values, clauses and defined terms.
+- Clause taxonomy and configurable extraction schemas.
+- Organisation-approved playbooks and clause standards.
+- Risk findings with source passage, rationale, impact, confidence/limitations and review status.
+- Portfolio search and analytics.
+- Improved comparison across versions, templates and portfolios.
+- AI evaluations, regression datasets and source-grounding quality measures.
+- Human review and correction feedback loops.
+
+### Exit criteria
+- Existing verified Q&A, citation, comparison and research functionality remains intact.
+- Extracted fields can be traced to source evidence.
+- Risk findings are reviewable and cannot silently become legal conclusions.
+- Version and amendment relationships are represented correctly.
+- Quality is measured against an agreed evaluation set.
+
+## P3 — Contract lifecycle management
+
+**Objective:** support governed contract work from request through execution.
+
+### Workstreams
+- Contract request and intake.
+- Templates, clause library and approved fallback language.
+- Draft generation and controlled document editing.
+- Redlining and version-aware negotiation.
+- Playbook deviation detection and negotiation guidance.
+- Approval routing, delegation and separation of duties.
+- Counterparty collaboration with scoped access.
+- E-signature provider integration, if selected and legally appropriate.
+- Execution package and final signed-version registration.
+- Renewal, termination and notice workflow handoff to obligations.
+
+### Exit criteria
+- Contract states and transitions are explicit and auditable.
+- Approval authority is enforced.
+- Negotiation history and versions remain reconstructable.
+- Executed records are preserved and linked to the correct agreement.
+- External signing integrations are verified independently.
+
+## P4 — Obligation and compliance management
+
+**Objective:** convert contract language and compliance requirements into monitored, evidence-backed work.
+
+### Workstreams
+- Obligation extraction and human confirmation.
+- Obligation register with owner, counterparty, trigger, due date and source.
+- Recurring and event-driven obligations.
+- Milestones, renewals, notice windows and deadlines.
+- Evidence submission, review and acceptance.
+- Reminders, escalation and delegation.
+- Performance history and exception management.
+- Compliance requirement and control mapping.
+- Assessment workflows, findings and remediation tracking.
+- Regulatory change intake and review process.
+
+### Exit criteria
+- Every managed obligation links to its source and accountable owner.
+- Due-date calculations and recurrence rules are tested.
+- Notifications are reliable, deduplicated and auditable.
+- Evidence acceptance and completion require authorised actions.
+- Compliance assessments disclose scope, source currency and limitations.
+
+## P5 — Specialist intelligence
+
+**Objective:** add differentiated capabilities after core evidence, workflow and governance foundations are dependable.
+
+### Workstreams
+- Counterparty due diligence using authorised sources and licensed datasets.
+- Verification status, source date and confidence for external facts.
+- Jurisdiction-aware legal knowledge, initially scoped to validated jurisdictions.
+- Primary-source legal and regulatory content with effective dates and provenance.
+- Cross-border contract context and configurable jurisdiction selection.
+- Dispute and evidence workspaces.
+- Evidence chronology, source links, hashes, access history and controlled export.
+- Industry-specific workflows selected through customer validation.
+
+### Exit criteria
+- External data rights and provenance are documented.
+- Legal source coverage and update processes are governed.
+- No AI-generated material is misrepresented as original evidence.
+- Evidence export preserves integrity and access history.
+- Specialist features have validated users and acceptance criteria.
+
+## P6 — Integrations and commercialisation
+
+**Objective:** make ContractLens deployable and commercially operable for target customers.
+
+### Workstreams
+- Complete and verify billing/subscription integration, including Paddle if retained as the selected provider.
+- Server-side payment verification and webhook authenticity/idempotency.
+- Entitlements enforced by backend services.
+- Usage metering, plan limits and billing administration.
+- API and webhook developer experience.
+- Integrations with identity providers, document stores, e-signature, email and business systems.
+- Import/export and migration tooling.
+- Enterprise onboarding, tenant provisioning and support tooling.
+- Deployment and data-residency options based on customer demand.
+- Commercial packaging and pricing validation.
+
+### Exit criteria
+- Billing events cannot grant entitlements without verified server-side confirmation.
+- Subscription state and access controls remain consistent under retries and failures.
+- Integrations have documented scopes, permissions and failure behaviour.
+- Onboarding and support workflows are repeatable.
+
+## P7 — Hardening and acceptance
+
+**Objective:** demonstrate that the agreed platform scope is ready for sustained enterprise use.
+
+### Workstreams
+- Threat modelling and security testing.
+- Tenant-isolation and authorisation regression suites.
+- Dependency, static analysis and dynamic testing.
+- Load, latency and large-document performance tests.
+- Accessibility and usability evaluation.
+- Backup/restore and disaster-recovery exercises.
+- Monitoring, alerting, incident response and support runbooks.
+- Data lifecycle and privacy verification.
+- User acceptance testing against real workflows.
+- Documentation, training and release governance.
+
+### Exit criteria
+- No unresolved critical security or data-integrity defects.
+- Agreed performance and reliability thresholds are met.
+- Recovery procedures have been exercised.
+- Core user journeys pass acceptance tests.
+- Operational ownership and support documentation are in place.
+- Release approval is explicit and evidence-backed.
+
+---
+
+## Programme-wide work management
+
+Every implementation milestone must have:
+- A unique ID and bounded scope.
+- Problem statement and user outcome.
+- Dependencies and affected modules.
+- Explicit included and excluded work.
+- Data/security implications.
+- Test plan and acceptance criteria.
+- Rollback or recovery consideration where relevant.
+- Evidence of completion.
+- Progress tracker update and decision-log entry when decisions change.
+
+## Sequencing and prioritisation rules
+
+1. Preserve and understand before replacing.
+2. Security and tenant isolation precede broad enterprise rollout.
+3. Shared foundations precede duplicated module-specific implementations.
+4. Source evidence precedes automated recommendations and workflows.
+5. Human approval precedes consequential legal or commercial actions.
+6. Validate customer demand before investing in expensive specialist capabilities.
+7. Prefer thin vertical slices that prove complete workflows.
+8. Do not mark a phase complete because its UI exists; backend enforcement, data integrity and tests must also pass.
+
+## Roadmap change control
+
+The roadmap may evolve as repository evidence, customer discovery, legal requirements and technical constraints emerge. Changes must be recorded in [Decision Log](DECISION_LOG.md), and the progress tracker must identify the revised next step.
