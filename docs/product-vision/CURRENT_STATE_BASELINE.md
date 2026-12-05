@@ -532,3 +532,15 @@ Project-list filter queries returned:
 - A team-wide deployment query returned zero deployments in BUILDING state while at least 27 planning-branch preview deployments were QUEUED.
 
 Vercel documentation states Hobby accounts allow one build at a time. The observed metadata narrows the possibilities but does not identify why the concurrency queue is not draining. No explicit per-branch queue mode was evidenced, and no active build was visible in the team query. Treat the root cause as unresolved; do not infer a platform outage or change project settings without approval.
+
+
+## Follow-up Vercel queue and domain verification — 2026-12-05
+
+A fresh read-only query was made after the earlier queue-setting review:
+
+- The newest deployment on product/enterprise-platform-vision (commit 9fee9efb441210a3bd161a08c318ec876ebf25db) is still reported as QUEUED. Its deployment detail also reports readyState=QUEUED; the build-event endpoint returned an empty list.
+- A team-wide query returned zero deployments in BUILDING state at the same inspection point. The newest queued deployment has no aliases.
+- The project summary continues to list two Vercel domains, but the project-domain endpoint returns only contract-lens-murex.vercel.app as verified. A subsequent direct lookup of contract-lens-perdurabo.vercel.app returned 403 Forbidden for the authenticated team. This does not establish that the domain is nonexistent; access/ownership remains unresolved.
+- The queue's exact cause remains unknown. The evidence does not establish a build failure, Vercel outage or a project-configuration fault. No queue setting, deployment, domain, project setting or Git integration was changed.
+
+This update supersedes any interpretation that the second domain was conclusively absent: the latest direct lookup was an access-denied response. P0.1 remains IN PROGRESS pending Vercel-side queue diagnostics, authorised domain ownership evidence, monitoring/retention verification and isolated build/lint/dependency checks.
