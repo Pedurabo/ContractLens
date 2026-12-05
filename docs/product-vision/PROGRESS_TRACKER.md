@@ -244,3 +244,28 @@ Continue read-only review of AI request handling, environment/secret access patt
 ### Next authorised action
 
 Inspect the research agent's tool catalogue and execution path, then consolidate P0.1 findings. Continue using only the original GitHub repository as the application source. Do not implement, deploy, run migrations or change environment settings.
+
+## Research agent tool-loop review — 2026-12-05
+
+### Completed
+
+- [x] Inspected the research agent's declared tool catalogue and dispatch branches.
+- [x] Confirmed the three available tools are local read-only operations: list clauses, search document, get section.
+- [x] Confirmed fixed tool-name validation, JSON decision parsing, six-round limit, duplicate-call rejection and output truncation.
+- [x] Reviewed tool argument validation and bounded section length.
+- [x] Confirmed research citation quotes are independently matched against extracted source text.
+- [x] Confirmed research reports fullDocumentCoverage=false.
+- [x] Corrected earlier preliminary error-handling note: current main source returns generic client-facing research errors in the inspected catch blocks; detailed errors are logged server-side. Client error leakage finding withdrawn for this route version.
+- [x] Updated Current-State Baseline with the confirmed tool-loop findings and correction.
+
+### Remaining P0.1 work
+
+- [ ] Inspect repository dependency/security metadata and supported build/lint checks without changing source.
+- [ ] Review compare and research citation relationship/provenance edge cases.
+- [ ] Establish authorised non-secret deployment/backup/monitoring facts or record them as unknown.
+- [ ] Complete architecture map, capability matrix and prioritised P0 risk register.
+- [ ] Produce P0 completion report and a bounded P1 implementation proposal for explicit approval.
+
+### Next authorised action
+
+Inspect dependency metadata and static configuration, then consolidate the P0 baseline. No code, migration, database, environment or deployment changes.
