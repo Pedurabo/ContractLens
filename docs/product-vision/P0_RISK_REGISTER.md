@@ -122,3 +122,12 @@ The root cause is still unresolved. The available filter results do not prove an
 - These findings establish absence of repository-visible Actions/test assets at that commit and lack of GitHub branch protection. They do not exclude external CI or test assets outside this repository.
 - Dependabot and code-scanning alert endpoints could not be accessed through the connected GitHub API surface; advisory alert inventory remains unknown.
 - No test/CI workflow was created, no branch protection was changed, and no build/test was run.
+
+
+### CL-P0-R09 — Backup, restore, monitoring and operational resilience (rechecked 2026-12-05)
+
+- Connected Prisma Postgres store metadata identifies the database as Free plan and available/ready. Official Prisma documentation states Free has no automated backups and no point-in-time recovery.
+- No manual backup/export artifact, scheduled export, retained copy or successful restore exercise is evidenced. Recovery is therefore not established.
+- Vercel project-scoped log-drain listing is empty. Vercel Observability Plus was not available to the team in the earlier check. External monitoring, alerts, retention and incident procedures remain unknown.
+- A bounded empty runtime-log query is not evidence of zero traffic or a complete monitoring posture.
+- Required disposition: define and approve a backup cadence, secure retention location, restore validation and operational alert ownership before enterprise readiness. Do not run backup/restore or change provider plan without a separately approved task.
