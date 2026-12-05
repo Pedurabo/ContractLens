@@ -211,3 +211,36 @@ Continue read-only inspection of the complete Prisma schema and migration SQL, t
 ### Next authorised action
 
 Continue read-only review of AI request handling, environment/secret access patterns and error/logging behaviour. Then consolidate P0 findings. Do not implement fixes until the baseline is complete and the user approves a bounded implementation milestone.
+
+## AI provider, prompt boundary and operational safeguards review — 2026-12-05
+
+### Completed
+
+- [x] Inspected Gemini provider configuration and server-side environment-variable access.
+- [x] Inspected Prisma database URL configuration and Prisma CLI configuration.
+- [x] Inspected `.gitignore` secret exclusions without reading secret values.
+- [x] Reviewed single-document and multi-document prompt construction.
+- [x] Reviewed research agent timeout, final synthesis and client-facing error paths.
+- [x] Recorded prompt-injection, tool-boundary, error-leakage, quotas and logging concerns in Current-State Baseline.
+
+### Additional P0 risks
+
+- Research route forwards caught `error.message` to clients in stream and startup error paths.
+- Agentic research needs explicit tool allowlist, schema validation, side-effect and provenance review.
+- Contract/document content is untrusted and needs defence against prompt injection.
+- Research timeout uses Promise.race; underlying provider cancellation is not established.
+- No app-level rate limiting, per-user quotas, concurrency controls or AI spend budgets were evidenced in the inspected tree.
+- Production secret configuration, rotation and provider data handling remain unknown.
+
+### Remaining P0.1 tasks
+
+- [ ] Dedicated review of research agent tool definitions, execution permissions, validation and source provenance.
+- [ ] Review remaining compare/research response and citation validation paths.
+- [ ] Inspect dependency/security posture and configuration for supported build/lint checks.
+- [ ] Establish hosting, deployment, backups, monitoring and restore evidence from non-secret authorised information.
+- [ ] Consolidate P0 architecture map, capability matrix and prioritised risk register.
+- [ ] Prepare P0 completion report and a proposed, separately approved P1 security/identity milestone.
+
+### Next authorised action
+
+Inspect the research agent's tool catalogue and execution path, then consolidate P0.1 findings. Continue using only the original GitHub repository as the application source. Do not implement, deploy, run migrations or change environment settings.
