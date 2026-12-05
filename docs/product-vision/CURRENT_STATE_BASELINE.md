@@ -460,3 +460,21 @@ The root README describes the application as production-ready and lists a Vercel
 ### Updated priority
 
 The highest-priority foundational work remains identity, ownership and tenant isolation across every data access and mutation path. It must precede enterprise multi-user rollout and broad expansion. Database/migration reconciliation and evidence integrity follow as separate gated workstreams. Existing grounded Q&A, multi-document analysis, comparison, research and citation navigation should be preserved while foundations are strengthened.
+
+
+## Vercel and database operational evidence addendum — 2026-12-05
+
+The connected Vercel team and project were inspected using non-secret metadata only.
+
+- Vercel project: `contract-lens`, linked to `Pedurabo/ContractLens`; framework Next.js; Node.js `24.x`.
+- Production deployment history includes READY deployments from `main`; the latest listed production commit at inspection was `9d1e4a5ff300920fcd28cf28b838cab795c88c8f`.
+- Planning-branch deployments for successive documentation commits accumulated in QUEUED state. The latest planning-branch deployment was QUEUED and returned no build events. Cause is unknown; this is not classified as a failed build.
+- Project-level SSO protection is enabled for all deployments except custom domains. Password protection and trusted-IP restrictions are disabled. There is no custom firewall configuration; Vercel's default firewall applies.
+- Project settings list two domain names, but the project-domain endpoint returns only `contract-lens-murex.vercel.app` as verified. A direct lookup for `contract-lens-perdurabo.vercel.app` returned not found. The discrepancy remains unresolved.
+- The associated database is a Prisma Postgres Marketplace resource. Its store reports available/active, external resource ready, region `iad1`, and a Free plan. It is connected to ContractLens Preview and Production. The provider metadata returned conflicting included-storage figures (500 MB and 2 GB); quota must be confirmed with the provider.
+- Database credential values were not retrieved. Only environment-variable names and targets were inspected.
+- A one-hour Vercel runtime error query returned no error clusters. A 30-minute production runtime log query returned no records. These limited queries do not establish that monitoring/alerting is configured or that there was no traffic.
+- The Vercel integration metadata does not establish database backup schedules, retention, point-in-time recovery or a tested restore. These remain unknown.
+- No application code, production deployment, environment configuration, database or migration was changed.
+
+These observations add deployment-side context; they do not supersede the source-level authentication/authorization, migration mismatch, citation provenance or data-integrity findings above.
