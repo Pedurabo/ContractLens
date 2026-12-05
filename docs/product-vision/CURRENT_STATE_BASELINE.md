@@ -552,3 +552,17 @@ This update supersedes any interpretation that the second domain was conclusivel
 - The team-level Observability Plus configuration endpoint returned `404 not_found` with the explicit message that Observability Plus is not enabled.
 - These findings mean no external Vercel drain and no Observability Plus configuration were evidenced through these endpoints. They do not prove that no third-party monitoring exists outside Vercel, nor do they establish the complete default log-retention period or alerting coverage.
 - No drain, monitoring integration, project setting or deployment configuration was created or changed.
+
+
+## Lockfile inventory and public advisory triage — 2026-12-05
+
+Authoritative source: package.json and package-lock.json on main. No package installation, lockfile regeneration, npm audit, or dependency update was performed.
+
+- package-lock.json is lockfileVersion 3 and resolves 782 package entries: 415 production and 367 development entries.
+- The lockfile records three deprecated packages: eslint@9.39.5 (upstream says this version line is no longer supported), node-domexception@1.0.0 (native DOMException is recommended), and prebuild-install@7.1.3 (marked no longer maintained).
+- ESLint's official version-support policy lists v9.0.0–v9.39.5 as EOL from 2026-08-06; v10 is the current release line. This is a maintenance/support issue, not by itself proof of an exploitable vulnerability.
+- Direct Next.js dependency is pinned to 16.3.6. Public advisory GHSA-f3mh-rxg3-f5g2 lists all Next.js 16.x from 16.0.0 through 16.4.4 as affected, with 16.4.5 patched. Exploitability requires an Edge-runtime route that sets cookies through NextResponse. The inspected application route list did not establish such a route, so record as a conditional dependency exposure requiring source/config confirmation, not a confirmed application vulnerability.
+- Next.js 16.3.6 also post-dates the fix for GHSA-vcvr-r3jv-pc5j (patched in 16.3.6); do not incorrectly flag that specific issue against the pinned version.
+- Public advisory sources also identify later fixes in the 16.3.x line for earlier versions, including 16.3.8. A complete package-wide advisory match was not possible from lockfile inspection alone.
+- No npm audit, OSV scan, GitHub Dependabot alert inventory, or Snyk scan was run. The complete direct/transitive vulnerability count and severity therefore remain unknown. The 782-package inventory is not a vulnerability audit.
+- A GitHub Actions workflow path `.github/workflows/ci.yml` was not found (404); earlier bounded tree inspection also found no workflows. This is not proof that GitHub Actions is globally disabled or that no external CI exists.
