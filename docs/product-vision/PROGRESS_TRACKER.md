@@ -90,3 +90,44 @@ At the end of each meaningful work session, update:
 ## Status update rule
 
 Never mark a phase or feature complete based solely on plans, UI appearance, generated code, or an unexecuted test suite. Record the evidence and date.
+
+
+## Source inspection session — 2026-12-05
+
+**Authoritative source confirmed by user:** original GitHub repository `Pedurabo/ContractLens`. Use its `main` branch for application source and `product/enterprise-platform-vision` for programme documentation. Do not use local working copies as the source of truth or import their uncommitted changes. Do not inspect or incorporate unrelated projects. The separate Anna directory is excluded unless explicitly brought back into scope.
+
+### Completed in this session
+
+- [x] Confirmed the GitHub repository and branch roles.
+- [x] Inspected the root source tree and the document, chat, comparison and research API route locations.
+- [x] Inspected Prisma schema, runtime adapter, migration lock and initial SQL migration.
+- [x] Inspected document upload, retrieval and deletion handlers.
+- [x] Inspected extraction, chunking and Gemini provider modules.
+- [x] Recorded source-backed findings and P0 risks in the Current-State Baseline.
+
+### Findings requiring follow-up
+
+- PostgreSQL runtime/schema conflicts with SQLite migration lock and SQLite-style initial migration; no migration or database action is authorised.
+- Inspected document list/read/delete handlers show no visible authentication or ownership filtering; inspect all middleware, route protections and deployment controls before concluding the complete exposure boundary.
+- PDF chunk page metadata is currently assigned as page 1 in the inspected upload handler; citation/page provenance requires verification.
+- Upload extraction and chunking occur synchronously within the request.
+- Package scripts do not declare a test command; inspect test files and CI rather than assuming tests are absent.
+
+### Remaining P0.1 work
+
+- [ ] Complete route and page inventory, including all nested API handlers and frontend entry points.
+- [ ] Inspect middleware, authentication, authorisation, session handling and access-control enforcement across the full repository.
+- [ ] Inspect complete migration history and establish intended/deployed database provider without connecting to or modifying production data.
+- [ ] Inspect test files, test configuration, CI workflows and build/lint evidence.
+- [ ] Inspect deployment configuration and operational controls without exposing secrets.
+- [ ] Trace end-to-end workflows for upload, Q&A, comparison and research; verify evidence/citation behaviour.
+- [ ] Complete capability-to-target-module matrix and P0 risk register.
+- [ ] Define the first bounded implementation milestone only after P0 evidence is sufficient.
+
+### Next authorised action
+
+Continue read-only inspection of the original GitHub repository: map all pages/routes and inspect middleware/authentication and test/CI configuration. Do not make application-code, migration, database, environment or deployment changes.
+
+### Scope protection
+
+The user explicitly selected the original GitHub ContractLens repository as authoritative. Do not request or use local folder output as a prerequisite for continuing this GitHub-only baseline. Do not inspect or mix CovenantEvidenceDesk or any other project.
