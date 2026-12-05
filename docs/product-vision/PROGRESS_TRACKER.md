@@ -34,7 +34,7 @@
 - [ ] Establish monitoring, alerting and log-retention configuration rather than relying on bounded empty log queries.
 - [ ] Establish whether any manually created database backup exists; no backup/export or restore test is currently evidenced.
 - [ ] Perform isolated clean-checkout build/lint checks; execution evidence remains outstanding.
-- [ ] Complete advisory-by-advisory applicability triage of the authoritative `main` lockfile findings; npm audit and OSV cross-check are complete, while two OSV-only cross-spawn advisories and GitHub security-alert inventory remain outstanding.
+- [x] Complete advisory-by-advisory applicability review of the two OSV-only cross-spawn advisories; canonical version metadata and development-tooling paths were reviewed on 2026-12-06. GitHub security-alert inventory remains outstanding.
 - [ ] Establish test-suite existence and execution evidence.
 - [x] Cross-checked architecture map, capability matrix, baseline and risk register for consistency; refreshed capability and risk status with the latest CI, deployment, backup and observability evidence.
 - [ ] Produce the P0 completion report and propose one bounded P1 milestone for explicit approval.
@@ -69,7 +69,7 @@
 
 ## Next actions
 
-1. **Current next task — CL-P0-R10-B:** complete the applicability review of the two OSV-only cross-spawn advisories (GHSA-ghv9-86vm-4v8m and GHSA-m6qr-m48x-3xhh), verify their authoritative affected/fixed-version metadata, and assess whether the Windows-specific execution preconditions are reachable through the development-tooling dependency paths. Do not remediate.
+1. **Current next task — CL-P0-R10-C:** obtain the GitHub Dependabot alert inventory, code-scanning alert inventory and vulnerability-alerts-enabled state for `Pedurabo/ContractLens`. Record unavailable permissions/endpoints as UNKNOWN rather than interpreting access failure as zero alerts. Do not change repository security settings or remediate.
 2. Obtain GitHub Dependabot/code-scanning alert inventory through an authorised security surface; do not infer zero alerts from connector access failures.
 3. Obtain the Vercel Security Review findings inventory or account-owner confirmation; do not infer zero findings from connector access failures.
 4. Seek deployment-specific confirmation from Vercel of the Next.js image-optimization mitigation coverage, if available.
@@ -888,3 +888,32 @@ The modified local checkout remains untouched. Do not reset, clean, stage, overw
 **Status:** CL-P0 / P0.1 remains IN PROGRESS. CL-P0-R10 remains OPEN — HIGH triage priority. The OSV cross-check and npm/OSV identity reconciliation are complete; advisory applicability review and security-alert inventories remain open. Scanner findings are dependency/advisory evidence, not proof of 33 exploitable production vulnerabilities.
 
 **Scope protection:** the modified local checkout remains untouched. No ContractLens dependencies, manifests, lockfiles, application source, configuration, database, environment values, deployment or repository security settings were changed. The only repository change in this update is this Progress Tracker file.
+
+
+## Cross-spawn advisory applicability review — 2026-12-06
+
+### Completed review — CL-P0-R10-B
+
+- [x] Reviewed the two OSV-only advisories affecting the authoritative lockfile's `cross-spawn@7.0.6`: `GHSA-ghv9-86vm-4v8m` and `GHSA-m6qr-m48x-3xhh`.
+- [x] Canonical metadata review recorded the affected ranges as `>=7.0.0 <7.1.0` and `>=7.0.4 <7.1.0` respectively, with `7.1.0` as the fixed version for these two advisories. Both affect the locked `7.0.6`.
+- [x] Traced dependency ancestry through ESLint and the Prisma development/CLI tooling tree. The reviewed paths are development-tooling dependencies; production application runtime use was not established.
+- [x] Confirmed a Windows developer-tooling invocation path in ESLint 9.39.5's `--inspect-config` CLI path, which invokes `cross-spawn`. The normal declared `lint` script invokes `eslint` without that option.
+- [x] No application-controlled untrusted-input path into the identified command/batch-file conditions was demonstrated in the inspected application source. Prisma's ordinary command path reaching the vulnerable invocation conditions was not established.
+
+### Applicability disposition
+
+The locked version is affected by both advisory ranges, and the Windows platform condition is relevant to the user's development environment. A conditional Windows developer-tooling invocation path is evidenced; exploitation through untrusted input is **not demonstrated**. Production application exploitability is **not established**. These findings must not be described as confirmed exploitable production vulnerabilities.
+
+The shared npm/OSV advisory `GHSA-w3gc-668g-rf8f` also affects the locked version and has an affected range reported by npm as `>=7.0.0 <7.1.1`. Therefore, the `7.1.0` fix metadata for the two OSV-only advisories is not, by itself, a complete cross-spawn remediation target. No upgrade or remediation is authorised.
+
+### Verification limits and remaining risk
+
+- This was a read-only source/dependency applicability review, not a penetration test or proof that every developer invocation is safe.
+- No ContractLens source, manifest, lockfile, configuration, database, environment, repository security setting or deployment was changed.
+- CL-P0-R10 remains **OPEN**. Its overall priority remains **HIGH triage priority** pending the wider dependency disposition and security-alert inventories; package audit severity totals do not establish production exploitability.
+
+### Revised next single task
+
+**CL-P0-R10-C — Obtain the GitHub Dependabot and code-scanning alert inventories and verify whether vulnerability alerts are enabled.** If the connected GitHub security surface does not expose the required inventory, record the precise limitation and keep the state UNKNOWN; do not infer zero alerts or change repository settings.
+
+**Scope protection:** continue read-only discovery. Do not upgrade dependencies, run remediation, modify application source, change repository security settings, access production data, change environment values, build or deploy.
