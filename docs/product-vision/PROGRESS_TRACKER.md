@@ -14,8 +14,8 @@
 | Current phase | P0 — Product and technical baseline |
 | Current milestone | P0.1 — Confirm repository and architecture baseline |
 | Overall completion | Not estimated; baseline evidence is insufficient |
-| Current blocker | Vercel rate-limit category/reset pending account-owner reply; monitoring/retention and backup/restore evidence; isolated build/lint; remaining dependency applicability review; GitHub Dependabot/code-scanning and Vercel security-alert inventories |
-| Next authorised activity | Read-only CL-P0-R10-B applicability review of the two OSV-only cross-spawn advisories; preserve all existing source, dependency and deployment boundaries |
+| Current blocker | Vercel rate-limit category/reset pending account-owner reply; monitoring/retention and backup/restore evidence; isolated build/lint; remaining dependency-risk disposition; GitHub Dependabot/code-scanning and Vercel security-alert inventories |
+| Next authorised activity | Read-only CL-P0-R10-C GitHub Dependabot/code-scanning alert inventory; preserve all existing source, dependency and deployment boundaries |
 | Production changes authorised by this roadmap | No |
 
 ## Completed
@@ -70,7 +70,7 @@
 ## Next actions
 
 1. **Current next task — CL-P0-R10-C:** obtain the GitHub Dependabot alert inventory, code-scanning alert inventory and vulnerability-alerts-enabled state for `Pedurabo/ContractLens`. Record unavailable permissions/endpoints as UNKNOWN rather than interpreting access failure as zero alerts. Do not change repository security settings or remediate.
-2. Obtain GitHub Dependabot/code-scanning alert inventory through an authorised security surface; do not infer zero alerts from connector access failures.
+2. After CL-P0-R10-C, obtain the Vercel Security Review findings inventory or account-owner confirmation; do not infer zero findings from connector access failures.
 3. Obtain the Vercel Security Review findings inventory or account-owner confirmation; do not infer zero findings from connector access failures.
 4. Seek deployment-specific confirmation from Vercel of the Next.js image-optimization mitigation coverage, if available.
 5. Establish independent monitoring, alerting and log-retention evidence; keep external services UNKNOWN until supported by owner evidence.
