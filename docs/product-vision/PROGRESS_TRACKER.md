@@ -504,3 +504,30 @@ Dependency review is preliminary, not a complete vulnerability audit. No package
 - [ ] Establish a supported read-only vulnerability scan and a deterministic test/CI plan. No workflow was created, no tests were run, and no branch protection was changed.
 
 Current assurance conclusion: repository source tree contains no discoverable test suite or GitHub Actions workflow; GitHub reports zero Actions runs and main is unprotected. External CI and GitHub security-alert state remain unknown.
+
+
+## Vercel queue, database recovery and observability recheck — 2026-12-05
+
+### Verified in this continuation
+
+- [x] Re-read the progress tracker, master roadmap, working rules, architecture map and capability matrix before continuing.
+- [x] Rechecked Vercel project/team metadata: project `contract-lens`, team Perdurabo on Hobby plan, linked to `Pedurabo/ContractLens`.
+- [x] Queried 48 preview deployment records for `product/enterprise-platform-vision`: 37 QUEUED, 2 READY and 9 CANCELED across 48 distinct documentation commits. Latest deployment `dpl_36Y47WipuZarTqtF3AYcazkpZpbV` remains QUEUED.
+- [x] Inspected two latest queued deployments directly. Both have no build events available; no deployment was BUILDING at query time.
+- [x] Rechecked production deployments: five records returned, all READY, including latest production deployment `dpl_7GUG45p3ku6xbZWq8sQUppCQsSaN` from main commit `9d1e4a5ff300920fcd28cf28b838cab795c88c8f`.
+- [x] Reconfirmed Vercel team plan is Hobby. Official Vercel documentation states Hobby permits one concurrent build; queueing is expected when the slot is occupied. However, zero BUILDING deployments and empty build events at inspection mean slot saturation is not established as the current root cause. Queue cause remains unresolved.
+- [x] Rechecked project log drains: empty list; no Vercel drain configured for this project.
+- [x] Rechecked Prisma Postgres store metadata: active/available Free plan, external resource ready, 15 database operations reported for 2026-12-05 at metadata snapshot, no quota exceeded. No secret values accessed.
+- [x] Official Prisma documentation confirms Free plan has no automated backups and no PITR. No manual backup/export or restore exercise is evidenced.
+- [x] Updated capability matrix and risk register to reflect new evidence.
+
+### Still open
+
+- [ ] Diagnose preview queue using Vercel-side queue/plan telemetry or provider support; do not force-start, cancel, reprioritise or change build settings without approval.
+- [ ] Obtain evidence for separately configured external logs, alerts and retention; Vercel drain absence does not prove external monitoring absence.
+- [ ] Establish a documented manual database backup and restore procedure; no backup or restore action was run.
+- [ ] Perform isolated clean-checkout lint/build and non-mutating dependency vulnerability scan. Current tool access did not provide a safe repository archive/runner path; no source or dependency changes were made.
+- [ ] Obtain Dependabot/code-scanning alert inventory through an authorised GitHub security surface; current connector endpoints reject those alert routes.
+- [ ] Finish P0 evidence reconciliation and completion report only after remaining items are dispositioned.
+
+Current status: P0.1 remains IN PROGRESS. Production deployment records are READY, but this does not clear preview queue, test/CI, security-alert, backup/restore or monitoring gaps.
