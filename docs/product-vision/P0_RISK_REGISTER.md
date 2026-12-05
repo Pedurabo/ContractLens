@@ -94,3 +94,11 @@ Both integration plan fields identify the Free plan, but the included-storage fi
 Vercel project-list filters show ContractLens matches the `SKIP_NAMESPACE_QUEUE` filter (which includes projects without explicit configuration), does not match `WAIT_FOR_NAMESPACE_QUEUE`, and does not match `elasticConcurrencyEnabled=1`. A team-wide deployment query returned zero BUILDING deployments while planning-branch previews remained QUEUED. The team is Hobby; Vercel documents one concurrent build slot for Hobby accounts.
 
 The root cause is still unresolved. The available filter results do not prove an explicit queue setting and do not explain why queued work is not draining. No deployment or project setting was changed.
+
+
+### CL-P0-R09 / CL-P0-R12 — Vercel observability evidence update
+
+- A project-scoped Vercel drain query returned no configured drains for ContractLens.
+- The team Observability Plus configuration endpoint returned `404 not_found` with the message that Observability Plus is not enabled.
+- This confirms that no Vercel drain and no Observability Plus configuration were evidenced through the queried endpoints. It does not rule out a separate third-party monitoring service or establish the default Vercel log-retention period, alerting coverage or incident-response readiness.
+- Keep monitoring/retention and recovery readiness open. No monitoring configuration was created or changed.
