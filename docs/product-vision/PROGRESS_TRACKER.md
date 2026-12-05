@@ -745,3 +745,24 @@ The local manifest was previously observed to remove SQLite adapter/dependency d
 Reconcile the local modified `package-lock.json` against the exact GitHub `main` lockfile without modifying the local checkout, then obtain a non-mutating audit of the authoritative lockfile. Continue to keep the local 19-finding report separate from committed-main evidence. OSV scan and GitHub Dependabot/code-scanning inventory remain outstanding.
 
 **Parked item:** Vercel deployment rate-limit category, quota counter, scope and reset time remain OPEN — BLOCKED pending the user's/account owner's Vercel reply.
+
+
+## Authoritative lockfile reconciliation — 2026-12-06
+
+### User-provided comparison evidence
+
+- [x] Downloaded reference `package.json` and `package-lock.json` from authoritative GitHub `main` commit `9d1e4a5ff300920fcd28cf28b838cab795c88c8f` into the Windows temporary directory `%TEMP%\\contractlens-main-reference`.
+- [x] SHA-256 of local `package.json`: `E369747D14389C94B7991B5C9FB4894FDFDA0B888E9591EAF5BBD9BF3B7EC393`; reference manifest: `3C749DEFD9E4F38347A91C689298AD532416210B7BAD2B802A0DE76F0BF00A70`.
+- [x] SHA-256 of local `package-lock.json`: `3CDBFEAA48CD6C118AB311F21DECE996DBCCBA6E3C64A7CEFE65953040843F0D`; reference lockfile: `9F4674C4D83FE43611AC6E851F193366DFED527764FAFB4D5A83915A0FC5D0FD`.
+- [x] `git diff --no-index --stat` reports local lockfile relative to the reference as 419 changed lines: 9 additions and 410 deletions.
+- [x] Manifest comparison reports 3 deletions in the local manifest relative to the reference.
+
+### Interpretation
+
+The local manifest and lockfile are conclusively not byte-identical to the authoritative main-commit files. The lockfile difference is substantial, not a line-ending-only difference. The previous local npm audit (19 findings) cannot be used as the vulnerability count for authoritative GitHub `main` or production.
+
+### Next single task
+
+Run `npm audit --package-lock-only --json` from the temporary reference directory containing the exact manifest and lockfile from the recorded main commit. Save the report separately and share the severity summary and package/advisory details. This is a non-mutating audit of the authoritative committed dependency baseline; do not run install or fix commands. Then compare the authoritative results with the local audit and keep both evidence sets distinct.
+
+**Scope protection:** the local checkout remains untouched; do not reset, clean, stage, overwrite or update its modified files. No package changes, build, deployment or production operation was performed.
