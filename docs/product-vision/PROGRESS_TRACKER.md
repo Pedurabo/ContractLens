@@ -1044,3 +1044,19 @@ The HTTP 404 responses are an access/resource/feature availability limitation fo
 Obtain a read-only screenshot or copied text from the native Vercel Security Review page for the **contract-lens** project/team, showing any findings, severities and statuses, or an explicit empty-state/unavailable message. If the page cannot be accessed, obtain account-owner confirmation of Security Review availability and findings status. Do not change deployment settings or remediate.
 
 **Scope protection:** no Vercel settings, firewall configuration, deployment, project configuration, source, dependencies, database or environment were changed. This Progress Tracker is the only repository file changed by this documentation update.
+
+
+### CL-P0-R10-D1 — access-path clarification — 2026-12-06
+
+A second read-only attempt was made using the Vercel Security Review findings operation with (a) team-only scope, (b) repository scope `Pedurabo/ContractLens`, and (c) the identified `contract-lens` project ID. All three returned HTTP **404** from operation `list_security_findings`. The response's documented CLI fallback uses the same findings endpoint, so invoking that fallback would not provide an independent retrieval path.
+
+Official Vercel documentation reviewed:
+- Security Review is a public-beta Vercel Agent capability for Pro and Enterprise teams and must be enabled in Vercel Agent Settings; it can be scoped to all projects or selected projects. See [Vercel Security Review announcement](https://vercel.com/blog/vercel-security-review).
+- Findings are listed in the Security dashboard's Vulnerability view and can also be listed with `vercel security vulnerabilities`. See [Vercel Security CLI documentation](https://vercel.com/docs/cli/security).
+- The unified security dashboard surfaces issues requiring action, including dependency and deployment-protection issues. See [Unified security actions dashboard](https://vercel.com/changelog/unified-security-actions-dashboard).
+
+These public documents explain the product's availability and the intended access path; they do **not** reveal this team's feature enablement state or ContractLens findings. No Agent Settings or dashboard access tool is exposed in the connected Vercel tool set. The repeated 404 is not proof that Security Review is disabled or that there are zero findings.
+
+**Current evidence state remains unchanged:** open findings UNKNOWN; closed findings UNKNOWN; severity distribution UNKNOWN; Security Review enablement UNKNOWN. Native Vercel dashboard evidence or account-owner confirmation remains necessary.
+
+**Next task remains CL-P0-R10-D1:** obtain the native Vercel Security dashboard's Vulnerability view for the Perdurabo team / ContractLens project, or account-owner confirmation of whether Security Review is enabled and whether any findings exist. No settings, policies, deployments or findings were changed.
