@@ -608,3 +608,16 @@ No workflow, test, branch protection, application file or repository setting was
 - No isolated clean checkout was available through the connected GitHub/Vercel interfaces. Direct repository archive access was not available in the isolated runtime, so no local build/lint or npm audit was run.
 - No Dependabot/code-scanning alert inventory could be retrieved through the connected GitHub API surface.
 - No source, dependencies, environment variables, database contents, Vercel settings or deployments were changed.
+
+
+## Vercel deployment-rate-limit evidence — 2026-12-05
+
+- Team-wide deployment-state queries returned 37 QUEUED, zero BUILDING, zero INITIALIZING and zero BLOCKED deployments at inspection time. The usual active-build-slot explanation is not supported by the contemporaneous state.
+- Team-wide deployment records: 2 in the last 5 minutes; 48 in the last hour (37 QUEUED, 2 READY, 9 CANCELED); 59 in the last 24 hours (37 QUEUED, 9 READY, 11 CANCELED, 2 ERROR). Returned records were all for `contract-lens`.
+- GitHub commit-status API for planning branch head `1d730c179b44863668c83501d4b2ea630d362b24` returned two Vercel contexts in failure with exact description `Deployment rate limited — retry in 24 hours.` The same failure appears on the immediately preceding documentation commits from 20:34:56Z through 20:37:54Z.
+- The last visible Vercel deployment record is for commit `66a5722c89b347c44033df1b14b2fa4d16541b2f`; later branch commits have no Vercel deployment record.
+- Official Vercel documentation lists Hobby limits of 32 builds per hour and 100 deployments per day. The observed 48 deployment records in one hour exceed the published hourly build allowance; 59 in 24 hours are below the published daily deployment count. These deployment records are not the authoritative usage counter, so hourly build-limit exhaustion is the leading explanation, not a definitive quota calculation. The returned 24-hour retry message also needs reconciliation against the documented one-hour build window.
+- Public Vercel status showed all systems operational on 2026-12-05. This does not exclude a team-specific rate limit.
+- Selected Perdurabo team project search returned one matching project, `contract-lens`. GitHub also reports a Vercel context named `contract-lens-sebj`, but no matching project was found in the selected team's project search; ownership/legacy state unknown.
+- Latest commit check-runs include Cloudflare Pages failure and Cloudflare Workers preview-creation failure (Worker does not exist on that account). These are external deployment integration results, not tests.
+- No deployment, project/team setting, Git integration, Cloudflare setting, environment value, source or production resource was changed.
