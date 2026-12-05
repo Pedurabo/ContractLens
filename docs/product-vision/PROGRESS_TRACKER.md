@@ -1298,7 +1298,7 @@ Inspect the native Vercel Security → **Scans** page for the Perdurabo team / C
 
 **Change boundary:** only planning documentation changed. No dependencies, source, manifest, lockfile, build, deployment, environment, database, GitHub security settings or Vercel settings were changed.
 
-**Next task:** CL-P0-R10-D9 — recover the authoritative-main npm audit JSON and OSV Scanner JSON/SARIF outputs, then verify the exact advisory sets and complete Next.js roster. Keep CL-P0-R10 OPEN.
+**Next task:** CL-P0-R10-D9B — produce fresh npm JSON and OSV JSON/SARIF reports from an isolated temporary copy of the exact authoritative-main manifest and lockfile, then compare GHSA sets. Keep CL-P0-R10 OPEN.
 
 
 ### CL-P0-R10-D9 — archived advisory-roster recovery (2026-12-06)
@@ -1312,3 +1312,16 @@ Inspect the native Vercel Security → **Scans** page for the Perdurabo team / C
 **D9 status:** PARTIALLY COMPLETE. The full Next.js roster and internally consistent 31/2/0 set arithmetic are recovered; raw scanner artifacts and independently reproducible comparison remain outstanding. CL-P0-R10 remains OPEN.
 
 **Next task:** CL-P0-R10-D9B — obtain the original JSON/SARIF outputs from the account owner, or run fresh read-only scans against a temporary isolated copy of the exact authoritative-main manifest and lockfile. Do not modify dependencies or the local working checkout.
+
+
+### CL-P0-R10-D9B — isolated scan preparation (2026-12-06)
+
+**Authoritative inputs verified:** GitHub `main` resolves to commit `9d1e4a5ff300920fcd28cf28b838cab795c88c8f`. Its `package.json` blob is `91339394e6cdd7a420d423638c5efb83b2fce200`; its `package-lock.json` blob is `1d4743b5219e5f8facaeeac71249b583fb7e732a`. These match the previously recorded D8 authoritative-main input hashes.
+
+**Scanner method confirmed:** npm documents `npm audit --package-lock-only --json` for lockfile-only audit reporting. OSV Scanner v2.7.1 release includes a Windows x64 binary and checksum manifest; its documented v2 CLI supports `scan -L package-lock.json --format json` and SARIF output. The user-run procedure downloads only the pinned manifest, lockfile, scanner executable and checksum into a new temporary directory; validates both Git blob IDs and the executable SHA-256; and runs the scans without `npm install`, dependency changes, or touching the local checkout.
+
+**Execution limitation:** the available isolated execution container could not resolve `raw.githubusercontent.com` (DNS failure), so no fresh scan was run in this environment and no raw scanner reports are claimed. The PowerShell procedure is supplied to run on the user's Windows machine; generated reports should be returned for exact ID-set reconciliation.
+
+**D9B status:** PREPARED, NOT EXECUTED. The exact main input commit and blob hashes are verified. Raw npm/OSV outputs and fresh scanner comparison remain outstanding. CL-P0-R10 remains OPEN.
+
+**Next action:** execute the isolated PowerShell scan procedure, then provide its output directory or the npm JSON, OSV JSON, SARIF and summary files for reconciliation. Do not run from `D:\\2026 projects\\ContractLens-Current`.
