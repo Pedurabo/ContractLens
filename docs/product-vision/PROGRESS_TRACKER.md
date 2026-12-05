@@ -766,3 +766,26 @@ The local manifest and lockfile are conclusively not byte-identical to the autho
 Run `npm audit --package-lock-only --json` from the temporary reference directory containing the exact manifest and lockfile from the recorded main commit. Save the report separately and share the severity summary and package/advisory details. This is a non-mutating audit of the authoritative committed dependency baseline; do not run install or fix commands. Then compare the authoritative results with the local audit and keep both evidence sets distinct.
 
 **Scope protection:** the local checkout remains untouched; do not reset, clean, stage, overwrite or update its modified files. No package changes, build, deployment or production operation was performed.
+
+
+## Authoritative main-lockfile npm audit completed — 2026-12-06
+
+### Confirmed result
+
+- [x] User ran `npm audit --package-lock-only --json` from `%TEMP%\\contractlens-main-reference`, which contains `package.json` and `package-lock.json` downloaded from authoritative `main` commit `9d1e4a5ff300920fcd28cf28b838cab795c88c8f`.
+- [x] npm audit exited 1 because vulnerabilities were reported.
+- [x] Authoritative main lockfile summary: 2 Critical, 9 High, 8 Moderate; 19 total.
+- [x] Findings by package reported: `next` (Critical, direct), `cross-spawn` (Critical), `@prisma/config` (High), `deepmerge-ts` (High), `effect` (High), `mysql2` (High), `prisma` (High, direct aggregate), `sharp` (High), `source-map-js` (High), `ws` (High), `zod` (High), `fast-uri` (Moderate), five `@typescript-eslint/*` packages (Moderate), `minimatch` (Moderate), and `typescript-eslint` (Moderate).
+- [x] npm reports a fix available for each listed package; for Next.js the displayed suggested fix is `16.5.0`. This is audit metadata, not approval to upgrade or proof that a blanket fix is safe.
+
+### Important package aggregation
+
+The `prisma` aggregate is High and marked direct, but the actual child findings include `@prisma/config`, `deepmerge-ts` and `mysql2`. Treat the package aggregate and its child packages as one dependency tree when assessing unique vulnerabilities; do not add the aggregate row as an extra independent advisory. The application's PostgreSQL runtime datasource/adapter remains distinct from MySQL2 in the Prisma CLI dependency tree.
+
+### Risk disposition
+
+The authoritative main lockfile is now confirmed to contain the same overall npm severity totals as the modified local lockfile, but the package-level inventory is now grounded in the main-commit reference report. CL-P0-R10 remains OPEN pending advisory-by-advisory precondition/applicability analysis, OSV cross-check, and security-alert inventory. The 2 Critical count is a dependency audit severity count, not proof of two exploitable vulnerabilities in the deployed app. No dependencies were installed or updated, and no source, build, deployment or production changes were made.
+
+### Next single task
+
+Extract full `via` advisory metadata for the Critical and High package findings from `contractlens-main-npm-audit.json`, then classify runtime versus development/build-only paths and code/deployment preconditions. Preserve the authoritative report and do not run remediation.
