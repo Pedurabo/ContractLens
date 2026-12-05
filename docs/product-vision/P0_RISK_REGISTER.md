@@ -38,3 +38,24 @@ Severity reflects potential impact if the source-level gap is present in the dep
 - Unknown deployment-side controls must remain marked unknown.
 - No application code, database, migration, environment or deployment changes were made.
 - Each risk must be closed only with implementation evidence and a repeatable verification result.
+
+
+## Operational evidence update — 2026-12-05
+
+### CL-P0-R08 — build/test/CI assurance
+
+The connected Vercel project is linked to the intended GitHub repository. However, recent planning-branch deployment records remain QUEUED and the latest queried deployment returned no build events. This is not evidence of a successful build or a failed build. A clean-checkout build/lint run and dependency advisory review remain outstanding.
+
+### CL-P0-R09 — backup, restore, monitoring and incident readiness
+
+The database provider is now identified as Prisma Postgres through a Vercel Marketplace integration. Its resource reports available/active and external resource ready. The Vercel metadata inspected does not establish backup schedule, retention, point-in-time recovery or restore-test history. Monitoring and alerting configuration also remain unverified. A limited one-hour error-cluster query returned no errors; a 30-minute production runtime-log query returned no records. Neither is sufficient evidence of monitoring coverage or recovery readiness.
+
+### CL-P0-R11 — secret operations/provider data governance
+
+Vercel environment-variable metadata was inspected without requesting decrypted values. The database integration reports a Free plan and region `iad1`; its returned included-storage figures conflict (500 MB versus 2 GB), so quota remains unverified. Provider data retention, residency terms, DPA and secret-rotation practice remain open.
+
+### CL-P0-R12 — error/log redaction and auditability
+
+Vercel runtime error and log queries were performed for bounded recent windows. The error query returned no clusters and the log query returned no records. This does not demonstrate log completeness, alerting, retention beyond the queried window, redaction, access controls or an application audit trail. These controls remain unverified.
+
+No live security test, database connection, backup/restore operation, deployment action or production configuration change was performed.
