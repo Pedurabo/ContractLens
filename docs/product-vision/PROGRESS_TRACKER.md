@@ -14,8 +14,8 @@
 | Current phase | P0 — Product and technical baseline |
 | Current milestone | P0.1 — Confirm repository and architecture baseline |
 | Overall completion | Not estimated; baseline evidence is insufficient |
-| Current blocker | GitHub Dependabot/code-scanning alert inventory and vulnerability-alerts-enabled state UNKNOWN because the connected GitHub surface rejects these endpoints; Vercel rate-limit category/reset pending account-owner reply; monitoring/retention and backup/restore evidence; isolated build/lint; remaining dependency-risk disposition; Vercel security-alert inventory |
-| Next authorised activity | CL-P0-R10-C1 — obtain read-only native GitHub Security-tab and repository Advanced Security evidence for Dependabot alerts, code-scanning alerts and vulnerability-alerts-enabled state; make no settings changes |
+| Current blocker | Dependabot alerts are DISABLED and code scanning NEEDS SETUP per user-provided GitHub Security overview; individual alert counts/lists and Settings → Advanced Security confirmation remain unavailable; Vercel rate-limit category/reset pending account-owner reply; monitoring/retention and backup/restore evidence; isolated build/lint; remaining dependency-risk disposition; Vercel security-alert inventory |
+| Next authorised activity | CL-P0-R10-C2 — inspect repository security automation and determine a bounded, non-mutating recommendation for enabling Dependabot alerts and establishing code scanning; do not change settings or add workflows without approval |
 | Production changes authorised by this roadmap | No |
 
 ## Completed
@@ -38,7 +38,7 @@
 - [ ] Establish test-suite existence and execution evidence.
 - [x] Cross-checked architecture map, capability matrix, baseline and risk register for consistency; refreshed capability and risk status with the latest CI, deployment, backup and observability evidence.
 - [ ] Produce the P0 completion report and propose one bounded P1 milestone for explicit approval.
-- [ ] GitHub security-alert inventory remains UNKNOWN pending native repository UI/export evidence; connector endpoint rejection is not evidence of zero alerts or disabled features.
+- [x] Obtained user-provided native GitHub Security overview text on 2026-12-06: Dependabot alerts DISABLED; code scanning NEEDS SETUP; secret scanning alerts ENABLED; security policy DISABLED; security advisories ENABLED; private vulnerability reporting DISABLED. Individual Dependabot/code-scanning alert counts and lists were not visible in the supplied page text. The Settings → Advanced Security view was not supplied.
 
 ## Phase status
 
@@ -70,8 +70,8 @@
 
 ## Next actions
 
-1. **Current next task — CL-P0-R10-C1:** obtain read-only evidence from the native GitHub repository Security tab and Settings → Advanced Security for Dependabot alert count/list, code-scanning alert count/list, and whether vulnerability alerts are enabled. Record the observation date and any unavailable UI surface; do not change settings or remediate.
-2. After CL-P0-R10-C1, obtain the Vercel Security Review findings inventory or account-owner confirmation; do not infer zero findings from connector access failures.
+1. **Current next task — CL-P0-R10-C2:** inspect the repository's existing CI/workflow and security configuration on the planning branch, then produce a read-only recommendation for enabling Dependabot alerts and establishing code scanning (including prerequisites, expected workflow/settings changes and validation). Do not change repository settings, add workflows, or remediate without separate approval.
+2. After CL-P0-R10-C2, obtain the Vercel Security Review findings inventory or account-owner confirmation; do not infer zero findings from connector access failures.
 3. Obtain the Vercel Security Review findings inventory or account-owner confirmation; do not infer zero findings from connector access failures.
 4. Seek deployment-specific confirmation from Vercel of the Next.js image-optimization mitigation coverage, if available.
 5. Establish independent monitoring, alerting and log-retention evidence; keep external services UNKNOWN until supported by owner evidence.
@@ -941,3 +941,38 @@ The connector's endpoint rejection is a tooling limitation, not a GitHub respons
 **CL-P0-R10-C1 — Obtain native GitHub UI evidence** from the repository Security tab and Settings → Advanced Security for Dependabot alerts, code-scanning alerts and the vulnerability-alerts-enabled state. Capture the observation date and counts/status, preserving UNKNOWN for any surface that remains unavailable. Do not change settings or remediate.
 
 **Scope protection:** no application source, dependency manifests, lockfiles, configuration, database, environment values, GitHub security settings or deployment were changed. This tracker is the only repository file changed by this documentation update.
+
+
+## Native GitHub Security overview — 2026-12-06
+
+### CL-P0-R10-C1 — overview evidence received
+
+Evidence source: user-provided text copied from the native `https://github.com/Pedurabo/ContractLens/security` page. This is an observation of the overview only; it is not an API export and does not expose individual alert records.
+
+| GitHub Security overview control | Observed state |
+|---|---|
+| Security policy | **Disabled** |
+| Security advisories | **Enabled** |
+| Private vulnerability reporting | **Disabled** |
+| Dependabot alerts | **Disabled** |
+| Code scanning alerts | **Needs setup** |
+| Secret scanning alerts | **Enabled** |
+
+- [x] Dependabot alert feature state recorded as **DISABLED** from the Security overview.
+- [x] Code-scanning feature state recorded as **NEEDS SETUP** from the Security overview.
+- [x] Secret-scanning alert state recorded as **ENABLED**.
+- [ ] Dependabot alert records/count: **UNKNOWN**; the supplied overview text did not include an alert list/count, and the feature is shown disabled.
+- [ ] Code-scanning alert records/count: **UNKNOWN**; the supplied overview text did not include an alert list/count, and code scanning needs setup.
+- [ ] Settings → Advanced Security detail: **NOT PROVIDED**; no independent settings-page confirmation was available in the supplied evidence.
+
+### Interpretation
+
+The overview provides affirmative evidence that Dependabot alerts are disabled and code scanning is not set up. This is not evidence that the repository has no vulnerable dependencies; the independent npm/OSV lockfile audit remains relevant. Secret-scanning alerts are shown enabled, but no detected-secret inventory was supplied. Security advisories are enabled; that control is distinct from Dependabot alerts and private vulnerability reporting. Security policy and private vulnerability reporting are shown disabled.
+
+No setting was changed. No workflow was added. No alerts were dismissed or modified.
+
+### Revised next single task
+
+**CL-P0-R10-C2 — Read-only review of existing repository CI/security automation and preparation of a bounded recommendation** for enabling Dependabot alerts and establishing code scanning. Document the exact proposed settings/workflow changes, prerequisites, expected alert coverage and verification steps. Do not enable settings, add workflows, or remediate until separately authorised.
+
+**Scope protection:** no ContractLens source, dependency manifest, lockfile, configuration, database, environment, GitHub security setting or deployment was changed. This tracker is the only repository file changed by this documentation update.
