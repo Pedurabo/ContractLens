@@ -492,3 +492,15 @@ No deployment, project setting, domain, database, environment variable, migratio
 - [ ] Decide a separately approved dependency-maintenance milestone after the full advisory scan and compatibility review.
 
 Dependency review is preliminary, not a complete vulnerability audit. No package installation, package update, lockfile change, build, deployment or application source change was performed.
+
+
+## GitHub Actions, test discovery and repository controls — 2026-12-05
+
+- [x] Re-read the complete recursive Git tree for main commit `9d1e4a5ff300920fcd28cf28b838cab795c88c8f`: 78 entries, `truncated=false`.
+- [x] No `.github/` path, Actions workflow file, test/spec directory, `__tests__`, e2e directory, or test/config filename matching common Jest/Vitest/Playwright/Cypress/Mocha patterns was present in that complete tree.
+- [x] GitHub Actions workflow-runs endpoint returned `total_count=0` for the repository at inspection time.
+- [x] Main branch API reports `protected=false`; required status checks are disabled/empty. This is a repository governance gap, not proof that no external CI checks exist.
+- [ ] GitHub Dependabot and code-scanning alert inventory could not be retrieved through the connected GitHub API surface (endpoint access was rejected). No alert count can be claimed.
+- [ ] Establish a supported read-only vulnerability scan and a deterministic test/CI plan. No workflow was created, no tests were run, and no branch protection was changed.
+
+Current assurance conclusion: repository source tree contains no discoverable test suite or GitHub Actions workflow; GitHub reports zero Actions runs and main is unprotected. External CI and GitHub security-alert state remain unknown.
