@@ -196,7 +196,7 @@ GHSA-ghv9-86vm-4v8m
 GHSA-m6qr-m48x-3xhh
 ```
 
-**Set arithmetic:** npm=31; OSV=33; intersection=31; OSV\npm=2; npm\OSV=0; distinct union=33. These are reconstructed from the archived terminal table and the retained D5–D7 advisory records, not recomputed from the original JSON/SARIF files.
+**Set arithmetic:** npm=31; OSV=33; intersection=31; OSV-only=2; npm-only=0; distinct union=33. These are reconstructed from the archived terminal table and the retained D5–D7 advisory records, not recomputed from the original JSON/SARIF files.
 
 ### 9.4 Remaining evidence limitation and D9 disposition
 
