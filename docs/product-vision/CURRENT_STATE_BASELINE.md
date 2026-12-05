@@ -544,3 +544,11 @@ A fresh read-only query was made after the earlier queue-setting review:
 - The queue's exact cause remains unknown. The evidence does not establish a build failure, Vercel outage or a project-configuration fault. No queue setting, deployment, domain, project setting or Git integration was changed.
 
 This update supersedes any interpretation that the second domain was conclusively absent: the latest direct lookup was an access-denied response. P0.1 remains IN PROGRESS pending Vercel-side queue diagnostics, authorised domain ownership evidence, monitoring/retention verification and isolated build/lint/dependency checks.
+
+
+## Vercel log-drain and Observability Plus check — 2026-12-05
+
+- A project-scoped Vercel drain listing returned an empty array: no Vercel log/trace/analytics drain is configured for ContractLens in the selected team/project scope.
+- The team-level Observability Plus configuration endpoint returned `404 not_found` with the explicit message that Observability Plus is not enabled.
+- These findings mean no external Vercel drain and no Observability Plus configuration were evidenced through these endpoints. They do not prove that no third-party monitoring exists outside Vercel, nor do they establish the complete default log-retention period or alerting coverage.
+- No drain, monitoring integration, project setting or deployment configuration was created or changed.
