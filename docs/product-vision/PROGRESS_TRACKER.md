@@ -14,8 +14,8 @@
 | Current phase | P0 — Product and technical baseline |
 | Current milestone | P0.1 — Confirm repository and architecture baseline |
 | Overall completion | Not estimated; baseline evidence is insufficient |
-| Current blocker | Dependabot alerts DISABLED; code scanning NEEDS SETUP; dependency-graph and GitHub Actions enablement states not independently verified; no GitHub Actions workflows/runs found; Vercel Security Dashboard overview received and reports one high-priority account/2FA issue, but project vulnerability/scan inventory remains UNKNOWN; Security Review public-beta entitlement is not available on the team's verified Hobby plan; Vercel rate-limit category/reset pending account-owner reply; monitoring/retention and backup/restore evidence; isolated build/lint; remaining dependency-risk disposition |
-| Next authorised activity | CL-P0-R10-D8 — reconcile the complete npm/OSV advisory set, deduplicate shared root causes and consolidate all package exposure dispositions. CL-P0-R10-D4 (Vercel Security Review inventory) remains BLOCKED; preserve UNKNOWN |
+| Current blocker | Dependabot alerts DISABLED; code scanning NEEDS SETUP; dependency-graph and GitHub Actions enablement states not independently verified; no GitHub Actions workflows/runs found; Vercel project vulnerability/scan inventory remains UNKNOWN; Security Review public-beta entitlement is not available on the team's verified Hobby plan; Vercel rate-limit category/reset pending account-owner reply; monitoring/retention and backup/restore evidence; isolated build/lint; CL-P0-R10 raw scanner exports, Next.js advisory roster and deployment-specific mitigation evidence |
+| Next authorised activity | CL-P0-R10-D9 — recover the authoritative-main npm audit JSON and OSV Scanner JSON/SARIF outputs, then verify the exact GHSA sets and full Next.js advisory roster. D8 produced the consolidated risk record; D4 remains BLOCKED |
 | Production changes authorised by this roadmap | No |
 
 ## Completed
@@ -71,7 +71,7 @@
 ## Next actions
 
 1. **CL-P0-R10-D4 — BLOCKED:** obtain a supported live Vercel Security Review inventory only if the team later has eligible access or the account owner supplies authoritative evidence. Preserve UNKNOWN; do not upgrade plans, enable features, launch scans, dismiss findings or remediate.
-2. **CL-P0-R10-D8 — NEXT:** reconcile the complete npm/OSV advisory set, deduplicate shared root causes and consolidate all package exposure dispositions. Do not change dependencies.
+2. **CL-P0-R10-D9 — NEXT:** recover the authoritative-main npm audit JSON and OSV Scanner JSON/SARIF outputs; verify the exact 33-ID set, 31/2/0 scanner overlap and full Next.js advisory roster. Do not change dependencies.
 3. Reconcile any subsequently confirmed Vercel findings with the existing deployment and dependency-risk register; do not infer zero findings from connector access failures.
 4. Treat the current Hobby plan as ineligible for the Security Review public beta; the dashboard's repeated examples are not a live findings inventory.
 5. Seek deployment-specific confirmation of Next.js image-optimization mitigation coverage, if available.
@@ -1270,3 +1270,32 @@ Inspect the native Vercel Security → **Scans** page for the Perdurabo team / C
 - https://github.com/advisories/GHSA-37g9-w4hg-h9qr
 
 **Next task:** CL-P0-R10-D8 — reconcile the complete npm/OSV advisory set, deduplicate shared root causes and consolidate all package exposure dispositions.
+
+
+### CL-P0-R10-D8 — consolidated npm/OSV dependency-risk record (2026-12-06)
+
+**Authoritative baseline:** GitHub `main` at `9d1e4a5ff300920fcd28cf28b838cab795c88c8f`; `package.json` blob `91339394e6cdd7a420d423638c5efb83b2fce200`; `package-lock.json` blob `1d4743b5219e5f8facaeeac71249b583fb7e732a`. The exact lockfile and manifest were confirmed unchanged during this review.
+
+**Consolidated artifact:** [`docs/product-vision/DEPENDENCY_RISK_RECORD.md`](DEPENDENCY_RISK_RECORD.md). CL-P0-R10 in the risk register was updated from Medium to **High priority for remediation planning**, while its disposition remains **OPEN**.
+
+**Inventory reconciliation**
+- npm audit (Node 22.17.0 / npm 10.9.2, `npm audit --package-lock-only --json` against exact main manifest/lockfile): 19 package-level records — 2 Critical, 9 High, 8 Moderate.
+- OSV Scanner 2.7.1: 33 package/advisory records across 11 affected package identities and 33 unique GHSA identities.
+- Recorded cross-tool comparison: 31 shared GHSA identities, 2 OSV-only (GHSA-ghv9-86vm-4v8m and GHSA-m6qr-m48x-3xhh, both cross-spawn), and no npm-only identities.
+- npm's 19 rows include dependency parent/aggregate nodes (`prisma`, `@prisma/config`, `typescript-eslint` and `@typescript-eslint/*` rows). These are not additional unique vulnerabilities and must not be added to OSV's 33 records.
+- The 11 OSV package identities and their record counts are: next (16), cross-spawn (3), fast-uri (4), minimatch (2), mysql2 (2), deepmerge-ts (1), effect (1), sharp (1), source-map-js (1), ws (1), zod (1). Total 33.
+- Confirmed root-cause grouping: Next.js GHSA-2464-fhr4-w9xw and sharp GHSA-wq5f-xc86-pv6w both relate to CVE-2026-96889 / the upstream librsvg SVG use-after-free. Retain both package/advisory records but group them as one root-cause cluster for prioritisation. Do not collapse distinct advisory IDs or assume other same-package advisories share a root cause.
+
+**Exposure disposition**
+- Production tree: next@16.3.6, optional sharp@0.35.4, source-map-js@1.2.1 via Next/PostCSS, and ws@8.21.3 via @google/genai. Source inspection reduces evidence of some feature-specific paths, but does not prove all framework/runtime preconditions absent. The Next/sharp image-decoder cluster remains highest priority because exact Vercel mitigation coverage and runtime conditions are unknown.
+- Development/CLI tree: cross-spawn, fast-uri, minimatch, mysql2, deepmerge-ts, effect and zod. No direct application call sites or attacker-controlled application request paths were established in the prior targeted reviews. CI/build tool execution exposure remains incompletely verified.
+- npm severity buckets are scanner output categories, not a count of independent root causes or proof of production exploitability.
+
+**Explicit evidence limitation**
+- The original npm audit JSON and OSV JSON/SARIF outputs are not retained in the repository or accessible current files. The tracker preserves totals, package breakdown and overlap result, but the exact 33-ID set comparison has not been re-derived from raw reports. The full 16-record Next.js advisory ID roster is also not retained.
+- Therefore D8 completes the consolidated summary-level reconciliation and root-cause grouping, but does not close CL-P0-R10. The artifact explicitly preserves the raw-export gap rather than inventing missing Next.js IDs.
+- GitHub Dependabot/code-scanning inventory remains UNKNOWN; Dependabot alerts were shown DISABLED and code scanning NEEDS SETUP. Vercel Security Review inventory and deployment-specific image-optimizer mitigation coverage remain UNKNOWN.
+
+**Change boundary:** only planning documentation changed. No dependencies, source, manifest, lockfile, build, deployment, environment, database, GitHub security settings or Vercel settings were changed.
+
+**Next task:** CL-P0-R10-D9 — recover the authoritative-main npm audit JSON and OSV Scanner JSON/SARIF outputs, then verify the exact advisory sets and complete Next.js roster. Keep CL-P0-R10 OPEN.
