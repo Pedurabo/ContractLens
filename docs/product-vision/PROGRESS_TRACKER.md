@@ -293,3 +293,40 @@ Inspect dependency metadata and static configuration, then consolidate the P0 ba
 ### Next authorised action
 
 Continue read-only review of README claims against repository evidence and prepare the capability/risk matrix. No application changes, dependency updates, audits that mutate files, migrations, database writes, environment changes or deployment actions.
+
+## Cross-feature API and evidence review — 2026-12-05
+
+### Completed
+
+- [x] Re-reviewed document list/upload/detail/delete API paths.
+- [x] Re-reviewed single-document chat and stop-generation access patterns.
+- [x] Re-reviewed multi-document chat and comparison document selection.
+- [x] Reconfirmed no visible authenticated-principal or tenant ownership enforcement in the inspected application routes.
+- [x] Confirmed the document detail route's PROCESSED-state check is not an ownership check.
+- [x] Compared citation verification and evidence mapping across single chat, multi-chat, comparison and research.
+- [x] Recorded citation-to-chat/document relationship limitation, including the need to support multi-document citations correctly.
+- [x] Built a source-backed capability inventory and qualified README production-readiness claims.
+
+### P0.1 status
+
+**In progress — not complete.** Repository source review is substantially advanced, but the baseline is not accepted as complete because the following evidence is still outstanding:
+- [ ] Obtain authorised, non-secret evidence of actual Vercel project/deployment settings, domains, build configuration, environment-variable names (never values), runtime logs and monitoring.
+- [ ] Establish backup, retention and restore arrangements from authorised evidence.
+- [ ] Perform clean-checkout build and lint checks in an isolated environment; capture actual results.
+- [ ] Perform a non-mutating dependency vulnerability review and record advisory scope/date.
+- [ ] Establish whether a supported test suite exists outside the inspected paths and obtain execution evidence.
+- [ ] Finish the consolidated architecture map and prioritised risk register.
+- [ ] Produce a P0 completion report with all unknowns explicitly separated from source-backed findings.
+
+### Current critical priorities (discovery findings; not implementation approval)
+
+1. Identity, document ownership, tenant isolation and authorization checks across all routes.
+2. Safe reconciliation of PostgreSQL runtime configuration with SQLite migration history.
+3. Correct PDF page provenance and citation/message/document relationship integrity.
+4. Upload size/signature validation, resource controls and resilient extraction.
+5. Prompt-injection resilience, AI usage budgets, rate limits and operational observability.
+6. Automated tests, CI and production operations evidence.
+
+### Next authorised action
+
+Consolidate the source-backed architecture and risk register, then seek the specific non-secret operational evidence needed to close P0.1. Do not modify application code, dependencies, migrations, database, environment or deployment.
