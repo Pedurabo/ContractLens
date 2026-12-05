@@ -102,3 +102,13 @@ The root cause is still unresolved. The available filter results do not prove an
 - The team Observability Plus configuration endpoint returned `404 not_found` with the message that Observability Plus is not enabled.
 - This confirms that no Vercel drain and no Observability Plus configuration were evidenced through the queried endpoints. It does not rule out a separate third-party monitoring service or establish the default Vercel log-retention period, alerting coverage or incident-response readiness.
 - Keep monitoring/retention and recovery readiness open. No monitoring configuration was created or changed.
+
+
+### CL-P0-R10 — lockfile inventory and advisory triage
+
+- `main` package-lock.json is lockfileVersion 3 with 782 resolved packages (415 production, 367 development).
+- Lockfile metadata marks eslint@9.39.5, node-domexception@1.0.0 and prebuild-install@7.1.3 deprecated. ESLint's official policy marks v9 EOL from 2026-08-06; treat as unsupported maintenance posture, not an automatic vulnerability finding.
+- Direct Next.js version is 16.3.6. GHSA-f3mh-rxg3-f5g2 affects Next.js 16.0.0 through 16.4.4 and is patched in 16.4.5, but its impact requires Edge-runtime routes setting cookies via NextResponse. The inspected source route list does not confirm that precondition. Track as conditional exposure pending complete route/config review.
+- GHSA-vcvr-r3jv-pc5j is patched in 16.3.6, so the pinned version is not in that advisory's affected range.
+- A complete npm audit/OSV/Dependabot scan was not executed. Direct and transitive vulnerability counts remain unknown; do not represent this review as a clean bill of health.
+- No dependencies, manifest, lockfile, build or deployment were changed.
