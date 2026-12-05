@@ -15,7 +15,7 @@
 | Current milestone | P0.1 — Confirm repository and architecture baseline |
 | Overall completion | Not estimated; baseline evidence is insufficient |
 | Current blocker | Dependabot alerts DISABLED; code scanning NEEDS SETUP; dependency-graph and GitHub Actions enablement states not independently verified; no GitHub Actions workflows/runs found; Vercel Security Dashboard overview received and reports one high-priority account/2FA issue, but project vulnerability/scan inventory remains UNKNOWN; Security Review public-beta entitlement is not available on the team's verified Hobby plan; Vercel rate-limit category/reset pending account-owner reply; monitoring/retention and backup/restore evidence; isolated build/lint; remaining dependency-risk disposition |
-| Next authorised activity | CL-P0-R10-D5 — continue advisory applicability review for remaining locked packages. CL-P0-R10-D4 (Vercel Security Review inventory) remains BLOCKED pending eligible team access or authoritative account-owner evidence; preserve UNKNOWN and make no plan/feature/scan changes |
+| Next authorised activity | CL-P0-R10-D7 — continue the remaining locked-package exposure review. CL-P0-R10-D4 (Vercel Security Review inventory) remains BLOCKED; preserve UNKNOWN and make no plan/feature/scan changes. CL-P0-R10-D6 records the Prisma CLI dependency-chain review |
 | Production changes authorised by this roadmap | No |
 
 ## Completed
@@ -70,16 +70,16 @@
 
 ## Next actions
 
-1. **CL-P0-R10-D4 — BLOCKED:** obtain a supported live findings inventory only if the team later has eligible Security Review access or the account owner supplies authoritative evidence. Preserve UNKNOWN; do not upgrade plans, enable features, launch scans, dismiss findings or remediate.
-2. **Current next task — CL-P0-R10-D5:** continue the read-only applicability review of remaining locked dependency advisories, beginning with packages not yet reviewed. Do not change dependencies.
-2. Reconcile any subsequently confirmed Vercel findings with the existing deployment and dependency-risk register; do not infer zero findings from connector access failures.
-3. Treat the current Hobby plan as ineligible for the Security Review public beta; the dashboard's repeated examples are not a live findings inventory.
-4. Seek deployment-specific confirmation from Vercel of the Next.js image-optimization mitigation coverage, if available.
-5. Establish independent monitoring, alerting and log-retention evidence; keep external services UNKNOWN until supported by owner evidence.
-6. Establish whether an independent/manual database backup exists and obtain non-destructive backup/restore evidence; do not create, export, restore or alter production data.
-7. Obtain isolated clean-checkout lint/build and test-execution evidence without changing the local working copy.
-8. Keep the Vercel rate-limit category, quota counter, scope and reset time parked pending the account-owner/Vercel reply; do not retry deployments or alter settings.
-9. Reconcile all P0 artefacts and issue a completion report only when remaining items are evidenced or explicitly accepted as limitations.
+1. **CL-P0-R10-D4 — BLOCKED:** obtain a supported live Vercel Security Review inventory only if the team later has eligible access or the account owner supplies authoritative evidence. Preserve UNKNOWN; do not upgrade plans, enable features, launch scans, dismiss findings or remediate.
+2. **CL-P0-R10-D7 — NEXT:** continue the read-only applicability/exposure review for remaining locked packages and reconcile runtime versus development-tooling ancestry. Do not change dependencies.
+3. Reconcile any subsequently confirmed Vercel findings with the existing deployment and dependency-risk register; do not infer zero findings from connector access failures.
+4. Treat the current Hobby plan as ineligible for the Security Review public beta; the dashboard's repeated examples are not a live findings inventory.
+5. Seek deployment-specific confirmation of Next.js image-optimization mitigation coverage, if available.
+6. Establish independent monitoring, alerting and log-retention evidence; keep external services UNKNOWN until supported by owner evidence.
+7. Establish whether an independent/manual database backup exists and obtain non-destructive backup/restore evidence; do not create, export, restore or alter production data.
+8. Obtain isolated clean-checkout lint/build and test-execution evidence without changing the local working copy.
+9. Keep the Vercel rate-limit category, quota counter, scope and reset time parked pending the account-owner/Vercel reply; do not retry deployments or alter settings.
+10. Reconcile all P0 artefacts and issue a completion report only when remaining items are evidenced or explicitly accepted as limitations.
 
 ## Session hand-off template
 
@@ -1206,3 +1206,31 @@ Inspect the native Vercel Security → **Scans** page for the Perdurabo team / C
 - https://github.com/advisories/GHSA-xhq7-xmqj-769h
 - https://github.com/advisories/GHSA-g3hv-75wg-m249
 - https://github.com/advisories/GHSA-c859-jr93-m5j4
+
+
+### CL-P0-R10-D6 — authoritative lockfile applicability review: deepmerge-ts and effect (2026-12-06)
+
+**Evidence source:** `package-lock.json` from authoritative GitHub `main`; dependency ancestry parsed read-only; repository code search for direct package/API usage returned no matching application call sites.
+
+**deepmerge-ts**
+- Locked version: `deepmerge-ts@7.1.5`, affected by GHSA-ggr8-5vv4-36mx / CVE-2026-40345; affected versions are below 8.0.0 and the patched version is 8.0.0.
+- Dependency ancestry: `deepmerge-ts` is required by `@prisma/config@7.10.0`, which is required by `prisma@7.10.0). Root `prisma` is a development dependency. The runtime `@prisma/client` and adapter dependency paths do not bring in `@prisma/config` in the authoritative lockfile.
+- The advisory concerns uncontrolled recursion when both values passed to merge APIs contain matching self-referential object graphs. Plain JSON input alone does not create the required cyclic object graph.
+- No direct application import or merge call site was found. No evidence establishes attacker-controlled cyclic objects entering Prisma CLI/config merge operations or any production request path.
+
+**effect**
+- Locked version: `effect@3.20.0`, affected by GHSA-7589-6fvf-x4pw / CVE-2026-121707; affected versions are <=3.22.0 and the patched version is 3.22.1.
+- Dependency ancestry is the same Prisma CLI chain: `effect@3.20.0` is required by `@prisma/config@7.10.0`, itself required by root development dependency `prisma@7.10.0`. No separate runtime dependency path from `@prisma/client` or the adapters was found in the lockfile.
+- The advisory precondition is use of a `Schema.TemplateLiteral` with two or more ambiguous `Schema.String` spans to decode untrusted input. The vulnerable regular expression can cause excessive matching time on non-matching input.
+- Repository code search found no direct `effect` import or `Schema.TemplateLiteral` use. No ContractLens request-handling path meeting the advisory precondition was established. Internal Prisma CLI use of the affected API was not independently inspected and remains an uncertainty.
+
+**Disposition**
+- Both packages have confirmed vulnerable-version overlap in the authoritative lockfile. Current dependency ancestry places them under the Prisma CLI/config development toolchain, not the observed application runtime Prisma client/adapter chain.
+- The source review did not establish the specific vulnerable API use or attacker-controlled input preconditions in ContractLens. Treat these as dependency/tooling risks requiring controlled maintenance, not confirmed production exploit paths. Do not dismiss them as harmless.
+- No dependency, manifest, lockfile, source, build, deployment or environment was changed.
+
+**Primary advisory references**
+- https://github.com/advisories/GHSA-ggr8-5vv4-36mx
+- https://github.com/advisories/GHSA-7589-6fvf-x4pw
+
+**Next task:** CL-P0-R10-D7 — review remaining locked-package advisories and dependency ancestry, prioritising the remaining production-tree entries and documenting any unverified runtime preconditions.
