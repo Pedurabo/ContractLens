@@ -199,3 +199,20 @@ The earlier inference that 48 deployment records in one hour proved exhaustion o
 ### CL-P0-R10 — execution hand-off
 
 Full OSV/npm audit evidence requires a trusted local scan of the private lockfile. The connected interfaces cannot run these tools or retrieve the repository's Dependabot alert inventory. The documented next step is a non-mutating OSV Scanner lockfile scan plus `npm audit --package-lock-only --json` from the user's local checkout. No dependency install or fix operation is authorised.
+
+
+### CL-P0-R10 — local working-tree npm audit evidence (2026-12-06)
+
+**Evidence source:** user-executed `npm audit --package-lock-only --json` in `D:\\2026 projects\\ContractLens-Current`, Node 22.17.0 / npm 10.9.2. Report path: `%TEMP%\\contractlens-npm-audit.json`.
+
+- Audit summary: 2 Critical, 9 High, 8 Moderate; 19 total. npm exit code 1 reflects reported vulnerabilities.
+- The local audit's `prisma` aggregate is High, marked direct, with `via` entries `@prisma/config` and `mysql2`; remediation is reported available.
+- `npm explain deepmerge-ts` confirms `deepmerge-ts@7.1.5` under `@prisma/config@7.10.0`, beneath the Prisma CLI development dependency path.
+- `npm explain mysql2` confirms `mysql2@3.15.3` beneath `prisma@7.10.0`, which is a root development dependency. The application datasource/runtime adapter is PostgreSQL; MySQL-specific advisory preconditions have not been established.
+- Local Next.js feature search found no Cache Components, Draft Mode, `next/image`, or `ImageResponse` patterns. The local Next.js config has no explicit image settings. This narrows some advisory preconditions but does not prove optimizer endpoint unreachability or platform mitigation.
+
+**Critical scope limitation:** this npm audit covers the modified local working-tree `package-lock.json`, not a verified copy of the authoritative GitHub `main` lockfile. The local checkout has modified `package.json`, `package-lock.json`, `next.config.ts`, `.gitignore` and generated Prisma files; local manifest differences include removal of SQLite-related dependencies present in committed `main`. The exact lockfile diff/hash remains unverified. Do not attribute the local 19-finding count to committed `main` or production.
+
+**Disposition:** CL-P0-R10 remains OPEN. Preserve the current authoritative risk rating as provisional pending exact lockfile reconciliation and an audit of committed `main`. The local results justify prompt triage but do not establish 19 vulnerabilities in production. No package installation/update, source change, build, deployment or production operation was performed.
+
+**Next evidence:** compare the local lockfile to the exact GitHub `main` lockfile without modifying the local checkout; scan the authoritative lockfile; obtain OSV and GitHub Dependabot/code-scanning evidence. Do not run `npm audit fix` or upgrade packages during P0 discovery.
