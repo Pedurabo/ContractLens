@@ -14,8 +14,8 @@
 | Current phase | P0 — Product and technical baseline |
 | Current milestone | P0.1 — Confirm repository and architecture baseline |
 | Overall completion | Not estimated; baseline evidence is insufficient |
-| Current blocker | Dependabot alerts DISABLED; code scanning NEEDS SETUP; dependency-graph and GitHub Actions enablement states not independently verified; no GitHub Actions workflows/runs found; Vercel Security Review inventory pending; Vercel rate-limit category/reset pending account-owner reply; monitoring/retention and backup/restore evidence; isolated build/lint; remaining dependency-risk disposition |
-| Next authorised activity | CL-P0-R10-D — obtain the Vercel Security Review findings inventory or account-owner confirmation, keeping inaccessible or unverified findings UNKNOWN; do not change deployment settings or remediate |
+| Current blocker | Dependabot alerts DISABLED; code scanning NEEDS SETUP; dependency-graph and GitHub Actions enablement states not independently verified; no GitHub Actions workflows/runs found; Vercel Security Review findings inventory UNKNOWN because the connected Vercel findings endpoint returns HTTP 404; Vercel rate-limit category/reset pending account-owner reply; monitoring/retention and backup/restore evidence; isolated build/lint; remaining dependency-risk disposition |
+| Next authorised activity | CL-P0-R10-D1 — obtain native Vercel Security Review dashboard evidence or account-owner confirmation for the ContractLens project; record finding inventory or explicit unavailable state; do not change deployment settings or remediate |
 | Production changes authorised by this roadmap | No |
 
 ## Completed
@@ -1013,3 +1013,34 @@ GitHub's current documentation says Dependabot alerts require the dependency gra
 **CL-P0-R10-D — Obtain the Vercel Security Review findings inventory or account-owner confirmation.** Record the review date, finding IDs, severities, statuses and any unavailable surfaces. Keep inaccessible findings UNKNOWN; do not change deployment settings or remediate.
 
 **Scope protection:** this update changes only the Progress Tracker on the enterprise planning branch. The local modified checkout and authoritative `main` source remain untouched.
+
+
+## Vercel Security Review inventory access check — 2026-12-06
+
+### CL-P0-R10-D — read-only account inventory attempt
+
+**Account/project identity evidence**
+- [x] Vercel team discovery returned team **Perdurabo**, slug `perdurabo`, ID `team_V2qTrbT9kweDOna4jb3bhvTG`.
+- [x] Project discovery returned **contract-lens**, ID `prj_2nvA9tgJKLxMeiEbCMCATbmbXIUQ`, under that team.
+- [x] Project metadata read succeeded and confirmed the project record. The returned project metadata did not include a Security Review findings inventory or a security-review enablement/status field.
+
+**Security Review findings API attempts**
+- [x] Queried the Vercel Security Review findings inventory for the ContractLens Git repository at team scope.
+- [x] Queried the findings inventory for the identified ContractLens Vercel project.
+- [x] Queried both open and closed statuses; all requests returned Vercel API HTTP **404** for operation `list_security_findings`.
+- [x] The tool's documented CLI fallback points to the same Security Review findings endpoint; no separate authenticated native dashboard/browser evidence was available in this session.
+- [ ] Open finding count/list: **UNKNOWN**.
+- [ ] Closed finding count/list: **UNKNOWN**.
+- [ ] Security Review availability/enablement for this team/project: **UNKNOWN**.
+- [ ] Account-owner confirmation: **NOT RECEIVED**.
+
+**Interpretation and scope**
+The HTTP 404 responses are an access/resource/feature availability limitation for the connected findings endpoint. They are **not** evidence of zero findings, no vulnerabilities, or a disabled Security Review feature. Project metadata being readable does not establish Security Review inventory access. No finding was dismissed, closed, changed or remediated.
+
+**Disposition:** CL-P0-R10-D is **BLOCKED — native dashboard evidence or account-owner confirmation required**. Keep all finding counts and statuses UNKNOWN until that evidence is available.
+
+### Next single task — CL-P0-R10-D1
+
+Obtain a read-only screenshot or copied text from the native Vercel Security Review page for the **contract-lens** project/team, showing any findings, severities and statuses, or an explicit empty-state/unavailable message. If the page cannot be accessed, obtain account-owner confirmation of Security Review availability and findings status. Do not change deployment settings or remediate.
+
+**Scope protection:** no Vercel settings, firewall configuration, deployment, project configuration, source, dependencies, database or environment were changed. This Progress Tracker is the only repository file changed by this documentation update.
