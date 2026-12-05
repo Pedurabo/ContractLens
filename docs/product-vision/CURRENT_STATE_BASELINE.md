@@ -402,3 +402,61 @@ No dependency installation, package update, vulnerability audit or build was run
 ### Baseline verification boundary
 
 The repository source, manifests and configuration have been inspected through GitHub. No dependency audit, build, lint, runtime test, deployment inspection, database connection or live endpoint test has been performed. Those must be recorded as unverified rather than assumed successful.
+
+## 16. Cross-feature API, citation and capability review — 2026-12-05
+
+### Cross-feature access-control confirmation
+
+A second pass across document, chat, multi-document chat and comparison routes confirms:
+- `GET /api/documents` lists document metadata without a visible authenticated-user or tenant predicate.
+- `POST /api/documents` creates a document without a visible owner/tenant assignment.
+- `GET /api/documents/[id]` checks that a document is PROCESSED, but this is a processing-state check, not an identity/ownership check. The route returns extracted text and chunks.
+- `DELETE /api/documents/[id]` deletes by document ID without a visible ownership check.
+- `POST /api/chat` loads the supplied document by ID and can load a supplied chat ID independently; the inspected route does not visibly prove that the chat belongs to the requested document or authenticated principal.
+- `POST /api/chat/multi` fetches all supplied document IDs without a visible ownership/tenant predicate.
+- `POST /api/compare` fetches both document IDs without a visible ownership/tenant predicate.
+- `POST /api/research` fetches a document by ID without a visible ownership/tenant predicate.
+- Chat history and stop-generation routes also lack visible authenticated-principal checks in the inspected source.
+
+The document detail route's comment labels the PROCESSED-state check a security check, but it only prevents access to documents in other processing states. It does not implement access control.
+
+No live exploit test was performed. Any hosting-side access control or upstream gateway behaviour remains unverified and cannot be assumed to compensate for missing application-level authorisation.
+
+### Citation and evidence review across features
+
+- Single-document chat independently matches candidate quotations against the full extracted document and stores character offsets. It derives pageNumber from chunk metadata.
+- Multi-document chat matches candidate passages against each respective document's extracted text and associates the resulting citation with that document. It currently stores pageNumber=null.
+- Comparison independently checks source A and source B quotations against their respective extracted text before returning a change as evidence-backed.
+- Research independently verifies candidate quotations against extracted text and refuses to claim full-document coverage.
+- These checks establish that the quoted text occurs in the extracted source; they do not independently prove that the model's legal interpretation or change classification is correct.
+- The Prisma schema relates Citation.messageId to Message and Citation.documentId to Document independently. It does not enforce that a citation's document is the same as the document belonging to the message's Chat. Multi-document chat intentionally allows citations from documents other than the chat's primary anchor document, so the eventual integrity design must explicitly model multi-document source membership rather than impose a simplistic single-document equality constraint.
+- PDF chunks are assigned pageNumber=1 when the extraction result has a pageCount, so citations for later pages can be mapped incorrectly. Character offsets remain the stronger current navigation coordinate.
+
+### Current source-backed capability inventory
+
+| Capability | Source evidence | Current assessment |
+|---|---|---|
+| PDF/DOCX upload and extraction | `app/api/documents/route.ts`, `lib/extract.ts` | Implemented; no OCR; size/signature controls not evidenced |
+| Document library and deletion | `app/page.tsx`, document APIs | Implemented; identity/ownership enforcement not evidenced |
+| Single-document streaming Q&A | `app/documents/[id]/page.tsx`, `app/api/chat/route.ts` | Implemented; preserve; access control and test evidence gaps |
+| Saved chat history | chat history API and Prisma models | Implemented; principal ownership checks not evidenced |
+| Stop generation | `app/api/chat/stop/route.ts` | Implemented; message ownership check not evidenced |
+| Multi-document Q&A | `app/chat/multi/page.tsx`, `app/api/chat/multi/route.ts` | Implemented; per-source quote verification; access control gap |
+| Contract comparison | `app/compare/page.tsx`, `app/api/compare/route.ts` | Implemented; per-document quote verification; semantic accuracy untested |
+| Agentic document research | `app/research/page.tsx`, `app/api/research/route.ts` | Implemented; bounded read-only local tools; prompt-injection tests missing |
+| Citation source navigation | document workspace and citation payloads | Implemented with character offsets; PDF page labels unreliable |
+| Authentication and tenant isolation | no visible auth/session/tenant implementation in inspected tree | Not evidenced; critical enterprise blocker |
+| Roles, permissions and audit trail | no corresponding schema/services evidenced | Not evidenced |
+| Billing/entitlements | no billing API or webhook path found in inspected tree | Not evidenced; roadmap target only |
+| Automated test/CI | no test script, test paths or GitHub workflow found in inspected tree | Not evidenced; requires execution evidence |
+| Production operations | README claims Vercel/PostgreSQL; no independent operational proof | Unknown |
+
+This is a repository-source capability inventory, not an end-to-end acceptance report. UI existence does not establish production reliability or complete security.
+
+### README claim qualification
+
+The root README describes the application as production-ready and lists a Vercel deployment, PostgreSQL persistence, verified citations and several tested behaviours. These are project documentation statements. They have not been independently validated through live deployment inspection, runtime testing, database verification, security testing or operational evidence. Treat them as declared project history/capability claims until verified.
+
+### Updated priority
+
+The highest-priority foundational work remains identity, ownership and tenant isolation across every data access and mutation path. It must precede enterprise multi-user rollout and broad expansion. Database/migration reconciliation and evidence integrity follow as separate gated workstreams. Existing grounded Q&A, multi-document analysis, comparison, research and citation navigation should be preserved while foundations are strengthened.
