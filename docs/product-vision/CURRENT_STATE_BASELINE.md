@@ -677,3 +677,43 @@ The following remain UNKNOWN:
 - Whether a restore rehearsal has been performed and validated against application workflows.
 
 No database connection, query, export, restore, credential read, plan change or production resource mutation was performed. CL-P0-R09 remains OPEN.
+
+
+## 20. Locked dependency advisory spot-check — 2026-12-05
+
+### Exact package versions and dependency graph
+
+The lockfile from `main` is lockfileVersion 3 with 783 package entries. Selected exact versions:
+
+| Package | Locked version | Dependency context |
+|---|---:|---|
+| `next` | 16.3.6 | Direct runtime dependency |
+| `sharp` | 0.35.4 | Optional dependency of Next.js |
+| `prisma` | 7.10.0 | Root development dependency |
+| `@prisma/config` | 7.10.0 | Dependency of Prisma CLI |
+| `deepmerge-ts` | 7.1.5 | Dependency of `@prisma/config` |
+| `mysql2` | 3.15.3 | Dependency of Prisma CLI |
+| `@prisma/client` | 7.10.0 | Direct runtime dependency |
+
+The application uses `@prisma/adapter-pg` and PostgreSQL. The `mysql2` dependency is present through the Prisma CLI package; no MySQL application datasource is configured in the inspected source.
+
+### Next.js advisories
+
+- **GHSA-2464-fhr4-w9xw — Critical:** affects Next.js 16.0.0 through 16.4.0 on glibc-based Linux when the Image Optimization API processes SVG files. The lockfile has `next@16.3.6` and optional `sharp@0.35.4`; the advisory's workaround is sharp >=0.35.5 and the patched Next.js version is 16.4.1. The inspected `next.config.ts` has no explicit image configuration; inspected pages contain no `next/image` import. Whether the deployed runtime uses glibc and whether the image-optimizer route can process attacker-controlled SVG remain UNKNOWN. This is a potentially critical exposure, not a confirmed exploit.
+- **GHSA-673q-mjm6-r5xr — Critical:** applies to App Router Cache Components when a `use cache` function returns multiple typed arrays. No `use cache` directive was found in the inspected application files; the required feature condition is not evidenced.
+- **GHSA-p3m5-59mp-jv5r — High:** applies to App Router applications with at least one Server Action. No `use server` directive or Server Action pattern was found in the inspected pages/routes; the required feature condition is not evidenced.
+- **GHSA-cjq9-62q9-8jv4 — High/conditional:** affects Image Optimization with attacker-controlled allow-listed remote URLs and is fixed in Next.js 16.3.8. No `images.remotePatterns` configuration was found; applicability is not established.
+
+### Prisma transitive advisories
+
+- **GHSA-ggr8-5vv4-36mx — High:** `deepmerge-ts@7.1.5` is below the patched 8.0.0 release. It is a dependency of `@prisma/config@7.10.0` in the Prisma CLI dependency path. The advisory requires crafted recursive object graphs; no direct application use or attacker-controlled recursive merge path was established.
+- **GHSA-3f6p-5ww8-9rcr — High:** `mysql2@3.15.3` is below the patched 3.22.0 release. It is a dependency of `prisma@7.10.0`, declared as a root development dependency. The issue requires a rogue/compromised MySQL server or MITM scenario; the application datasource is PostgreSQL.
+- **GHSA-rgwj-5xj2-c3m3 — Moderate:** `mysql2@3.15.3` is below the patched 3.23.1 release. The advisory requires the compressed MySQL protocol path (`compress: true`) and a malicious/compromised server or MITM; this path was not established for ContractLens.
+
+### Source precondition review
+
+Read-only review of all app pages, API routes and `next.config.ts` found no `use cache`, `use server`, Server Action patterns, `ImageResponse`, `next/image` imports or explicit `images.remotePatterns` configuration. This reduces evidence for some advisory preconditions but does not replace a full runtime reachability assessment, and it does not prove the built-in image optimizer is unreachable.
+
+### Conclusion
+
+This is a targeted advisory spot-check only. It is not a complete dependency audit: no npm audit, OSV lockfile scan, SBOM scanner, Dependabot alert inventory, package install, build, lint or runtime exploitability test was performed. CL-P0-R10 is raised to HIGH for triage because the locked Next.js/sharp pair overlaps a Critical advisory range and deployed runtime conditions remain unknown. No package, lockfile, source or deployment was changed.

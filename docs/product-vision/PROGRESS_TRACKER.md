@@ -636,3 +636,33 @@ No database connection, SQL query, dump/export, restore, credential read, schema
 **Next single task:** continue the non-mutating dependency advisory review using the locked versions, while keeping full npm/OSV/Dependabot scanning marked outstanding.
 
 **Parked item:** Vercel deployment rate-limit category, quota counter, scope and reset time remain OPEN — BLOCKED pending the user's/account owner's Vercel reply.
+
+
+## Locked dependency advisory spot-check — 2026-12-05
+
+### Exact lockfile versions and dependency paths
+
+- [x] Re-read the lockfile from `main`; lockfileVersion 3 contains 783 package entries.
+- [x] Confirmed exact direct versions including `next@16.3.6`, `sharp@0.35.4` (optional Next.js dependency), `prisma@7.10.0`, `@prisma/config@7.10.0`, and `@prisma/client@7.10.0`.
+- [x] Confirmed `deepmerge-ts@7.1.5` is a dependency of `@prisma/config@7.10.0`, which is in the Prisma CLI dependency path.
+- [x] Confirmed `mysql2@3.15.3` is a dependency of `prisma@7.10.0`; the root manifest declares `prisma` as a development dependency. The configured application database adapter remains PostgreSQL.
+- [x] Re-read `next.config.ts` and all application pages/API routes. No `use cache`, `use server`, Server Action patterns, `ImageResponse`, `next/image` import or explicit `images.remotePatterns` configuration was found in the inspected files.
+
+### Advisory triage
+
+- [x] Next.js `GHSA-2464-fhr4-w9xw` is Critical and affects Next.js 16.0.0 through 16.4.0 on glibc-based Linux when the Image Optimization API processes SVG files. The lockfile resolves `next@16.3.6` and optional `sharp@0.35.4`; the advisory's workaround requires sharp >=0.35.5, and the patched Next.js release is 16.4.1. Runtime libc and actual image-optimizer reachability/acceptance conditions have not been verified. Treat as a potentially critical exposure requiring prompt owner review, not as a confirmed exploitable finding.
+- [x] Next.js `GHSA-673q-mjm6-r5xr` is Critical for App Router applications with Cache Components where a `use cache` function returns multiple typed arrays. No `use cache` directive was found in the inspected application source, so its required feature condition is not evidenced.
+- [x] Next.js `GHSA-p3m5-59mp-jv5r` is High for App Router applications with at least one Server Action. No `use server` directive or Server Action pattern was found in the inspected application source, so its required feature condition is not evidenced.
+- [x] Next.js `GHSA-cjq9-62q9-8jv4` is a conditional SSRF advisory fixed in 16.3.8; its allow-listed remote URL precondition is not evidenced because no `images.remotePatterns` configuration was found.
+- [x] `deepmerge-ts@7.1.5` is below the fixed 8.0.0 version for high-severity `GHSA-ggr8-5vv4-36mx`. The advisory requires crafted recursive object graphs; no application-level direct use or attacker-controlled merge path was established.
+- [x] `mysql2@3.15.3` is below the fixed 3.22.0 version for high-severity `GHSA-3f6p-5ww8-9rcr`, and below 3.23.1 for moderate `GHSA-rgwj-5xj2-c3m3`. Both are transitive through the Prisma CLI dependency path; the app is configured for PostgreSQL, and the MySQL-specific server/compression preconditions were not established.
+
+### Assurance boundary and disposition
+
+This is a focused public-advisory spot-check of selected locked packages, not a complete npm audit, OSV scan, SBOM analysis, Dependabot inventory or runtime reachability assessment. No dependency was installed, changed, audited locally, or redeployed. No vulnerability was tested or exploited.
+
+**CL-P0-R10 is raised to HIGH for triage priority** because a critical Next.js advisory overlaps the locked Next.js and sharp versions, while deployment/runtime preconditions remain unknown. The two other October Next.js advisories have feature preconditions not found in the inspected source. Keep all findings conditional until a complete scan and approved compatibility review.
+
+**Next single task:** obtain a supported isolated, non-mutating full dependency scan and review the Next.js image-optimization runtime preconditions. Do not update dependencies or deploy during P0 discovery.
+
+**Parked item:** Vercel deployment rate-limit category, quota counter, scope and reset time remain OPEN — BLOCKED pending the user's/account owner's Vercel reply.
