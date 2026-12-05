@@ -480,3 +480,15 @@ This narrows the investigation but does not prove a Vercel service fault. The te
 - [ ] Resolve the second domain's ownership/association using an authorised account view; do not infer absence from the 403 response.
 
 No deployment, project setting, domain, database, environment variable, migration or application source was changed. P0.1 remains IN PROGRESS.
+
+
+## Dependency inventory and advisory triage — 2026-12-05
+
+- [x] Read package.json and package-lock.json from main without modifying either file.
+- [x] Counted 782 resolved packages (415 production, 367 development) and identified three lockfile-deprecated packages: eslint@9.39.5, node-domexception@1.0.0 and prebuild-install@7.1.3.
+- [x] Checked ESLint's official support policy: v9 is EOL from 2026-08-06.
+- [x] Reviewed public Next.js advisories. Pinned next@16.3.6 is within the affected version range for GHSA-f3mh-rxg3-f5g2, but the advisory requires an Edge-runtime route that sets cookies via NextResponse; the inspected route inventory does not establish that precondition. The version is patched for GHSA-vcvr-r3jv-pc5j.
+- [ ] Run a complete non-mutating npm audit/OSV/Dependabot scan and triage all direct/transitive findings. Current connector access did not provide the complete repository security-alert inventory, and no audit execution was performed.
+- [ ] Decide a separately approved dependency-maintenance milestone after the full advisory scan and compatibility review.
+
+Dependency review is preliminary, not a complete vulnerability audit. No package installation, package update, lockfile change, build, deployment or application source change was performed.
