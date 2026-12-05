@@ -810,3 +810,42 @@ The user downloaded the exact `package.json` and `package-lock.json` files from 
 The user also supplied advisory detail for Next.js Edge-runtime HttpOnly-cookie exposure, self-hosted response forwarding, binary-argument `use cache` cache disclosure, Prisma's transitive `@prisma/config`/`mysql2` aggregate, MySQL2 authentication/compression advisories, sharp/librsvg and minimatch. These remain local-audit context until confirmed against the authoritative lockfile. The local Prisma CLI dependency tree and PostgreSQL application datasource are separately established; MySQL use by the application runtime is not evidenced.
 
 **Next evidence:** run `npm audit --package-lock-only --json` from the temporary reference directory containing the exact files downloaded from the authoritative main commit. Preserve the local working tree. No installation, dependency update, source edit, build, deployment or production operation was performed.
+
+
+## 24. npm audit of authoritative GitHub main lockfile — 2026-12-06
+
+The user ran `npm audit --package-lock-only --json` from `%TEMP%\\contractlens-main-reference`, which contains the manifest and lockfile downloaded from authoritative GitHub `main` commit `9d1e4a5ff300920fcd28cf28b838cab795c88c8f`. npm returned exit code 1 and the report `%TEMP%\\contractlens-main-npm-audit.json` reported **19 findings: 2 Critical, 9 High and 8 Moderate**.
+
+### Package-level results
+
+| Package | Severity | Direct according to npm | Affected range shown by npm |
+|---|---|---:|---|
+| `next` | Critical | Yes | 16.0.0–16.4.4 |
+| `cross-spawn` | Critical | No | 7.0.0–7.1.0 |
+| `@prisma/config` | High | No | >=6.13.0-dev.1 |
+| `deepmerge-ts` | High | No | <8.0.0 |
+| `effect` | High | No | <=3.22.0 |
+| `mysql2` | High | No | <=3.23.0 |
+| `prisma` | High | Yes (aggregate) | 6.13.0-dev.1–7.10.0 and 7.11.0-dev.1–8.1.0-dev.6 |
+| `sharp` | High | No | <0.35.5 |
+| `source-map-js` | High | No | 1.0.0–1.2.1 |
+| `ws` | High | No | 8.0.0–8.22.2 |
+| `zod` | High | No | <4.6.6 |
+| `fast-uri` | Moderate | No | 3.0.0–3.1.8 |
+| `@typescript-eslint/eslint-plugin` | Moderate | No | 6.16.0–8.72.2 |
+| `@typescript-eslint/parser` | Moderate | No | 6.16.0–8.72.2 |
+| `@typescript-eslint/type-utils` | Moderate | No | 6.16.0–8.72.2 |
+| `@typescript-eslint/typescript-estree` | Moderate | No | 6.16.0–8.72.2 |
+| `@typescript-eslint/utils` | Moderate | No | 6.16.0–8.72.2 |
+| `minimatch` | Moderate | No | 7.0.0–11.0.7 |
+| `typescript-eslint` | Moderate | No | <=8.72.2 |
+
+npm reported a fix available for each row; the suggested direct Next.js fix shown was `16.5.0`. This is an automated metadata suggestion only, not a compatibility review, remediation approval or proof that all vulnerabilities are safely resolved by a single update.
+
+### Interpretation and limits
+
+The Prisma row is an npm aggregate for its dependency tree, with child findings including `@prisma/config`, `deepmerge-ts` and `mysql2`. Do not count the Prisma aggregate as a separate independent advisory in addition to its child package findings. The app's configured database runtime is PostgreSQL; the presence of MySQL2 beneath the Prisma CLI dependency tree does not by itself demonstrate MySQL use in application runtime.
+
+The audit confirms dependency versions in the authoritative lockfile overlap published affected ranges. It does **not** establish exploitability in the deployed environment. That requires the full advisory metadata, dependency path and runtime/dev classification, source-code feature preconditions, deployment topology and applicable vendor mitigations. The Next.js row is direct and Critical, so it receives priority in the next triage. The user previously searched the source for Cache Components, Draft Mode, `next/image` and related patterns without matches; that negative search does not alone prove the image optimizer or all affected routes are unreachable.
+
+**Disposition:** CL-P0-R10 remains OPEN. The exact main-commit lockfile has now been audited; OSV cross-check, advisory-level applicability analysis, GitHub security-alert inventory and final risk disposition remain outstanding. No package install/update, source change, build, deployment or production operation was performed.
