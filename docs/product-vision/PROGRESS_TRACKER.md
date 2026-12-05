@@ -330,3 +330,21 @@ Continue read-only review of README claims against repository evidence and prepa
 ### Next authorised action
 
 Consolidate the source-backed architecture and risk register, then seek the specific non-secret operational evidence needed to close P0.1. Do not modify application code, dependencies, migrations, database, environment or deployment.
+
+## P0 architecture, capability and risk consolidation — 2026-12-05
+
+### Durable artefacts created
+
+- [x] `ARCHITECTURE_MAP.md` — source-backed route, API, shared-code, data-model and trust-boundary map.
+- [x] `CAPABILITY_MATRIX.md` — current source capabilities, limitations and verification status.
+- [x] `P0_RISK_REGISTER.md` — prioritised risk register with evidence, uncertainty and required disposition.
+- [x] Updated product-vision README index to include the new P0 artefacts.
+- [x] Updated current-state baseline with cross-feature access-control, citation integrity and capability findings.
+
+### Current status
+
+P0.1 remains **IN PROGRESS**. Source inspection is substantially advanced and its main findings are documented. It is not complete because live deployment/operations evidence and isolated build/lint/dependency verification remain outstanding. No P0 completion report or P1 implementation authorisation has been issued.
+
+### Next authorised action
+
+Obtain or request the minimum non-secret operational evidence needed to close the remaining P0 discovery gaps. In parallel, review the committed architecture map, capability matrix and risk register for consistency. Do not begin P1 implementation until P0 baseline is accepted and the user explicitly approves a bounded implementation milestone.
