@@ -14,7 +14,7 @@
 | Current phase | P0 — Product and technical baseline |
 | Current milestone | P0.1 — Confirm repository and architecture baseline |
 | Overall completion | Not estimated; baseline evidence is insufficient |
-| Current blocker | Remaining P0 operational assurance: preview queue diagnosis, monitoring/retention evidence, isolated build/lint and dependency review |
+| Current blocker | Vercel rate-limit category/reset pending account-owner reply; monitoring/retention and backup/restore evidence; isolated build/lint and dependency review; GitHub security-alert inventory |
 | Next authorised activity | Read-only closure of remaining P0 operational and verification evidence |
 | Production changes authorised by this roadmap | No |
 
@@ -30,7 +30,7 @@
 
 ## In progress / not yet verified
 
-- [ ] Close remaining Vercel preview-queue diagnosis; current API evidence still shows queued records, no build events and no team deployment in BUILDING state.
+- [ ] Vercel rate-limit investigation is OPEN — BLOCKED pending the user's/account owner's reply from Vercel; do not repeat deployment attempts or create commits to probe the limit.
 - [ ] Establish monitoring, alerting and log-retention configuration rather than relying on bounded empty log queries.
 - [ ] Establish whether any manually created database backup exists; no backup/export or restore test is currently evidenced.
 - [ ] Perform clean-checkout build/lint and non-mutating dependency vulnerability review in an isolated environment.
@@ -68,11 +68,11 @@
 
 ## Next actions
 
-1. Continue read-only investigation of the preview deployment queue and effective Vercel operational settings.
-2. Close monitoring/log-retention and backup/restore evidence gaps without accessing secrets or modifying production resources.
-3. Obtain isolated clean-checkout build/lint and non-mutating dependency review evidence.
-4. Reconcile all P0 planning artefacts and issue a completion report only when exit criteria are evidenced.
-5. Submit a bounded P1 security/identity proposal for explicit approval; do not implement it before approval.
+1. Park the Vercel rate-limit root-cause question until the user receives and shares Vercel's reply; do not retry deployments or alter settings.
+2. Establish whether any independent/manual database backup exists and obtain non-destructive backup/restore evidence; do not create, export, restore or alter production data.
+3. Obtain isolated clean-checkout lint/build and non-mutating dependency review evidence.
+4. Obtain GitHub Dependabot/code-scanning alert inventory through an authorised security surface.
+5. Reconcile all P0 artefacts and issue a completion report only when remaining items are evidenced or explicitly accepted as limitations.
 
 ## Session hand-off template
 
@@ -585,3 +585,34 @@ The earlier inference that 48 deployment records in one hour demonstrated the Ho
 - No additional deployment was triggered to test the restriction. No project/team settings or plan were changed.
 
 **Correct disposition:** explicit Vercel rate-limit rejection confirmed; exact rate-limit category, counted events, scope and reset time remain UNKNOWN. Do not attribute the restriction specifically to the 32-build hourly limit or 100-deployment daily limit until Vercel confirms it.
+
+
+## Monitoring, alerting and Vercel log-retention review — 2026-12-05
+
+### Completed read-only checks
+
+- [x] Rechecked project-scoped Vercel log drains: the API returned an empty list.
+- [x] Rechecked Vercel Observability Plus availability: the configuration endpoint returned `404 not_found` with `Observability Plus is not enabled`.
+- [x] Rechecked Vercel project and team integration configurations: both returned empty lists. This does not exclude independently configured services outside Vercel.
+- [x] Queried production runtime logs for the most recent 30 minutes: no entries were returned.
+- [x] Queried production runtime error clusters for the preceding 24 hours: one warning group was returned, 11 occurrences across 3 users on `/api/documents`. The warning concerns pg-connection-string SSL-mode alias semantics; it is not evidence of 11 application request failures.
+- [x] Confirmed the connected team is on Vercel Hobby. Official Vercel documentation states Hobby runtime logs are retained for one hour (and the Hobby plan page lists up to 4,000 rows). This is short-lived diagnostic visibility, not durable audit/incident history.
+- [x] Re-read the complete recursive `main` tree: 78 entries, not truncated. No monitoring, observability, alerting, backup, restore, snapshot or scheduled-workflow paths were present. The package manifest contains no direct third-party monitoring SDK dependency. These are repository-scope observations only.
+- [x] No logging integration, drain, alert, monitor, database backup, source file, environment value, project setting or deployment was created or changed.
+
+### Findings and limitations
+
+- No Vercel log drain or Vercel Marketplace integration configuration is evidenced for this team/project.
+- Observability Plus is not enabled. No custom monitoring/alert configuration was evidenced through the available account surfaces.
+- Runtime logs are available on Hobby but retained for only one hour; the empty 30-minute query cannot establish absence of traffic or prove that alerts are functioning.
+- The 24-hour warning cluster is a PostgreSQL SSL-mode deprecation/compatibility warning emitted on document API requests. It warrants later compatibility review, but no dependency or connection-string change is authorised in this discovery phase.
+- Independent monitoring outside Vercel, external alert destinations, log retention elsewhere, and any separately maintained operational runbook remain UNKNOWN. Empty Vercel integration lists do not prove that no external service exists.
+- No application audit trail or durable security-event archive has been evidenced.
+
+### Disposition
+
+Monitoring and log-retention assurance remain OPEN. Record the Vercel-side limitations as confirmed; treat independent monitoring and alerting as UNKNOWN until the account owner supplies evidence. Do not configure a new service or change the Vercel plan during P0 discovery.
+
+**Next single task:** establish whether a separately maintained database backup/export exists and whether a documented, controlled restore procedure has ever been exercised. No backup or restore operation is authorised.
+
+**Parked item:** Vercel deployment rate-limit category, quota counter, scope and reset time remain OPEN — BLOCKED pending the user's/account owner's Vercel reply. Resume only when that reply is available.

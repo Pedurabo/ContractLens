@@ -625,3 +625,28 @@ No workflow, test, branch protection, application file or repository setting was
 ## Vercel rate-limit interpretation correction — 2026-12-05
 
 The previous statement that 48 deployment records in one hour exceeded the 32-build/hour Hobby threshold is withdrawn: deployment records include QUEUED, READY and CANCELED entries and are not a verified count of builds. Official Vercel documentation separately lists 32 builds per 3,600 seconds and 100 deployments per 86,400 seconds. The 59 visible deployment records in 24 hours are below 100, but the deployments API is not the authoritative quota counter and may not expose every counted attempt. The exact status `Deployment rate limited — retry in 24 hours.` is confirmed by GitHub; it is consistent with a daily-window restriction but does not establish the underlying error code or quota category. Account telemetry/support confirmation is still required. The selected Perdurabo Hobby team has one linked GitHub project, `contract-lens`; the second GitHub status context `contract-lens-sebj` remains unmatched. No further deployment attempt or configuration change was made.
+
+
+## 18. Monitoring, alerting and log-retention review — 2026-12-05
+
+### Account and platform evidence
+
+- The connected Vercel team is on the Hobby plan.
+- Project-scoped log-drain listing returned an empty list.
+- Vercel Observability Plus configuration lookup returned `404 not_found` with `Observability Plus is not enabled`.
+- Vercel team/project integration-configuration listings both returned empty arrays. This only covers configurations visible through the connected Vercel account; it does not establish whether an external provider is configured independently.
+- Official Vercel documentation states that Hobby runtime logs are retained for one hour; the Hobby plan page lists a 4,000-row runtime-log allowance. Runtime logs are therefore short-window diagnostics, not a durable audit or incident-history store.
+- A 30-minute production runtime-log query returned no entries. This bounded result does not establish that the application had no traffic or that monitoring/alerts are functioning.
+- A 24-hour production error-cluster query returned one warning group: 11 occurrences across 3 users on `/api/documents`, first observed 2026-09-24T14:57:26Z and last observed 2026-12-05T18:21:30Z. The message is a pg-connection-string warning explaining that SSL modes `prefer`, `require` and `verify-ca` are currently treated as aliases for `verify-full`, with different standard libpq semantics planned for a future major release. It is a compatibility warning, not a confirmed request failure or vulnerability. Do not change connection settings during discovery.
+
+### Repository evidence
+
+- The complete recursive `main` tree contains 78 entries and is not truncated. No path matching monitoring, observability, alerting, backup, restore, snapshot, cron or workflow was present.
+- The root package manifest contains no direct third-party monitoring SDK dependency.
+- These observations do not rule out generic console logging, external services configured outside Vercel, or operational procedures maintained outside the repository.
+
+### Conclusion and open evidence
+
+No Vercel log drain, Observability Plus configuration or Vercel integration configuration is evidenced. Hobby runtime-log retention is only one hour. No durable log archive, alert destination, independent monitoring provider, incident runbook or application audit trail has been evidenced. Independently configured monitoring and retention remain UNKNOWN; do not state that they are absent without account-owner confirmation.
+
+No monitor, drain, external integration, source, environment value, project setting, deployment or database resource was changed.

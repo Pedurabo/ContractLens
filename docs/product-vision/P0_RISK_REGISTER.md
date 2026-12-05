@@ -138,3 +138,17 @@ The root cause is still unresolved. The available filter results do not prove an
 ### CL-P0-R08 — Vercel rate-limit interpretation correction (2026-12-05)
 
 The earlier inference that 48 deployment records in one hour proved exhaustion of the 32-build/hour Hobby limit is withdrawn. The records contain queued, ready and canceled deployments and are not a verified build-event counter. Official Vercel limits distinguish 32 builds per 3,600 seconds from 100 deployments per 86,400 seconds. The 59 visible deployment records in 24 hours are below 100, but visible deployment records are not the authoritative rate-limit counter and may not include every request/attempt counted. The exact GitHub status is `Deployment rate limited — retry in 24 hours.`; this is consistent with a daily-window restriction but does not prove the quota category. The authoritative limit, scope, counted events and reset time remain unknown pending Vercel support/account-owner confirmation. No further deployment attempt or configuration change was made.
+
+
+### CL-P0-R09 / CL-P0-R12 — monitoring and log-retention evidence update (2026-12-05)
+
+- Project-scoped Vercel log-drain listing returned an empty list.
+- Vercel Observability Plus configuration lookup returned `404 not_found`: Observability Plus is not enabled for the selected team.
+- Vercel project and team integration-configuration listings returned empty arrays. These do not exclude independently configured services outside Vercel.
+- Official Vercel documentation states Hobby runtime logs are retained for one hour; the Hobby plan page lists up to 4,000 rows. This is insufficient as a durable incident archive or security audit history.
+- A fresh 30-minute production runtime-log query returned no entries. This is only a bounded query result and does not prove no traffic or functioning alert coverage.
+- A 24-hour production error-cluster query returned one warning group (11 occurrences, 3 users, route `/api/documents`) about pg-connection-string SSL-mode alias semantics. It is a compatibility warning, not a confirmed application failure. Review only in a later approved dependency/connection-configuration task.
+- The complete 78-entry Git tree has no path matching monitoring, observability, alerting, backup, restore, snapshot, cron or workflow. The package manifest contains no direct third-party monitoring SDK dependency. This does not exclude external monitoring configured outside Vercel or generic application logging.
+- Independent monitoring, alert delivery, external log retention, operational runbooks and durable application audit events remain UNKNOWN.
+
+**Disposition:** CL-P0-R09 and CL-P0-R12 remain OPEN. Vercel's one-hour log retention and absence of a configured Vercel drain are confirmed; external monitoring and alerting must not be classified as absent until account-owner evidence is obtained. No monitor, drain, integration, source, project setting, environment value or database resource was changed.
