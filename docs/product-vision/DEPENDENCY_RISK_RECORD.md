@@ -20,7 +20,7 @@ The authoritative-main dependency scan evidence records:
 
 The 19 npm rows must not be added to the 33 OSV records. npm's `prisma`, `@prisma/config` and `typescript-eslint`/five `@typescript-eslint/*` rows include dependency-tree aggregation and inherited findings. The actual vulnerable package identities in the OSV summary are the 11 shown below.
 
-**Important evidence limitation:** the original npm JSON and OSV JSON/SARIF outputs were generated from the exact temporary copy of the authoritative-main manifest and lockfile, but the raw reports are not present in the repository or this session's accessible files. The tracker preserves their totals and package-level breakdown, and prior work preserves most advisory IDs and exposure reviews. Consequently, this record reconciles the recorded totals, overlap and package distribution, but does not claim a fresh byte-for-byte 33-ID set comparison. The complete 16-ID Next.js roster in the OSV output was not retained. Preserve this gap rather than inventing missing IDs.
+**Important evidence limitation:** the original npm JSON and OSV JSON/SARIF outputs were generated from the exact temporary copy of the authoritative-main manifest and lockfile, but the raw reports are not present in the repository or this session's accessible files. The tracker preserves their totals and package-level breakdown, and prior work preserves most advisory IDs and exposure reviews. Consequently, this record reconciles the recorded totals, overlap and package distribution, but does not claim a fresh byte-for-byte 33-ID set comparison. The original machine-readable JSON/SARIF reports were not retained. The complete 16-ID Next.js roster was subsequently recovered from an archived npm audit terminal table in the user's Library; it is reproduced in the D9 addendum below. This is terminal-table evidence, not recovery of the original raw exports.
 
 ## 2. Scanner scope and provenance
 
@@ -32,11 +32,11 @@ The 19 npm rows must not be added to the 33 OSV records. npm's `prisma`, `@prism
 
 ## 3. Consolidated package/advisory inventory
 
-Counts below are OSV package/advisory records, not npm audit aggregate rows. The exact IDs are included where preserved in the review record. Next.js is deliberately marked with an ID-roster gap.
+Counts below are OSV package/advisory records, not npm audit aggregate rows. The exact IDs are included where preserved or recovered from archived terminal evidence. The Next.js roster is now listed in the D9 addendum; raw machine-readable exports remain unavailable.
 
 | Package | Locked version | OSV records | Dependency ancestry / environment | Exposure assessment |
 |---|---:|---:|---|---|
-| `next` | 16.3.6 | 16 | Direct production dependency; Vercel-managed deployment | Production framework exposure. Advisory preconditions vary by feature/runtime. Source review found no `next/image`, `ImageResponse`, `use cache`, `use server`, or explicit `images.remotePatterns` configuration in inspected application source. This does not prove built-in image optimizer endpoints are unreachable or all framework paths inapplicable. Exact 16-ID roster and per-ID disposition require the original OSV JSON. |
+| `next` | 16.3.6 | 16 | Direct production dependency; Vercel-managed deployment | Production framework exposure. Advisory preconditions vary by feature/runtime. Source review found no `next/image`, `ImageResponse`, `use cache`, `use server`, or explicit `images.remotePatterns` configuration in inspected application source. This does not prove built-in image optimizer endpoints are unreachable or all framework paths inapplicable. The 16 IDs are recovered from archived npm audit terminal output; per-ID applicability dispositions remain in the targeted Next.js review and raw OSV JSON is unavailable. |
 | `cross-spawn` | 7.0.6 | 3 | Development/CLI paths through ESLint and Prisma tooling | No direct application import/call site or attacker-controlled execution path established. Two OSV-only records are GHSA-ghv9-86vm-4v8m (Critical) and GHSA-m6qr-m48x-3xhh (High); GHSA-w3gc-668g-rf8f is shared by npm and OSV. Affected-range overlap is confirmed; do not treat the CLI ancestry as a production request path. |
 | `fast-uri` | 3.1.8 | 4 | Nested under AJV / Prisma development tooling | Development/CLI dependency path; no direct application use found. IDs: GHSA-333x-w4r6-6crp, GHSA-w74x-v6f9-j3xg, GHSA-wjr9-j795-jxcr, GHSA-xhq7-xmqj-769h. GHSA-hrr3-gc8f-f4qj is fixed in 3.1.8 and is not an affected-version overlap; do not add it to the four. |
 | `minimatch` | 10.2.6 | 2 | ESLint / TypeScript-ESLint development tooling | No direct application call site found. IDs: GHSA-g3hv-75wg-m249 and GHSA-c859-jr93-m5j4. The separate locked `minimatch@3.1.5` is outside these affected ranges. |
@@ -113,4 +113,98 @@ No automatic update is approved by this record. npm's suggested fixes are not a 
 
 ---
 
-**Record disposition:** consolidated package exposure assessment prepared; raw report and exact full Next.js advisory roster remain an explicit evidence gap. CL-P0-R10 is not closed.
+**Record disposition:** consolidated package exposure assessment prepared; full Next.js roster recovered from archived terminal output, but raw npm/OSV machine-readable exports and independently reproducible OSV set comparison remain unavailable. CL-P0-R10 is not closed.
+
+
+## 9. CL-P0-R10-D9 — archived advisory-roster recovery (2026-12-06)
+
+### 9.1 Evidence recovered
+
+A Library search located the archived terminal transcript `Pasted text(20261205-210804).txt`. Its npm audit-style package table contains the complete list of 16 advisory URLs associated with the `next` row. The same transcript includes package-level rows for minimatch, mysql2, sharp, source-map-js, ws and zod, and the subsequent `npm ls` / `npm explain` output for source-map-js.
+
+The earlier D5–D7 records preserve the remaining package/advisory details. The combined reconstructed roster is therefore:
+
+- **31 GHSA IDs** in the archived npm audit package table and previous package reviews.
+- **2 additional OSV-only GHSA IDs** previously recorded for cross-spawn: GHSA-ghv9-86vm-4v8m and GHSA-m6qr-m48x-3xhh.
+- **33 distinct GHSA IDs** in the recorded OSV inventory, with 31 intersecting the npm inventory.
+
+This reconstruction is internally count-consistent (16 Next.js + 15 other npm IDs = 31; adding two OSV-only cross-spawn IDs = 33), and all IDs are unique. It is not a substitute for comparing the original raw JSON/SARIF exports.
+
+### 9.2 Complete Next.js advisory roster recovered from archived npm audit terminal output
+
+Locked `next@16.3.6`; the archived table displayed the affected range `16.0.0 - 16.4.4` and a suggested non-major fix version `16.5.0`. The suggested fix is recorded as scanner output only, not an approved update or compatibility recommendation.
+
+1. GHSA-3w37-wq28-93x7
+2. GHSA-4jqv-mc3x-m676
+3. GHSA-39w2-rjm5-chcv
+4. GHSA-f87g-xv8r-7p7x
+5. GHSA-mcj8-r9mp-w47p
+6. GHSA-cjq9-62q9-8jv4
+7. GHSA-2464-fhr4-w9xw
+8. GHSA-p3m5-59mp-jv5r
+9. GHSA-h694-7cp9-m8p3
+10. GHSA-673q-mjm6-r5xr
+11. GHSA-mfr8-8qww-v76h
+12. GHSA-vc7v-qv4w-wrv8
+13. GHSA-7qx7-33qx-rqx2
+14. GHSA-f3mh-rxg3-f5g2
+15. GHSA-pc58-hwjq-p385
+16. GHSA-rhh4-g77r-r9qj
+
+### 9.3 Reconstructed npm/OSV set comparison
+
+**npm set (31 IDs):**
+
+```text
+GHSA-3w37-wq28-93x7
+GHSA-4jqv-mc3x-m676
+GHSA-39w2-rjm5-chcv
+GHSA-f87g-xv8r-7p7x
+GHSA-mcj8-r9mp-w47p
+GHSA-cjq9-62q9-8jv4
+GHSA-2464-fhr4-w9xw
+GHSA-p3m5-59mp-jv5r
+GHSA-h694-7cp9-m8p3
+GHSA-673q-mjm6-r5xr
+GHSA-mfr8-8qww-v76h
+GHSA-vc7v-qv4w-wrv8
+GHSA-7qx7-33qx-rqx2
+GHSA-f3mh-rxg3-f5g2
+GHSA-pc58-hwjq-p385
+GHSA-rhh4-g77r-r9qj
+GHSA-w3gc-668g-rf8f
+GHSA-333x-w4r6-6crp
+GHSA-w74x-v6f9-j3xg
+GHSA-wjr9-j795-jxcr
+GHSA-xhq7-xmqj-769h
+GHSA-g3hv-75wg-m249
+GHSA-c859-jr93-m5j4
+GHSA-3f6p-5ww8-9rcr
+GHSA-rgwj-5xj2-c3m3
+GHSA-ggr8-5vv4-36mx
+GHSA-7589-6fvf-x4pw
+GHSA-wq5f-xc86-pv6w
+GHSA-68fv-2mgg-jv7q
+GHSA-37g9-w4hg-h9qr
+GHSA-mrhx-c7xc-m3w5
+```
+
+**OSV set (33 IDs):** the 31 IDs above plus:
+
+```text
+GHSA-ghv9-86vm-4v8m
+GHSA-m6qr-m48x-3xhh
+```
+
+**Set arithmetic:** npm=31; OSV=33; intersection=31; OSV\npm=2; npm\OSV=0; distinct union=33. These are reconstructed from the archived terminal table and the retained D5–D7 advisory records, not recomputed from the original JSON/SARIF files.
+
+### 9.4 Remaining evidence limitation and D9 disposition
+
+- The Library search did not recover the original npm audit JSON or OSV Scanner JSON/SARIF report files.
+- The archived PowerShell transcript at `Pasted text(20261205-210054).txt` shows `Get-Command osv-scanner` returned no executable at that time. This establishes only that the scanner was not available on PATH in that captured session; it does not invalidate the previously recorded OSV Scanner 2.7.1 result from its separate run.
+- No new audit was executed here. The user's local checkout is known to contain modified files, and the recorded local session had Git safe-directory/HEAD access errors. Do not rerun against or modify that working copy.
+- The exact 16-ID Next.js roster is no longer missing, but raw report provenance and independently reproducible scanner-set verification remain open.
+
+**D9 status:** PARTIALLY COMPLETE — full Next.js advisory roster recovered and 31/2/0 set arithmetic reconstructed; original machine-readable npm/OSV exports not recovered. CL-P0-R10 remains OPEN.
+
+**Next authorised activity:** CL-P0-R10-D9B — obtain the original JSON/SARIF exports from the account owner, or perform a fresh read-only scan in a separate temporary directory populated only with the exact authoritative-main manifest and lockfile. Do not touch the modified local checkout or change dependencies.
