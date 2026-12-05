@@ -253,3 +253,47 @@ The inspected route files do not import or call an authentication/session helper
 ### Evidence limitations
 
 This baseline was obtained by reading the original GitHub repository source on `main`. No live endpoint requests, deployment console, production database, customer records, secrets or local working-copy changes were accessed. Do not describe these source observations as a completed security audit.
+
+## 12. Data model, migration and evidence provenance review — 2026-12-05
+
+### Full Prisma model review
+
+The complete inspected schema contains five models: Document, DocumentChunk, Chat, Message and Citation. Relations cascade from Document to chunks/chats/citations and from Chat to messages. No account, user, organisation, workspace, membership, role, permission, audit event, file object, job, or tenant model appears in this schema.
+
+Citation has both messageId and documentId foreign keys, but the schema does not express a composite constraint proving that the cited document is the same document associated with the message's chat. This relationship should be enforced in application logic and, where appropriate, database constraints in a future approved design.
+
+### Migration mismatch confirmed
+
+- Prisma schema datasource provider: `postgresql`.
+- Prisma runtime adapter in `lib/prisma.ts`: `PrismaPg`.
+- Migration lock provider: `sqlite`.
+- Only migration directory in the inspected tree: `20260924063744_init`.
+- Initial migration SQL uses SQLite-style `DATETIME` column declarations and SQLite-generated DDL.
+
+This is a concrete repository inconsistency. The actual production database provider, migration history and deployed schema cannot be inferred from these files. **Do not execute migrations, reset, seed, or change adapters/configuration until the intended database and existing data are confirmed.**
+
+### Citation and source provenance review
+
+- Single-document chat performs deterministic local quote matching against extracted source text and stores exact quote text with start/end character offsets. It derives pageNumber from the first chunk containing the quote start offset.
+- The upload route assigns `pageNumber: 1` to every chunk whenever PDF pageCount is truthy. Therefore the current page lookup cannot provide accurate per-page provenance for multi-page PDFs.
+- Multi-document chat stores verified quotes and character offsets per source document but explicitly stores `pageNumber: null`.
+- Citation ranking uses lexical overlap between question/answer terms and source passages. A successful exact quote match proves the quote occurs in extracted text; it does not independently prove that the generated answer's interpretation or conclusion is correct.
+- Citation foreign keys link a citation to a message and document independently; a consistent message/chat/document relationship is not enforced by a composite schema constraint.
+
+### Extraction and upload observations
+
+- DOCX extraction uses Mammoth raw-text extraction.
+- PDF extraction uses pdf-parse and reports a total page count, but the current upload handler does not retain page-specific text offsets from extraction.
+- Upload validates non-empty files and allowlists PDF/DOCX MIME types. The inspected route does not enforce a visible maximum file size or inspect file signatures/magic bytes.
+- Processing is synchronous within the POST upload handler, with a database record created before extraction and status updated to FAILED on extraction/processing errors.
+- Chunking uses 2,000-character target chunks and 400-character overlap, retaining offsets into the normalized extracted text.
+
+### P0 evidence integrity risks
+
+1. Page citations for PDFs are unreliable because all chunks receive page number 1.
+2. Multi-document citations do not store page numbers.
+3. Lexical quote selection and quote existence verification must not be represented as semantic verification of the AI answer.
+4. The database schema does not enforce that a citation's document matches the document attached to the cited message's chat.
+5. File MIME type is client-supplied metadata; content signature validation and upload size limits are not evidenced in the inspected handler.
+
+No changes to application code, schema, migration files, database or deployment were made during this review.
