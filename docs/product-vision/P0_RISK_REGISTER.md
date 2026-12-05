@@ -229,3 +229,20 @@ The local checkout's dependency files do not match authoritative GitHub `main` c
 Therefore, the previously reported 19 local npm findings (2 Critical, 9 High, 8 Moderate) are not a valid vulnerability count for committed `main` or production. User-supplied advisory detail for Next.js, Prisma/MySQL2, sharp and minimatch must be treated as local lockfile evidence until the authoritative lockfile is audited.
 
 **Disposition:** CL-P0-R10 remains OPEN; authoritative main dependency posture is still unknown. Next action is a non-mutating `npm audit --package-lock-only --json` run from the temporary directory containing the exact main-commit manifest and lockfile. No package changes or modifications to the local checkout are authorised by this finding.
+
+
+### CL-P0-R10 — authoritative main lockfile npm audit (2026-12-06)
+
+**Evidence:** user ran `npm audit --package-lock-only --json` in the temporary reference directory containing the exact `package.json` and `package-lock.json` downloaded from authoritative GitHub `main` commit `9d1e4a5ff300920fcd28cf28b838cab795c88c8f`. Report: `%TEMP%\\contractlens-main-npm-audit.json`. npm exit code 1 reflects reported findings.
+
+**Summary:** 2 Critical, 9 High, 8 Moderate (19 total).
+
+**Package inventory:** Critical — `next`, `cross-spawn`; High — `@prisma/config`, `deepmerge-ts`, `effect`, `mysql2`, `prisma` aggregate, `sharp`, `source-map-js`, `ws`, `zod`; Moderate — `fast-uri`, five `@typescript-eslint/*` packages, `minimatch`, `typescript-eslint`.
+
+npm reports fixes available for all listed packages; it displays `next@16.5.0` as the suggested Next.js fix. Do not treat this as approval to upgrade or as proof that a single update resolves every issue safely.
+
+**Aggregation note:** the direct High `prisma` row is an aggregate of its dependency tree. Its `@prisma/config`, `deepmerge-ts` and `mysql2` child findings must not be double-counted as independent Prisma vulnerabilities. MySQL2's presence in the Prisma CLI dependency tree does not establish use by the PostgreSQL application runtime.
+
+**Risk interpretation:** affected-version overlap is confirmed in the authoritative lockfile. Exploitability and deployed applicability are not yet established. The direct Critical Next.js finding is the first priority for detailed advisory precondition analysis; `cross-spawn` Critical also requires path/usage classification. Negative source searches for Next.js cache/image features are useful but insufficient alone to establish non-applicability.
+
+**Disposition:** CL-P0-R10 remains OPEN pending full advisory metadata extraction, runtime versus development/build dependency classification, code/deployment precondition review, OSV cross-check and GitHub security-alert inventory. No dependency changes, source changes, build, deployment or production operation performed.
