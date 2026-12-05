@@ -351,9 +351,35 @@ Obtain or request the minimum non-secret operational evidence needed to close th
 
 ## Operational evidence access — 2026-12-05
 
-- [x] Identified the Vercel integration as the direct source for project/deployment metadata, build settings, deployments and operational diagnostics.
-- [ ] Await user connection of the Vercel integration before inspecting the ContractLens Vercel project. Do not infer deployment state from the README link.
-- [ ] After connection, inspect only non-secret metadata and authorised operational evidence; never retrieve or display environment secret values.
-- [ ] Record whether backups, restore procedures, monitoring and deployment protection are configured or remain unknown.
+### Vercel connection and project identity — verified
 
-No Vercel account was accessed and no deployment action was taken.
+- [x] Identified Vercel as the direct source for project/deployment metadata and operational diagnostics.
+- [x] Verified the authenticated Vercel team is **Perdurabo** (Hobby plan).
+- [x] Verified Vercel project **`contract-lens`** (project ID `prj_2nvA9tgJKLxMeiEbCMCATbmbXIUQ`) is linked to GitHub repository **`Pedurabo/ContractLens`**.
+- [x] Confirmed the project framework is Next.js and the configured Node.js version is 24.x.
+- [x] Inspected environment-variable metadata with decryption disabled. Names and targets only were recorded; secret/configuration values were not intentionally retrieved or used.
+
+### Deployment and protection evidence — 2026-12-05
+
+- [x] Found production deployments in **READY** state from GitHub branch `main`; the latest listed production deployment uses commit `9d1e4a5ff300920fcd28cf28b838cab795c88c8f`.
+- [x] Found the latest deployment record for `product/enterprise-platform-vision` in **QUEUED** state. Its build-event query returned no events at inspection time; queue completion/build outcome remains unverified.
+- [x] Confirmed project-level SSO protection is enabled for all deployments except custom domains; password protection is disabled.
+- [x] Confirmed there is no custom Vercel firewall configuration; Vercel's default firewall applies.
+- [x] Recorded environment-variable names only: `GEMINI_API_KEY` (preview and production), `GEMINI_MODEL` (production), and `POSTGRES_URL`, `DATABASE_URL`, `PRISMA_DATABASE_URL` (preview and production).
+- [ ] Reconcile the project summary's two listed domains with the project-domain listing, which returned one verified domain (`contract-lens-murex.vercel.app`).
+- [ ] Establish the effective build settings and deployment queue behaviour.
+- [ ] Establish monitoring, runtime alerting and log-retention arrangements.
+- [ ] Establish database backup, retention and tested restore arrangements. Vercel project metadata alone does not establish database backup coverage.
+- [ ] Perform clean-checkout build/lint and non-mutating dependency verification in an isolated environment.
+
+### Operational conclusions and limits
+
+- Vercel-to-GitHub linkage is verified; this does not by itself prove application health, database recoverability or operational readiness.
+- The latest production deployment record is READY, while the newest planning-branch deployment is QUEUED. Do not conflate the two.
+- SSO protection is enabled at project level, but it is not a substitute for application-level authentication, record ownership checks or tenant authorization.
+- No environment secret values were intentionally requested for decryption or used in this review.
+- No production deployment, environment change, database operation, migration or application-code change was performed.
+
+### Next authorised action
+
+Continue read-only Vercel inspection to resolve the domain/build/queue and monitoring questions, and identify the database provider's backup/restore evidence without reading credentials or modifying resources. Keep P0.1 **IN PROGRESS** until isolated build/lint/dependency evidence and operational recovery evidence are documented.
