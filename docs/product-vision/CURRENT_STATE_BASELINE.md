@@ -167,3 +167,37 @@ These are source-inspection findings, not a completed penetration test, producti
 ### Explicit discovery boundary
 
 The authoritative source for this phase is the original GitHub repository `Pedurabo/ContractLens`. Do not switch to local working copies or import changes from them. Do not inspect or incorporate unrelated projects. The separate Anna directory is not part of this GitHub-only source baseline unless the user later explicitly directs its inclusion.
+
+## 10. Route and workflow inventory update — 2026-12-05
+
+### Frontend routes observed on `main`
+
+- `app/page.tsx` — document workspace/list and upload/delete interactions.
+- `app/documents/[id]/page.tsx` — single-document workspace, chat and chat-stop interactions.
+- `app/chat/multi/page.tsx` — multi-document chat.
+- `app/compare/page.tsx` — document comparison.
+- `app/research/page.tsx` — document research.
+- `app/layout.tsx` — root layout; metadata still contains the default Create Next App title/description.
+
+### API route inventory observed
+
+- `GET/POST /api/documents`
+- `GET/DELETE /api/documents/[id]`
+- `GET /api/documents/[id]/chats`
+- `POST /api/chat`
+- `POST /api/chat/multi`
+- `POST /api/chat/stop`
+- `POST /api/compare`
+- `POST /api/research`
+
+The frontend route files call these API endpoints directly. The inspected route handlers perform Prisma reads/writes by document, chat or message identifiers. Authentication/ownership enforcement was not visible in the inspected handler snippets; a full repository-wide search and deployment/middleware review is still required before making a definitive security conclusion.
+
+### Repository-level configuration observations
+
+- Root listing includes `AGENTS.md`, which instructs developers to consult the installed Next.js documentation before changing code because the repository's Next.js version has breaking changes.
+- The root listing inspected did not show a `.github/` directory, a root `middleware.ts`, or a `tests/` directory. This is limited to the inspected GitHub tree paths; it is not proof that no test or CI configuration exists elsewhere or outside this repository.
+- `package.json` has no test script; it does expose build and lint scripts.
+
+### Workflow trace status
+
+The frontend pages show direct calls into the document, chat, comparison and research APIs. This confirms the broad route wiring, not successful end-to-end runtime behaviour. No production requests, user data, database, or environment values were accessed.
