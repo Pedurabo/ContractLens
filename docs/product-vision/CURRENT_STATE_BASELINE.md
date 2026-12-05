@@ -117,3 +117,53 @@ No implementation work should remove, replace or materially change existing cust
 3. replacement acceptance criteria exist;
 4. a regression plan exists; and
 5. the change is explicitly authorised.
+
+
+## 9. Source inspection update — 2026-12-05
+
+**Inspection source:** GitHub repository `Pedurabo/ContractLens`, application branch `main`. The user has designated this original GitHub repository as the authoritative source for this programme. Local working copies and the separate Anna directory are not being used as implementation sources for this phase.
+
+### Confirmed source structure
+
+The inspected repository root contains `app/`, `lib/`, `prisma/`, `src/`, and `public/`. Inspected API route files include:
+
+- `app/api/documents/route.ts`
+- `app/api/documents/[id]/route.ts`
+- `app/api/chat/route.ts`
+- `app/api/compare/route.ts`
+- `app/api/research/route.ts`
+
+Inspected shared modules include `lib/prisma.ts`, `lib/extract.ts`, `lib/chunking.ts`, and `lib/gemini.ts`.
+
+### Source-backed observations
+
+| Area | Observation from inspected source | Status / follow-up |
+|---|---|---|
+| Runtime database adapter | `lib/prisma.ts` constructs Prisma with `PrismaPg` and requires `DATABASE_URL`. | Implemented in source; deployment configuration not verified. |
+| Prisma datasource | `prisma/schema.prisma` declares PostgreSQL. | Implemented in source. |
+| Migration provider | `prisma/migrations/migration_lock.toml` declares SQLite. | Critical inconsistency; migration history and deployed database must be reviewed before any migration or data change. |
+| Initial migration | `20260924063744_init/migration.sql` uses SQLite-style `DATETIME` declarations and SQLite migration syntax. | Compatibility with the configured PostgreSQL runtime is unverified. |
+| Data model | Inspected schema defines Document, DocumentChunk, Chat, Message and Citation. | No user, organisation or tenant ownership model is present in the inspected schema; inspect all source and deployment before concluding there is no external access-control layer. |
+| Document listing | `GET /api/documents` calls `findMany` without visible authentication or ownership filtering. | High-priority access-control review. |
+| Document upload | `POST /api/documents` creates a record, extracts text and creates chunks within the request. | Synchronous processing confirmed in this handler; reliability/limits need review. |
+| Document retrieval/deletion | `app/api/documents/[id]/route.ts` retrieves/deletes by document ID; no authentication or ownership check is visible in the inspected handler. | High-priority access-control review. |
+| File types | Upload handler accepts PDF and DOCX MIME types. | Source confirmed; content-signature validation and size limits need review. |
+| OCR | `lib/extract.ts` rejects PDFs where no readable text is extracted. | Scanned-document OCR is not implemented in this extraction path. |
+| Chunking | `lib/chunking.ts` uses 2,000-character chunks with 400-character overlap and preserves character offsets. | Source confirmed; page mapping and large-document behaviour need verification. |
+| Page metadata | Upload handler assigns page number 1 to every chunk when a PDF page count is present. | Page-level provenance accuracy risk; investigate before relying on page citations. |
+| AI provider | `lib/gemini.ts` configures Google GenAI and defaults to `gemini-2.5-flash`. | Source confirmed; production model/configuration and provider controls not verified. |
+| Build/test scripts | `package.json` exposes dev, build, start and lint scripts; no test script is declared there. | Does not prove tests are absent; inspect test files and CI configuration. |
+
+### Immediate P0 risk register
+
+1. **Potential unauthenticated document access:** inspected document list, read and delete handlers show no visible authentication/ownership enforcement. Confirm middleware, hosting protections and all callers; do not assume protection exists.
+2. **Database migration/provider mismatch:** PostgreSQL runtime/schema versus SQLite migration lock and initial migration. Do not run migrations, reset, seed destructively or change database configuration during discovery.
+3. **Evidence/page provenance:** chunk offsets are retained, but upload assigns page 1 to every chunk for a PDF with a page count. Verify citation navigation and correct page mapping.
+4. **Upload processing resilience:** extraction and chunking occur inline in the request. Review request limits, timeouts, cleanup, retries and idempotency.
+5. **Input validation:** MIME-type allowlisting is visible; verify file size limits, content signatures and hostile-file handling.
+
+These are source-inspection findings, not a completed penetration test, production configuration review, or proof of exploitable exposure.
+
+### Explicit discovery boundary
+
+The authoritative source for this phase is the original GitHub repository `Pedurabo/ContractLens`. Do not switch to local working copies or import changes from them. Do not inspect or incorporate unrelated projects. The separate Anna directory is not part of this GitHub-only source baseline unless the user later explicitly directs its inclusion.
