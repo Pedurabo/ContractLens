@@ -131,3 +131,14 @@ Continue read-only inspection of the original GitHub repository: map all pages/r
 ### Scope protection
 
 The user explicitly selected the original GitHub ContractLens repository as authoritative. Do not request or use local folder output as a prerequisite for continuing this GitHub-only baseline. Do not inspect or mix CovenantEvidenceDesk or any other project.
+
+## Additional route discovery — 2026-12-05
+
+- [x] Listed frontend routes for document workspace, single-document workspace, multi-document chat, comparison and research.
+- [x] Listed API routes for document list/upload/read/delete, document chat history, single/multi-document chat, chat stop, comparison and research.
+- [x] Confirmed frontend pages wire to the corresponding API endpoints.
+- [x] Checked root listing for `.github/`, root `middleware.ts` and `tests/`; none appeared at those inspected paths. This is a limited tree observation, not proof of total absence.
+
+### Updated next action
+
+Continue read-only inspection of all route handlers and shared application configuration for authentication/authorisation, then inspect the full repository tree for test configuration and CI/deployment files. Keep conclusions scoped to inspected source. Do not modify application code or run migrations.
