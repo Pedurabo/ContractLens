@@ -297,3 +297,46 @@ This is a concrete repository inconsistency. The actual production database prov
 5. File MIME type is client-supplied metadata; content signature validation and upload size limits are not evidenced in the inspected handler.
 
 No changes to application code, schema, migration files, database or deployment were made during this review.
+
+## 13. AI provider, prompt boundary, secrets and error handling review — 2026-12-05
+
+### Provider configuration and secrets
+
+- `lib/gemini.ts` reads `GEMINI_API_KEY` server-side and configures the Google GenAI client. It reads `GEMINI_MODEL` with default `gemini-2.5-flash`.
+- `lib/prisma.ts` reads `DATABASE_URL` server-side and constructs a PostgreSQL Prisma adapter.
+- `prisma7.config.ts` imports `dotenv/config` and reads `DATABASE_URL`.
+- `.gitignore` excludes `.env`, `.env.local`, and `.env.*`, while allowing `.env.example`.
+- No secret values were retrieved or inspected. The repository tree did not show an `.env.example` file. Actual GitHub/Vercel environment configuration, secret rotation, access scopes and production values remain unknown.
+
+### AI prompt/data boundaries
+
+- Single-document chat places extracted contract text between explicit start/end markers and tells the model to treat it strictly as document content. The user's question is appended separately. This is a useful initial boundary, but it is not a complete prompt-injection defence; document text must remain untrusted and model/tool actions must be constrained independently.
+- Multi-document chat labels source documents and coverage status in the prompt. It also needs explicit untrusted-document instruction handling and output validation.
+- Research uses an agentic prompt/tool workflow and later synthesizes tool history. This is a higher-risk surface because retrieved document content and research/tool results may influence subsequent model decisions. Tool allowlists, argument validation, side-effect boundaries and provenance must be verified in a dedicated review.
+- Comparison builds prompts from extracted contract material. The inspected code uses the provider but does not establish an independently validated legal conclusion.
+- AI responses and lexical quote matches must remain distinguishable from source facts and human-approved legal decisions.
+
+### Error handling and logging
+
+- Chat and multi-chat outer handlers log caught errors server-side and return generic JSON errors at initial request setup. Streaming handlers also log errors.
+- Research route catches errors and sends `error.message` to the client in both streaming and initial response paths. This may expose internal/provider detail; client errors should be sanitized while preserving correlation IDs and safe diagnostics server-side.
+- The inspected routes log operational events such as fallback model selection and citation counts. A formal structured audit trail, retention policy, redaction policy and access controls for logs are not evidenced in the inspected repository.
+- Full error/logging behaviour across every branch was not exhaustively tested; this is source review only.
+
+### Timeouts, usage and resource controls
+
+- Research agent calls race the Gemini request against a 20-second timeout, but a Promise.race timeout does not itself prove that the underlying provider request is cancelled.
+- Chat streaming iterates fallback models and streams provider output; no application-level per-user quotas, concurrency limits, cost budgets or rate-limiting middleware were found in the inspected tree.
+- Upload handler has no visible maximum file size or file-signature validation. Extraction and chunk creation occur synchronously.
+- These gaps require design and verification; no load or abuse testing was performed.
+
+### Security baseline additions
+
+1. Treat all contract text, uploaded metadata, retrieved passages and external research results as untrusted input.
+2. Add robust prompt-injection controls and constrain any agent tools to read-only, allowlisted, validated operations.
+3. Sanitize client-facing errors, especially research errors, and prevent secrets/provider payloads from entering logs.
+4. Establish structured, access-controlled audit and operational logs with documented retention and redaction.
+5. Implement identity-aware quotas, rate limits, concurrency controls, upload limits and AI spend budgets.
+6. Define provider data-processing, retention and residency requirements before enterprise customer data is sent to AI services.
+
+No source code, environment configuration, secrets, database or deployment settings were changed.
