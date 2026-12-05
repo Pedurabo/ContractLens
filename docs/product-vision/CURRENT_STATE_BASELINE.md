@@ -650,3 +650,30 @@ The previous statement that 48 deployment records in one hour exceeded the 32-bu
 No Vercel log drain, Observability Plus configuration or Vercel integration configuration is evidenced. Hobby runtime-log retention is only one hour. No durable log archive, alert destination, independent monitoring provider, incident runbook or application audit trail has been evidenced. Independently configured monitoring and retention remain UNKNOWN; do not state that they are absent without account-owner confirmation.
 
 No monitor, drain, external integration, source, environment value, project setting, deployment or database resource was changed.
+
+
+## 19. Prisma Postgres backup and restore evidence recheck — 2026-12-05
+
+### Current store metadata
+
+- Vercel-connected store `store_zqfZHm85jaa4LkAB` is an integration resource named `prisma-postgres-champagne-prism`, owned by the Perdurabo team.
+- Store status is `available`; billing state is `active`; external resource status is `ready`.
+- Current billing-plan metadata identifies the plan as Free and lists 500 MB included database storage. The project association is `contract-lens`.
+- The metadata query returned environment-variable names only; no decrypted values were requested or accessed.
+- Usage metadata reported 15 database operations for 2026-12-05 and no quota exceeded. This does not demonstrate backup or restore capability.
+
+### Provider recovery capability
+
+Current official Prisma documentation states that Free has no automated backups and no point-in-time recovery. Daily snapshots are available on Starter, Pro and Business; PITR is available on Pro, Business and Enterprise. Manual database export through PostgreSQL `pg_dump` is documented by Prisma, but no evidence of a configured manual export or retained backup file was available through the connected Vercel account.
+
+### Repository evidence and unknowns
+
+The complete 78-entry `main` tree has no backup, export, restore, snapshot or scheduled-workflow path. This does not rule out a manual export held outside GitHub or a procedure maintained outside the repository.
+
+The following remain UNKNOWN:
+- Whether a manual database dump exists outside Vercel/GitHub.
+- Backup destination, retention, encryption, access control and last successful export time.
+- Whether uploaded document bytes are stored separately from database records and, if so, how they are backed up.
+- Whether a restore rehearsal has been performed and validated against application workflows.
+
+No database connection, query, export, restore, credential read, plan change or production resource mutation was performed. CL-P0-R09 remains OPEN.

@@ -152,3 +152,15 @@ The earlier inference that 48 deployment records in one hour proved exhaustion o
 - Independent monitoring, alert delivery, external log retention, operational runbooks and durable application audit events remain UNKNOWN.
 
 **Disposition:** CL-P0-R09 and CL-P0-R12 remain OPEN. Vercel's one-hour log retention and absence of a configured Vercel drain are confirmed; external monitoring and alerting must not be classified as absent until account-owner evidence is obtained. No monitor, drain, integration, source, project setting, environment value or database resource was changed.
+
+
+### CL-P0-R09 — Prisma Postgres backup and restore evidence recheck (2026-12-05)
+
+- Current Vercel-connected Prisma Postgres store metadata confirms an active/available resource on the Free plan, associated with ContractLens. No decrypted credential values were requested or accessed.
+- Current official Prisma documentation confirms Free has no automated backups and no PITR. Prisma documents manual `pg_dump` as an available export method.
+- The complete 78-entry repository tree contains no backup/export/restore/snapshot script or scheduled workflow.
+- The Vercel store metadata surface does not expose Prisma backup inventory or restore-test history. No manual export file, external backup destination, retention/encryption/access-control policy or successful restore exercise has been evidenced.
+- A database dump would not, by itself, protect separately stored document-file bytes; storage topology and file recovery must be established before declaring a complete recovery plan.
+- No database connection, query, dump, restore, credential read, plan change or production resource mutation was performed.
+
+**Disposition:** provider-managed backup/PITR absence on Free is confirmed; manual backup and end-to-end restore readiness remain UNKNOWN. CL-P0-R09 stays OPEN pending owner evidence and a controlled, separately authorised restore exercise.

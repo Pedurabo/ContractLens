@@ -616,3 +616,23 @@ Monitoring and log-retention assurance remain OPEN. Record the Vercel-side limit
 **Next single task:** establish whether a separately maintained database backup/export exists and whether a documented, controlled restore procedure has ever been exercised. No backup or restore operation is authorised.
 
 **Parked item:** Vercel deployment rate-limit category, quota counter, scope and reset time remain OPEN — BLOCKED pending the user's/account owner's Vercel reply. Resume only when that reply is available.
+
+
+## Prisma Postgres backup and restore evidence recheck — 2026-12-05
+
+- [x] Rechecked the Vercel-connected Prisma Postgres store metadata without requesting or displaying decrypted credentials. Store `store_zqfZHm85jaa4LkAB` is active/available, the external resource is ready, and the selected billing plan is Free. The store metadata lists the ContractLens project and the environment-variable names only.
+- [x] Current provider metadata reports 15 database operations for 2026-12-05 and no quota exceeded. This is usage metadata, not backup evidence.
+- [x] Current official Prisma documentation confirms that the Free plan has no automated backups and no point-in-time recovery. Daily snapshots begin on Starter; PITR is on Pro, Business and Enterprise.
+- [x] Rechecked the complete 78-entry repository tree: no backup/export/restore/snapshot script, scheduled workflow or backup artifact path is present.
+- [ ] Establish whether a manually created `pg_dump` export is held outside Vercel/GitHub, where it is retained, when it was last verified, and whether a controlled restore rehearsal has succeeded.
+- [ ] Establish the backup scope for database records versus any separately stored document bytes; a database dump alone would not include object-store file contents if those are stored elsewhere.
+
+### Evidence boundary
+
+No database connection, SQL query, dump/export, restore, credential read, schema change, plan change or production operation was performed. The available Vercel connector exposes store metadata but not Prisma backup inventory or restore-test history. Manual backup existence, storage location, retention, encryption, access control and restore readiness remain UNKNOWN.
+
+**Disposition:** CL-P0-R09 remains OPEN. Provider-managed recovery absence on the current Free plan is confirmed; independent manual backup and restore evidence is not accessible through the connected account surfaces and requires account-owner evidence. Do not create or restore a backup during this discovery task.
+
+**Next single task:** continue the non-mutating dependency advisory review using the locked versions, while keeping full npm/OSV/Dependabot scanning marked outstanding.
+
+**Parked item:** Vercel deployment rate-limit category, quota counter, scope and reset time remain OPEN — BLOCKED pending the user's/account owner's Vercel reply.
