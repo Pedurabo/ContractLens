@@ -142,3 +142,34 @@ The user explicitly selected the original GitHub ContractLens repository as auth
 ### Updated next action
 
 Continue read-only inspection of all route handlers and shared application configuration for authentication/authorisation, then inspect the full repository tree for test configuration and CI/deployment files. Keep conclusions scoped to inspected source. Do not modify application code or run migrations.
+
+## Authentication and repository-wide discovery — 2026-12-05
+
+### Completed source inspection
+
+- [x] Inspected all API route files present in the recursive GitHub tree.
+- [x] Inspected frontend route wiring for document workspace, single-document chat, multi-document chat, comparison and research.
+- [x] Inspected Prisma data models and the initial migration/provider configuration.
+- [x] Inspected shared Prisma, extraction, chunking and Gemini modules.
+- [x] Inspected the full recursive Git tree (78 entries) for auth/session/middleware, tests, CI and deployment configuration.
+- [x] Recorded route-level access-control findings and the absence of auth/session enforcement in inspected handlers.
+- [x] Recorded the chatId/documentId relationship validation concern.
+- [x] Updated the current-state baseline with the route, repository, test/CI and security observations.
+
+### P0 risk priority
+
+**Critical design prerequisite:** authentication and record-level authorization are not evidenced in the inspected application source. Document, chat, message, comparison and research handlers use caller-supplied identifiers without visible user/tenant ownership enforcement. This is a source-level finding, not proof of live production exposure; hosting-side controls remain unknown.
+
+### Still open in P0.1
+
+- [ ] Inspect full Prisma schema and migration SQL for all fields, constraints and provider incompatibilities.
+- [ ] Complete source-level AI/evidence integrity review (citation creation, quote verification, page provenance, multi-document scope).
+- [ ] Inspect upload validation, file limits, rate limiting, error handling and request lifecycle.
+- [ ] Establish deployment/hosting/production configuration through authorised, non-secret metadata or user-provided evidence; no secrets or production data.
+- [ ] Establish build/lint/test baseline; no tests or CI workflow were found in the inspected 78-entry Git tree, but runtime verification has not been performed.
+- [ ] Complete existing-versus-target capability matrix and prioritised P0 risk register.
+- [ ] Prepare a bounded P1 security/identity architecture proposal for user approval; do not implement it during P0 discovery.
+
+### Next authorised action
+
+Continue read-only inspection of the complete Prisma schema and migration SQL, then trace citation verification and page/offset provenance. No application changes, authentication implementation, migrations, database writes, production configuration changes or deployments are authorised.
