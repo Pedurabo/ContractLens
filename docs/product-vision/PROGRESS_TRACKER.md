@@ -409,3 +409,15 @@ Obtain or request the minimum non-secret operational evidence needed to close th
 ### Next authorised action
 
 Continue read-only investigation of the queued preview deployments and obtain provider-authoritative Prisma Postgres backup/restore evidence plus monitoring/build settings. Keep P0.1 **IN PROGRESS** until isolated build/lint/dependency evidence and operational recovery evidence are documented.
+
+
+### Production build-log verification — 2026-12-05
+
+- [x] Inspected build events for the latest listed READY production deployment from `main` (commit `9d1e4a5ff300920fcd28cf28b838cab795c88c8f`).
+- [x] Verified the Vercel build ran `npm run build`, which invoked `prisma generate && next build`.
+- [x] Verified Prisma Client generation succeeded, Next.js 16.3.6 compiled successfully, TypeScript completed, all 13 static pages were generated, and Vercel reported **Build Completed** and **Deployment completed**.
+- [x] Recorded build warnings: npm reported an unknown `cache-dir` environment configuration and five package install scripts not covered by `allowScripts`.
+- [ ] This production build log does not establish a separate lint run, a test suite execution, a dependency vulnerability audit or a clean independent build from the current planning branch.
+- [ ] Planning-branch deployments remain a separate queue investigation; do not infer their outcome from this successful production build.
+
+The production build is now evidenced as successful for the recorded `main` commit. P0.1 remains **IN PROGRESS** because tests/lint/dependency review, queued-preview cause, backup/restore and monitoring evidence remain incomplete.
