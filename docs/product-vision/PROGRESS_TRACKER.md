@@ -14,8 +14,8 @@
 | Current phase | P0 — Product and technical baseline |
 | Current milestone | P0.1 — Confirm repository and architecture baseline |
 | Overall completion | Not estimated; baseline evidence is insufficient |
-| Current blocker | Full source-code and deployment inspection is still required |
-| Next authorised activity | Read-only architecture and feature discovery |
+| Current blocker | Remaining P0 operational assurance: preview queue diagnosis, monitoring/retention evidence, isolated build/lint and dependency review |
+| Next authorised activity | Read-only closure of remaining P0 operational and verification evidence |
 | Production changes authorised by this roadmap | No |
 
 ## Completed
@@ -30,16 +30,13 @@
 
 ## In progress / not yet verified
 
-- [ ] Confirm local repository path and relationship to the GitHub repository.
-- [ ] Map any Anna integration/companion code and identify shared responsibilities.
-- [ ] Inspect complete source tree and current application architecture.
-- [ ] Verify each documented feature against implementation and tests.
-- [ ] Inspect authentication, authorisation and tenant boundaries.
-- [ ] Inspect database schema, migrations and data lifecycle.
-- [ ] Inspect deployment, CI, monitoring, backup and recovery.
-- [ ] Inspect billing/Paddle implementation state.
-- [ ] Produce a complete existing-versus-target capability matrix.
-- [ ] Prioritise the first bounded implementation milestone.
+- [ ] Close remaining Vercel preview-queue diagnosis; current API evidence still shows queued records, no build events and no team deployment in BUILDING state.
+- [ ] Establish monitoring, alerting and log-retention configuration rather than relying on bounded empty log queries.
+- [ ] Establish whether any manually created database backup exists; no backup/export or restore test is currently evidenced.
+- [ ] Perform clean-checkout build/lint and non-mutating dependency vulnerability review in an isolated environment.
+- [ ] Establish test-suite existence and execution evidence.
+- [ ] Finish cross-check of architecture map, capability matrix, baseline and risk register.
+- [ ] Produce the P0 completion report and propose one bounded P1 milestone for explicit approval.
 
 ## Phase status
 
@@ -71,11 +68,11 @@
 
 ## Next actions
 
-1. Confirm the local ContractLens project directory and inspect its Git status.
-2. Map the Anna integration folder to the main application without assuming it is a separate product or merging it prematurely.
-3. Perform read-only source discovery.
-4. Update [Current-State Baseline](CURRENT_STATE_BASELINE.md) with source-backed findings.
-5. Select a single implementation milestone only after P0 is sufficiently complete.
+1. Continue read-only investigation of the preview deployment queue and effective Vercel operational settings.
+2. Close monitoring/log-retention and backup/restore evidence gaps without accessing secrets or modifying production resources.
+3. Obtain isolated clean-checkout build/lint and non-mutating dependency review evidence.
+4. Reconcile all P0 planning artefacts and issue a completion report only when exit criteria are evidenced.
+5. Submit a bounded P1 security/identity proposal for explicit approval; do not implement it before approval.
 
 ## Session hand-off template
 
@@ -469,3 +466,17 @@ Official Vercel reference: https://vercel.com/docs/builds/build-queues
 - [ ] Do not change concurrency, project settings or deployment policy without explicit approval.
 
 This narrows the investigation but does not prove a Vercel service fault. The team is on Hobby, for which Vercel documents one concurrent build slot. The project is not matched by the explicit `WAIT_FOR_NAMESPACE_QUEUE` filter and does not have elastic concurrency enabled. Keep the queue issue open pending Vercel-side diagnostics or further authorised evidence.
+
+
+## Follow-up Vercel deployment and domain verification — 2026-12-05
+
+- [x] Re-queried planning-branch deployment history. The newest deployment record for commit 9fee9efb441210a3bd161a08c318ec876ebf25db remains QUEUED.
+- [x] Queried build events for that exact deployment; the API returned an empty event list. This does not prove a failed build or explain the queue.
+- [x] Re-queried team-wide deployments in BUILDING state; zero records were returned at the inspection point.
+- [x] Queried aliases for the newest queued deployment; no aliases were returned.
+- [x] Rechecked project domains: the project summary lists contract-lens-murex.vercel.app and contract-lens-perdurabo.vercel.app, while the project-domain listing returns only contract-lens-murex.vercel.app as verified.
+- [x] Attempted a direct team-scoped lookup for contract-lens-perdurabo.vercel.app; Vercel returned 403 Forbidden. This is an access result, not proof that the domain does not exist. The discrepancy remains unresolved.
+- [ ] Obtain Vercel-side diagnostics or owner-access evidence to determine why the planning branch queue is not draining. Do not cancel deployments, change queue settings or alter Git integration without explicit approval.
+- [ ] Resolve the second domain's ownership/association using an authorised account view; do not infer absence from the 403 response.
+
+No deployment, project setting, domain, database, environment variable, migration or application source was changed. P0.1 remains IN PROGRESS.
