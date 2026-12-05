@@ -348,3 +348,12 @@ P0.1 remains **IN PROGRESS**. Source inspection is substantially advanced and it
 ### Next authorised action
 
 Obtain or request the minimum non-secret operational evidence needed to close the remaining P0 discovery gaps. In parallel, review the committed architecture map, capability matrix and risk register for consistency. Do not begin P1 implementation until P0 baseline is accepted and the user explicitly approves a bounded implementation milestone.
+
+## Operational evidence access — 2026-12-05
+
+- [x] Identified the Vercel integration as the direct source for project/deployment metadata, build settings, deployments and operational diagnostics.
+- [ ] Await user connection of the Vercel integration before inspecting the ContractLens Vercel project. Do not infer deployment state from the README link.
+- [ ] After connection, inspect only non-secret metadata and authorised operational evidence; never retrieve or display environment secret values.
+- [ ] Record whether backups, restore procedures, monitoring and deployment protection are configured or remain unknown.
+
+No Vercel account was accessed and no deployment action was taken.
