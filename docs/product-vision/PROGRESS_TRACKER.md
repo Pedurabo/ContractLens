@@ -380,6 +380,32 @@ Obtain or request the minimum non-secret operational evidence needed to close th
 - No environment secret values were intentionally requested for decryption or used in this review.
 - No production deployment, environment change, database operation, migration or application-code change was performed.
 
+### Additional Vercel and database inspection — 2026-12-05
+
+- [x] Confirmed the attached database resource is **Prisma Postgres**, provisioned through the Vercel Marketplace integration.
+- [x] Confirmed the database store is available/active, external resource status is ready, and its configured region is `iad1`.
+- [x] Confirmed the Prisma Postgres integration reports the Free plan. Its returned plan metadata is inconsistent about included storage (one response says 500 MB, another says 2 GB); do not rely on either quota until reconciled in the provider dashboard.
+- [x] Confirmed the store is connected to the ContractLens project for Preview and Production and provides the three sensitive environment-variable names already recorded. No credential values were requested or used.
+- [x] Queried recent Vercel runtime error clusters: no runtime errors were returned for the selected one-hour window.
+- [x] Queried production runtime logs for the most recent 30-minute window: no logs were returned. This is not proof of monitoring coverage, zero traffic, or complete log retention.
+- [x] Rechecked the planning branch deployment queue. At least ten recent deployments for successive documentation commits were returned as `QUEUED`; the latest deployment for commit `4f3c0944398a1f8cb38c6a5078a588cd1f24c60e` was also `QUEUED`. Its build-event query returned no events.
+- [x] Confirmed the project summary lists two domains (`contract-lens-murex.vercel.app` and `contract-lens-perdurabo.vercel.app`), while the project-domain API lists only the first as verified. A direct lookup for the second returned not found. This discrepancy remains unresolved.
+- [ ] Determine why documentation-branch deployments remain queued and whether this is normal queueing, a deployment policy, or a service/plan constraint. No deployment action was taken.
+- [ ] Obtain authoritative Prisma Postgres backup/retention/PITR and restore-test evidence. The Vercel integration metadata does not expose sufficient backup proof.
+- [ ] Establish runtime monitoring, alerting and log-retention configuration.
+- [ ] Resolve domain-list discrepancy and confirm effective build settings.
+- [ ] Perform clean-checkout build/lint and non-mutating dependency verification in an isolated environment.
+
+### Operational conclusions and limits
+
+- Vercel-to-GitHub linkage and Prisma Postgres provisioning are verified.
+- The most recent listed production deployment from `main` remains **READY**; the planning-branch preview deployment queue is separate and currently **QUEUED**.
+- No runtime error clusters were returned in the one-hour query. The 30-minute production log query returned no records; neither result proves an operational monitoring system is configured.
+- The database store's availability is verified, but backup, point-in-time recovery, retention and tested restoration are not.
+- SSO protection is enabled for deployments except custom domains. This is not application-level authentication, record ownership or tenant authorization.
+- No environment secret values were intentionally requested for decryption or used.
+- No production deployment, environment change, database operation, migration or application-code change was performed.
+
 ### Next authorised action
 
-Continue read-only Vercel inspection to resolve the domain/build/queue and monitoring questions, and identify the database provider's backup/restore evidence without reading credentials or modifying resources. Keep P0.1 **IN PROGRESS** until isolated build/lint/dependency evidence and operational recovery evidence are documented.
+Continue read-only investigation of the queued preview deployments and obtain provider-authoritative Prisma Postgres backup/restore evidence plus monitoring/build settings. Keep P0.1 **IN PROGRESS** until isolated build/lint/dependency evidence and operational recovery evidence are documented.
