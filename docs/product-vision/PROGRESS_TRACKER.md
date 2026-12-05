@@ -14,8 +14,8 @@
 | Current phase | P0 — Product and technical baseline |
 | Current milestone | P0.1 — Confirm repository and architecture baseline |
 | Overall completion | Not estimated; baseline evidence is insufficient |
-| Current blocker | Dependabot alerts DISABLED; code scanning NEEDS SETUP; dependency-graph and GitHub Actions enablement states not independently verified; no GitHub Actions workflows/runs found; Vercel project vulnerability/scan inventory remains UNKNOWN; Security Review public-beta entitlement is not available on the team's verified Hobby plan; Vercel rate-limit category/reset pending account-owner reply; monitoring/retention and backup/restore evidence; isolated build/lint; CL-P0-R10 raw scanner exports, Next.js advisory roster and deployment-specific mitigation evidence |
-| Next authorised activity | CL-P0-R10-D9 — recover the authoritative-main npm audit JSON and OSV Scanner JSON/SARIF outputs, then verify the exact GHSA sets and full Next.js advisory roster. D8 produced the consolidated risk record; D4 remains BLOCKED |
+| Current blocker | Dependabot alerts DISABLED; code scanning NEEDS SETUP; dependency-graph and GitHub Actions enablement states not independently verified; no GitHub Actions workflows/runs found; Vercel project vulnerability/scan inventory remains UNKNOWN; Security Review public-beta entitlement is not available on the team's verified Hobby plan; Vercel rate-limit category/reset pending account-owner reply; monitoring/retention and backup/restore evidence; isolated build/lint; CL-P0-R10 raw machine-readable scanner exports and deployment-specific mitigation evidence |
+| Next authorised activity | CL-P0-R10-D9B — obtain original authoritative-main npm audit JSON and OSV Scanner JSON/SARIF exports, or rerun scans in an isolated temporary directory. D9 recovered the Next.js roster from archived terminal output; D4 remains BLOCKED |
 | Production changes authorised by this roadmap | No |
 
 ## Completed
@@ -71,7 +71,7 @@
 ## Next actions
 
 1. **CL-P0-R10-D4 — BLOCKED:** obtain a supported live Vercel Security Review inventory only if the team later has eligible access or the account owner supplies authoritative evidence. Preserve UNKNOWN; do not upgrade plans, enable features, launch scans, dismiss findings or remediate.
-2. **CL-P0-R10-D9 — NEXT:** recover the authoritative-main npm audit JSON and OSV Scanner JSON/SARIF outputs; verify the exact 33-ID set, 31/2/0 scanner overlap and full Next.js advisory roster. Do not change dependencies.
+2. **CL-P0-R10-D9B — NEXT:** obtain original authoritative-main npm audit JSON and OSV Scanner JSON/SARIF exports, or rerun scans in an isolated temporary directory containing only the exact `main` manifest and lockfile. Do not use the modified local checkout or change dependencies.
 3. Reconcile any subsequently confirmed Vercel findings with the existing deployment and dependency-risk register; do not infer zero findings from connector access failures.
 4. Treat the current Hobby plan as ineligible for the Security Review public beta; the dashboard's repeated examples are not a live findings inventory.
 5. Seek deployment-specific confirmation of Next.js image-optimization mitigation coverage, if available.
@@ -1299,3 +1299,16 @@ Inspect the native Vercel Security → **Scans** page for the Perdurabo team / C
 **Change boundary:** only planning documentation changed. No dependencies, source, manifest, lockfile, build, deployment, environment, database, GitHub security settings or Vercel settings were changed.
 
 **Next task:** CL-P0-R10-D9 — recover the authoritative-main npm audit JSON and OSV Scanner JSON/SARIF outputs, then verify the exact advisory sets and complete Next.js roster. Keep CL-P0-R10 OPEN.
+
+
+### CL-P0-R10-D9 — archived advisory-roster recovery (2026-12-06)
+
+**Recovered evidence:** Library file `Pasted text(20261205-210804).txt` contains the archived npm audit-style package table and the complete 16-GHSA Next.js roster. The previous D5–D7 records preserve the remaining package advisory identifiers. The full roster and reconstructed npm/OSV ID sets are now documented in [`DEPENDENCY_RISK_RECORD.md`](DEPENDENCY_RISK_RECORD.md), section 9.
+
+**Reconstructed inventory:** npm set 31 GHSA IDs; OSV set 33; intersection 31; OSV-only 2 (GHSA-ghv9-86vm-4v8m and GHSA-m6qr-m48x-3xhh); npm-only 0; distinct union 33. This is reconstructed from the archived terminal table and retained D5–D7 records, not re-derived from raw JSON/SARIF.
+
+**Evidence limitation:** the original npm audit JSON and OSV Scanner JSON/SARIF exports were not recovered from the Library or repository. A separate archived PowerShell transcript shows `Get-Command osv-scanner` returned no executable on PATH in that captured session; this does not disprove the previously recorded OSV Scanner 2.7.1 run. No fresh scan was executed in this task. The local checkout is modified and must not be used for another scan.
+
+**D9 status:** PARTIALLY COMPLETE. The full Next.js roster and internally consistent 31/2/0 set arithmetic are recovered; raw scanner artifacts and independently reproducible comparison remain outstanding. CL-P0-R10 remains OPEN.
+
+**Next task:** CL-P0-R10-D9B — obtain the original JSON/SARIF outputs from the account owner, or run fresh read-only scans against a temporary isolated copy of the exact authoritative-main manifest and lockfile. Do not modify dependencies or the local working checkout.
