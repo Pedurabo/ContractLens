@@ -87,3 +87,10 @@ Source: https://vercel.com/docs/builds/build-queues
 ### CL-P0-R11 — provider plan metadata discrepancy
 
 Both integration plan fields identify the Free plan, but the included-storage figures conflict: 500 MB in `vendorBillingPlan` and 2 GB in `billingPlan`. Confirm the effective quota with Prisma. This discrepancy does not change the verified absence of Free-plan automated backups and PITR.
+
+
+### CL-P0-R08 — Vercel queue configuration narrowed
+
+Vercel project-list filters show ContractLens matches the `SKIP_NAMESPACE_QUEUE` filter (which includes projects without explicit configuration), does not match `WAIT_FOR_NAMESPACE_QUEUE`, and does not match `elasticConcurrencyEnabled=1`. A team-wide deployment query returned zero BUILDING deployments while planning-branch previews remained QUEUED. The team is Hobby; Vercel documents one concurrent build slot for Hobby accounts.
+
+The root cause is still unresolved. The available filter results do not prove an explicit queue setting and do not explain why queued work is not draining. No deployment or project setting was changed.

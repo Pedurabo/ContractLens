@@ -521,3 +521,14 @@ The queue was produced by successive planning-document commits, each of which tr
 No queue setting, deployment, project setting or Git integration was changed. Future planning-document changes should be grouped into a single Git commit to reduce unnecessary preview deployments.
 
 Source: https://vercel.com/docs/builds/build-queues
+
+
+### Vercel effective queue configuration — 2026-12-05
+
+Project-list filter queries returned:
+- ContractLens matches the `SKIP_NAMESPACE_QUEUE` filter. Vercel's filter description says this also includes projects with no explicit queue configuration, so this does not prove an explicit setting.
+- ContractLens does not match `WAIT_FOR_NAMESPACE_QUEUE`.
+- ContractLens does not match `elasticConcurrencyEnabled=1`; on-demand elastic concurrency is not enabled.
+- A team-wide deployment query returned zero deployments in BUILDING state while at least 27 planning-branch preview deployments were QUEUED.
+
+Vercel documentation states Hobby accounts allow one build at a time. The observed metadata narrows the possibilities but does not identify why the concurrency queue is not draining. No explicit per-branch queue mode was evidenced, and no active build was visible in the team query. Treat the root cause as unresolved; do not infer a platform outage or change project settings without approval.

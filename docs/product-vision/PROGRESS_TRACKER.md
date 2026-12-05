@@ -457,3 +457,15 @@ Official Vercel reference: https://vercel.com/docs/builds/build-queues
 - The preview queue is confirmed; its precise cause remains open.
 - No application code, production deployment, environment setting, database, migration or subscription change was performed.
 - P0.1 remains **IN PROGRESS**. Do not start P1 implementation until remaining baseline evidence is resolved and the user explicitly approves a bounded milestone.
+
+
+### Effective Vercel queue-setting filters — 2026-12-05
+
+- [x] Queried Vercel's project list using the `SKIP_NAMESPACE_QUEUE` filter; ContractLens matched. Vercel documents that this filter also includes projects with no explicit queue configuration, so this does **not** prove the setting was explicitly selected.
+- [x] Queried `WAIT_FOR_NAMESPACE_QUEUE`; ContractLens did not match. There is no evidence that the project explicitly uses the one-active-build-per-branch queue mode.
+- [x] Queried `elasticConcurrencyEnabled=1`; ContractLens did not match. On-demand elastic concurrency is not enabled.
+- [x] Reconfirmed the team-wide deployment query returned zero `BUILDING` deployments while preview deployments were `QUEUED`.
+- [ ] The precise queue cause remains unresolved. The available metadata does not expose the complete effective build-queue configuration or explain why the concurrency queue is not draining.
+- [ ] Do not change concurrency, project settings or deployment policy without explicit approval.
+
+This narrows the investigation but does not prove a Vercel service fault. The team is on Hobby, for which Vercel documents one concurrent build slot. The project is not matched by the explicit `WAIT_FOR_NAMESPACE_QUEUE` filter and does not have elastic concurrency enabled. Keep the queue issue open pending Vercel-side diagnostics or further authorised evidence.
