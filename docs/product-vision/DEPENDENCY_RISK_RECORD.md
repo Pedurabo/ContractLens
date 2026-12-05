@@ -318,3 +318,41 @@ The Next.js advisory identifies the image-optimization/SVG issue as Critical, af
 - sharp/librsvg advisory: https://github.com/lovell/sharp/security/advisories/GHSA-wq5f-xc86-pv6w
 - Vercel Image Optimization documentation: https://vercel.com/docs/image-optimization
 - Vercel's separate libheif/AVIF mitigation article: https://vercel.com/blog/reproducing-disclosing-and-fixing-the-libheif-vulnerability-with-hacktron-and-the-maintainers
+
+## 12. CL-P0-R10-D11 — build-time dependency execution boundary (2026-12-06)
+
+### 12.1 Confirmed build actions
+
+The current production deployment's Vercel build log contains:
+- `Installing dependencies...`
+- `npm run build` executing the root build script `prisma generate && next build`.
+- `Loaded Prisma config from prisma7.config.ts.`
+- Prisma Client generation completed.
+- Next.js `16.3.6` production build completed.
+
+The log contains no ESLint or lint command. This confirms Prisma CLI/configuration and Next.js build execution in the Vercel build environment, but does not show that ESLint runs during this deployment build.
+
+### 12.2 Lockfile ancestry and call-path assessment
+
+| Affected package | Lockfile ancestry / build boundary | What is confirmed | What is not established |
+|---|---|---|---|
+| `cross-spawn@7.0.6` | Parent paths include `eslint` and `foreground-child`; `foreground-child` is under `@prisma/dev`, itself under root devDependency `prisma` | Package is present in the authoritative lockfile; Prisma CLI build command executes | No direct application call; no evidence the vulnerable Windows-specific spawn paths execute in Vercel's Linux build or receive attacker-controlled input |
+| `fast-uri@3.1.8` | `ajv` under `@prisma/streams-local` under `@prisma/dev` under root devDependency `prisma` | Package is present in Prisma development/CLI ancestry; Prisma CLI build command executes | No evidence the vulnerable URI normalization APIs are called with untrusted input during this build |
+| `deepmerge-ts@7.1.5` | Child of `@prisma/config`, under root devDependency `prisma` | Prisma config is loaded during `prisma generate` | No evidence of matching cyclic object graphs reaching the vulnerable merge API |
+| `effect@3.20.0` | Child of `@prisma/config`, under root devDependency `prisma` | Prisma config is loaded during `prisma generate` | No evidence of the vulnerable ambiguous `Schema.TemplateLiteral` API being used with untrusted input |
+| `mysql2@3.15.3` | Child of root devDependency `prisma` | Prisma CLI is executed; package is in its dependency tree | No application MySQL datasource/use; no evidence Prisma build connects to a MySQL server or reaches the affected authentication/compression handlers |
+| `minimatch@10.2.6` | Nested under `@typescript-eslint/typescript-estree`; lockfile marks it dev-only | Package is present in the TypeScript-ESLint development chain | Build log does not show ESLint execution; no application call to the affected minimatch APIs |
+| `zod@4.6.5` | Under `eslint-plugin-react-hooks`; lockfile marks it dev-only | Package is present in the ESLint development chain | Build log does not show ESLint execution; no application runtime Zod path established |
+| `source-map-js@1.2.1` | Production dependency ancestry through Next.js/PostCSS | `next build` executes | No evidence of untrusted indexed source maps with the vulnerable offset conditions reaching the affected parser |
+| `ws@8.21.3` | Production dependency of `@google/genai` | GenAI SDK is in the production dependency tree; inspected app routes use `generateContent` / `generateContentStream` | No `live.connect()`, direct WebSocket construction or application WebSocket peer path established |
+| `sharp@0.35.4` | Optional dependency of production `next@16.3.6`; platform-specific optional binaries are present in the lockfile | Vulnerable version overlap and production dependency ancestry are confirmed | Whether this deployment's image path loads the affected native decoder and the exact runtime libc/PIE/librsvg conditions remain UNKNOWN |
+
+The separate `minimatch@3.1.5` lockfile entry is not affected by the two minimatch advisories and is not included in the 33 advisory records.
+
+### 12.3 D11 disposition
+
+**D11: COMPLETE for the bounded build-execution classification.** The Vercel build demonstrably installs dependencies and executes `prisma generate` plus `next build`; it does not show an ESLint invocation. This strengthens the evidence that some Prisma CLI/configuration dependencies participate in the build environment, while leaving each advisory's vulnerable API preconditions and attacker-controlled input path unproven.
+
+Do not label the development/CLI findings as production request vulnerabilities. Do not dismiss them as harmless merely because they are transitive or development-oriented: the Prisma CLI is executed in the hosted build. Keep the package-level findings in the consolidated register with their distinct uncertainty statements.
+
+**CL-P0-R10 remains OPEN, priority HIGH.** Remaining external evidence includes Vercel's project-specific librsvg/SVG mitigation and runtime details, plus authoritative GitHub Dependabot/code-scanning alert inventory. No dependency, source, manifest, lockfile, CI workflow, deployment, environment or account setting was changed.
