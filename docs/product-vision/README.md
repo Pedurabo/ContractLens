@@ -10,10 +10,13 @@ This directory is the durable source of truth for the agreed long-term direction
 2. [Vision Board](VISION_BOARD.md) — the destination, capability map and relationships between platform domains.
 3. [Master Roadmap](MASTER_ROADMAP.md) — phased programme, dependencies, deliverables and exit criteria.
 4. [Module Catalogue](MODULE_CATALOG.md) — scope and boundaries for the twelve capability domains.
-5. [Current-State Baseline](CURRENT_STATE_BASELINE.md) — what is documented today and what still requires repository verification.
-6. [Progress Tracker](PROGRESS_TRACKER.md) — current programme state, completed decisions, blockers and next authorised action.
-7. [Decision Log](DECISION_LOG.md) — durable record of strategic decisions.
-8. [Working Rules](WORKING_RULES.md) — rules for protecting the existing product and controlling implementation.
+5. [Architecture Map](ARCHITECTURE_MAP.md) — source-backed current application architecture and trust boundaries.
+6. [Capability Matrix](CAPABILITY_MATRIX.md) — implemented-source capabilities versus unverified enterprise targets.
+7. [P0 Risk Register](P0_RISK_REGISTER.md) — prioritised source-review risks, evidence and disposition.
+8. [Current-State Baseline](CURRENT_STATE_BASELINE.md) — detailed source findings and open verification items.
+9. [Progress Tracker](PROGRESS_TRACKER.md) — current programme state, completed decisions, blockers and next authorised action.
+10. [Decision Log](DECISION_LOG.md) — durable record of strategic decisions.
+11. [Working Rules](WORKING_RULES.md) — rules for protecting the existing product and controlling implementation.
 
 ## Non-negotiable interpretation
 
@@ -26,7 +29,7 @@ This directory is the durable source of truth for the agreed long-term direction
 
 ## Current programme status
 
-**Stage:** Strategic direction agreed; repository baseline and architecture discovery are the next work items.
+**Stage:** Strategic direction agreed; P0.1 repository source discovery substantially advanced but not yet complete.
 
 **Current milestone:** CL-P0 — Product and Technical Baseline.
 
