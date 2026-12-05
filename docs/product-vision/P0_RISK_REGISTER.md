@@ -1,0 +1,40 @@
+# ContractLens — P0 Discovery Risk Register
+
+**Baseline source:** `Pedurabo/ContractLens`, branch `main`.  
+**Review date:** 2026-12-05.  
+**Status:** discovery findings; no implementation changes authorised or performed.
+
+Severity reflects potential impact if the source-level gap is present in the deployed application. Likelihood and exploitability have not been tested.
+
+| ID | Priority | Risk | Source evidence / uncertainty | Required disposition |
+|---|---|---|---|---|
+| CL-P0-R01 | Critical | No application-level identity/ownership enforcement evidenced | Document list/detail/delete, chat, multi-chat, comparison and research routes use IDs without visible principal/tenant scoping. Hosting-side controls unknown. | Establish identity provider/session model and enforce object-level authorisation on every read/write/stream/stop path; add cross-tenant regression tests. |
+| CL-P0-R02 | Critical | PostgreSQL runtime/schema versus SQLite migration mismatch | Prisma datasource and adapter use PostgreSQL; migration lock and initial migration are SQLite. Actual deployed DB/history unknown. | Inspect production database and migration history read-only; design a reviewed reconciliation plan before any migration. |
+| CL-P0-R03 | High | Citation relationship integrity is not fully enforced | Citation links independently to Message and Document; no schema-level constraint proves source document belongs to message's chat. Multi-document use requires explicit source membership model. | Design citation provenance and source-membership relations; add integrity constraints and tests. |
+| CL-P0-R04 | High | PDF page provenance inaccurate | Upload assigns pageNumber=1 to every chunk whenever PDF pageCount is present. | Preserve reliable page boundaries during extraction and chunking; test multipage PDFs and source navigation. |
+| CL-P0-R05 | High | Upload validation/resource controls incomplete | Declared MIME allowlist and non-zero size only; no visible max size or magic-byte validation; synchronous extraction. | Add request/file limits, content signature checks, bounded processing and failure recovery after approved design. |
+| CL-P0-R06 | High | AI prompt injection and interpretation risk | Research prompt lacks explicit robust untrusted-document instruction boundary; evidence verification confirms text presence, not legal interpretation. | Add layered prompt/data separation, constrained tools, adversarial fixtures, evaluation and human-review boundaries. |
+| CL-P0-R07 | High | AI cost and abuse controls not evidenced | No app-level rate limits, per-user quotas, concurrency controls or spend budgets found in inspected tree. | Add identity-aware quotas, provider budgets, concurrency controls and abuse monitoring. |
+| CL-P0-R08 | High | Build/test/CI assurance not established | No test script, test paths or GitHub Actions workflow found in inspected tree; no build/lint/test run yet. | Establish deterministic test strategy, CI, security regression and release gates. |
+| CL-P0-R09 | High | Backup, restore, monitoring and incident readiness unknown | README deployment claims do not establish actual operations; no authorised operational evidence obtained. | Obtain non-secret deployment/backup/restore/monitoring evidence and conduct controlled recovery tests later. |
+| CL-P0-R10 | Medium | Dependency vulnerability posture unknown | Lockfile inspected, but no vulnerability audit or advisory review run. | Run a non-mutating audit in isolated environment; triage direct/transitive advisories. |
+| CL-P0-R11 | Medium | Secret operations/provider data governance unknown | Server-side env var names identified; secret values not read. Rotation, access scopes, provider retention/residency and DPA unknown. | Review environment configuration metadata and provider data-processing terms without exposing secret values. |
+| CL-P0-R12 | Medium | Error/log redaction and auditability incomplete/unknown | Generic client errors observed on research path; server-side logs exist; structured audit, redaction and retention controls not evidenced. | Define structured logging, redaction, access controls, retention and security audit events. |
+
+## Priority order
+
+1. CL-P0-R01 — identity and tenant isolation.
+2. CL-P0-R02 — database/migration safety.
+3. CL-P0-R03 and R04 — evidence and citation integrity.
+4. CL-P0-R05 — upload and processing resilience.
+5. CL-P0-R06 and R07 — AI safety and usage governance.
+6. CL-P0-R08 and R09 — quality and operational assurance.
+7. CL-P0-R10 through R12 — dependency, secrets/provider governance and observability.
+
+## Evidence discipline
+
+- These are source-review findings, not confirmed live vulnerabilities.
+- No penetration test, live endpoint test, dependency audit, build, lint, database connection or restore test has been performed.
+- Unknown deployment-side controls must remain marked unknown.
+- No application code, database, migration, environment or deployment changes were made.
+- Each risk must be closed only with implementation evidence and a repeatable verification result.
