@@ -14,8 +14,8 @@
 | Current phase | P0 — Product and technical baseline |
 | Current milestone | P0.1 — Confirm repository and architecture baseline |
 | Overall completion | Not estimated; baseline evidence is insufficient |
-| Current blocker | Dependabot alerts DISABLED; code scanning NEEDS SETUP; dependency-graph and GitHub Actions enablement states not independently verified; no GitHub Actions workflows/runs found; Vercel Security Review findings inventory UNKNOWN because the connected Vercel findings endpoint returns HTTP 404; Vercel rate-limit category/reset pending account-owner reply; monitoring/retention and backup/restore evidence; isolated build/lint; remaining dependency-risk disposition |
-| Next authorised activity | CL-P0-R10-D1 — obtain native Vercel Security Review dashboard evidence or account-owner confirmation for the ContractLens project; record finding inventory or explicit unavailable state; do not change deployment settings or remediate |
+| Current blocker | Dependabot alerts DISABLED; code scanning NEEDS SETUP; dependency-graph and GitHub Actions enablement states not independently verified; no GitHub Actions workflows/runs found; Vercel Security Dashboard overview received and reports one high-priority account/2FA issue, but project vulnerability/scan inventory and Security Review findings remain UNKNOWN; Vercel rate-limit category/reset pending account-owner reply; monitoring/retention and backup/restore evidence; isolated build/lint; remaining dependency-risk disposition |
+| Next authorised activity | CL-P0-R10-D2 — inspect the native Vercel Security → Vulnerabilities and Scans views for the ContractLens project/team; record any finding counts, identifiers, severities and statuses, or explicit empty/unavailable states; make no changes |
 | Production changes authorised by this roadmap | No |
 
 ## Completed
@@ -70,7 +70,7 @@
 
 ## Next actions
 
-1. **Current next task — CL-P0-R10-D:** obtain the Vercel Security Review findings inventory or account-owner confirmation. Record the review date, finding IDs/severities/statuses and any inaccessible surfaces; keep unavailable findings UNKNOWN. Do not change deployment settings or remediate.
+1. **Current next task — CL-P0-R10-D2:** obtain native Vercel Security → Vulnerabilities and Scans view evidence for the Perdurabo team / ContractLens project. Record finding counts, identifiers, severities and statuses, or explicit empty/unavailable states. Do not change settings or remediate.
 2. After CL-P0-R10-D, reconcile the Vercel findings with the existing deployment and dependency-risk register; do not infer zero findings from connector access failures.
 3. Obtain the Vercel Security Review findings inventory or account-owner confirmation; do not infer zero findings from connector access failures.
 4. Seek deployment-specific confirmation from Vercel of the Next.js image-optimization mitigation coverage, if available.
@@ -1060,3 +1060,45 @@ These public documents explain the product's availability and the intended acces
 **Current evidence state remains unchanged:** open findings UNKNOWN; closed findings UNKNOWN; severity distribution UNKNOWN; Security Review enablement UNKNOWN. Native Vercel dashboard evidence or account-owner confirmation remains necessary.
 
 **Next task remains CL-P0-R10-D1:** obtain the native Vercel Security dashboard's Vulnerability view for the Perdurabo team / ContractLens project, or account-owner confirmation of whether Security Review is enabled and whether any findings exist. No settings, policies, deployments or findings were changed.
+
+
+## Vercel Security Dashboard overview evidence — 2026-12-06
+
+### CL-P0-R10-D1 — native dashboard overview received
+
+**Evidence source:** user-provided copied text from the authenticated Vercel Security Dashboard for team `perdurabo`. The supplied content is the dashboard Overview, not the Vulnerabilities or Scans detail view.
+
+#### Observed account/team security posture
+
+- [x] Dashboard headline: **1 high priority issue remaining**.
+- [x] Account and Authentication: the dashboard surfaces **Protect your account with 2FA** as High and explicitly reports **1 team member without 2FA** as High. The dashboard text does not identify the member in the evidence retained here.
+- [x] Owner count is balanced.
+- [x] All PATs have expirations.
+- [x] All eligible projects use OIDC.
+- [x] All projects have Git fork deploy prevention.
+- [x] All projects have preview deployment protection.
+- [x] All environment variables are marked Sensitive.
+- [x] All environment variables were updated within 90 days.
+- [x] No environment variables are exposed via a web application framework.
+- [x] Dashboard recommendation: review the entire codebase for vulnerabilities using Vercel deepsec, described in the dashboard as an open-source scanner that runs in the user's own infrastructure.
+
+#### What this evidence does and does not establish
+
+This is account/team-level Security Dashboard posture evidence. It establishes that the dashboard currently flags a high-priority 2FA protection gap and reports one team member without 2FA. The other listed controls are represented as satisfied by the dashboard for the scope described there.
+
+The supplied Overview does **not** show:
+- a ContractLens-specific vulnerability finding count or list;
+- any scan execution result or scan coverage;
+- Security Review Agent Settings enablement state;
+- open/closed Security Review finding identifiers, severities or statuses;
+- the detailed Issues, Scans or Vulnerabilities page contents.
+
+The dashboard's recommendation to run deepsec is a recommendation only; it is not evidence that a scan has been run. Do not interpret the single high-priority dashboard issue as a vulnerability count or as the number of Security Review findings.
+
+**Evidence disposition:** CL-P0-R10-D1 is complete for the Overview page only. Account/team 2FA gap is recorded as a high-priority posture issue. ContractLens vulnerability/scan inventory and Security Review findings remain **UNKNOWN** pending the corresponding detail views. No 2FA setting, security setting, project setting, deployment or finding was changed.
+
+### Next single task — CL-P0-R10-D2
+
+Obtain the native Vercel Security → **Vulnerabilities** and **Scans** views for the Perdurabo team / ContractLens project. Capture any finding/scan counts, identifiers, severity, status, timestamps and scope, or an explicit empty/unavailable state. Keep the Security Review findings inventory UNKNOWN unless the detail page or Agent Settings directly establishes it. Do not change settings, launch scans, dismiss findings or remediate.
+
+**Scope protection:** only this Progress Tracker update is being made on the enterprise planning branch. No local checkout, application source, dependency, Vercel configuration, account security control, deployment, database or environment was changed.
