@@ -566,3 +566,16 @@ Authoritative source: package.json and package-lock.json on main. No package ins
 - Public advisory sources also identify later fixes in the 16.3.x line for earlier versions, including 16.3.8. A complete package-wide advisory match was not possible from lockfile inspection alone.
 - No npm audit, OSV scan, GitHub Dependabot alert inventory, or Snyk scan was run. The complete direct/transitive vulnerability count and severity therefore remain unknown. The 782-package inventory is not a vulnerability audit.
 - A GitHub Actions workflow path `.github/workflows/ci.yml` was not found (404); earlier bounded tree inspection also found no workflows. This is not proof that GitHub Actions is globally disabled or that no external CI exists.
+
+
+## GitHub Actions, test discovery and branch governance — 2026-12-05
+
+Re-read the complete recursive Git tree for `main` commit `9d1e4a5ff300920fcd28cf28b838cab795c88c8f`; GitHub returned 78 entries with `truncated=false`.
+
+- No `.github/` path or GitHub Actions workflow file exists in this tree.
+- No `test`, `tests`, `__tests__`, `spec`, `specs`, `e2e`, Playwright, Cypress, Jest, Vitest, Mocha or similarly named test/config path was found. This is a complete-tree observation for the recorded commit, not proof that tests do not exist in external systems.
+- GitHub Actions workflow-runs API returned `total_count=0` at inspection time.
+- GitHub branch API reports `main` as `protected=false`, with required status checks disabled and no required contexts/checks. No branch-protection change was made.
+- Dependabot and code-scanning alert endpoints were not accessible through the connected GitHub API surface; security-alert state is therefore unknown, not zero.
+
+No workflow, test, branch protection, application file or repository setting was created or changed.
