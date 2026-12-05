@@ -885,7 +885,7 @@ The modified local checkout remains untouched. Do not reset, clean, stage, overw
 - [ ] Isolated clean-checkout lint/build and test-execution evidence.
 - [ ] Independent monitoring/retention evidence and manual database backup/restore evidence.
 
-**Status:** CL-P0 / P0.1 remains IN PROGRESS. CL-P0-R10 remains OPEN — HIGH triage priority. The OSV cross-check and npm/OSV identity reconciliation are complete; advisory applicability review and security-alert inventories remain open. Scanner findings are dependency/advisory evidence, not proof of 33 exploitable production vulnerabilities.
+**Status:** CL-P0 / P0.1 remains IN PROGRESS. CL-P0-R10 remains OPEN — HIGH triage priority. The OSV cross-check, npm/OSV identity reconciliation and CL-P0-R10-B cross-spawn applicability review are complete; broader dependency-risk disposition and security-alert inventories remain open. Scanner findings are dependency/advisory evidence, not proof of 33 exploitable production vulnerabilities.
 
 **Scope protection:** the modified local checkout remains untouched. No ContractLens dependencies, manifests, lockfiles, application source, configuration, database, environment values, deployment or repository security settings were changed. The only repository change in this update is this Progress Tracker file.
 
