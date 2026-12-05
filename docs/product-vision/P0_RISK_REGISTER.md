@@ -246,3 +246,13 @@ npm reports fixes available for all listed packages; it displays `next@16.5.0` a
 **Risk interpretation:** affected-version overlap is confirmed in the authoritative lockfile. Exploitability and deployed applicability are not yet established. The direct Critical Next.js finding is the first priority for detailed advisory precondition analysis; `cross-spawn` Critical also requires path/usage classification. Negative source searches for Next.js cache/image features are useful but insufficient alone to establish non-applicability.
 
 **Disposition:** CL-P0-R10 remains OPEN pending full advisory metadata extraction, runtime versus development/build dependency classification, code/deployment precondition review, OSV cross-check and GitHub security-alert inventory. No dependency changes, source changes, build, deployment or production operation performed.
+
+
+#### Additional advisory detail — Prisma dependency tree (2026-12-06)
+
+- `deepmerge-ts`: GHSA-ggr8-5vv4-36mx, High, recursive merge stack exhaustion, affected <8.0.0; npm lists `@prisma/config` as an effect.
+- `effect`: GHSA-7589-6fvf-x4pw, High, ReDoS in `Schema.TemplateLiteral` compiled regex, affected <=3.22.0; npm lists `@prisma/config` as an effect.
+- `mysql2`: GHSA-3f6p-5ww8-9rcr, High, authentication downgrade/plaintext credential exposure, affected <3.22.0; GHSA-rgwj-5xj2-c3m3, Moderate, compressed-protocol decompression-bomb DoS, affected <=3.23.0. npm lists `prisma` as an effect.
+- The direct High `prisma` entry has no standalone advisory in `via`; it aggregates `@prisma/config` and `mysql2` findings.
+
+The recorded dependency explanation places Prisma as a root devDependency and MySQL2 beneath Prisma. Treat these as Prisma CLI/configuration dependency findings pending confirmation of how CI/build environments install and execute them; they are not evidence of MySQL application-runtime use. The two Critical findings (`next`, `cross-spawn`) remain to be fully extracted and triaged.
