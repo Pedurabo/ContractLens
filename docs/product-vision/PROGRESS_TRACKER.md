@@ -14,8 +14,8 @@
 | Current phase | P0 — Product and technical baseline |
 | Current milestone | P0.1 — Confirm repository and architecture baseline |
 | Overall completion | Not estimated; baseline evidence is insufficient |
-| Current blocker | Dependabot alerts DISABLED; code scanning NEEDS SETUP; dependency-graph and GitHub Actions enablement states not independently verified; no GitHub Actions workflows/runs found; Vercel project vulnerability/scan inventory remains UNKNOWN; Security Review public-beta entitlement is not available on the team's verified Hobby plan; Vercel rate-limit category/reset pending account-owner reply; monitoring/retention and backup/restore evidence; isolated build/lint; CL-P0-R10 deployment-specific Next.js/sharp mitigation evidence, GitHub alert inventory and CI/build dependency execution boundary |
-| Next authorised activity | CL-P0-R10-D10 — resolve remaining production-tree applicability evidence, prioritising deployment-specific Next.js/sharp runtime and Vercel mitigation coverage; preserve UNKNOWN where owner/platform evidence is unavailable. D9B raw scanner reconciliation is complete; D4 remains BLOCKED |
+| Current blocker | Dependabot alerts DISABLED; code scanning NEEDS SETUP; dependency-graph and GitHub Actions enablement states not independently verified; no GitHub Actions workflows/runs found; Vercel project vulnerability/scan inventory remains UNKNOWN; Security Review public-beta entitlement is not available on the team's verified Hobby plan; Vercel rate-limit category/reset pending account-owner reply; monitoring/retention and backup/restore evidence; isolated build/lint; CL-P0-R10 project-specific librsvg/SVG mitigation and runtime evidence, GitHub alert inventory and detailed CI/build dependency call-path applicability |
+| Next authorised activity | CL-P0-R10-D11 — classify build-time execution and vulnerable-call-path applicability for the development/CLI dependency findings using the verified Vercel build evidence; keep specific exploit preconditions separate. D9B is complete; D10 remains partially complete pending Vercel runtime/mitigation evidence; D4 remains BLOCKED |
 | Production changes authorised by this roadmap | No |
 
 ## Completed
@@ -71,10 +71,10 @@
 ## Next actions
 
 1. **CL-P0-R10-D4 — BLOCKED:** obtain a supported live Vercel Security Review inventory only if the team later has eligible access or the account owner supplies authoritative evidence. Preserve UNKNOWN; do not upgrade plans, enable features, launch scans, dismiss findings or remediate.
-2. **CL-P0-R10-D10 — NEXT:** obtain deployment-specific Next.js/sharp runtime and Vercel image-optimization mitigation evidence. Keep the risk OPEN and record UNKNOWN if project-specific evidence is unavailable; do not change dependencies or deployment settings.
+2. **CL-P0-R10-D11 — NEXT:** classify build-time execution and vulnerable-call-path applicability for development/CLI dependencies from the Vercel build evidence. Do not change dependencies or deployment settings.
 3. Reconcile any subsequently confirmed Vercel findings with the existing deployment and dependency-risk register; do not infer zero findings from connector access failures.
 4. Treat the current Hobby plan as ineligible for the Security Review public beta; the dashboard's repeated examples are not a live findings inventory.
-5. Seek deployment-specific confirmation of Next.js image-optimization mitigation coverage, if available.
+5. D10 confirmed the production deployment and Next.js version but not the project-specific librsvg/SVG mitigation, Lambda libc or Node PIE status; obtain authoritative Vercel/account-owner evidence if available.
 6. Establish independent monitoring, alerting and log-retention evidence; keep external services UNKNOWN until supported by owner evidence.
 7. Establish whether an independent/manual database backup exists and obtain non-destructive backup/restore evidence; do not create, export, restore or alter production data.
 8. Obtain isolated clean-checkout lint/build and test-execution evidence without changing the local working copy.
@@ -1346,3 +1346,18 @@ Inspect the native Vercel Security → **Scans** page for the Perdurabo team / C
 **D9B:** COMPLETE. **CL-P0-R10:** remains OPEN, HIGH priority for remediation planning. Remaining evidence: deployment-specific Next.js/sharp runtime and Vercel mitigation coverage, GitHub Dependabot/code-scanning alert inventory, and CI/build dependency installation/execution boundaries.
 
 **Change boundary:** planning documentation only. No dependency, source, manifest, lockfile, local checkout, build, deployment, environment, database, GitHub security setting, Vercel setting or production resource changed.
+
+### CL-P0-R10-D10 — production deployment applicability review (2026-12-06)
+
+**Verified Vercel evidence**
+- Project `contract-lens` (`prj_2nvA9tgJKLxMeiEbCMCATbmbXIUQ`) is configured for Next.js and Node `24.x`.
+- Current READY production deployment `dpl_7GUG45p3ku6xbZWq8sQUppCQsSaN` is tied to authoritative `main` commit `9d1e4a5ff300920fcd28cf28b838cab795c88c8f`; deployment type `LAMBDAS`, region `iad1`.
+- Build log detects Next.js `16.3.6` and shows `npm install`, then `prisma generate && next build`. Prisma CLI execution in the Vercel build environment is therefore confirmed.
+- Deployed `next.config.ts` has no image configuration. Earlier source review found no `next/image` import or direct `sharp` import.
+- Vercel Security Review findings lookup returned HTTP 404 for this project scope; inventory remains UNKNOWN.
+
+**Interpretation:** the production deployment matches the scanned authoritative commit and the affected Next.js version. No explicit application-triggered image optimization was found, but the image-optimizer route's unavailability and project-specific platform mitigation were not established. Project Node setting `24.x` does not establish the actual Lambda executable's PIE status, libc, or native librsvg version. Vercel's public platform-wide mitigation article covers a distinct libheif/AVIF issue, not the librsvg/SVG CVE-2026-96889; it must not be used to mark this finding mitigated.
+
+**D10 status:** PARTIALLY COMPLETE / BLOCKED pending authoritative runtime and platform mitigation evidence. **CL-P0-R10 remains OPEN, High priority.**
+
+**Next:** CL-P0-R10-D11 — classify build-time execution and vulnerable-call-path applicability for the development/CLI dependency findings. No dependencies, source, deployment or settings were changed.
