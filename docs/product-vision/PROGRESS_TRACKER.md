@@ -789,3 +789,14 @@ The authoritative main lockfile is now confirmed to contain the same overall npm
 ### Next single task
 
 Extract full `via` advisory metadata for the Critical and High package findings from `contractlens-main-npm-audit.json`, then classify runtime versus development/build-only paths and code/deployment preconditions. Preserve the authoritative report and do not run remediation.
+
+
+### Additional authoritative advisory metadata received — Prisma dependency tree (2026-12-06)
+
+- [x] `deepmerge-ts`: GHSA-ggr8-5vv4-36mx, recursive object-graph merge stack exhaustion, High, affected <8.0.0; npm reports effect on `@prisma/config`.
+- [x] `effect`: GHSA-7589-6fvf-x4pw, ReDoS in `Schema.TemplateLiteral` compiled regex, High, affected <=3.22.0; npm reports effect on `@prisma/config`.
+- [x] `mysql2`: GHSA-3f6p-5ww8-9rcr, authentication plugin downgrade / plaintext credential exposure, High, affected <3.22.0; and GHSA-rgwj-5xj2-c3m3, compressed-protocol decompression-bomb DoS, Moderate, affected <=3.23.0. npm reports effect on `prisma`.
+- [x] `prisma`: no direct advisory object in `via`; npm's High direct-package row is an aggregate of `@prisma/config` and `mysql2`. Do not count it as a separate Prisma-specific advisory.
+- [x] Dependency context previously confirmed by `npm explain`: `prisma@7.10.0` is a root devDependency; `mysql2@3.15.3` is nested under Prisma. This supports classifying these paths as development/CLI tooling unless further evidence shows production installation or execution.
+
+The remaining Critical findings `next` and `cross-spawn`, plus the `@prisma/config` aggregate detail, have not yet been provided in the extracted output. CL-P0-R10 remains OPEN.
