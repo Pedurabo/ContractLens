@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://contractlens-23o.pages.dev/sitemap.xml
