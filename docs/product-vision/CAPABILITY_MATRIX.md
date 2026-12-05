@@ -23,10 +23,10 @@
 | RBAC and permissions | Not evidenced | No roles/permission model or policy service found | Not evidenced |
 | Audit trail | Not evidenced | No dedicated audit-event model/service found | Not evidenced |
 | Billing and entitlements | Not evidenced | No billing API/webhook path found in inspected tree | Roadmap target only |
-| CI and automated tests | Not evidenced | No test script, test paths or GitHub workflow found in inspected tree | Requires further repository/runtime evidence |
+| CI and automated tests | No repository-visible suite/workflow | Complete 78-entry main tree (`truncated=false`) contains no `.github/`, test/spec/e2e paths or common test-runner config; GitHub Actions API returned zero runs; `main` is unprotected with no required checks | External CI/tests unknown; no isolated lint/test run |
 | Production deployment | Declared in README | Vercel and PostgreSQL are described and linked | Not independently verified |
-| Backup/restore and DR | Unknown | No operational evidence obtained | Open P0 evidence item |
-| Monitoring and incident response | Unknown | No operational evidence obtained | Open P0 evidence item |
+| Backup/restore and DR | Recovery gap confirmed | Connected Prisma Postgres store is Free plan; official Prisma docs state Free has no automated backups or PITR; no manual export or restore test evidenced | Critical P0 operational gap |
+| Monitoring and incident response | Partially inspected; incomplete | Project Vercel log-drain list empty; Observability Plus unavailable in earlier check; external monitoring/alerts/retention/incident procedures unknown | Open P0 evidence item |
 
 ## Preservation rule
 
