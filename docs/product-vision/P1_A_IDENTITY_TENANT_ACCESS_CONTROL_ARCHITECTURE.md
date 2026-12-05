@@ -1,0 +1,315 @@
+# P1-A — Identity, Tenant and Server-Side Access-Control Architecture
+
+**Document status:** Design proposal — pending user approval  
+**Milestone:** P1-A — Enterprise identity and tenant security foundation  
+**Prepared:** 2026-12-06  
+**Authoritative application baseline:** `Pedurabo/ContractLens`, `main`, commit `9d1e4a5ff300920fcd28cf28b838cab795c88c8f`  
+**Planning branch:** `product/enterprise-platform-vision`  
+**Scope:** Architecture and acceptance criteria only. No source, dependency, schema, migration, database, identity-provider, environment, deployment or production changes are authorised by this document.
+
+---
+
+## 1. Purpose and decision requested
+
+Define the target identity, organisation/tenant, membership, role and resource-authorization architecture that will underpin every ContractLens module.
+
+This proposal addresses **CL-P0-R01 (Critical)**: the inspected application has no evidenced authenticated principal, user/organisation membership model or tenant-scoped ownership checks. Existing API handlers address documents, chats and messages by caller-supplied identifiers. The source review is not proof of live production exposure; hosting-side controls remain unknown.
+
+**Decision requested:** approve the architecture direction and design constraints in Sections 3–12 so that a subsequent, separately authorised implementation plan can be prepared. Approval of this design must not be interpreted as permission to implement, migrate data or change production.
+
+## 2. Source-backed current state
+
+The authoritative `main` Prisma schema currently defines `Document`, `DocumentChunk`, `Chat`, `Message` and `Citation`. It contains no `User`, `Organization`, `Workspace`, `Membership`, `Role`, `Permission`, `AuditEvent` or `Entitlement` model.
+
+The inspected route handlers demonstrate these current patterns:
+
+- `GET/POST /api/documents`: lists all documents without a visible owner/tenant predicate; upload creates a document without an owner or tenant association.
+- `GET/DELETE /api/documents/[id]`: fetches or deletes by document ID.
+- `GET /api/documents/[id]/chats`: resolves a document and its latest chat by document ID.
+- `POST /api/chat`: accepts documentId and optional chatId; loads/creates chat and messages without a visible authenticated principal or ownership check.
+- `POST /api/chat/multi`: accepts multiple document identifiers; each selected document must eventually be checked against the same authorised tenant/workspace context.
+- `POST /api/chat/stop`: stopping a generation must be authorised against the owning message, chat and document, not merely a message ID.
+- `POST /api/compare`: both compared documents must be independently authorised and belong to an allowed common scope.
+- `POST /api/research`: document retrieval, tool execution and streaming must remain inside the caller's authorised scope.
+
+The architecture map and capability matrix also record no current user/tenant model or server-side RBAC policy service. These are source-review observations, not live penetration-test results.
+
+## 3. Target architecture principles
+
+1. **Authenticate before resolving protected resources.** Every protected API request obtains a verified server-side principal from a trusted session/token verifier.
+2. **Tenant context is explicit and server-derived.** The server derives the active organisation/workspace from verified membership. It never trusts a client-supplied tenant ID as proof of access.
+3. **Deny by default.** Missing, invalid, expired or ambiguous identity/context results in denial; there is no anonymous fallback for private contract data.
+4. **Authorise every resource operation.** UI visibility, unguessable IDs, middleware-only checks and successful authentication are not substitutes for object-level authorisation.
+5. **Scope queries at the data-access boundary.** Repository/service methods require an authorised context and include tenant/resource predicates in the database query. Avoid fetch-by-ID followed by an optional UI check.
+6. **Check relationships, not only individual records.** Chat, message, citation, chunk and document relationships must be validated against the same authorised tenant/workspace boundary.
+7. **Separate authentication from authorisation.** An identity provider proves who the principal is; ContractLens decides which organisation, workspace, action and resource the principal may access.
+8. **Keep privileged operations narrow and auditable.** Platform support access, organisation administration, membership changes, exports and deletion require explicit permissions and audit events.
+9. **Preserve evidence and existing workflows.** Security refactoring must retain document upload, extraction, Q&A, streaming, stop-generation, multi-document analysis, comparison, research, citations and navigation.
+10. **Do not silently create a cross-tenant sharing model.** External-counterparty collaboration is a later, explicitly scoped capability with separate invitation and resource-sharing controls.
+
+## 4. Proposed domain model
+
+The following is a logical target model, not approved database DDL.
+
+### 4.1 Identity
+
+**User**
+- Stable internal ID.
+- Normalised, unique login identifier according to the selected identity provider's verified identity contract.
+- Display name and profile metadata with defined privacy rules.
+- Lifecycle state: active, suspended or deactivated.
+- Created/updated timestamps.
+
+The internal User ID must not be derived from mutable email or display name. External identity subject and issuer should be stored as a verified identity link, with uniqueness across issuer + subject. The exact identity-provider integration and account-linking rules remain an open decision.
+
+### 4.2 Organisation and workspace tenancy
+
+**Organization**
+- Stable tenant root ID.
+- Legal/display name and lifecycle state.
+- Tenant-level policy and configuration references.
+- Created/updated timestamps.
+
+**Workspace**
+- Stable ID and owning Organization ID.
+- Name, status and optional workspace-level policy configuration.
+- Every workspace belongs to exactly one organisation.
+
+An organisation is the security tenant boundary. A workspace is an administrative and collaboration partition inside that tenant; it is not a substitute for tenant isolation. The initial release may support one default workspace per organisation, but the data model and authorisation rules should not assume that every customer will remain single-workspace.
+
+### 4.3 Membership and roles
+
+**Membership**
+- User ID + Organization ID, unique pair.
+- Membership status: invited, active, suspended or revoked.
+- Joined/created/updated timestamps and actor references.
+- Optional default workspace selection; membership to a workspace is separately represented if workspace membership is required.
+
+**WorkspaceMembership** (if adopted)
+- User ID + Workspace ID, unique pair.
+- Status and membership provenance.
+
+**Role / Permission**
+- Roles are assigned through an organisation or workspace membership, not globally to a user.
+- Initial role templates should include Owner, Admin, Member and Read-only/Reviewer as candidate defaults.
+- Permission keys should represent actions and resource families, not hard-coded UI pages.
+- Custom roles and attribute-based constraints may be introduced only after the initial permission catalogue and customer requirements are validated.
+
+Role names are proposed defaults, not final business semantics. The Owner role must have explicit transfer/recovery rules; no system should become permanently ownerless.
+
+### 4.4 Resource ownership and tenancy
+
+Every tenant-owned record must be traceable to an organisation and, where applicable, a workspace. At minimum this includes:
+- Document and its chunks.
+- Chat and messages.
+- Citations and their source document relationship.
+- Future files/object-storage records, background jobs, exports and generated reports.
+- Audit events and usage records.
+
+The preferred logical shape is:
+- `Document.organizationId` required; `workspaceId` required where workspace partitioning applies; `createdByUserId` records provenance.
+- `Chat.organizationId` and `workspaceId` consistent with its document.
+- `Message` derives tenant scope through Chat; consider denormalised tenant keys only where they improve safe query enforcement and are protected by relational constraints.
+- `DocumentChunk` derives scope through Document.
+- `Citation` must prove that its Message's Chat and cited Document share the permitted tenant/scope, and that the document is part of the analysis context.
+- Audit events carry tenant ID, actor ID (or explicit system actor), action, resource type/ID, timestamp, outcome and correlation metadata.
+
+A later implementation design must decide which tenant keys are denormalised and which are derived, and enforce relationship consistency with database constraints where the selected provider supports them.
+
+## 5. Authentication and session boundary
+
+The identity-provider choice is **not decided** by this proposal. Selection must compare managed OIDC-compatible providers and any existing Vercel/Next.js integration against:
+- Verified issuer/subject handling and secure callback configuration.
+- Session revocation and logout semantics.
+- MFA and recovery options appropriate to enterprise users.
+- Organisation invitation and account-linking support.
+- Secure cookie/session handling for the Next.js App Router.
+- Audit/event export and supportability.
+- Data processing terms, region, pricing and operational ownership.
+- Local development and automated-test ergonomics.
+
+Required behaviour independent of provider:
+- Validate issuer, audience, signature, expiry, nonce/state and allowed algorithms as applicable to the selected protocol.
+- Use secure, HttpOnly, SameSite cookies for browser sessions where cookie sessions are selected; set Secure in deployed environments.
+- Protect state-changing cookie-authenticated requests against CSRF using a documented strategy.
+- Rotate session identifiers after authentication and privilege changes.
+- Support server-side session invalidation and account suspension.
+- Apply idle and absolute session lifetimes after risk/customer requirements are agreed.
+- Never put provider secrets or privileged tokens in browser-visible code.
+- Do not accept user ID, role, organisation ID or workspace ID from request JSON as an authenticated claim.
+
+API handlers should call one shared server-only identity boundary (conceptually `requirePrincipal()`) and receive a typed principal containing internal user ID, verified identity issuer/subject and session metadata. A separate context resolver (conceptually `resolveTenantContext()`) selects and verifies the active organisation/workspace membership. The active context must be revalidated on each request or through a documented, bounded cache with revocation semantics.
+
+## 6. Authorisation policy
+
+Use **RBAC as the initial permission vocabulary**, supplemented by resource attributes and relationship checks (a practical RBAC + ABAC/ReBAC policy model).
+
+A decision must consider:
+- Principal is authenticated and active.
+- Organisation membership is active.
+- Workspace membership/access is valid when required.
+- The requested action is granted by the assigned role/permission.
+- The resource belongs to the resolved tenant and allowed workspace.
+- Resource state permits the action.
+- Any explicit sharing grant or delegation is valid, scoped and unexpired.
+
+Candidate permission families:
+- `documents:read`, `documents:create`, `documents:update`, `documents:delete`, `documents:export`.
+- `chats:read`, `chats:create`, `chats:continue`, `messages:stop`.
+- `analysis:compare`, `analysis:research`.
+- `members:invite`, `members:read`, `members:update`, `members:revoke`.
+- `workspaces:manage`, `organization:manage`, `roles:assign`.
+- `audit:read`, `retention:manage`, `data:export`, `data:delete`.
+
+This catalogue is a starting point for review, not a final permission contract. Permissions must be checked server-side in shared policy/service functions. A role check alone is insufficient where the resource belongs to another workspace or where a user has only been granted read access to a specific shared item.
+
+### 6.1 Tenant isolation invariants
+
+- A principal with no active membership cannot read or mutate tenant data.
+- A principal in Tenant A cannot infer or retrieve Tenant B records by changing an ID.
+- Cross-tenant joins, counts, search, comparison, multi-document selection and citation resolution are prohibited unless an explicit, reviewed sharing capability is later introduced.
+- A multi-document request must validate every requested document before any content is loaded or provider call begins.
+- Parent-child relations must be checked within the authorised tenant context.
+- Background jobs execute under an explicit service identity and tenant context; no implicit global bypass.
+- Administrative support access is separate from normal tenant roles, time-bounded, least-privileged and audited.
+
+## 7. API enforcement map
+
+| Current endpoint | Required target enforcement |
+|---|---|
+| `GET /api/documents` | Require principal + active tenant/workspace; list only records in scope; apply read permission. |
+| `POST /api/documents` | Require principal + create permission; persist tenant/workspace and creator from server context; enforce upload policy. |
+| `GET /api/documents/[id]` | Resolve document through tenant-scoped query; require read permission; never fetch globally by ID. |
+| `DELETE /api/documents/[id]` | Tenant-scoped lookup + delete permission; apply retention/legal-hold policy and audit before/after outcome. |
+| `GET /api/documents/[id]/chats` | Authorise document and chat within same scope; return only permitted history and citations. |
+| `POST /api/chat` | Authorise document, optional chat and every associated message; ensure chat belongs to the authorised document and tenant before creating or streaming. |
+| `POST /api/chat/multi` | Validate every document and workspace scope before retrieval; reject mixed-tenant or unauthorised selections. |
+| `POST /api/chat/stop` | Resolve message → chat → document under caller scope; require stop permission and ensure caller can stop that active generation. |
+| `POST /api/compare` | Authorise both documents; require permitted common scope; prevent side-channel disclosure via error differences. |
+| `POST /api/research` | Authorise document before retrieval; constrain every tool to that document and tenant; authorise stream lifecycle and cancellation. |
+
+The final implementation inventory must be reconciled against the complete route tree before coding; this table covers the routes observed in the current architecture map and source inspection.
+
+## 8. Data-access and service architecture
+
+- Introduce a server-only request context containing principal, organisation, workspace and correlation ID.
+- Require that context in tenant-owned repositories/services. Do not expose unscoped convenience methods to route handlers.
+- Prefer query shapes that combine resource ID and tenant predicates in the same database operation.
+- For nested resources, scope through authorised parent relations or include explicit tenant predicates plus relational consistency checks.
+- Do not rely on middleware alone: route handlers, server actions, background workers and future integrations must share the same service-level policy.
+- Keep direct Prisma access to tenant-owned tables behind repositories/domain services once implementation begins.
+- Consider PostgreSQL Row-Level Security as defence in depth only after Prisma connection pooling, transaction-local context, background jobs, migrations and test isolation are designed and verified. RLS is not a substitute for application authorisation.
+- No global “superuser” path should be reachable from ordinary request context.
+
+## 9. Audit, privacy and lifecycle requirements
+
+Security-relevant events should include successful and denied access to sensitive resources, document upload/read/delete/export, membership and role changes, invitation lifecycle, session revocation, organisation/workspace administration, privileged support access and retention/deletion actions.
+
+Audit records should be append-oriented and access-controlled. Record actor, tenant, action, target, timestamp, outcome, request/correlation ID and relevant reason/metadata; do not log contract contents, credentials, session tokens or unnecessary personal data.
+
+The design must distinguish:
+- User account deactivation from organisation membership revocation.
+- Workspace removal from organisation deletion.
+- Soft deletion/retention hold from irreversible purge.
+- User-requested export from administrator export.
+- Audit retention from contract/document retention.
+
+Retention periods, legal holds, data-subject request handling, export formats and deletion SLAs remain policy decisions requiring customer/legal validation. Do not invent fixed retention periods in implementation.
+
+## 10. Migration and rollout constraints
+
+**No migration is authorised.** The P0 risk register records a PostgreSQL runtime/schema versus SQLite migration-lock/initial-migration mismatch (CL-P0-R02), and deployed database/history remain unknown. This blocks a safe schema rollout plan.
+
+Before implementation:
+1. Complete the read-only P0 database/provider/migration-history investigation.
+2. Confirm the actual production schema and current data shape without exposing contract contents.
+3. Decide identity provider and account/tenant provisioning model.
+4. Define a backwards-compatible tenant bootstrap strategy for existing documents, chats, messages and citations.
+5. Define ownership mapping for every legacy record. If ownership cannot be established, quarantine or restrict it through an explicitly approved recovery process; never assign all existing records to the first user by assumption.
+6. Design migration ordering, constraints, indexes, backfill validation, rollback and recovery.
+7. Test on an isolated copy with representative synthetic data before any production migration.
+8. Obtain separate explicit approval for migrations and production rollout.
+
+Do not make tenant IDs nullable indefinitely as a convenience. Any transitional nullable state must have a documented access-denial rule, reconciliation owner and removal criterion.
+
+## 11. Security and acceptance criteria
+
+P1-A is ready for implementation planning only when the design is approved and the following are specified:
+
+### Authentication
+- [ ] Identity provider and protocol selected with documented rationale.
+- [ ] Server-side session/token verification, revocation, CSRF and cookie controls specified.
+- [ ] Invitation, account-linking, suspension, recovery and logout flows specified.
+- [ ] No client-controlled identity or role claims accepted.
+
+### Tenant and membership
+- [ ] Organisation and workspace semantics approved.
+- [ ] User membership lifecycle and owner-recovery rules approved.
+- [ ] Every tenant-owned entity and relationship mapped to tenant/workspace scope.
+- [ ] Existing-record ownership/backfill strategy is evidence-based and reversible.
+
+### Authorisation
+- [ ] Permission catalogue and default role matrix approved.
+- [ ] Resource-level read/write/delete/export rules defined for every route.
+- [ ] Cross-tenant and cross-workspace access is denied by default.
+- [ ] Multi-document, citation, streaming and stop-generation relationship checks defined.
+- [ ] Background jobs and privileged support access use explicit identities and policies.
+
+### Audit and privacy
+- [ ] Required audit event catalogue and tamper-resistance expectations defined.
+- [ ] Data classification, retention, deletion, legal hold and export policies specified.
+- [ ] Logging excludes document contents, secrets and session credentials.
+
+### Verification plan
+- [ ] Unit tests for policy decisions and role matrices.
+- [ ] Integration tests for every protected endpoint.
+- [ ] Cross-tenant negative tests for read, write, delete, compare, multi-document, research, citation and stop-generation paths.
+- [ ] IDOR tests using valid IDs from another tenant.
+- [ ] Suspended/revoked membership and expired-session tests.
+- [ ] Concurrency tests for membership revocation during long-running streams.
+- [ ] Regression tests proving existing authorised single-tenant workflows still work.
+- [ ] Test fixtures use synthetic documents and isolated databases.
+
+P1-A is not complete merely when a schema or login screen exists. Completion requires server-side enforcement, repeatable cross-tenant regression evidence and verified preservation of existing workflows.
+
+## 12. Open decisions (not silently assumed)
+
+1. Which identity provider and OIDC/session architecture should be selected?
+2. Is the initial customer model organisation-only with one default workspace, or must multiple workspaces be available at first tenant launch?
+3. Are external counterparties in the first enterprise release, or deferred until a separate external-sharing design?
+4. Which default roles and exact permission semantics should be approved?
+5. What owner recovery and support-access governance is acceptable?
+6. Which audit events and retention periods are mandatory for the initial customer segment?
+7. Which existing records can be reliably mapped to an owner/tenant, and what is the approved handling for records that cannot?
+
+These decisions require product/operational input and must be resolved before implementation details are frozen.
+
+## 13. P0 dependencies and explicit non-goals
+
+P1-A design can proceed while P0 evidence work continues. It does not close or waive:
+- CL-P0-R01: source-level identity/ownership gap (design is not implementation).
+- CL-P0-R02: PostgreSQL/SQLite migration mismatch and unknown deployed schema/history.
+- CL-P0-R08: missing repository-visible CI/test assurance and release gates.
+- CL-P0-R09: backup/restore and operational resilience gaps.
+- CL-P0-R10: dependency exposure and unresolved deployment-specific runtime/alert evidence.
+- CL-P0-R11/R12: provider/secret governance and logging/auditability gaps.
+
+This milestone does **not** include:
+- Implementing login, sessions, roles, tenants or access-control middleware.
+- Selecting or connecting an identity provider.
+- Editing Prisma schema or migration files.
+- Running database commands, migrations, backfills or production queries.
+- Changing Vercel, GitHub, environment variables, secrets or deployment settings.
+- Introducing dependencies, storage services or paid plans.
+- Deploying any application functionality.
+
+---
+
+## 14. Review outcome
+
+**Proposed status:** Draft for user review — not approved.  
+**P1-A design completion:** Not yet accepted; open decisions and approval remain.  
+**Implementation status:** Not started; no implementation authorised.  
+**P0 status:** Remains in progress; CL-P0-R10 remains OPEN / High priority.
+
+**Next bounded task after review:** resolve the open identity/tenant product decisions and issue P1-A Design 1.0 for explicit approval. Only after design approval and separate implementation authorisation should an implementation plan be prepared.
