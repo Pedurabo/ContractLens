@@ -35,7 +35,7 @@
 - [ ] Establish whether any manually created database backup exists; no backup/export or restore test is currently evidenced.
 - [ ] Perform clean-checkout build/lint and non-mutating dependency vulnerability review in an isolated environment.
 - [ ] Establish test-suite existence and execution evidence.
-- [ ] Finish cross-check of architecture map, capability matrix, baseline and risk register.
+- [x] Cross-checked architecture map, capability matrix, baseline and risk register for consistency; refreshed capability and risk status with the latest CI, deployment, backup and observability evidence.
 - [ ] Produce the P0 completion report and propose one bounded P1 milestone for explicit approval.
 
 ## Phase status
@@ -531,3 +531,16 @@ Current assurance conclusion: repository source tree contains no discoverable te
 - [ ] Finish P0 evidence reconciliation and completion report only after remaining items are dispositioned.
 
 Current status: P0.1 remains IN PROGRESS. Production deployment records are READY, but this does not clear preview queue, test/CI, security-alert, backup/restore or monitoring gaps.
+
+## P0 consistency review and session hand-off — 2026-12-05
+
+- [x] Cross-checked the source-backed architecture map against the current-state baseline, capability matrix and P0 risk register. The artefacts consistently distinguish implemented prototype workflows from missing enterprise foundations and unverified operations.
+- [x] Updated the capability matrix with repository-visible CI/test evidence and confirmed database recovery gap.
+- [x] Consolidated the newest P0-R09 operational evidence into its existing risk history; removed the redundant duplicate section.
+- [x] Re-fetched and verified the latest progress tracker, baseline, capability matrix and risk register from the planning branch.
+- [ ] P0.1 remains open pending preview queue root-cause evidence, external monitoring/retention evidence, manual backup/restore evidence, isolated lint/build and dependency scan, and GitHub security-alert inventory.
+- [ ] Prepare P0 completion assessment only after outstanding evidence is either verified or explicitly accepted as a documented limitation.
+
+**Next single task:** obtain Vercel-side explanation for the persistent preview queue without starting, canceling or changing any deployment; if the available account tools cannot expose queue diagnostics, record that boundary and request the relevant non-secret support evidence from the account owner.
+
+**Do not touch:** application source, dependency manifests, lockfile, database contents/schema, migrations, environment values, project settings, deployment queue controls, domains or production deployments.
