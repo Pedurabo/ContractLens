@@ -14,8 +14,8 @@
 | Current phase | P0 — Product and technical baseline |
 | Current milestone | P0.1 — Confirm repository and architecture baseline |
 | Overall completion | Not estimated; baseline evidence is insufficient |
-| Current blocker | Dependabot alerts DISABLED; code scanning NEEDS SETUP; dependency-graph and GitHub Actions enablement states not independently verified; no GitHub Actions workflows/runs found; Vercel Security Dashboard overview received and reports one high-priority account/2FA issue, but project vulnerability/scan inventory and Security Review findings remain UNKNOWN; Vercel rate-limit category/reset pending account-owner reply; monitoring/retention and backup/restore evidence; isolated build/lint; remaining dependency-risk disposition |
-| Next authorised activity | CL-P0-R10-D3 — obtain Vercel account-owner confirmation of Security Review entitlement/availability and whether the displayed Vulnerabilities/Scans entries are live project findings or Pro promotional examples; do not enable features, launch scans, dismiss findings or remediate |
+| Current blocker | Dependabot alerts DISABLED; code scanning NEEDS SETUP; dependency-graph and GitHub Actions enablement states not independently verified; no GitHub Actions workflows/runs found; Vercel Security Dashboard overview received and reports one high-priority account/2FA issue, but project vulnerability/scan inventory remains UNKNOWN; Security Review public-beta entitlement is not available on the team's verified Hobby plan; Vercel rate-limit category/reset pending account-owner reply; monitoring/retention and backup/restore evidence; isolated build/lint; remaining dependency-risk disposition |
+| Next authorised activity | CL-P0-R10-D4 — obtain a supported live findings inventory through an eligible Security Review team/plan or direct account-owner evidence; preserve UNKNOWN until then; do not upgrade plans, enable features, launch scans, dismiss findings or remediate |
 | Production changes authorised by this roadmap | No |
 
 ## Completed
@@ -70,9 +70,9 @@
 
 ## Next actions
 
-1. **Current next task — CL-P0-R10-D3:** obtain Vercel account-owner confirmation of Security Review entitlement/availability and whether the Vulnerabilities/Scans page entries are live ContractLens findings or Pro promotional examples. Do not enable features, launch scans, dismiss findings or remediate.
-2. After D3, reconcile any confirmed Vercel findings with the existing deployment and dependency-risk register; do not infer zero findings from connector access failures.
-3. If the account owner confirms Security Review is unavailable on the current plan, record that as a plan limitation and keep the live findings inventory UNKNOWN until a supported evidence source is supplied.
+1. **Current next task — CL-P0-R10-D4:** obtain a supported live findings inventory through an eligible Security Review team/plan or direct account-owner evidence. Preserve UNKNOWN until evidence is available. Do not upgrade plans, enable features, launch scans, dismiss findings or remediate.
+2. Reconcile any subsequently confirmed Vercel findings with the existing deployment and dependency-risk register; do not infer zero findings from connector access failures.
+3. Treat the current Hobby plan as ineligible for the Security Review public beta; the dashboard's repeated examples are not a live findings inventory.
 4. Seek deployment-specific confirmation from Vercel of the Next.js image-optimization mitigation coverage, if available.
 5. Establish independent monitoring, alerting and log-retention evidence; keep external services UNKNOWN until supported by owner evidence.
 6. Establish whether an independent/manual database backup exists and obtain non-destructive backup/restore evidence; do not create, export, restore or alter production data.
@@ -1154,3 +1154,16 @@ Inspect the native Vercel Security → **Scans** page for the Perdurabo team / C
 - Security Review entitlement/enablement and the actual project findings/scan inventory therefore remain UNKNOWN. No scan was launched, no setting was changed, and no finding was dismissed or remediated.
 
 **Disposition:** CL-P0-R10-D2 page inspection is complete, but it did not establish an actual Vercel vulnerability or scan inventory. Next evidence is account-owner confirmation of plan entitlement and whether these entries are live project data or promotional examples. Do not infer zero findings or zero scans.
+
+### CL-P0-R10-D3 — Vercel Security Review plan entitlement and dashboard interpretation (2026-12-06)
+
+**Evidence sources:** authenticated Vercel team metadata returned by the connected Vercel account integration; user-provided Vulnerabilities and Scans page text; Vercel's official Security Review public-beta announcement and current security CLI documentation.
+
+- The connected Vercel account metadata identifies the Perdurabo team (team_V2qTrbT9kweDOna4jb3bhvTG, slug perdurabo) on plan hobby, with the contract-lens project (prj_2nvA9tgJKLxMeiEbCMCATbmbXIUQ) linked to Pedurabo/ContractLens.
+- Vercel's official 3 November 2026 public-beta announcement states Security Review is available to Pro and Enterprise teams. The team's verified Hobby plan is therefore not eligible for this public beta under the published eligibility terms.
+- Vercel's official documentation says Security Review must be enabled for the team before the vercel security vulnerabilities CLI inventory can be used. No evidence establishes it is enabled for this team; current plan eligibility indicates it is not available under the present plan.
+- The Vulnerabilities and Scans page texts both show the same three generic example entries beneath “Find Vulnerabilities Before They Ship with Pro.” No finding references, branch/commit identifiers, detailed records or scan run identifiers were supplied. Given the plan mismatch and promotional heading, these entries are treated as promotional/example content, not verified ContractLens findings or scan results.
+- Actual Vercel Security Review findings and scan execution history remain UNKNOWN, not zero. This does not exclude vulnerabilities identified by independent dependency scanners, GitHub alerts or other security controls.
+- No account-owner confirmation was received, no plan upgrade or paid purchase was made, no feature was enabled, no scan was launched, and no finding was dismissed or remediated.
+
+**Disposition:** CL-P0-R10-D3 complete based on verified team-plan metadata and Vercel's published beta eligibility. The remaining Vercel Security Review inventory is blocked by the current Hobby-plan entitlement; retain UNKNOWN. Next task is to obtain a supported inventory only if the team later has eligible access or the account owner supplies direct authoritative evidence. No production or application changes were made.
