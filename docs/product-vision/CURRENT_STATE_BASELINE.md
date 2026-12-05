@@ -382,3 +382,23 @@ Limits:
 - Exact quote verification establishes textual presence, not semantic support for every conclusion.
 - Research citations inherit the page-number quality of chunk metadata, which is currently defective for PDFs.
 - The agent's document content/history boundary still requires explicit prompt-injection tests.
+
+## 15. Dependency and static configuration inventory — 2026-12-05
+
+### Dependency manifest
+
+The inspected `package.json` and lockfile v3 agree on the principal dependency families and versions. Runtime dependencies include Next.js 16.3.6, React 19.2.8, Prisma 7.10.x, PostgreSQL adapter/client, Google GenAI, PDF parsing, Mammoth and React Markdown. The manifest also includes `better-sqlite3` and the Prisma SQLite adapter alongside PostgreSQL dependencies, consistent with the unresolved provider/migration history.
+
+No dependency installation, package update, vulnerability audit or build was run during this source-only review. Current advisories and transitive dependency exposure remain unassessed.
+
+### Static configuration
+
+- TypeScript strict mode is enabled, with noEmit and bundler module resolution.
+- ESLint uses Next.js core-web-vitals and TypeScript configurations.
+- Next config externalizes PDF parsing, PDF.js, native canvas and better-sqlite3 server packages.
+- `AGENTS.md` explicitly warns that this Next.js version has breaking changes and requires consulting the installed version's documentation before code changes.
+- README describes a Vercel deployment and PostgreSQL/Prisma Postgres production configuration and links to a Vercel project. These are repository documentation claims, not independent verification of current deployment health, environment settings, backup configuration or production database state.
+
+### Baseline verification boundary
+
+The repository source, manifests and configuration have been inspected through GitHub. No dependency audit, build, lint, runtime test, deployment inspection, database connection or live endpoint test has been performed. Those must be recorded as unverified rather than assumed successful.
