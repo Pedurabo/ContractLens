@@ -59,3 +59,10 @@ Vercel environment-variable metadata was inspected without requesting decrypted 
 Vercel runtime error and log queries were performed for bounded recent windows. The error query returned no clusters and the log query returned no records. This does not demonstrate log completeness, alerting, retention beyond the queried window, redaction, access controls or an application audit trail. These controls remain unverified.
 
 No live security test, database connection, backup/restore operation, deployment action or production configuration change was performed.
+
+
+### CL-P0-R08 — build/test/CI assurance: production build evidence added
+
+A READY production deployment from `main` was confirmed to have completed the Vercel build: `npm run build` (`prisma generate && next build`), Prisma Client generation, Next.js compilation, TypeScript and static-page generation all succeeded, followed by Vercel's “Build Completed” and “Deployment completed” events. The log also reported an unknown npm `cache-dir` configuration and five package install scripts not covered by `allowScripts`.
+
+This narrows the risk: a production build is evidenced for the recorded main-branch commit. Separate lint, test execution, dependency vulnerability review and clean-checkout build verification remain outstanding. The planning-branch QUEUED deployments are not covered by this production result.
