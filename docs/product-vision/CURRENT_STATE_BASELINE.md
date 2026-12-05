@@ -494,3 +494,30 @@ Observed sequence and outcome:
 - Build output included an npm warning for unknown `cache-dir` configuration and an npm warning that five package install scripts were not covered by `allowScripts`.
 
 This is positive deployment-build evidence for the recorded production commit. It does not establish a separate lint run, test execution, dependency vulnerability review, or a clean independent build of the current planning branch. The planning-branch deployments remained QUEUED in the separate inspection and require their own status/outcome verification.
+
+
+## Prisma Postgres recovery entitlement and Vercel queue addendum — 2026-12-05
+
+### Provider backup capability
+
+The connected Prisma Postgres installation is reported as **Free** by the Vercel Marketplace integration configuration. Current official Prisma documentation states that:
+- Free has no automated database backups and no point-in-time recovery (PITR).
+- Starter includes daily snapshots on days with database activity, retained for seven days.
+- Pro includes PITR for seven days; Business and Enterprise include PITR for 30 days.
+- Prisma documents manual `pg_dump` using a direct database connection as an independent backup route.
+
+Sources: https://www.prisma.io/docs/postgres/database/backups and https://www.prisma.io/docs/postgres/database/point-in-time-recovery
+
+This means the current connected plan does not provide provider-managed backup/PITR recovery. The actual database Backups console view was not accessed; existence of manually created backups is unknown. No scheduled external export or tested restore is evidenced. No database credentials were retrieved and no database operation was performed.
+
+The integration configuration reports the Free plan in both plan fields but returns conflicting included-storage figures: `vendorBillingPlan` says 500 MB and `billingPlan` says 2 GB. Treat the storage quota as unresolved pending provider confirmation.
+
+### Vercel preview queue investigation
+
+A subsequent deployment query returned at least 27 queued deployments on `product/enterprise-platform-vision`. The latest queued deployment references commit `754ca67cc3a40b35a8bfa5489bd49807d5330c8f`. A team-wide query at the same inspection point returned zero deployments in BUILDING state.
+
+The queue was produced by successive planning-document commits, each of which triggered a Git-linked preview deployment. Current Vercel documentation states that Hobby teams have one concurrent build slot and same-branch builds are normally serialized, with older queued commits skipped in favour of the latest. The observed large queue and absence of a visible active build do not establish the exact cause; effective project queue settings or Vercel-side diagnostics are still required.
+
+No queue setting, deployment, project setting or Git integration was changed. Future planning-document changes should be grouped into a single Git commit to reduce unnecessary preview deployments.
+
+Source: https://vercel.com/docs/builds/build-queues

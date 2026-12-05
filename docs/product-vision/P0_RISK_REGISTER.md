@@ -16,7 +16,7 @@ Severity reflects potential impact if the source-level gap is present in the dep
 | CL-P0-R06 | High | AI prompt injection and interpretation risk | Research prompt lacks explicit robust untrusted-document instruction boundary; evidence verification confirms text presence, not legal interpretation. | Add layered prompt/data separation, constrained tools, adversarial fixtures, evaluation and human-review boundaries. |
 | CL-P0-R07 | High | AI cost and abuse controls not evidenced | No app-level rate limits, per-user quotas, concurrency controls or spend budgets found in inspected tree. | Add identity-aware quotas, provider budgets, concurrency controls and abuse monitoring. |
 | CL-P0-R08 | High | Build/test/CI assurance not established | No test script, test paths or GitHub Actions workflow found in inspected tree; no build/lint/test run yet. | Establish deterministic test strategy, CI, security regression and release gates. |
-| CL-P0-R09 | High | Backup, restore, monitoring and incident readiness unknown | README deployment claims do not establish actual operations; no authorised operational evidence obtained. | Obtain non-secret deployment/backup/restore/monitoring evidence and conduct controlled recovery tests later. |
+| CL-P0-R09 | High | No provider-managed backups/PITR on current Free database plan; recovery and monitoring readiness incomplete | Connected Prisma Postgres plan is verified as Free; current Prisma documentation says Free has no automated backups or PITR. Manual backup existence, external schedules and restore tests are unknown. | Establish independent scheduled backups or an approved plan with suitable recovery, verify retention and perform a controlled restore test before production data is treated as recoverable. |
 | CL-P0-R10 | Medium | Dependency vulnerability posture unknown | Lockfile inspected, but no vulnerability audit or advisory review run. | Run a non-mutating audit in isolated environment; triage direct/transitive advisories. |
 | CL-P0-R11 | Medium | Secret operations/provider data governance unknown | Server-side env var names identified; secret values not read. Rotation, access scopes, provider retention/residency and DPA unknown. | Review environment configuration metadata and provider data-processing terms without exposing secret values. |
 | CL-P0-R12 | Medium | Error/log redaction and auditability incomplete/unknown | Generic client errors observed on research path; server-side logs exist; structured audit, redaction and retention controls not evidenced. | Define structured logging, redaction, access controls, retention and security audit events. |
@@ -66,3 +66,24 @@ No live security test, database connection, backup/restore operation, deployment
 A READY production deployment from `main` was confirmed to have completed the Vercel build: `npm run build` (`prisma generate && next build`), Prisma Client generation, Next.js compilation, TypeScript and static-page generation all succeeded, followed by Vercel's “Build Completed” and “Deployment completed” events. The log also reported an unknown npm `cache-dir` configuration and five package install scripts not covered by `allowScripts`.
 
 This narrows the risk: a production build is evidenced for the recorded main-branch commit. Separate lint, test execution, dependency vulnerability review and clean-checkout build verification remain outstanding. The planning-branch QUEUED deployments are not covered by this production result.
+
+
+### CL-P0-R09 — recovery limitation confirmed at plan level
+
+The connected Prisma Postgres installation is on the Free plan. Current official Prisma documentation states that Free has no automated database backups and no point-in-time recovery. Daily snapshots begin on Starter; PITR is available on Pro, Business and Enterprise. Manual `pg_dump` is documented, but no configured schedule, retained export or successful restore test has been evidenced.
+
+This upgrades the finding from wholly unknown provider capability to a confirmed plan-level limitation. The presence of a manual backup outside the provider remains unknown. Do not run a dump, alter the plan or modify the database as part of discovery.
+
+Sources:
+- https://www.prisma.io/docs/postgres/database/backups
+- https://www.prisma.io/docs/postgres/database/point-in-time-recovery
+
+### CL-P0-R08 — planning-branch deployment queue
+
+At least 27 preview deployment records for the planning branch were in QUEUED state; a team-wide query returned zero BUILDING deployments at the same inspection point. These were triggered by successive documentation commits. Vercel documentation states that Hobby teams have one concurrent build slot and same-branch queues normally skip older commits in favour of the latest. The observed state does not prove the exact cause; effective project queue configuration or Vercel-side diagnostics are still needed. No project/deployment setting was changed.
+
+Source: https://vercel.com/docs/builds/build-queues
+
+### CL-P0-R11 — provider plan metadata discrepancy
+
+Both integration plan fields identify the Free plan, but the included-storage figures conflict: 500 MB in `vendorBillingPlan` and 2 GB in `billingPlan`. Confirm the effective quota with Prisma. This discrepancy does not change the verified absence of Free-plan automated backups and PITR.
