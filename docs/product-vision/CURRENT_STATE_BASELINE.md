@@ -579,3 +579,32 @@ Re-read the complete recursive Git tree for `main` commit `9d1e4a5ff300920fcd28c
 - Dependabot and code-scanning alert endpoints were not accessible through the connected GitHub API surface; security-alert state is therefore unknown, not zero.
 
 No workflow, test, branch protection, application file or repository setting was created or changed.
+
+
+## Vercel queue, backup and observability recheck — 2026-12-05
+
+### Deployment state
+
+- Project `contract-lens` remains linked to `Pedurabo/ContractLens`; team Perdurabo is on Vercel Hobby.
+- A query of 48 preview deployments for `product/enterprise-platform-vision` returned 37 QUEUED, 2 READY and 9 CANCELED, across 48 distinct commits. Latest preview `dpl_36Y47WipuZarTqtF3AYcazkpZpbV` remains QUEUED.
+- The latest two queued deployments were inspected directly; both returned empty build-event arrays.
+- A separate query returned zero BUILDING deployments at inspection time.
+- Five production deployment records were returned and all were READY; latest production deployment `dpl_7GUG45p3ku6xbZWq8sQUppCQsSaN` is tied to main commit `9d1e4a5ff300920fcd28cf28b838cab795c88c8f`.
+- Official Vercel build documentation says Hobby allows one concurrent build and builds can queue when all slots are occupied. Given the zero BUILDING result and absent events, current evidence does not establish slot saturation as the specific cause. Queue root cause remains unresolved; no queue-affecting action was taken.
+
+### Observability
+
+- Project-scoped Vercel log-drain listing returned an empty array. No Vercel drain is configured for this project.
+- Previously observed Vercel Observability Plus endpoint was unavailable for this team. Bounded runtime log queries were empty; this does not prove no external logging, monitoring, alerting or retention exists.
+
+### Database recovery
+
+- Prisma Postgres store metadata identifies the connected store as active/available, external resource ready, on the Free plan. Usage metadata snapshot on 2026-12-05 reported 15 operations and no quota exceeded. No credentials or secret values were read.
+- Current official Prisma documentation states Free has no automated backups and no PITR. Daily automated snapshots are listed for Starter/Pro/Business, with PITR on Pro/Business/Enterprise.
+- No manual export, backup schedule, retained backup artifact or successful restore test is evidenced. No database operation was run.
+
+### Verification limitations
+
+- No isolated clean checkout was available through the connected GitHub/Vercel interfaces. Direct repository archive access was not available in the isolated runtime, so no local build/lint or npm audit was run.
+- No Dependabot/code-scanning alert inventory could be retrieved through the connected GitHub API surface.
+- No source, dependencies, environment variables, database contents, Vercel settings or deployments were changed.
