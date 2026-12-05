@@ -14,8 +14,8 @@
 | Current phase | P0 — Product and technical baseline |
 | Current milestone | P0.1 — Confirm repository and architecture baseline |
 | Overall completion | Not estimated; baseline evidence is insufficient |
-| Current blocker | Vercel rate-limit category/reset pending account-owner reply; monitoring/retention and backup/restore evidence; isolated build/lint; authoritative dependency advisory triage; OSV and GitHub security-alert inventories |
-| Next authorised activity | Read-only advisory-by-advisory applicability triage of the authoritative GitHub `main` lockfile audit; preserve all existing source, dependency and deployment boundaries |
+| Current blocker | Vercel rate-limit category/reset pending account-owner reply; monitoring/retention and backup/restore evidence; isolated build/lint; remaining dependency applicability review; GitHub Dependabot/code-scanning and Vercel security-alert inventories |
+| Next authorised activity | Read-only CL-P0-R10-B applicability review of the two OSV-only cross-spawn advisories; preserve all existing source, dependency and deployment boundaries |
 | Production changes authorised by this roadmap | No |
 
 ## Completed
@@ -34,7 +34,7 @@
 - [ ] Establish monitoring, alerting and log-retention configuration rather than relying on bounded empty log queries.
 - [ ] Establish whether any manually created database backup exists; no backup/export or restore test is currently evidenced.
 - [ ] Perform isolated clean-checkout build/lint checks; execution evidence remains outstanding.
-- [ ] Complete advisory-by-advisory applicability triage of the authoritative `main` lockfile npm audit; the npm audit itself is complete, while OSV cross-check and GitHub security-alert inventory remain outstanding.
+- [ ] Complete advisory-by-advisory applicability triage of the authoritative `main` lockfile findings; npm audit and OSV cross-check are complete, while two OSV-only cross-spawn advisories and GitHub security-alert inventory remain outstanding.
 - [ ] Establish test-suite existence and execution evidence.
 - [x] Cross-checked architecture map, capability matrix, baseline and risk register for consistency; refreshed capability and risk status with the latest CI, deployment, backup and observability evidence.
 - [ ] Produce the P0 completion report and propose one bounded P1 milestone for explicit approval.
@@ -69,14 +69,15 @@
 
 ## Next actions
 
-1. **Current next task — dependency advisory triage:** complete advisory-by-advisory applicability assessment of the authoritative `main` lockfile npm audit, including dependency ancestry, runtime versus development/build paths, and advisory-specific code/platform preconditions. Do not remediate.
-2. Obtain a full OSV-Scanner lockfile cross-check and reconcile its results with the authoritative npm audit.
-3. Obtain GitHub Dependabot/code-scanning alert inventory through an authorised security surface; do not infer zero alerts from connector access failures.
-4. Establish independent monitoring, alerting and log-retention evidence; keep external services UNKNOWN until supported by owner evidence.
-5. Establish whether an independent/manual database backup exists and obtain non-destructive backup/restore evidence; do not create, export, restore or alter production data.
-6. Obtain isolated clean-checkout lint/build and test-execution evidence without changing the local working copy.
-7. Keep the Vercel rate-limit category, quota counter, scope and reset time parked pending the account-owner/Vercel reply; do not retry deployments or alter settings.
-8. Reconcile all P0 artefacts and issue a completion report only when remaining items are evidenced or explicitly accepted as limitations.
+1. **Current next task — CL-P0-R10-B:** complete the applicability review of the two OSV-only cross-spawn advisories (GHSA-ghv9-86vm-4v8m and GHSA-m6qr-m48x-3xhh), verify their authoritative affected/fixed-version metadata, and assess whether the Windows-specific execution preconditions are reachable through the development-tooling dependency paths. Do not remediate.
+2. Obtain GitHub Dependabot/code-scanning alert inventory through an authorised security surface; do not infer zero alerts from connector access failures.
+3. Obtain the Vercel Security Review findings inventory or account-owner confirmation; do not infer zero findings from connector access failures.
+4. Seek deployment-specific confirmation from Vercel of the Next.js image-optimization mitigation coverage, if available.
+5. Establish independent monitoring, alerting and log-retention evidence; keep external services UNKNOWN until supported by owner evidence.
+6. Establish whether an independent/manual database backup exists and obtain non-destructive backup/restore evidence; do not create, export, restore or alter production data.
+7. Obtain isolated clean-checkout lint/build and test-execution evidence without changing the local working copy.
+8. Keep the Vercel rate-limit category, quota counter, scope and reset time parked pending the account-owner/Vercel reply; do not retry deployments or alter settings.
+9. Reconcile all P0 artefacts and issue a completion report only when remaining items are evidenced or explicitly accepted as limitations.
 
 ## Session hand-off template
 
@@ -842,3 +843,48 @@ Do not count npm's package-level aggregate rows as additional unique advisories.
 The modified local checkout remains untouched. Do not reset, clean, stage, overwrite or update its files. Do not install or update packages, edit manifests or lockfiles, run remediation, change application source, access database contents, change environment values, build, deploy, or alter Vercel/GitHub settings during this discovery task.
 
 **Status:** CL-P0 / P0.1 remains IN PROGRESS. CL-P0-R10 remains OPEN pending advisory applicability triage, OSV cross-check and authorised security-alert inventory. The npm audit's 2 Critical, 9 High and 8 Moderate totals are dependency audit results, not proof of 19 exploitable production vulnerabilities.
+
+
+## Authoritative npm and OSV lockfile reconciliation — 2026-12-06
+
+### OSV scan evidence
+
+- [x] Executed OSV-Scanner **2.7.1** (osv-scalibr **0.5.3**) against the isolated reference `package-lock.json` downloaded from authoritative GitHub `main` commit `9d1e4a5ff300920fcd28cf28b838cab795c88c8f`.
+- [x] The scanner reported that it scanned the reference lockfile and found **773 packages**. The JSON report was generated and parsed successfully; the scanner exited **1** because findings were reported.
+- [x] The reference lockfile SHA-256 was identical before and after scanning: `9F4674C4D83FE43611AC6E851F193366DFED527764FAFB4D5A83915A0FC5D0FD`.
+- [x] OSV JSON contains **33 package-advisory records**, **33 unique GHSA IDs**, across **11 packages**.
+- [x] The standalone scanner installation did not install or change ContractLens project dependencies.
+
+### npm / OSV reconciliation
+
+- [x] The authoritative npm audit output contains **31 distinct GHSA advisory records** across the same 11 affected packages. Its package-level severity summary remains 2 Critical, 9 High and 8 Moderate (19 npm package-level finding entries); those counts are not directly comparable to OSV's advisory-record count.
+- [x] **31 GHSA IDs are common** to the two reports. No npm-only advisory ID was identified in the supplied output.
+- [x] OSV reports two additional cross-spawn advisories not present in the npm output:
+  - `GHSA-ghv9-86vm-4v8m` / `CVE-2026-137199` — Windows command injection when spawning batch files.
+  - `GHSA-m6qr-m48x-3xhh` / `CVE-2026-137198` — Windows argument injection involving backslashes before a double quote.
+- [x] The cross-spawn advisory `GHSA-w3gc-668g-rf8f` is present in both reports. Do not count npm's package-level aggregate rows (including Prisma) as additional unique advisories.
+- [x] Retained the npm JSON report and OSV JSON report as separate evidence files in the user's Windows temporary directory; no report was committed to the repository.
+
+### Preliminary applicability boundary
+
+- The locked `cross-spawn@7.0.6` is present through development-tooling ancestry (including ESLint and the Prisma development/CLI tree), not established as a production application runtime dependency.
+- The user's development environment is Windows, so the operating-system condition is relevant to developer tooling. The advisories require specific Windows command/batch-file invocation conditions; no application-controlled untrusted-input path to those conditions has been demonstrated by the inspected application source.
+- These two additional records therefore require explicit dependency-path and invocation-precondition review. Their presence in the lockfile is not proof of exploitable application behavior.
+- Advisory metadata surfaced for GHSA-ghv9 identifies the affected 7.x range as `>=7.0.0 <7.1.0`, fixed in `7.1.0`. GHSA-m6qr metadata surfaced as `>=7.0.4 <7.1.0`, fixed in `7.1.0`; verify this against the canonical advisory record during the next task. The shared cross-spawn advisory GHSA-w3gc has npm's reported range `>=7.0.0 <7.1.1`, so do not infer a single safe remediation version from the two additional records alone.
+- No dependency update or remediation is authorised by this scan or tracker entry.
+
+### Revised next single task
+
+**CL-P0-R10-B — Complete applicability review of the two OSV-only cross-spawn advisories.** Verify canonical advisory affected/fixed-version metadata, trace the locked package's development-tooling invocation paths, and determine whether untrusted input can reach the Windows command/batch-file conditions. Record the evidence and disposition; do not remediate.
+
+### Outstanding P0 security and assurance evidence
+
+- [ ] GitHub Dependabot/code-scanning alert inventory and vulnerability-alerts-enabled state.
+- [ ] Vercel Security Review findings inventory or account-owner confirmation.
+- [ ] Deployment-specific confirmation of Next.js image-optimization mitigation coverage, if available.
+- [ ] Isolated clean-checkout lint/build and test-execution evidence.
+- [ ] Independent monitoring/retention evidence and manual database backup/restore evidence.
+
+**Status:** CL-P0 / P0.1 remains IN PROGRESS. CL-P0-R10 remains OPEN — HIGH triage priority. The OSV cross-check and npm/OSV identity reconciliation are complete; advisory applicability review and security-alert inventories remain open. Scanner findings are dependency/advisory evidence, not proof of 33 exploitable production vulnerabilities.
+
+**Scope protection:** the modified local checkout remains untouched. No ContractLens dependencies, manifests, lockfiles, application source, configuration, database, environment values, deployment or repository security settings were changed. The only repository change in this update is this Progress Tracker file.
