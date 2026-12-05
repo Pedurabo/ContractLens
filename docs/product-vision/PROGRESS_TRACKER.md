@@ -15,7 +15,7 @@
 | Current milestone | P0.1 — Confirm repository and architecture baseline |
 | Overall completion | Not estimated; baseline evidence is insufficient |
 | Current blocker | Dependabot alerts DISABLED; code scanning NEEDS SETUP; dependency-graph and GitHub Actions enablement states not independently verified; no GitHub Actions workflows/runs found; Vercel Security Dashboard overview received and reports one high-priority account/2FA issue, but project vulnerability/scan inventory and Security Review findings remain UNKNOWN; Vercel rate-limit category/reset pending account-owner reply; monitoring/retention and backup/restore evidence; isolated build/lint; remaining dependency-risk disposition |
-| Next authorised activity | CL-P0-R10-D2-B — inspect the native Vercel Security → Scans view for the ContractLens project/team; record scan availability, history, status, scope and results or explicit Pro/permission/unavailable state; do not launch scans or change settings |
+| Next authorised activity | CL-P0-R10-D3 — obtain Vercel account-owner confirmation of Security Review entitlement/availability and whether the displayed Vulnerabilities/Scans entries are live project findings or Pro promotional examples; do not enable features, launch scans, dismiss findings or remediate |
 | Production changes authorised by this roadmap | No |
 
 ## Completed
@@ -70,9 +70,9 @@
 
 ## Next actions
 
-1. **Current next task — CL-P0-R10-D2-B:** inspect the native Vercel Security → Scans view for the Perdurabo team / ContractLens project. Record whether scanning is available, any scan history/status/scope/results, or explicit Pro/permission/unavailable state. Do not launch scans or change settings.
-2. After CL-P0-R10-D, reconcile the Vercel findings with the existing deployment and dependency-risk register; do not infer zero findings from connector access failures.
-3. Obtain the Vercel Security Review findings inventory or account-owner confirmation; do not infer zero findings from connector access failures.
+1. **Current next task — CL-P0-R10-D3:** obtain Vercel account-owner confirmation of Security Review entitlement/availability and whether the Vulnerabilities/Scans page entries are live ContractLens findings or Pro promotional examples. Do not enable features, launch scans, dismiss findings or remediate.
+2. After D3, reconcile any confirmed Vercel findings with the existing deployment and dependency-risk register; do not infer zero findings from connector access failures.
+3. If the account owner confirms Security Review is unavailable on the current plan, record that as a plan limitation and keep the live findings inventory UNKNOWN until a supported evidence source is supplied.
 4. Seek deployment-specific confirmation from Vercel of the Next.js image-optimization mitigation coverage, if available.
 5. Establish independent monitoring, alerting and log-retention evidence; keep external services UNKNOWN until supported by owner evidence.
 6. Establish whether an independent/manual database backup exists and obtain non-destructive backup/restore evidence; do not create, export, restore or alter production data.
@@ -1140,3 +1140,17 @@ The page also describes Security Review as reviewing code changes, tracking find
 Inspect the native Vercel Security → **Scans** page for the Perdurabo team / ContractLens project. Record whether scanning is available, any scan history/status/scope/results, or an explicit Pro/permission/unavailable state. Do not launch scans, change settings, upgrade the plan, dismiss findings or remediate.
 
 **Scope protection:** only this Progress Tracker update is being made on the enterprise planning branch. No local checkout, application source, dependency, Vercel configuration, account security control, deployment, database or environment was changed.
+
+
+### CL-P0-R10-D2 — Vercel Security Vulnerabilities and Scans page review (2026-12-06)
+
+**Evidence source:** user-provided copied text from the authenticated Vercel Security → Vulnerabilities and Security → Scans pages for the Perdurabo team / ContractLens project.
+
+- Both pages display the promotional heading “Find Vulnerabilities Before They Ship with Pro” and descriptive Security Review marketing text.
+- Both pages display the same three entries: “Hardcoded API key in server config” (Production; displayed age 2m), “Missing authorization check on chat route” (Preview; displayed age 2m), and “SQL injection in search query” (Production; displayed age 3d).
+- The Vulnerabilities page also shows filter controls labelled Environment: Production, Status: Closed and Severity: Critical. The Scans page shows filter controls labelled Has Vulnerabilities, Status: Running and Severity: Critical. These are filter controls, not evidence that the displayed entries have those states or severities.
+- No finding IDs, per-finding severity/status metadata, scan IDs, scan run timestamps, scan completion states, scan scope, or explicit empty-state message are visible in the supplied page text.
+- The identical example entries under a “with Pro” promotional heading cannot be treated as confirmed ContractLens findings or scan results. They may be illustrative/locked promotional content; the supplied evidence does not distinguish that from live data.
+- Security Review entitlement/enablement and the actual project findings/scan inventory therefore remain UNKNOWN. No scan was launched, no setting was changed, and no finding was dismissed or remediated.
+
+**Disposition:** CL-P0-R10-D2 page inspection is complete, but it did not establish an actual Vercel vulnerability or scan inventory. Next evidence is account-owner confirmation of plan entitlement and whether these entries are live project data or promotional examples. Do not infer zero findings or zero scans.
