@@ -699,3 +699,15 @@ No dependency installation, package update, npm audit, OSV scan, build, lint, de
 **Next single task:** run the two read-only lockfile audits from the user's trusted local ContractLens checkout and share their outputs. No changes to the project are needed.
 
 **Parked item:** Vercel deployment rate-limit category, quota counter, scope and reset time remain OPEN — BLOCKED pending the user's/account owner's Vercel reply.
+
+
+### Exact local scan hand-off — read-only, 2026-12-05
+
+The connected repository/Vercel interfaces cannot execute OSV Scanner or npm audit against the private repository lockfile. The next evidence-producing action requires the user to run the following in the trusted local checkout at `D:\2026 projects\ContractLens-Current`:
+
+1. Install the standalone OSV Scanner CLI using the official Windows package-manager command: `winget install --id Google.OSVScanner -e`.
+2. From the repository root, run `osv-scanner scan --format json -L .\package-lock.json` and save stdout to a report in `$env:TEMP`.
+3. Run `npm audit --package-lock-only --json` from the same root and save stdout to a separate report in `$env:TEMP`.
+4. Share the two reports or their complete output for triage. A non-zero scanner exit code can mean vulnerabilities were found; it is not, by itself, a scanner failure.
+
+These commands read the lockfile and query advisory databases; they do not install ContractLens dependencies, edit package manifests/lockfiles, run project scripts, build or deploy. Do not run `npm audit fix`, OSV guided remediation, `npm install`, or package upgrades in this discovery phase.

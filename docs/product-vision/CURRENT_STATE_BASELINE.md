@@ -745,3 +745,8 @@ This is a targeted advisory spot-check only. It is not a complete dependency aud
 ### Outstanding evidence
 
 A full OSV scan, npm audit, SBOM, Dependabot alert inventory, GitHub vulnerability-alerts-enabled state and Vercel Security Review findings inventory have not been obtained. Connector endpoint rejection/404 results are access limitations and must not be interpreted as clean scans or zero alerts.
+
+
+### Local full-scan execution hand-off — 2026-12-05
+
+The full scan is not executable through the current connected GitHub/Vercel read-only surfaces. Official OSV-Scanner v2.7.1 supports `package-lock.json`, and official Windows installation documentation lists `winget install --id Google.OSVScanner -e`. The user can run OSV Scanner against the trusted local checkout and `npm audit --package-lock-only --json` without installing project dependencies or changing the project. Results must be reviewed before any remediation is considered. Do not run `npm audit fix`, OSV guided remediation, package installation or upgrades during P0 discovery.

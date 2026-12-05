@@ -194,3 +194,8 @@ The earlier inference that 48 deployment records in one hour proved exhaustion o
 - No full scan, package install, dependency update, source change, build, deployment or security test was performed.
 
 **Disposition:** CL-P0-R10 is Medium pending a full scan. This is not a clean bill of health: vulnerability posture and GitHub/Vercel alert inventory remain UNKNOWN. The previous stronger implication of a likely critical production exposure is withdrawn; version overlap is real but exploitability is not established.
+
+
+### CL-P0-R10 — execution hand-off
+
+Full OSV/npm audit evidence requires a trusted local scan of the private lockfile. The connected interfaces cannot run these tools or retrieve the repository's Dependabot alert inventory. The documented next step is a non-mutating OSV Scanner lockfile scan plus `npm audit --package-lock-only --json` from the user's local checkout. No dependency install or fix operation is authorised.
