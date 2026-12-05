@@ -544,3 +544,30 @@ Current status: P0.1 remains IN PROGRESS. Production deployment records are READ
 **Next single task:** obtain Vercel-side explanation for the persistent preview queue without starting, canceling or changing any deployment; if the available account tools cannot expose queue diagnostics, record that boundary and request the relevant non-secret support evidence from the account owner.
 
 **Do not touch:** application source, dependency manifests, lockfile, database contents/schema, migrations, environment values, project settings, deployment queue controls, domains or production deployments.
+
+
+## Vercel rate-limit diagnosis — 2026-12-05
+
+### Direct evidence
+
+- [x] Queried team-wide deployment states: 37 QUEUED; zero BUILDING; zero INITIALIZING; zero BLOCKED at inspection time.
+- [x] Queried team-wide deployment creation windows: 2 deployment records in the last 5 minutes; 48 in the last hour (37 QUEUED, 2 READY, 9 CANCELED); 59 in the last 24 hours (37 QUEUED, 9 READY, 11 CANCELED, 2 ERROR). All returned records were for `contract-lens`.
+- [x] Checked GitHub commit statuses for the planning-branch head `1d730c179b44863668c83501d4b2ea630d362b24`: both Vercel status contexts returned failure with the exact description `Deployment rate limited — retry in 24 hours.`
+- [x] The same Vercel rate-limit failure appears on the immediately preceding documentation commits from 20:34:56Z through 20:37:54Z. The last visible Vercel deployment record is for commit `66a5722c89b347c44033df1b14b2fa4d16541b2f`; later planning-branch commits have no Vercel deployment record.
+- [x] Official Vercel limits documentation lists Hobby at 32 builds per hour and 100 deployments per day. Observed 48 deployment records in one hour is above the published hourly build threshold; observed 59 records in 24 hours is below the published daily deployment threshold. API deployment counts are not the provider's authoritative quota counter, and the failure's 24-hour retry message does not reconcile cleanly with the documented one-hour build limit. Treat hourly build-limit exhaustion as the leading explanation, not a proven exact quota calculation.
+- [x] Official Vercel status page showed all systems operational on 2026-12-05; no public active incident was listed.
+- [x] The selected Perdurabo team project search returned one matching project, `contract-lens`. GitHub also shows a Vercel status context named `contract-lens-sebj`, but no matching project was found in the selected team's project search. Its ownership or legacy status remains unknown.
+- [x] GitHub check-runs for the latest planning commit also show Cloudflare Pages and Cloudflare Workers integration failures. Cloudflare Pages reports build failed; Cloudflare Workers reports preview creation failed because the Worker does not exist on that account. These are external deployment integration checks, not application test-suite results.
+- [x] No deployment, project setting, team plan, Git integration, environment, source code or production resource was changed.
+
+### Diagnosis and disposition
+
+The preview queue is not presently explained by an active build occupying the Hobby concurrency slot: team-wide queries found no BUILDING or INITIALIZING deployment. The direct Vercel commit-status response confirms a rate-limit rejection. The volume of deployment records in the last hour exceeds Vercel's published Hobby build allowance of 32/hour, making the hourly build limit the leading explanation. However, Vercel's status message says retry in 24 hours, and visible deployment records are not the authoritative quota counter. Exact quota usage, reset time and any additional account-level limit require Vercel support/account telemetry.
+
+### Next action
+
+- [ ] Ask Vercel support/account owner to verify the team's authoritative hourly build and daily deployment counters, the exact reset timestamp, the events counted, and the unexplained `contract-lens-sebj` status context. Include latest failing commit `1d730c179b44863668c83501d4b2ea630d362b24` and the rate-limit status text.
+- [ ] Do not generate further documentation commits solely to test the limit; avoid adding more deployment attempts until the reset/counter is clarified.
+- [ ] Reconcile the Cloudflare GitHub App failures separately; do not treat them as tests or modify Cloudflare configuration during this Vercel diagnosis.
+
+Current status: the cause is narrowed to an explicit Vercel rate-limit rejection; the precise quota counter and reset time remain unverified. P0.1 remains IN PROGRESS.
