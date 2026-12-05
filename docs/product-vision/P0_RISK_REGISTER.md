@@ -216,3 +216,16 @@ Full OSV/npm audit evidence requires a trusted local scan of the private lockfil
 **Disposition:** CL-P0-R10 remains OPEN. Preserve the current authoritative risk rating as provisional pending exact lockfile reconciliation and an audit of committed `main`. The local results justify prompt triage but do not establish 19 vulnerabilities in production. No package installation/update, source change, build, deployment or production operation was performed.
 
 **Next evidence:** compare the local lockfile to the exact GitHub `main` lockfile without modifying the local checkout; scan the authoritative lockfile; obtain OSV and GitHub Dependabot/code-scanning evidence. Do not run `npm audit fix` or upgrade packages during P0 discovery.
+
+
+### CL-P0-R10 — authoritative dependency-file comparison (2026-12-06)
+
+The local checkout's dependency files do not match authoritative GitHub `main` commit `9d1e4a5ff300920fcd28cf28b838cab795c88c8f`:
+
+- Local and reference `package.json` SHA-256 values differ: `E369747D14389C94B7991B5C9FB4894FDFDA0B888E9591EAF5BBD9BF3B7EC393` versus `3C749DEFD9E4F38347A91C689298AD532416210B7BAD2B802A0DE76F0BF00A70`.
+- Local and reference `package-lock.json` SHA-256 values differ: `3CDBFEAA48CD6C118AB311F21DECE996DBCCBA6E3C64A7CEFE65953040843F0D` versus `9F4674C4D83FE43611AC6E851F193366DFED527764FAFB4D5A83915A0FC5D0FD`.
+- The lockfile diff summary is 9 insertions and 410 deletions; manifest diff summary is 3 deletions.
+
+Therefore, the previously reported 19 local npm findings (2 Critical, 9 High, 8 Moderate) are not a valid vulnerability count for committed `main` or production. User-supplied advisory detail for Next.js, Prisma/MySQL2, sharp and minimatch must be treated as local lockfile evidence until the authoritative lockfile is audited.
+
+**Disposition:** CL-P0-R10 remains OPEN; authoritative main dependency posture is still unknown. Next action is a non-mutating `npm audit --package-lock-only --json` run from the temporary directory containing the exact main-commit manifest and lockfile. No package changes or modifications to the local checkout are authorised by this finding.
