@@ -269,3 +269,27 @@ Inspect the research agent's tool catalogue and execution path, then consolidate
 ### Next authorised action
 
 Inspect dependency metadata and static configuration, then consolidate the P0 baseline. No code, migration, database, environment or deployment changes.
+
+## Dependency and configuration inventory — 2026-12-05
+
+### Completed
+
+- [x] Compared package manifest and lockfile root dependency declarations.
+- [x] Inspected strict TypeScript configuration.
+- [x] Inspected ESLint Next.js configuration.
+- [x] Inspected Next.js server external package configuration.
+- [x] Reviewed repository instructions warning about Next.js version-specific breaking changes.
+- [x] Distinguished README deployment claims from independently verified deployment facts.
+- [x] Recorded that no dependency audit, build, lint, runtime test, live endpoint test or database connection has been performed.
+
+### Remaining P0.1 tasks
+
+- [ ] Obtain authorised non-secret evidence for current Vercel project/deployment configuration, environment variable names (not values), domain, build settings, logs, monitoring and backups.
+- [ ] Perform an approved non-destructive dependency audit and build/lint checks against a clean checkout or isolated CI environment.
+- [ ] Complete end-to-end capability matrix and architecture map.
+- [ ] Consolidate and rank P0 findings with impact, evidence, uncertainty and recommended disposition.
+- [ ] Produce P0 completion report and request approval for a bounded P1 security/identity milestone.
+
+### Next authorised action
+
+Continue read-only review of README claims against repository evidence and prepare the capability/risk matrix. No application changes, dependency updates, audits that mutate files, migrations, database writes, environment changes or deployment actions.
