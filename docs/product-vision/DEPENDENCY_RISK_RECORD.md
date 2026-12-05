@@ -277,3 +277,44 @@ Severity below is the individual advisory severity recorded by OSV and the corre
 **CL-P0-R10 remains OPEN, priority HIGH for remediation planning.** Remaining closure evidence includes deployment-specific Next.js/sharp runtime and Vercel mitigation confirmation, GitHub Dependabot/code-scanning alert inventory, and CI/build dependency installation and execution boundaries. No package update or remediation is authorised by this record.
 
 **Change boundary:** this addendum updates planning documentation only. No source, package manifest, lockfile, dependency, local checkout, build, deployment, environment, database, GitHub security setting, Vercel setting or production resource was changed.
+
+## 11. CL-P0-R10-D10 — production deployment and runtime applicability review (2026-12-06)
+
+### 11.1 Deployment identity and build evidence
+
+Read-only Vercel inspection of project `contract-lens` (`prj_2nvA9tgJKLxMeiEbCMCATbmbXIUQ`, team Perdurabo) returned:
+
+- Project framework: Next.js; configured Node.js major: `24.x`.
+- A current READY production deployment, `dpl_7GUG45p3ku6xbZWq8sQUppCQsSaN`, is tied to authoritative `main` commit `9d1e4a5ff300920fcd28cf28b838cab795c88c8f`; deployment type `LAMBDAS`, region `iad1`.
+- Its build log detects Next.js `16.3.6`, runs `npm install`, then the project build command `prisma generate && next build`. Prisma config is loaded and Prisma Client `7.10.0` is generated. This confirms that the Prisma CLI/build path executes in the Vercel build environment; it does not prove that a particular vulnerable API in every transitive package is invoked.
+- The deployment's `next.config.ts` contains `serverExternalPackages` for PDF/native canvas dependencies and no `images` configuration. The deployed manifest declares `next: 16.3.6`; the authoritative lockfile scan records optional `sharp@0.35.4`.
+- Earlier source inspection found no `next/image` import, direct `sharp` import, `ImageResponse` use, or explicit image-optimizer configuration in the inspected application source.
+
+The deployment identity ties the scanned lockfile baseline to a production deployment. The project Node setting and Lambda metadata do **not** disclose the actual Node executable's PIE status, the Lambda's libc build, the precise native sharp/libvips/librsvg binary loaded at runtime, or any project-specific Vercel mitigation applied to the librsvg advisory.
+
+### 11.2 Vercel image-optimization interpretation
+
+Vercel's public documentation describes Next.js `next/image` as using Vercel's image-optimization pipeline. The application source/configuration review found no explicit use of that component or image configuration. This lowers evidence of ordinary application-triggered image optimization but does not prove that the managed service route is unavailable, that direct requests cannot reach it, or that no platform-managed image transformation occurs.
+
+Vercel's published platform-wide mitigation article describes a **different** vulnerability in the `libheif` AVIF decoder and a mitigation that disabled AVIF optimization/resizing in the central Image Optimization Service. It is not evidence of a mitigation for the present `librsvg` / SVG issue (CVE-2026-96889). Do not transfer that mitigation claim across the two distinct upstream libraries and attack paths.
+
+The Next.js advisory identifies the image-optimization/SVG issue as Critical, affects Next.js 16.0.0 through 16.4.0, and lists 16.4.1 as the fixed 16.x release. The sharp advisory affects versions below 0.35.5 and lists 0.35.5 as patched; it describes possible RCE under specific runtime conditions on glibc-based Linux and identifies Node PIE as a mitigation condition. The deployed versions overlap those affected ranges.
+
+### 11.3 Evidence still unavailable
+
+- No project-specific Vercel confirmation was returned for whether the central image service's handling of SVG/librsvg is covered by a mitigation for CVE-2026-96889.
+- The Vercel Security Review findings endpoint returned HTTP 404 for this project scope. This is an unavailable inventory, not evidence of zero findings.
+- The project Node setting `24.x` is known, but the deployed executable's PIE property, runtime libc, and exact native image-decoder libraries are not exposed by the project/deployment metadata or retrieved build log.
+- The build log confirms `prisma generate` and `next build` execute in the build environment. It does not prove the specific vulnerable call paths or attacker-controlled input preconditions in cross-spawn, fast-uri, minimatch, mysql2, deepmerge-ts or effect. ESLint execution was not shown in this build log.
+
+### 11.4 D10 disposition
+
+**D10: PARTIALLY COMPLETE / BLOCKED on platform-runtime evidence.** Production deployment identity, framework version, project Node setting, build execution and image configuration were verified. The exact runtime conditions and project-specific Vercel mitigation for the librsvg/SVG issue remain UNKNOWN.
+
+**CL-P0-R10 remains OPEN, priority HIGH for remediation planning.** Keep the Next.js/sharp cluster at the top of the production-tree review. Do not mark it non-applicable based only on the absence of `next/image` imports, and do not claim the libheif AVIF mitigation covers librsvg. Obtain authoritative Vercel/account-owner confirmation and runtime details before changing the exposure disposition. No dependency update, source change, deployment change, project setting change, or production operation was performed.
+
+**Sources**
+- Next.js advisory: https://github.com/vercel/next.js/security/advisories/GHSA-2464-fhr4-w9xw
+- sharp/librsvg advisory: https://github.com/lovell/sharp/security/advisories/GHSA-wq5f-xc86-pv6w
+- Vercel Image Optimization documentation: https://vercel.com/docs/image-optimization
+- Vercel's separate libheif/AVIF mitigation article: https://vercel.com/blog/reproducing-disclosing-and-fixing-the-libheif-vulnerability-with-hacktron-and-the-maintainers
