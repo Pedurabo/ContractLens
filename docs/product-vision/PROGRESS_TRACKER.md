@@ -571,3 +571,17 @@ The preview queue is not presently explained by an active build occupying the Ho
 - [ ] Reconcile the Cloudflare GitHub App failures separately; do not treat them as tests or modify Cloudflare configuration during this Vercel diagnosis.
 
 Current status: the cause is narrowed to an explicit Vercel rate-limit rejection; the precise quota counter and reset time remain unverified. P0.1 remains IN PROGRESS.
+
+## Vercel rate-limit interpretation correction — 2026-12-05
+
+The earlier inference that 48 deployment records in one hour demonstrated the Hobby 32-builds/hour limit was too strong and is superseded here.
+
+- Official Vercel limits documentation distinguishes two separate Hobby limits: 32 builds per 3,600 seconds and 100 deployments per 86,400 seconds. It explicitly says a Next.js/framework build counts as a build, while rate-limit scope varies by resource.
+- The 48 records returned by the deployments API include QUEUED, READY and CANCELED states; they are not a verified count of billable/eligible build events. They must not be compared directly with the 32-build hourly limit. The earlier claim that the hourly limit is the leading explanation is withdrawn.
+- The 59 visible deployment records in the 24-hour window are below 100, but the API list is not an authoritative rate-limit counter and may not represent every request/attempt counted by the platform. The exact quota counter cannot be inferred from this count.
+- The exact GitHub status remains `Deployment rate limited — retry in 24 hours.` This is consistent with a daily-window restriction, but without the underlying Vercel error code or quota telemetry it does not prove which limit was hit.
+- The selected Vercel account context confirms the Perdurabo Hobby team and one linked project, `contract-lens`, connected to `Pedurabo/ContractLens`. The `contract-lens-sebj` GitHub status context remains unmatched to a project in the selected team.
+- Available Vercel connector actions expose deployments, build events, team/project metadata and billing charges, but no authoritative build/deployment rate-limit counter or support-ticket submission action. Exact counter, scope, reset timestamp and status-context ownership therefore require Vercel support/account-owner confirmation.
+- No additional deployment was triggered to test the restriction. No project/team settings or plan were changed.
+
+**Correct disposition:** explicit Vercel rate-limit rejection confirmed; exact rate-limit category, counted events, scope and reset time remain UNKNOWN. Do not attribute the restriction specifically to the 32-build hourly limit or 100-deployment daily limit until Vercel confirms it.

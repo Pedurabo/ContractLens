@@ -134,3 +134,7 @@ The root cause is still unresolved. The available filter results do not prove an
 - The last visible Vercel deployment record corresponds to commit `66a5722c89b347c44033df1b14b2fa4d16541b2f`; later commits are rejected by rate limit and have no Vercel deployment records.
 - GitHub also reports Cloudflare Pages and Cloudflare Workers check-run failures. These external deployment integrations are not an application test suite; their ownership/configuration needs separate review.
 - No queue controls, plan, project settings, Git integration, source, environment or production resource was changed.
+
+### CL-P0-R08 — Vercel rate-limit interpretation correction (2026-12-05)
+
+The earlier inference that 48 deployment records in one hour proved exhaustion of the 32-build/hour Hobby limit is withdrawn. The records contain queued, ready and canceled deployments and are not a verified build-event counter. Official Vercel limits distinguish 32 builds per 3,600 seconds from 100 deployments per 86,400 seconds. The 59 visible deployment records in 24 hours are below 100, but visible deployment records are not the authoritative rate-limit counter and may not include every request/attempt counted. The exact GitHub status is `Deployment rate limited — retry in 24 hours.`; this is consistent with a daily-window restriction but does not prove the quota category. The authoritative limit, scope, counted events and reset time remain unknown pending Vercel support/account-owner confirmation. No further deployment attempt or configuration change was made.
