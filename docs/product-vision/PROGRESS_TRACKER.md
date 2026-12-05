@@ -173,3 +173,41 @@ Continue read-only inspection of all route handlers and shared application confi
 ### Next authorised action
 
 Continue read-only inspection of the complete Prisma schema and migration SQL, then trace citation verification and page/offset provenance. No application changes, authentication implementation, migrations, database writes, production configuration changes or deployments are authorised.
+
+## Data model and evidence provenance review — 2026-12-05
+
+### Completed
+
+- [x] Reviewed all five Prisma models and their relations.
+- [x] Confirmed no identity, tenant, membership, role, audit, job or storage-object models appear in the inspected schema.
+- [x] Confirmed PostgreSQL datasource/runtime versus SQLite migration lock and initial SQL inconsistency.
+- [x] Reviewed single-document citation generation and quote-offset matching.
+- [x] Reviewed multi-document citation generation.
+- [x] Confirmed upload assigns page number 1 to all chunks for PDFs with a page count.
+- [x] Confirmed multi-document citations currently store null pageNumber.
+- [x] Reviewed PDF/DOCX extraction and chunking behaviour.
+- [x] Recorded findings in Current-State Baseline.
+
+### P0 priority risks now recorded
+
+- Missing evidenced application-level authentication and per-record authorization.
+- Chat/document relationship not visibly validated when an existing chatId is supplied.
+- Migration provider/schema/runtime mismatch.
+- Incorrect PDF page metadata and incomplete multi-document page provenance.
+- Citation quote matching does not establish semantic correctness of AI conclusions.
+- Citation schema does not enforce message/document/chat consistency.
+- No visible upload maximum size or content-signature validation in the inspected upload handler.
+- No test suite or CI workflow found in the inspected repository tree.
+
+### Remaining P0.1 work
+
+- [ ] Review all source for external auth integration, secrets handling, AI prompt/data boundaries, logging and operational safeguards.
+- [ ] Inspect Prisma config and dependency lock details sufficiently to explain the migration/provider history; do not run migrations.
+- [ ] Establish build/lint/test evidence without changing production or relying on uncommitted local working-copy changes.
+- [ ] Establish hosting/deployment/backup/monitoring facts from non-secret evidence or authorised user-provided information.
+- [ ] Complete the existing capability matrix, P0 risk register and architecture map.
+- [ ] Produce the P0 completion report and propose a bounded P1 security/identity implementation plan for approval.
+
+### Next authorised action
+
+Continue read-only review of AI request handling, environment/secret access patterns and error/logging behaviour. Then consolidate P0 findings. Do not implement fixes until the baseline is complete and the user approves a bounded implementation milestone.
