@@ -717,3 +717,31 @@ Read-only review of all app pages, API routes and `next.config.ts` found no `use
 ### Conclusion
 
 This is a targeted advisory spot-check only. It is not a complete dependency audit: no npm audit, OSV lockfile scan, SBOM scanner, Dependabot alert inventory, package install, build, lint or runtime exploitability test was performed. CL-P0-R10 is raised to HIGH for triage because the locked Next.js/sharp pair overlaps a Critical advisory range and deployed runtime conditions remain unknown. No package, lockfile, source or deployment was changed.
+
+
+## 21. Dependency scan execution and Next.js image-optimization reassessment — 2026-12-05
+
+### Scanner and repository security API availability
+
+- Official OSV-Scanner release page surfaces v2.7.1 as the current release. Official OSV-Scanner documentation supports npm `package-lock.json` and a direct lockfile scan. The scanner can inspect the resolved lockfile without installing the ContractLens application dependencies.
+- The connected environment has no isolated checkout/command runner for the private ContractLens repository. No full OSV-Scanner run or npm audit was executed.
+- GitHub security-alert and dependency-graph/SBOM endpoint paths were rejected by the connected GitHub API surface as unsupported. Dependabot/code-scanning alert counts and whether vulnerability alerts are enabled remain UNKNOWN.
+- Vercel Security Review listing for the ContractLens project/main branch returned 404. This is an unavailable endpoint/resource response, not evidence of zero findings.
+
+### Next.js image-optimization advisory reassessment
+
+- Lockfile: `next@16.3.6`; optional Next.js dependency: `sharp@0.35.4`.
+- `GHSA-2464-fhr4-w9xw` affects Next.js 16.0.0 through 16.4.0 and describes possible RCE in image optimization on glibc-based Linux when SVG files are used; the advisory recommends sharp >=0.35.5 or patched Next.js 16.4.1.
+- Inspected application pages/routes contain no `next/image` imports. `next.config.ts` has no explicit image options. Next.js documentation says `dangerouslyAllowSVG` defaults to false.
+- Vercel's own documentation states that Next.js image optimization on Vercel is handled by Vercel's managed pipeline, rather than the default Next.js server used when self-hosting. Vercel's 18 September 2026 security write-up says it deployed a platform-wide mitigation for the upstream libheif issue. These facts materially reduce the evidence of a project-level exposure, but they are not deployment-specific confirmation that every affected code path is covered.
+- Later `GHSA-7qx7-33qx-rqx2` describes a moderate SVG rejection bypass specifically for self-hosted deployments. ContractLens's production deployment metadata identifies a Vercel-managed LAMBDAS deployment, not a self-hosted Next.js server. Applicability to this project is not established.
+- Do not treat the locked versions alone as proof of a critical exploitable production vulnerability. Keep this as a potential dependency advisory pending full lockfile scan and vendor-specific confirmation.
+
+### Targeted transitive advisories remain
+
+- `deepmerge-ts@7.1.5` (through `@prisma/config`) and `mysql2@3.15.3` (through Prisma CLI) overlap the previously recorded public advisories. Their transitive/dev dependency context and preconditions should be included in the full scan and triage.
+- No package, lockfile, source, build or deployment was changed.
+
+### Outstanding evidence
+
+A full OSV scan, npm audit, SBOM, Dependabot alert inventory, GitHub vulnerability-alerts-enabled state and Vercel Security Review findings inventory have not been obtained. Connector endpoint rejection/404 results are access limitations and must not be interpreted as clean scans or zero alerts.

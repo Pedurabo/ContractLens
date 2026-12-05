@@ -666,3 +666,36 @@ This is a focused public-advisory spot-check of selected locked packages, not a 
 **Next single task:** obtain a supported isolated, non-mutating full dependency scan and review the Next.js image-optimization runtime preconditions. Do not update dependencies or deploy during P0 discovery.
 
 **Parked item:** Vercel deployment rate-limit category, quota counter, scope and reset time remain OPEN — BLOCKED pending the user's/account owner's Vercel reply.
+
+
+## Dependency scan execution and Next.js image-optimization reassessment — 2026-12-05
+
+### Additional read-only evidence
+
+- [x] Confirmed OSV-Scanner v2.7.1 is the current release surfaced by its official release page, and its official documentation supports npm `package-lock.json` scanning. OSV-Scanner's documented source scan accepts `--lockfile` and can emit JSON; no package installation is needed in the ContractLens project.
+- [x] Confirmed the local repository lockfile is available through GitHub, but no isolated command-execution runner or private-repository checkout is available through the connected tools. Therefore a full OSV scan cannot be honestly reported as completed in this session.
+- [x] Checked GitHub repository security-alert and SBOM API endpoints through the connected GitHub surface; the connector rejected those endpoint paths as unsupported. This is an access limitation, not a zero-alert result.
+- [x] Checked Vercel Security Review findings for the ContractLens project/main branch; the endpoint returned 404. No Vercel Security Review finding inventory was returned. This does not mean there are no findings.
+- [x] Reassessed Next.js `GHSA-2464-fhr4-w9xw`: the lockfile has `next@16.3.6` and optional `sharp@0.35.4`, within the advisory's affected versions. However, Vercel's own documentation says Next.js image optimization on Vercel uses Vercel's managed image-optimization pipeline, and Vercel published that it deployed a platform-wide mitigation for the upstream libheif issue. The inspected ContractLens source has no `next/image` imports. These facts reduce evidence of direct project-level exposure; they do not provide deployment-specific confirmation of mitigation coverage.
+- [x] Reviewed `GHSA-7qx7-33qx-rqx2`, a later moderate SVG-rejection-bypass advisory whose description is scoped to self-hosted deployments. ContractLens's production deployment is Vercel-managed (deployment type LAMBDAS), not a self-hosted Next.js server. Do not classify this advisory as applicable without new evidence.
+- [x] Confirmed Next.js documents `dangerouslyAllowSVG` as false by default. This is a relevant baseline configuration fact, but the SVG-rejection-bypass advisory means this default alone must not be used as proof of protection for self-hosted deployments.
+
+### Corrected risk interpretation
+
+The prior wording that the locked Next.js/sharp pair represented a likely critical production exposure was too strong. The version overlap is real, but Vercel's managed image pipeline and published platform-wide mitigation materially change the exposure assessment. Retain the finding as a potential dependency advisory pending platform-specific confirmation and full lockfile scanning; do not describe it as a confirmed exploitable ContractLens vulnerability.
+
+### Scan and alert inventory status
+
+- [ ] Full OSV-Scanner scan of `package-lock.json`.
+- [ ] Full `npm audit --package-lock-only --json` result from a trusted local checkout.
+- [ ] GitHub Dependabot alert inventory and vulnerability-alerts-enabled state.
+- [ ] Vercel Security Review findings inventory or account-owner confirmation.
+- [ ] Runtime/platform confirmation from Vercel for the image-optimization mitigation's coverage.
+
+### Evidence boundary
+
+No dependency installation, package update, npm audit, OSV scan, build, lint, deployment, source modification, workflow creation, repository setting change or security test was performed. The scanner and alert endpoints were not available through the connected read-only interfaces. Do not claim that the full dependency posture is clean or that there are zero alerts.
+
+**Next single task:** run the two read-only lockfile audits from the user's trusted local ContractLens checkout and share their outputs. No changes to the project are needed.
+
+**Parked item:** Vercel deployment rate-limit category, quota counter, scope and reset time remain OPEN — BLOCKED pending the user's/account owner's Vercel reply.
