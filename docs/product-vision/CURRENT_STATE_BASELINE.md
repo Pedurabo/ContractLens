@@ -340,3 +340,45 @@ No changes to application code, schema, migration files, database or deployment 
 6. Define provider data-processing, retention and residency requirements before enterprise customer data is sent to AI services.
 
 No source code, environment configuration, secrets, database or deployment settings were changed.
+
+## 14. Research agent tool-loop review and clarification — 2026-12-05
+
+### Research tool catalogue and execution
+
+The inspected research route defines exactly three tools:
+- `list_clauses`: local scan of extracted text for likely headings.
+- `search_document`: local search over stored chunks.
+- `get_section`: local extraction of a bounded surrounding section or character range.
+
+The execution branches inspected perform local operations on the already-loaded document text/chunks. No external URL fetch, shell execution, arbitrary database tool, document mutation, or other direct side-effecting agent tool appears in this three-tool catalogue. This reduces the tool-execution risk compared with an agent that can invoke arbitrary external actions, but does not eliminate prompt injection or authorization risks.
+
+Tool arguments are partially validated:
+- Search requires a non-empty string query.
+- Section query requires a non-empty string when no startChar is supplied.
+- Section length is bounded to a maximum of 5,000 characters.
+- startChar is floored and clamped to a minimum of zero; it is not explicitly clamped to document length before slicing, which yields an empty or truncated slice for out-of-range values rather than exposing another resource.
+- Duplicate tool calls are rejected and the loop is bounded by six rounds.
+- Model decisions are parsed as JSON and tool names checked against the fixed union/allowlist.
+
+### Prompt-injection boundary
+
+The research agent prompt instructs it to answer only from the contract and follow server-defined tools, but retrieved document text is included in previous research history and later synthesis. The prompt does not visibly provide a strong explicit rule that instructions embedded inside the contract are untrusted data and must never override system/developer/tool rules. Add that defence in a future approved AI safety milestone, and test with adversarial document fixtures.
+
+### Clarification to earlier error-handling observation
+
+A focused re-fetch of the current `main` version of `app/api/research/route.ts` shows generic client-facing error messages in the stream and initial route catch blocks (for example, a generic research failure message), while detailed errors are logged server-side. This is safer than the earlier preliminary excerpt suggested. The earlier observation that `error.message` is returned to clients is therefore **withdrawn** for the current source version. Logging redaction/access controls remain unverified.
+
+### Research evidence strengths and limits
+
+Positive controls observed:
+- Tool names are restricted to the three local read-only tools.
+- Agent rounds are capped at six.
+- Duplicate tool calls are rejected.
+- Tool output and history are truncated.
+- Quotes are independently checked against extracted document text before being returned as verified citations.
+- Research always sets fullDocumentCoverage to false, avoiding unsupported claims that all parts were substantively reviewed.
+
+Limits:
+- Exact quote verification establishes textual presence, not semantic support for every conclusion.
+- Research citations inherit the page-number quality of chunk metadata, which is currently defective for PDFs.
+- The agent's document content/history boundary still requires explicit prompt-injection tests.
