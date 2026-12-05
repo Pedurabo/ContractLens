@@ -14,8 +14,8 @@
 | Current phase | P0 — Product and technical baseline |
 | Current milestone | P0.1 — Confirm repository and architecture baseline |
 | Overall completion | Not estimated; baseline evidence is insufficient |
-| Current blocker | Dependabot alerts DISABLED; code scanning NEEDS SETUP; dependency-graph and GitHub Actions enablement states not independently verified; no GitHub Actions workflows/runs found; Vercel project vulnerability/scan inventory remains UNKNOWN; Security Review public-beta entitlement is not available on the team's verified Hobby plan; Vercel rate-limit category/reset pending account-owner reply; monitoring/retention and backup/restore evidence; isolated build/lint; CL-P0-R10 project-specific librsvg/SVG mitigation and runtime evidence, GitHub alert inventory and detailed CI/build dependency call-path applicability |
-| Next authorised activity | CL-P0-R10-D11 — classify build-time execution and vulnerable-call-path applicability for the development/CLI dependency findings using the verified Vercel build evidence; keep specific exploit preconditions separate. D9B is complete; D10 remains partially complete pending Vercel runtime/mitigation evidence; D4 remains BLOCKED |
+| Current blocker | Dependabot alerts DISABLED; code scanning NEEDS SETUP; dependency-graph and GitHub Actions enablement states not independently verified; no GitHub Actions workflows/runs found; Vercel project vulnerability/scan inventory remains UNKNOWN; Security Review public-beta entitlement is not available on the team's verified Hobby plan; Vercel rate-limit category/reset pending account-owner reply; monitoring/retention and backup/restore evidence; isolated build/lint; CL-P0-R10 project-specific librsvg/SVG mitigation and runtime evidence plus authoritative GitHub alert inventory |
+| Next authorised activity | CL-P0-R10-D12 — obtain authoritative Vercel runtime/mitigation evidence for the librsvg/SVG issue and authoritative GitHub Dependabot/code-scanning alert inventory. Preserve UNKNOWN if account-owner evidence is unavailable; do not enable settings or change dependencies. D9B and D11 are complete; D10 remains partially complete; D4 remains BLOCKED |
 | Production changes authorised by this roadmap | No |
 
 ## Completed
@@ -71,7 +71,7 @@
 ## Next actions
 
 1. **CL-P0-R10-D4 — BLOCKED:** obtain a supported live Vercel Security Review inventory only if the team later has eligible access or the account owner supplies authoritative evidence. Preserve UNKNOWN; do not upgrade plans, enable features, launch scans, dismiss findings or remediate.
-2. **CL-P0-R10-D11 — NEXT:** classify build-time execution and vulnerable-call-path applicability for development/CLI dependencies from the Vercel build evidence. Do not change dependencies or deployment settings.
+2. **CL-P0-R10-D12 — BLOCKED:** obtain authoritative Vercel runtime/mitigation evidence for the librsvg/SVG issue and GitHub Dependabot/code-scanning alert inventory. Do not enable settings or change dependencies.
 3. Reconcile any subsequently confirmed Vercel findings with the existing deployment and dependency-risk register; do not infer zero findings from connector access failures.
 4. Treat the current Hobby plan as ineligible for the Security Review public beta; the dashboard's repeated examples are not a live findings inventory.
 5. D10 confirmed the production deployment and Next.js version but not the project-specific librsvg/SVG mitigation, Lambda libc or Node PIE status; obtain authoritative Vercel/account-owner evidence if available.
@@ -1361,3 +1361,17 @@ Inspect the native Vercel Security → **Scans** page for the Perdurabo team / C
 **D10 status:** PARTIALLY COMPLETE / BLOCKED pending authoritative runtime and platform mitigation evidence. **CL-P0-R10 remains OPEN, High priority.**
 
 **Next:** CL-P0-R10-D11 — classify build-time execution and vulnerable-call-path applicability for the development/CLI dependency findings. No dependencies, source, deployment or settings were changed.
+
+### CL-P0-R10-D11 — build-time dependency execution boundary (2026-12-06)
+
+**Evidence:** authoritative `main` package-lock ancestry and the current Vercel production build log.
+
+- Build log confirms `npm install`, `prisma generate` and `next build`; Prisma config loads and Prisma Client generation completes.
+- Build log contains no ESLint/lint command.
+- `cross-spawn` and `fast-uri` are in Prisma/CLI-related dependency ancestry; `deepmerge-ts` and `effect` are under `@prisma/config`; `mysql2` is under Prisma; `minimatch` and `zod` are in the ESLint/TypeScript-ESLint chain.
+- Prisma CLI/config execution in the build environment is confirmed. The specific vulnerable API call paths and attacker-controlled preconditions for those transitive packages are not established. ESLint execution is not evidenced in this build.
+- Production-tree assessments for Next.js, optional sharp, source-map-js and ws remain as documented in `DEPENDENCY_RISK_RECORD.md`.
+
+**D11 status:** COMPLETE for the bounded build-execution classification. Do not call these transitive findings confirmed production request vulnerabilities, and do not dismiss the Prisma build-toolchain findings as harmless. **CL-P0-R10 remains OPEN, High priority.**
+
+**Next:** CL-P0-R10-D12 — obtain authoritative Vercel runtime/mitigation evidence for librsvg/SVG and authoritative GitHub Dependabot/code-scanning alert inventory. These are external evidence gaps; no account setting or dependency change is authorised.
