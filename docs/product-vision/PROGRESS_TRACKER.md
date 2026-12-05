@@ -1,6 +1,6 @@
 # ContractLens Enterprise Programme — Progress Tracker
 
-**Last updated:** 2026-12-05  
+**Last updated:** 2026-12-06  
 **Status:** Strategic direction agreed; baseline discovery not yet completed.
 
 > This file is the persistent hand-off point between work sessions. Read it before proposing or starting the next ContractLens task. Update it whenever status changes.
@@ -14,8 +14,8 @@
 | Current phase | P0 — Product and technical baseline |
 | Current milestone | P0.1 — Confirm repository and architecture baseline |
 | Overall completion | Not estimated; baseline evidence is insufficient |
-| Current blocker | Vercel rate-limit category/reset pending account-owner reply; monitoring/retention and backup/restore evidence; isolated build/lint and dependency review; GitHub security-alert inventory |
-| Next authorised activity | Read-only closure of remaining P0 operational and verification evidence |
+| Current blocker | Vercel rate-limit category/reset pending account-owner reply; monitoring/retention and backup/restore evidence; isolated build/lint; authoritative dependency advisory triage; OSV and GitHub security-alert inventories |
+| Next authorised activity | Read-only advisory-by-advisory applicability triage of the authoritative GitHub `main` lockfile audit; preserve all existing source, dependency and deployment boundaries |
 | Production changes authorised by this roadmap | No |
 
 ## Completed
@@ -33,7 +33,8 @@
 - [ ] Vercel rate-limit investigation is OPEN — BLOCKED pending the user's/account owner's reply from Vercel; do not repeat deployment attempts or create commits to probe the limit.
 - [ ] Establish monitoring, alerting and log-retention configuration rather than relying on bounded empty log queries.
 - [ ] Establish whether any manually created database backup exists; no backup/export or restore test is currently evidenced.
-- [ ] Perform clean-checkout build/lint and non-mutating dependency vulnerability review in an isolated environment.
+- [ ] Perform isolated clean-checkout build/lint checks; execution evidence remains outstanding.
+- [ ] Complete advisory-by-advisory applicability triage of the authoritative `main` lockfile npm audit; the npm audit itself is complete, while OSV cross-check and GitHub security-alert inventory remain outstanding.
 - [ ] Establish test-suite existence and execution evidence.
 - [x] Cross-checked architecture map, capability matrix, baseline and risk register for consistency; refreshed capability and risk status with the latest CI, deployment, backup and observability evidence.
 - [ ] Produce the P0 completion report and propose one bounded P1 milestone for explicit approval.
@@ -68,11 +69,14 @@
 
 ## Next actions
 
-1. Park the Vercel rate-limit root-cause question until the user receives and shares Vercel's reply; do not retry deployments or alter settings.
-2. Establish whether any independent/manual database backup exists and obtain non-destructive backup/restore evidence; do not create, export, restore or alter production data.
-3. Obtain isolated clean-checkout lint/build and non-mutating dependency review evidence.
-4. Obtain GitHub Dependabot/code-scanning alert inventory through an authorised security surface.
-5. Reconcile all P0 artefacts and issue a completion report only when remaining items are evidenced or explicitly accepted as limitations.
+1. **Current next task — dependency advisory triage:** complete advisory-by-advisory applicability assessment of the authoritative `main` lockfile npm audit, including dependency ancestry, runtime versus development/build paths, and advisory-specific code/platform preconditions. Do not remediate.
+2. Obtain a full OSV-Scanner lockfile cross-check and reconcile its results with the authoritative npm audit.
+3. Obtain GitHub Dependabot/code-scanning alert inventory through an authorised security surface; do not infer zero alerts from connector access failures.
+4. Establish independent monitoring, alerting and log-retention evidence; keep external services UNKNOWN until supported by owner evidence.
+5. Establish whether an independent/manual database backup exists and obtain non-destructive backup/restore evidence; do not create, export, restore or alter production data.
+6. Obtain isolated clean-checkout lint/build and test-execution evidence without changing the local working copy.
+7. Keep the Vercel rate-limit category, quota counter, scope and reset time parked pending the account-owner/Vercel reply; do not retry deployments or alter settings.
+8. Reconcile all P0 artefacts and issue a completion report only when remaining items are evidenced or explicitly accepted as limitations.
 
 ## Session hand-off template
 
@@ -800,3 +804,41 @@ Extract full `via` advisory metadata for the Critical and High package findings 
 - [x] Dependency context previously confirmed by `npm explain`: `prisma@7.10.0` is a root devDependency; `mysql2@3.15.3` is nested under Prisma. This supports classifying these paths as development/CLI tooling unless further evidence shows production installation or execution.
 
 The remaining Critical findings `next` and `cross-spawn`, plus the `@prisma/config` aggregate detail, have not yet been provided in the extracted output. CL-P0-R10 remains OPEN.
+
+
+## Authoritative dependency advisory triage hand-off — 2026-12-06
+
+### Completed evidence
+
+- [x] Confirmed the authoritative application baseline is GitHub `main` commit `9d1e4a5ff300920fcd28cf28b838cab795c88c8f`; the reference manifest and lockfile were audited separately from the modified local checkout.
+- [x] Completed `npm audit --package-lock-only --json` against the exact reference manifest and lockfile in `%TEMP%\\contractlens-main-reference`. npm reported 2 Critical, 9 High and 8 Moderate package-level findings (19 total); exit code 1 reflects reported findings.
+- [x] Preserved the local modified-lockfile audit as a separate evidence set. Its matching severity totals do not make its package inventory authoritative for GitHub `main` or production.
+- [x] Established that the High Prisma aggregate is not an additional independent Prisma advisory: its child findings include `@prisma/config`, `deepmerge-ts` and `mysql2`. The inspected Prisma CLI dependency path is development tooling; the application's configured database runtime remains PostgreSQL.
+- [x] Completed preliminary metadata and ancestry review for `deepmerge-ts`, `effect` and `mysql2`; their presence through the Prisma CLI dependency path does not establish application runtime use.
+
+### Revised next single task
+
+Complete advisory-by-advisory applicability triage of the **authoritative GitHub `main` lockfile** findings. Extract and assess the full Critical and High advisory metadata, including `next`, `cross-spawn`, `sharp`, `source-map-js`, `ws` and remaining High findings. For each advisory, record:
+
+- exact locked version and affected/fixed version range;
+- dependency ancestry and production versus development/build/optional classification;
+- required code, runtime, platform and deployment preconditions;
+- evidence that a precondition is present, absent from inspected scope, or still unknown;
+- disposition as confirmed applicable, conditional, not demonstrated, or unresolved.
+
+Do not count npm's package-level aggregate rows as additional unique advisories. Do not equate severity totals with confirmed exploitability.
+
+### Still outstanding
+
+- [ ] Full OSV-Scanner cross-check of the authoritative lockfile.
+- [ ] GitHub Dependabot and code-scanning alert inventory, including whether vulnerability alerts are enabled.
+- [ ] Vercel Security Review findings inventory or account-owner confirmation.
+- [ ] Deployment-specific confirmation of the Next.js image-optimization mitigation coverage, if available from Vercel.
+- [ ] Isolated clean-checkout lint/build and test-execution evidence.
+- [ ] Independent monitoring/retention evidence and manual database backup/restore evidence.
+
+### Scope protection
+
+The modified local checkout remains untouched. Do not reset, clean, stage, overwrite or update its files. Do not install or update packages, edit manifests or lockfiles, run remediation, change application source, access database contents, change environment values, build, deploy, or alter Vercel/GitHub settings during this discovery task.
+
+**Status:** CL-P0 / P0.1 remains IN PROGRESS. CL-P0-R10 remains OPEN pending advisory applicability triage, OSV cross-check and authorised security-alert inventory. The npm audit's 2 Critical, 9 High and 8 Moderate totals are dependency audit results, not proof of 19 exploitable production vulnerabilities.
