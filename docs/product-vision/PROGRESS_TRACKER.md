@@ -14,8 +14,8 @@
 | Current phase | P0 — Product and technical baseline |
 | Current milestone | P0.1 — Confirm repository and architecture baseline |
 | Overall completion | Not estimated; baseline evidence is insufficient |
-| Current blocker | Dependabot alerts are DISABLED and code scanning NEEDS SETUP per user-provided GitHub Security overview; individual alert counts/lists and Settings → Advanced Security confirmation remain unavailable; Vercel rate-limit category/reset pending account-owner reply; monitoring/retention and backup/restore evidence; isolated build/lint; remaining dependency-risk disposition; Vercel security-alert inventory |
-| Next authorised activity | CL-P0-R10-C2 — inspect repository security automation and determine a bounded, non-mutating recommendation for enabling Dependabot alerts and establishing code scanning; do not change settings or add workflows without approval |
+| Current blocker | Dependabot alerts DISABLED; code scanning NEEDS SETUP; dependency-graph and GitHub Actions enablement states not independently verified; no GitHub Actions workflows/runs found; Vercel Security Review inventory pending; Vercel rate-limit category/reset pending account-owner reply; monitoring/retention and backup/restore evidence; isolated build/lint; remaining dependency-risk disposition |
+| Next authorised activity | CL-P0-R10-D — obtain the Vercel Security Review findings inventory or account-owner confirmation, keeping inaccessible or unverified findings UNKNOWN; do not change deployment settings or remediate |
 | Production changes authorised by this roadmap | No |
 
 ## Completed
@@ -70,8 +70,8 @@
 
 ## Next actions
 
-1. **Current next task — CL-P0-R10-C2:** inspect the repository's existing CI/workflow and security configuration on the planning branch, then produce a read-only recommendation for enabling Dependabot alerts and establishing code scanning (including prerequisites, expected workflow/settings changes and validation). Do not change repository settings, add workflows, or remediate without separate approval.
-2. After CL-P0-R10-C2, obtain the Vercel Security Review findings inventory or account-owner confirmation; do not infer zero findings from connector access failures.
+1. **Current next task — CL-P0-R10-D:** obtain the Vercel Security Review findings inventory or account-owner confirmation. Record the review date, finding IDs/severities/statuses and any inaccessible surfaces; keep unavailable findings UNKNOWN. Do not change deployment settings or remediate.
+2. After CL-P0-R10-D, reconcile the Vercel findings with the existing deployment and dependency-risk register; do not infer zero findings from connector access failures.
 3. Obtain the Vercel Security Review findings inventory or account-owner confirmation; do not infer zero findings from connector access failures.
 4. Seek deployment-specific confirmation from Vercel of the Next.js image-optimization mitigation coverage, if available.
 5. Establish independent monitoring, alerting and log-retention evidence; keep external services UNKNOWN until supported by owner evidence.
@@ -976,3 +976,40 @@ No setting was changed. No workflow was added. No alerts were dismissed or modif
 **CL-P0-R10-C2 — Read-only review of existing repository CI/security automation and preparation of a bounded recommendation** for enabling Dependabot alerts and establishing code scanning. Document the exact proposed settings/workflow changes, prerequisites, expected alert coverage and verification steps. Do not enable settings, add workflows, or remediate until separately authorised.
 
 **Scope protection:** no ContractLens source, dependency manifest, lockfile, configuration, database, environment, GitHub security setting or deployment was changed. This tracker is the only repository file changed by this documentation update.
+
+
+## Repository CI and security automation review — 2026-12-06
+
+### CL-P0-R10-C2 — read-only inspection completed
+
+**Authoritative application baseline:** `main` at `9d1e4a5ff300920fcd28cf28b838cab795c88c8f`. The enterprise planning branch was also inspected to ensure planning changes did not introduce or obscure automation.
+
+#### Repository evidence
+
+- [x] Read the repository README, `AGENTS.md`, package manifest, current Progress Tracker, Master Roadmap and P0 Risk Register before recording this review. `WORKING_RULES.md` is not present at the repository root (previous read returned 404); `AGENTS.md` contains Next.js-specific code-authoring guidance, not security workflow policy.
+- [x] Inspected the complete recursive Git tree for `main` and the planning branch. Neither contains a `.github/` directory, Actions workflow YAML, `dependabot.yml`, CodeQL workflow/configuration or other repository-managed scanner configuration.
+- [x] Queried the GitHub Actions workflow-runs collection: `total_count: 0`. No GitHub Actions workflow runs were returned.
+- [x] The authoritative `main` branch metadata reports `protected: false` and protection `enabled: false`; required status checks are not configured through branch protection on the inspected branch.
+- [x] The authoritative commit has external Cloudflare check-runs and Vercel status contexts. These are deployment-provider integration signals, not Dependabot or CodeQL analysis. The Cloudflare check-runs returned for the inspected commit were completed with failure; they do not establish security scanning coverage.
+- [x] The package manifest declares `build` as `prisma generate && next build` and `lint` as `eslint`. It has no test script. This is a manifest observation only; no build, lint, test, workflow or deployment was run during this task.
+- [ ] GitHub Actions enablement state: **UNKNOWN**. Zero workflow files/runs does not prove Actions is disabled; the native Actions settings were not supplied.
+- [ ] Dependency graph enablement state: **UNKNOWN**. The Security overview supplied earlier shows Dependabot alerts disabled, but does not show the dependency graph toggle.
+
+#### Bounded security automation recommendation
+
+1. **Dependency graph + Dependabot alerts (first priority):** in repository Settings → Advanced Security, verify that the dependency graph is enabled; enable it if it is not. Then enable Dependabot alerts. GitHub documents that the dependency graph is a prerequisite for Dependabot alerts and that enabling security analysis performs read-only analysis. After activation, capture the initial alert count/list and reconcile it with the already completed npm/OSV audit. Enabling alerts is separate from enabling Dependabot security updates or version-update pull requests; do not enable automatic update PRs as part of this task.
+2. **Code scanning (second priority):** verify GitHub Actions is enabled and that the repository remains public/eligible. Prefer GitHub CodeQL **default setup** for the JavaScript/TypeScript codebase, because GitHub recommends default setup and automatically selects languages, query suites and scan triggers. Review the proposed configuration before enabling it. Advanced setup and a committed `.github/workflows/codeql.yml` should be considered only if default setup cannot meet a documented requirement. Do not add a workflow speculatively.
+3. **Branch protection follow-up:** after scans run successfully and their checks are stable, consider a separately reviewed branch ruleset requiring appropriate code-scanning and CI checks before merging. The inspected `main` branch currently reports no branch protection. Do not make a ruleset change during this discovery task.
+4. **Triage discipline:** do not auto-dismiss findings. Capture alert identifiers, affected file/package, severity, fixed-version guidance and status; reconcile duplicate/root-cause advisories with the npm/OSV findings. No dependency upgrades are implied by enabling alerts.
+
+#### Decision and prerequisites
+
+GitHub's current documentation says Dependabot alerts require the dependency graph, while CodeQL default setup requires GitHub Actions to be enabled and a public repository (or an eligible paid private-repository plan). The Security overview indicates this repository is public, but Actions and dependency-graph enablement still need confirmation in Settings → Advanced Security / Actions. Official guidance: [Dependabot alerts configuration](https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/secure-your-dependencies/configure-dependabot-alerts), [repository security settings](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-security-and-analysis-settings-for-your-repository), and [CodeQL default setup](https://docs.github.com/en/code-security/how-tos/find-and-fix-code-vulnerabilities/configure-code-scanning/configure-code-scanning).
+
+**Disposition:** CL-P0-R10-C2 is complete as a read-only review and recommendation. No repository settings were enabled or disabled, no workflow was created or edited, no source/dependency/configuration files were changed, and no build/test/deployment was initiated.
+
+### Revised next single task
+
+**CL-P0-R10-D — Obtain the Vercel Security Review findings inventory or account-owner confirmation.** Record the review date, finding IDs, severities, statuses and any unavailable surfaces. Keep inaccessible findings UNKNOWN; do not change deployment settings or remediate.
+
+**Scope protection:** this update changes only the Progress Tracker on the enterprise planning branch. The local modified checkout and authoritative `main` source remain untouched.
