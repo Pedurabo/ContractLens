@@ -478,3 +478,19 @@ The connected Vercel team and project were inspected using non-secret metadata o
 - No application code, production deployment, environment configuration, database or migration was changed.
 
 These observations add deployment-side context; they do not supersede the source-level authentication/authorization, migration mismatch, citation provenance or data-integrity findings above.
+
+
+## Production build-log verification — 2026-12-05
+
+Vercel build events were inspected for the latest listed READY production deployment from `main`, commit `9d1e4a5ff300920fcd28cf28b838cab795c88c8f`.
+
+Observed sequence and outcome:
+- Vercel ran `npm run build`, invoking `prisma generate && next build`.
+- Prisma Client 7.10.0 generation completed successfully.
+- Next.js 16.3.6 production compilation succeeded.
+- TypeScript completed successfully.
+- All 13 static pages were generated.
+- Vercel reported **Build Completed** and **Deployment completed**.
+- Build output included an npm warning for unknown `cache-dir` configuration and an npm warning that five package install scripts were not covered by `allowScripts`.
+
+This is positive deployment-build evidence for the recorded production commit. It does not establish a separate lint run, test execution, dependency vulnerability review, or a clean independent build of the current planning branch. The planning-branch deployments remained QUEUED in the separate inspection and require their own status/outcome verification.
