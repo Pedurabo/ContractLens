@@ -124,3 +124,13 @@ The root cause is still unresolved. The available filter results do not prove an
 - Dependabot and code-scanning alert endpoints could not be accessed through the connected GitHub API surface; advisory alert inventory remains unknown.
 - No test/CI workflow was created, no branch protection was changed, and no build/test was run.
 
+
+
+### CL-P0-R08 — deployment rate-limit and external deployment-check evidence (2026-12-05)
+
+- GitHub commit-status API for planning-branch head `1d730c179b44863668c83501d4b2ea630d362b24` returns two Vercel contexts failed with `Deployment rate limited — retry in 24 hours.` The same error appears on several consecutive documentation commits.
+- Team-wide deployment query found zero BUILDING and zero INITIALIZING deployments at the same inspection point, so an active deployment occupying the Hobby build slot is not evidenced.
+- Team-wide records show 48 deployment records in the last hour and 59 in the last 24 hours. Vercel's official limits page lists Hobby at 32 builds/hour and 100 deployments/day. The observed hourly record volume exceeds the published build allowance, making that limit the leading explanation; visible deployment records are not the authoritative quota counter, and the 24-hour retry text does not align cleanly with the documented one-hour window. Exact quota/reset must be verified with Vercel.
+- The last visible Vercel deployment record corresponds to commit `66a5722c89b347c44033df1b14b2fa4d16541b2f`; later commits are rejected by rate limit and have no Vercel deployment records.
+- GitHub also reports Cloudflare Pages and Cloudflare Workers check-run failures. These external deployment integrations are not an application test suite; their ownership/configuration needs separate review.
+- No queue controls, plan, project settings, Git integration, source, environment or production resource was changed.
