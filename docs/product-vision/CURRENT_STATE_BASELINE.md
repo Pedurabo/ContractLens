@@ -201,3 +201,55 @@ The frontend route files call these API endpoints directly. The inspected route 
 ### Workflow trace status
 
 The frontend pages show direct calls into the document, chat, comparison and research APIs. This confirms the broad route wiring, not successful end-to-end runtime behaviour. No production requests, user data, database, or environment values were accessed.
+
+## 11. Authentication, access-control and repository-wide inventory — 2026-12-05
+
+### Repository-wide tree inspection
+
+A recursive Git tree inspection of `main` returned 78 entries. The inspected tree contains the application routes/pages, shared libraries, Prisma schema/migration, generated Prisma client and configuration files. It does not contain paths for an authentication/session module, root middleware, test directory, GitHub Actions workflow, or Vercel configuration file. This is a repository-tree observation; deployment-side controls and hosting configuration remain unknown.
+
+### Additional access-control observations
+
+The following handler behaviours were inspected directly:
+
+| Endpoint | Observed data access | Finding |
+|---|---|---|
+| `GET /api/documents` | `document.findMany()` with no ownership predicate | Returns the full document collection visible to the database connection; no auth/owner check appears in handler. |
+| `GET /api/documents/[id]` | `document.findUnique({id})` | ID lookup only; no auth/owner predicate appears in handler. |
+| `DELETE /api/documents/[id]` | Lookup and delete by document ID | No auth/owner predicate appears in handler. |
+| `GET /api/documents/[id]/chats` | Document lookup by ID, then chat by documentId | No auth/owner predicate appears in handler. |
+| `POST /api/chat` | Document by ID; optional chat by chatId | Existing chat lookup is independent of documentId; no visible check that the chat belongs to the requested document. |
+| `POST /api/chat/stop` | Message lookup/update by messageId | No visible authorization check tying message to an authorized user/session. |
+| `POST /api/chat/multi` | Documents queried by supplied IDs | No visible ownership predicate in the inspected handler. |
+| `POST /api/compare` | Two documents queried independently by supplied IDs | No visible ownership predicate in the inspected handler. |
+| `POST /api/research` | Document queried by supplied ID | No visible ownership predicate in the inspected handler. |
+
+The inspected route files do not import or call an authentication/session helper, and the inspected repository tree does not show a root middleware or auth module. No user/tenant ownership fields were present in the inspected Prisma schema. These combined observations indicate that application-level authentication and per-user/tenant access enforcement are not evidenced in the inspected GitHub source.
+
+**Risk classification:** Critical P0 security/design concern for an enterprise multi-user product. This is not a live penetration-test result and does not establish whether Vercel, a reverse proxy, or another external layer adds protection. Such external controls, if any, would not replace durable per-record authorization in the application.
+
+### Test, CI and deployment inventory
+
+- Recursive Git tree returned 78 entries.
+- No `tests/` or `__tests__/` directory appears in the tree.
+- No test/spec files appear in the inspected tree.
+- `package.json` defines `dev`, `build`, `start`, and `lint`; no test script is declared.
+- No `.github/workflows/` entries appear in the tree.
+- No `vercel.json` appears in the tree.
+- The application layout still carries default Create Next App metadata.
+- Hosting configuration, environment variables, production database, Vercel project settings, deployment protection, logs, monitoring, backups and restore procedures have not been inspected.
+
+### Security and correctness concerns requiring bounded follow-up
+
+1. Establish whether this repository is intended as a single-user prototype or whether any external access layer is relied upon today. Do not infer either from the source alone.
+2. Design a first-class identity/session and authorization model before multi-user release.
+3. Define ownership/tenant scope for every document, chunk, chat, message and citation query and mutation.
+4. Enforce document-chat relationship checks when a chatId is supplied with a documentId.
+5. Authorize chat-stop operations against the parent chat/document and caller identity.
+6. Add negative tests for unauthenticated access, cross-user ID substitution, cross-tenant reads/deletes, and mismatched document/chat IDs.
+7. Review upload limits, file content validation, rate limits, request timeouts, AI usage controls and audit logging.
+8. Reconcile migration history/provider mismatch before any migration operation.
+
+### Evidence limitations
+
+This baseline was obtained by reading the original GitHub repository source on `main`. No live endpoint requests, deployment console, production database, customer records, secrets or local working-copy changes were accessed. Do not describe these source observations as a completed security audit.
