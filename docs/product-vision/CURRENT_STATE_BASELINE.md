@@ -792,3 +792,21 @@ Accordingly, the 19-finding count, local package paths and local audit results a
 The local audit demonstrates a material dependency hygiene issue in the current local working copy. Some findings are in runtime dependencies (for example, Next.js and its dependency tree); others are in the Prisma CLI and lint/build toolchains. Advisory severity labels do not, by themselves, establish exploitability in the deployed application. Prisma's aggregate High entry is explained by its transitive `@prisma/config` and `mysql2` dependency findings; the MySQL-specific advisories have not been shown to apply to the PostgreSQL application runtime.
 
 **CL-P0-R10 remains OPEN.** The authoritative dependency posture is not yet established. Required next evidence: exact lockfile reconciliation, non-mutating scan of the committed-main lockfile, OSV scan, and GitHub security-alert inventory. No dependency, manifest, lockfile, source, build, deployment or production configuration was changed as part of this assessment.
+
+
+## 23. Reconciliation of local dependency files against authoritative main — 2026-12-06
+
+The user downloaded the exact `package.json` and `package-lock.json` files from authoritative GitHub `main` commit `9d1e4a5ff300920fcd28cf28b838cab795c88c8f` into `%TEMP%\\contractlens-main-reference`, then compared them with the local working copy.
+
+| File | Local SHA-256 | Main-reference SHA-256 |
+|---|---|---|
+| `package.json` | `E369747D14389C94B7991B5C9FB4894FDFDA0B888E9591EAF5BBD9BF3B7EC393` | `3C749DEFD9E4F38347A91C689298AD532416210B7BAD2B802A0DE76F0BF00A70` |
+| `package-lock.json` | `3CDBFEAA48CD6C118AB311F21DECE996DBCCBA6E3C64A7CEFE65953040843F0D` | `9F4674C4D83FE43611AC6E851F193366DFED527764FAFB4D5A83915A0FC5D0FD` |
+
+`git diff --no-index --stat` reports 9 insertions and 410 deletions across 419 changed lockfile lines; the manifest comparison reports 3 local deletions. The files are therefore materially different, not merely different due to line endings.
+
+**Consequence:** the previous local npm audit (19 findings: 2 Critical, 9 High, 8 Moderate) describes the modified local lockfile only. It must not be attributed to authoritative GitHub `main` or the production deployment. The lockfile hash and diff establish the scope discrepancy; a full line-by-line dependency explanation has not yet been performed.
+
+The user also supplied advisory detail for Next.js Edge-runtime HttpOnly-cookie exposure, self-hosted response forwarding, binary-argument `use cache` cache disclosure, Prisma's transitive `@prisma/config`/`mysql2` aggregate, MySQL2 authentication/compression advisories, sharp/librsvg and minimatch. These remain local-audit context until confirmed against the authoritative lockfile. The local Prisma CLI dependency tree and PostgreSQL application datasource are separately established; MySQL use by the application runtime is not evidenced.
+
+**Next evidence:** run `npm audit --package-lock-only --json` from the temporary reference directory containing the exact files downloaded from the authoritative main commit. Preserve the local working tree. No installation, dependency update, source edit, build, deployment or production operation was performed.
