@@ -849,3 +849,21 @@ The Prisma row is an npm aggregate for its dependency tree, with child findings 
 The audit confirms dependency versions in the authoritative lockfile overlap published affected ranges. It does **not** establish exploitability in the deployed environment. That requires the full advisory metadata, dependency path and runtime/dev classification, source-code feature preconditions, deployment topology and applicable vendor mitigations. The Next.js row is direct and Critical, so it receives priority in the next triage. The user previously searched the source for Cache Components, Draft Mode, `next/image` and related patterns without matches; that negative search does not alone prove the image optimizer or all affected routes are unreachable.
 
 **Disposition:** CL-P0-R10 remains OPEN. The exact main-commit lockfile has now been audited; OSV cross-check, advisory-level applicability analysis, GitHub security-alert inventory and final risk disposition remain outstanding. No package install/update, source change, build, deployment or production operation was performed.
+
+
+## 25. Further advisory metadata — Prisma CLI dependency tree — 2026-12-06
+
+The user's authoritative npm audit JSON extraction supplied the following advisory details:
+
+| Package | Advisory | Severity | Finding | Affected range |
+|---|---|---|---|---|
+| `deepmerge-ts` | GHSA-ggr8-5vv4-36mx | High | Stack exhaustion when merging recursive object graphs | <8.0.0 |
+| `effect` | GHSA-7589-6fvf-x4pw | High | ReDoS in `Schema.TemplateLiteral` compiled regex | <=3.22.0 |
+| `mysql2` | GHSA-3f6p-5ww8-9rcr | High | Authentication plugin downgrade may expose plaintext credentials | <3.22.0 |
+| `mysql2` | GHSA-rgwj-5xj2-c3m3 | Moderate | Unbounded zlib inflate in compressed MySQL protocol handler | <=3.23.0 |
+
+npm reports `deepmerge-ts` and `effect` as affecting `@prisma/config`, and `mysql2` as affecting `prisma`. The `prisma` row itself has `via: ["@prisma/config", "mysql2"]` and no independent advisory object. It is an aggregate, not an additional standalone Prisma vulnerability.
+
+Previously recorded `npm explain` output establishes `prisma@7.10.0` as a root development dependency and `mysql2@3.15.3` as a child of Prisma. On current evidence these findings are in the Prisma CLI/configuration dependency tree, not demonstrated PostgreSQL application-runtime dependencies. This is a dependency-role classification, not proof that build/CI environments are immune or that these packages can never be installed in production.
+
+The two Critical package findings (`next`, `cross-spawn`) and the detailed `@prisma/config` aggregate output are still pending extraction. CL-P0-R10 remains OPEN.
