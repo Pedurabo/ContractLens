@@ -14,8 +14,8 @@
 | Current phase | P0 — Product and technical baseline |
 | Current milestone | P0.1 — Confirm repository and architecture baseline |
 | Overall completion | Not estimated; baseline evidence is insufficient |
-| Current blocker | Vercel rate-limit category/reset pending account-owner reply; monitoring/retention and backup/restore evidence; isolated build/lint; remaining dependency-risk disposition; GitHub Dependabot/code-scanning and Vercel security-alert inventories |
-| Next authorised activity | Read-only CL-P0-R10-C GitHub Dependabot/code-scanning alert inventory; preserve all existing source, dependency and deployment boundaries |
+| Current blocker | GitHub Dependabot/code-scanning alert inventory and vulnerability-alerts-enabled state UNKNOWN because the connected GitHub surface rejects these endpoints; Vercel rate-limit category/reset pending account-owner reply; monitoring/retention and backup/restore evidence; isolated build/lint; remaining dependency-risk disposition; Vercel security-alert inventory |
+| Next authorised activity | CL-P0-R10-C1 — obtain read-only native GitHub Security-tab and repository Advanced Security evidence for Dependabot alerts, code-scanning alerts and vulnerability-alerts-enabled state; make no settings changes |
 | Production changes authorised by this roadmap | No |
 
 ## Completed
@@ -38,6 +38,7 @@
 - [ ] Establish test-suite existence and execution evidence.
 - [x] Cross-checked architecture map, capability matrix, baseline and risk register for consistency; refreshed capability and risk status with the latest CI, deployment, backup and observability evidence.
 - [ ] Produce the P0 completion report and propose one bounded P1 milestone for explicit approval.
+- [ ] GitHub security-alert inventory remains UNKNOWN pending native repository UI/export evidence; connector endpoint rejection is not evidence of zero alerts or disabled features.
 
 ## Phase status
 
@@ -69,8 +70,8 @@
 
 ## Next actions
 
-1. **Current next task — CL-P0-R10-C:** obtain the GitHub Dependabot alert inventory, code-scanning alert inventory and vulnerability-alerts-enabled state for `Pedurabo/ContractLens`. Record unavailable permissions/endpoints as UNKNOWN rather than interpreting access failure as zero alerts. Do not change repository security settings or remediate.
-2. After CL-P0-R10-C, obtain the Vercel Security Review findings inventory or account-owner confirmation; do not infer zero findings from connector access failures.
+1. **Current next task — CL-P0-R10-C1:** obtain read-only evidence from the native GitHub repository Security tab and Settings → Advanced Security for Dependabot alert count/list, code-scanning alert count/list, and whether vulnerability alerts are enabled. Record the observation date and any unavailable UI surface; do not change settings or remediate.
+2. After CL-P0-R10-C1, obtain the Vercel Security Review findings inventory or account-owner confirmation; do not infer zero findings from connector access failures.
 3. Obtain the Vercel Security Review findings inventory or account-owner confirmation; do not infer zero findings from connector access failures.
 4. Seek deployment-specific confirmation from Vercel of the Next.js image-optimization mitigation coverage, if available.
 5. Establish independent monitoring, alerting and log-retention evidence; keep external services UNKNOWN until supported by owner evidence.
@@ -917,3 +918,26 @@ The shared npm/OSV advisory `GHSA-w3gc-668g-rf8f` also affects the locked versio
 **CL-P0-R10-C — Obtain the GitHub Dependabot and code-scanning alert inventories and verify whether vulnerability alerts are enabled.** If the connected GitHub security surface does not expose the required inventory, record the precise limitation and keep the state UNKNOWN; do not infer zero alerts or change repository settings.
 
 **Scope protection:** continue read-only discovery. Do not upgrade dependencies, run remediation, modify application source, change repository security settings, access production data, change environment values, build or deploy.
+
+
+## GitHub security-alert inventory access check — 2026-12-06
+
+### CL-P0-R10-C — attempted, evidence unavailable through connected GitHub surface
+
+- [x] Confirmed repository identity: `Pedurabo/ContractLens`; repository is public and the connected repository metadata reports admin permission.
+- [x] Attempted read-only retrieval of the repository Dependabot alerts endpoint, code-scanning alerts endpoint and vulnerability-alerts endpoint.
+- [x] All three requests were rejected by the connected GitHub fetch surface as unsupported URLs before a GitHub alert payload was returned.
+- [x] Confirmed the connected GitHub tool catalog exposes no dedicated Dependabot-alert, code-scanning-alert or vulnerability-alerts-enabled operation.
+- [ ] Dependabot alert inventory: **UNKNOWN** — no alert list/count retrieved.
+- [ ] Code-scanning alert inventory: **UNKNOWN** — no alert list/count retrieved.
+- [ ] Vulnerability-alerts-enabled state: **UNKNOWN** — repository metadata response does not expose this setting.
+
+### Interpretation and scope
+
+The connector's endpoint rejection is a tooling limitation, not a GitHub response indicating that there are zero alerts, and not evidence that vulnerability alerts are disabled. The repository's reported admin permission does not change the connected tool's endpoint allowlist. No security settings were changed, and no alerts were dismissed, closed or modified.
+
+### Revised next single task
+
+**CL-P0-R10-C1 — Obtain native GitHub UI evidence** from the repository Security tab and Settings → Advanced Security for Dependabot alerts, code-scanning alerts and the vulnerability-alerts-enabled state. Capture the observation date and counts/status, preserving UNKNOWN for any surface that remains unavailable. Do not change settings or remediate.
+
+**Scope protection:** no application source, dependency manifests, lockfiles, configuration, database, environment values, GitHub security settings or deployment were changed. This tracker is the only repository file changed by this documentation update.
