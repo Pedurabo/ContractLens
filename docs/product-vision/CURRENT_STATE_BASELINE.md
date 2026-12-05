@@ -750,3 +750,45 @@ A full OSV scan, npm audit, SBOM, Dependabot alert inventory, GitHub vulnerabili
 ### Local full-scan execution hand-off — 2026-12-05
 
 The full scan is not executable through the current connected GitHub/Vercel read-only surfaces. Official OSV-Scanner v2.7.1 supports `package-lock.json`, and official Windows installation documentation lists `winget install --id Google.OSVScanner -e`. The user can run OSV Scanner against the trusted local checkout and `npm audit --package-lock-only --json` without installing project dependencies or changing the project. Results must be reviewed before any remediation is considered. Do not run `npm audit fix`, OSV guided remediation, package installation or upgrades during P0 discovery.
+
+
+## 22. Local dependency audit evidence — 2026-12-06
+
+### Scan scope and result
+
+The user executed `npm audit --package-lock-only --json` from the local working copy `D:\\2026 projects\\ContractLens-Current` using Node `v22.17.0` and npm `10.9.2`. The JSON report was saved as `%TEMP%\\contractlens-npm-audit.json`. npm returned exit code 1 and reported:
+
+| Severity | Count |
+|---|---:|
+| Critical | 2 |
+| High | 9 |
+| Moderate | 8 |
+| **Total** | **19** |
+
+This is a completed npm audit of the local working-tree lockfile only. The scan did not install or update project dependencies. The report's exit code 1 reflects findings, not necessarily a scanner malfunction.
+
+### Confirmed local dependency paths
+
+- `next@16.3.6` is a direct runtime dependency; `sharp@0.35.4` is present beneath Next.js.
+- `prisma@7.10.0` is a root development dependency. npm's aggregate Prisma audit entry is High and lists `@prisma/config` and `mysql2` in its `via` field.
+- `deepmerge-ts@7.1.5` is a dependency of `@prisma/config@7.10.0`, which is beneath the Prisma CLI dependency path.
+- `mysql2@3.15.3` is a dependency of `prisma@7.10.0`, also beneath the Prisma CLI dependency path. ContractLens's configured Prisma datasource and runtime adapter are PostgreSQL; the presence of this CLI transitive dependency is not evidence that the application uses MySQL.
+- The local tree also contains `ws@8.21.3` beneath `@google/genai@2.24.0`, `zod@4.6.5` beneath the ESLint configuration toolchain, `source-map-js@1.2.1` in Tailwind/Next/PostCSS dependency paths, `typescript-eslint@8.70.1`, and `minimatch@3.1.5` / `10.2.6` in lint tooling. The full npm audit JSON remains the authoritative source for the complete package/advisory list; this summary is not a substitute for it.
+
+### Next.js feature-precondition search
+
+The user searched local `app` and `src` files for `use cache`, `cacheComponents`, `experimental.useCache`, `unstable_cache`, `draftMode`, `next/image` and `ImageResponse`; no matches were returned. The user's local `next.config.ts` contains only `serverExternalPackages` entries for PDF parsing/canvas packages and no explicit image configuration.
+
+An independent read-only review of the authoritative GitHub `main` tree also found no matching Cache Components, Draft Mode, `next/image`, `ImageResponse`, Server Action or explicit `images.remotePatterns` patterns in the inspected app/routes/configuration. These negative source searches reduce evidence for feature-specific advisory preconditions; they do not prove the built-in Next.js image optimizer is unreachable, nor establish vendor-side mitigation coverage.
+
+### Critical evidence boundary: local tree versus authoritative main
+
+The local checkout is not a clean working tree. Its known modified paths include `.gitignore`, `next.config.ts`, `package.json`, `package-lock.json` and generated Prisma files. The local manifest has removed SQLite-related dependencies that are present in the committed GitHub `main` manifest. The exact local lockfile diff and hash comparison against the authoritative GitHub `main` lockfile have not been completed.
+
+Accordingly, the 19-finding count, local package paths and local audit results apply only to the modified local working-tree lockfile. They must not be attributed to the committed `main` lockfile or production deployment until the two lockfiles are reconciled and the authoritative lockfile is scanned. No local changes were reset, staged, committed or overwritten.
+
+### Assessment
+
+The local audit demonstrates a material dependency hygiene issue in the current local working copy. Some findings are in runtime dependencies (for example, Next.js and its dependency tree); others are in the Prisma CLI and lint/build toolchains. Advisory severity labels do not, by themselves, establish exploitability in the deployed application. Prisma's aggregate High entry is explained by its transitive `@prisma/config` and `mysql2` dependency findings; the MySQL-specific advisories have not been shown to apply to the PostgreSQL application runtime.
+
+**CL-P0-R10 remains OPEN.** The authoritative dependency posture is not yet established. Required next evidence: exact lockfile reconciliation, non-mutating scan of the committed-main lockfile, OSV scan, and GitHub security-alert inventory. No dependency, manifest, lockfile, source, build, deployment or production configuration was changed as part of this assessment.
