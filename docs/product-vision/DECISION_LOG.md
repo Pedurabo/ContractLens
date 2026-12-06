@@ -199,3 +199,49 @@ The statements in D-010 that grant modification and the complete revocation matr
 
 **Scope and qualification:** This is an approved product security requirement and release acceptance target. It does not assert that the current application already complies and is not, by itself, an externally published contractual SLA. Compliance must be demonstrated before release. This decision does not authorise implementation, schema changes, migrations, database, environment or production changes.
 
+## D-015 — Approved internal document-sharing boundaries
+
+**Date:** 2026-12-06  
+**Status:** Approved product/authorisation requirement
+
+**Decision:**
+- Owners may grant or remove internal document access for verified members of the same organisation, within organisation workspace policy. Internal sharing cannot cross organisation boundaries.
+- Admins may manage internal document access only within organisation and workspace scope assigned by organisation policy. This does not imply membership creation, ownership transfer, external sharing or unrestricted policy authority.
+- Members may share a document only with colleagues who already possess access to that document in the same workspace. A Member share action may notify or link existing authorised colleagues; it must not create a permission, membership or workspace entitlement.
+- Reviewers and External Collaborators have no onward-sharing or access-grant authority by default.
+- Owner/Admin access-grant changes must be authorised, resource-scoped and audited. The recipient must independently satisfy organisation membership, workspace and resource policy. Sharing cannot override those checks.
+
+**Scope:** Clarifies the previously approved D-009 Member-sharing baseline and completes the specific Owner/Admin/Member/Reviewer/External Collaborator internal-sharing boundaries. It does not authorise implementation, schema changes, migrations or production changes.
+
+## D-016 — Approved tenant audit-log access and export boundaries
+
+**Date:** 2026-12-06  
+**Status:** Approved product/authorisation requirement
+
+**Decision:**
+- The Owner has organisation-wide read access to the tenant's security and administrative audit events.
+- Admins have no audit-log access by default. An Owner may separately delegate `audit:read`; the delegation must define scope, be time-bounded or periodically reviewed, revocable by an Owner and audited. It cannot be self-granted or delegated onward by the Admin.
+- Members, Reviewers and External Collaborators have no audit-log access by default.
+- Audit export is a separate permission from audit reading. In the initial release, audit export is reserved to the Owner, subject to audit-export policy and audit trail. Admin `audit:read` delegation does not include export.
+- Audit queries and exports must themselves generate audit events. Tenant audit views must not expose other tenants' events or platform-internal secrets.
+
+**Scope:** Defines initial-release customer-facing audit visibility and export authority. Audit event catalogue, retention periods, legal holds and related legal/customer obligations remain separate open decisions. This does not authorise implementation, schema changes, migrations or production changes.
+
+## D-017 — Approved privileged platform-support access boundaries
+
+**Date:** 2026-12-06  
+**Status:** Approved product/security governance requirement
+
+**Decision:**
+- Platform support is a separate platform-controlled principal and permission domain, never an organisation role or implicit extension of Owner/Admin.
+- No standing tenant access, silent impersonation, shared support accounts or unrestricted support browsing is permitted.
+- Support access is just-in-time and bound to a verified support ticket, documented purpose, named operator, exact tenant and minimum necessary resources. It expires automatically after at most **60 minutes**. Renewal requires fresh approval and a new audit event.
+- Default support access is limited to operational metadata and diagnostics excluding contract contents, credentials, tokens and unnecessary personal data.
+- Access to document contents or other customer-confidential material requires explicit, recorded approval from an authorised organisation Owner for the named ticket, operator, resources and purpose. It is read-only by default and excludes download, export, modification, deletion, sharing, membership administration and policy changes.
+- Every support access request requires approval by a second authorised platform staff member. The support operator cannot approve their own access. Customer Owner approval and platform dual-control approval are separate requirements.
+- Exceptional access without prior customer approval is prohibited except under a separately approved legal or active-security-incident procedure. Such access requires two-person platform approval, documented necessity and scope, prompt Owner notification when legally and operationally permissible, and mandatory post-event review. It must not become a routine support path.
+- Every request, approval, denial, access start/stop, resource touched, expiry, renewal and exceptional use must be tamper-evidently audited. Revocation or expiry terminates support access and invalidates its sessions within the approved access-revocation control framework.
+- Support personnel must not act as the customer, change customer permissions or bypass normal tenant authorisation. Required customer actions must be performed by an authorised customer principal.
+
+**Scope:** Establishes product/security governance requirements, not current operational capability or legal emergency authority. The exceptional legal/incident procedure must be separately documented and approved before it is operationalised. This decision does not authorise implementation, source changes, schema changes, migrations, environment changes, deployment or production access.
+
