@@ -119,7 +119,9 @@ The runtime/schema configuration and migration lock/initial SQL history indicate
 
 **Package/framework compatibility:** documented compatibility confirmed for Better Auth 1.7.29 and its Prisma adapter 1.7.29 with the locked Next.js 16.3.6, React 19.2.8 and Prisma 7.10.0 stack. End-to-end Better Auth runtime smoke tests remain part of implementation acceptance.
 
-**Implementation started:** core server/client auth modules, session policy, Prisma auth/principal models, auth endpoint, sign-in/sign-up screens, session-aware home controls, and guards on all eight existing protected API route files have been committed to the feature branch. Protected data routes currently fail closed until F2 authorization is implemented. Package-lock regeneration, Prisma client generation and all runtime/lint/build checks remain outstanding.
+**Implementation started:** core server/client auth modules, session policy, Prisma auth/principal models, auth endpoint, sign-in/sign-up screens, session-aware home controls, and guards on all eight existing protected API route files have been committed to the feature branch. Protected data routes currently fail closed until F2 authorization is implemented.
+
+**Initial CI:** lockfile resolution, clean npm install, Prisma Client generation and session-policy tests passed. The initial type-check failed because of an overly broad Better Auth type, the initial fail-closed gate's unconditional return, and missing Next.js type generation before `tsc`. Corrective commits are on the branch; type-check rerun, lint and build remain pending. The generated lockfile is available as CI artifact 15996165300 but has not yet been committed.
 
 **P0/CI sequencing:** F0 remains COMPLETE/CLOSED. The deferred PostgreSQL/SQLite migration validation is a later CI/CD work item and does not block F1 code implementation. It is not represented as technically fixed; no shared/production database or migration operation is part of this branch.
 
