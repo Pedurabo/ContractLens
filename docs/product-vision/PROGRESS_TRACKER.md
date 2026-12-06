@@ -2341,3 +2341,18 @@ Completed a design-level consolidation and cross-check of the approved RA-01–R
 - [ ] Validate and reconcile each proposed value, then obtain separate explicit approval before commercial modelling.
 
 **Current status:** intake framework APPROVED; no numeric values approved or populated. No customer-data extraction, P0 work, vendor outreach, quote requests, provider connections, staging tests, implementation or production activity authorised. IDP-12 and D-020 remain OPEN.
+
+
+## P1-A customer and identity-population forecast — base case approved — 2026-12-06
+
+- [x] Generated a 12-month segment-based customer acquisition and identity-population forecast because no customer pipeline or measured population was present in the GitHub evidence.
+- [x] Product owner approved the base case for internal commercial planning: 7 new organisations (2 small law firms, 4 mid-sized organisations, 1 large enterprise).
+- [x] Approved base-case month-12 new-customer cohort: 506 provisioned human identities and 279 ContractLens-defined MAU.
+- [x] Recorded provisional attachment assumptions: 3 SSO-enabled organisations/production connections and 2 SCIM-enabled organisations/production connections.
+- [x] Recorded the approval and provenance in `P1_A_CUSTOMER_AND_IDENTITY_POPULATION_FORECAST_DRAFT.md` and populated the approved base-case entries in `P1_A_PROVIDER_COMMERCIAL_NUMERIC_ASSUMPTIONS_SCHEDULE.md`.
+- [x] Preserved conservative/stretch scenarios as unapproved sensitivities; kept observed customer baseline UNKNOWN and sustainable customer capacity NOT ESTABLISHED.
+- [x] Kept P0 synthetic capacity scenarios excluded and P0 frozen.
+- [ ] Revisit assumptions when authorised customer/pipeline evidence, onboarding measurements, identity population data or provider-specific billing definitions become available.
+- [ ] Obtain separate authorisation before vendor outreach/quotes, provider connections, staging tests, implementation or production activity.
+
+**Current status:** base-case planning assumptions APPROVED; confidence LOW / UNVALIDATED; no verified customer pipeline or opening customer population established. IDP-12 and D-020 remain OPEN; no provider selected; quote fields NOT REQUESTED; budget and total cost NOT CALCULATED. No customer-data extraction, vendor outreach, provider connection, staging test, procurement, implementation or production activity authorised. P0 remains frozen.
