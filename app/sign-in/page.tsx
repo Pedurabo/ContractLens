@@ -17,20 +17,25 @@ export default function SignInPage() {
     setError("");
     setBusy(true);
 
-    const result = await authClient.signIn.email({
-      email: email.trim(),
-      password,
-      callbackURL: "/",
-    });
+    try {
+      const result = await authClient.signIn.email({
+        email: email.trim(),
+        password,
+        callbackURL: "/",
+      });
 
-    setBusy(false);
-    if (result.error) {
-      setError("Sign-in failed. Check your details and try again.");
-      return;
+      if (result.error) {
+        setError("Sign-in failed. Check your details and try again.");
+        return;
+      }
+
+      router.replace("/");
+      router.refresh();
+    } catch {
+      setError("Sign-in is temporarily unavailable. Please try again.");
+    } finally {
+      setBusy(false);
     }
-
-    router.replace("/");
-    router.refresh();
   }
 
   return (
