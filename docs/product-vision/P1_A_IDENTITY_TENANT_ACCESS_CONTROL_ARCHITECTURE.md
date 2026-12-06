@@ -695,7 +695,7 @@ D-021 records explicit user approval of this policy on 2026-12-06. This is a pro
 
 P1-A remains a draft pending its other architecture decisions and full design approval. P0 remains in progress. WorkOS remains the preferred candidate for continued evaluation and Auth0 the fallback; provider selection remains OPEN.
 
-## 19. Audit-event catalogue, integrity and retention — draft for approval
+## 19. Audit-event catalogue, integrity and retention — D-022 draft for approval
 
 **Date:** 2026-12-06  
 **Status:** Design proposal; user approval pending; implementation NOT STARTED and NOT AUTHORISED
