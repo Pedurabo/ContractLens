@@ -842,3 +842,13 @@ These figures are non-equivalent public list-price illustrations, not a like-for
 **Boundary:** This does not yet prove database predicates, tenant persistence, route integration, provider-call ordering, streaming revalidation, or cross-instance revocation. All protected application routes remain behind the F1 HTTP 503 gate. No production data, provider, environment, deployment or PR #1 state was changed.
 
 **P0 interaction:** D-028 remains controlling. P0 is administratively complete and indefinitely frozen. P1-F2 continues independently; no P0 artefact was changed.
+
+## D-030 — P1-F2 trusted tenant-context resolver — 2026-12-07
+
+**Status:** Implemented and CI-validated; pure context-resolution layer only.
+
+**Record:** Added `lib/authz/tenant-context.mjs` and `tests/authz/tenant-context.test.mjs` on `feature/p1-f2-tenant-resource-authorization`. The resolver requires an active verified internal principal, exactly one active membership, an active organisation, and the organisation's persisted active default workspace. It denies ambiguous multi-organisation memberships, invalid roles, inactive tenant/workspace records, incomplete authoritative inputs and mismatched client selectors. Client-provided organisation/workspace IDs remain selectors, not authority.
+
+**Evidence:** [P1-F2 GitHub Actions run #7](https://github.com/Pedurabo/ContractLens/actions/runs/47705817617) completed successfully: 63/63 tests passed, including the existing F1 pure suites; exact locked dependency installation and F2-scoped ESLint passed.
+
+**Boundary:** The resolver currently accepts trusted records as inputs; Prisma persistence loading, request integration, external-principal context resolution and protected route integration remain outstanding. All protected API routes remain fail-closed behind the F1 HTTP 503 gate. P0 remains administratively complete and indefinitely frozen under D-028.
