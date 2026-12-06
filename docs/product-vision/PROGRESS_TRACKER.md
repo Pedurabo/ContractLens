@@ -2178,3 +2178,12 @@ A further read-only Vercel API pass established:
 Google Gemini documentation states that rate limits are applied per project, not per API key, and vary by model and usage tier. Limits include requests per minute, input tokens per minute and requests per day. Separate API-key entries therefore do not establish isolated Preview quotas; a separately governed Google provider project is required for independent quota boundaries.
 
 **I0 remains BLOCKED.** Preview and Production database-variable targets remain shared; provider-project separation and enforceable provider budget remain UNKNOWN; the Vercel AI Gateway budget inventory is empty but inapplicable to direct Gemini calls; and named operator/stop authority remains unverified. I1-I3 have not started. No secrets were decrypted, no source/configuration/database/deployment/test changes were made, and the modified local checkout remains untouched. Vercel dashboard-navigation/export remains closed.
+
+
+## Gemini Preview/Production project identity confirmation — 2026-12-06
+
+The user confirmed that the Preview and Production Gemini API keys both belong to the same Google Cloud project: project ID `gen-lang-client-0290302748`, project number `185366950024`. These are two identifiers for one project. This supersedes the earlier UNKNOWN provider-project identity status. No API key value was requested, decrypted or shared.
+
+**Tracker impact:** Gemini project-level quota isolation is **CONFIRMED ABSENT** between Preview and Production. Separate Vercel environment-variable records/API keys do not isolate project-level quotas. A separate provider project and independently governed credentials/quota/billing controls are required before Preview telemetry validation or synthetic provider traffic. The Preview/Production database variables also remain shared, and the named operator/stop authority and explicit resource/provider caps remain unverified.
+
+**Disposition:** I0 remains BLOCKED; I1–I3 remain unstarted. No code, dependencies, configuration, provider settings, credentials, database, tests, environments or deployments were changed. The modified local checkout remains untouched.
