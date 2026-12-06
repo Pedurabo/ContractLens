@@ -10,3 +10,9 @@ export function consumeEmailVerificationToken(
   userId: string,
   token: string,
 ): Promise<void>;
+export function consumeEmailVerificationSendAllowance(
+  prisma: unknown,
+  userId: string,
+  maxSends?: number,
+  windowSeconds?: number,
+): Promise<void>;
