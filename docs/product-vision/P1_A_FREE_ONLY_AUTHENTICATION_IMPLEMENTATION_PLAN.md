@@ -261,3 +261,22 @@ A tag-pinned, read-only review of the official Better Auth **v1.7.29** source an
 - PostgreSQL runtime/schema versus SQLite migration lock/initial SQL remains BLOCKED under frozen P0 restrictions. No migration or database action is permitted.
 
 **Disposition:** F0 remains PARTIAL / BLOCKED; authentication implementation and SCIM remain unauthorised/disabled. P0 remains FROZEN. Design approval does not grant implementation permission.
+
+
+## 15. Local Next.js 16.3.6 Proxy guidance — supplied excerpt reviewed 2026-12-06
+
+The product owner supplied a local documentation excerpt covering Proxy matcher behavior, `NextFetchEvent.waitUntil()`, experimental Proxy testing utilities, platform support and the migration guidance from Middleware to Proxy.
+
+### Findings recorded
+
+- Proxy is a request interception/routing boundary that may run outside the application's main runtime. Next.js describes it as a feature to use as a last resort and recommends avoiding reliance on it when other APIs can meet the requirement.
+- Matcher patterns are not a safe basis for assuming that corresponding data requests are unprotected: the documentation explicitly notes that Proxy still runs for `/_next/data` routes even when a negative matcher pattern appears to exclude them, to avoid protecting a page while missing its data route.
+- `NextFetchEvent.waitUntil()` extends the Proxy lifetime until a background promise settles. It is a lifecycle facility, not an authorization mechanism.
+- `next/experimental/testing/server` exposes experimental utilities for matcher and Proxy behavior tests. Their experimental status must be respected; do not make them a production security dependency.
+- The excerpt lists Node.js server and Docker as supported deployment options, static export as unsupported, and adapters as platform-specific.
+
+### ContractLens security implications
+
+Proxy may be used for coarse routing, redirects or early request handling where justified, but it must not be the sole or authoritative control for tenant isolation, authentication, permission checks or protected-resource ownership. Each Route Handler and Server Action must enforce its own server-side authentication and authorization, consistent with the approved P1-A design and the already reviewed Server Actions guidance. Matcher exclusions must not be treated as a security perimeter.
+
+**Review completeness:** this records the supplied Proxy excerpt only. Because the supplied text begins mid-section, the complete local Proxy guide is not claimed as fully reviewed. The local Authentication, Data Security and Route Handler guides also remain substantively outstanding. F0 remains PARTIAL / BLOCKED. No application files, dependencies, tests, database, schema, migrations, environment or deployment configuration were changed. P0 remains FROZEN.
