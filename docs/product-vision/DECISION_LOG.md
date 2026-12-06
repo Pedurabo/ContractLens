@@ -165,3 +165,18 @@ This log records durable product and programme decisions. Add new entries rather
 
 The statements in D-010 that grant modification and the complete revocation matrix remained open, and in D-011 that Admin revocation remained open, described the position when those decisions were first recorded. They were subsequently resolved by D-011 (grant modification) and D-012 (grant revocation). The current governing rules are the latest agreed decisions and the consolidated P1-A external-sharing lifecycle section. The invitation, grant-creation, grant-modification and grant-revocation permissions remain separate capabilities.
 
+## D-013 — Invitation references a pre-authorised pending external share grant
+
+**Date:** 2026-12-06  
+**Status:** Agreed product decision
+
+**Decision:** An external invitation may reference a pre-authorised pending ShareGrant. The authorised grantor must create the pending grant before the invitation is issued. The invitation references that exact grant and does not itself create, broaden or activate access. No document access is available while the grant is pending. Access activates only after the intended recipient completes authenticated acceptance, the authenticated identity matches the grant's recipient binding, and both invitation and grant remain valid and unrevoked.
+
+**Consequences:**
+- The pending grant is bound to the inviting organisation, verified/intended recipient identity, one specifically identified document, explicitly permitted actions, grantor, creation time, expiry and lifecycle status.
+- Acceptance activates only the exact pre-authorised document/action scope. It cannot authorise additional documents, actions, downloads, exports, chats, messages, citations or derived analysis.
+- A recipient mismatch, expired or revoked invitation/grant, cancellation, failed verification or other invalid state prevents activation and fails closed.
+- Any scope change before or after acceptance must use the normal grant-modification authority, be auditable and cannot be inferred from invitation acceptance.
+- Invitation permission and grant-creation permission remain distinct. The actor must hold the appropriate permissions for each action; Admin delegation remains separate and Owner-controlled.
+- This is a product/authorization-design decision only; it does not authorise implementation, schema changes, migrations or production changes.
+
