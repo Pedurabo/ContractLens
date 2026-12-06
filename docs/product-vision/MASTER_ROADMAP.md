@@ -432,3 +432,9 @@ These are route-filtered, short-window dashboard observations, not a project-wid
 A clearer user-provided Production route-detail screenshot for `/api/documents` (Last 12 hours) confirms that the earlier 320 ms value is Active CPU P75, not request duration or TTFB. Displayed values: average Memory Usage 242 MB / 2.05 GB; CPU Throttle P75 5.2%; Cold Start 100%; Time to First Byte P75 label with no visible numerical value. The External APIs panel reports no data/results for the selected period. This is absence of displayed results for this route/window, not proof that the application makes no external API calls. Cold-start sample size/interpretation are not shown. An isolated `9m` string has no reliable field association and is not classified.
 
 These observations remain limited to `/api/documents` and a 12-hour window. They do not establish request volume, peak concurrency, all-route latency or sustainable customer capacity.
+
+## Production CDN Requests dashboard evidence — 2026-12-06
+
+A user-provided Vercel Observability → CDN Requests screenshot (Production, Last 12 hours) shows `No data in this time range` in the main chart area, but the Routes/Paths table contains rows. Visible entries include `/favicon.ico` (`1`, `0%`), `/api/documents` (`1`, `0%`), and multiple Next.js static font/chunk/stylesheet paths (`1`, `100%`). The table is page 1 of 2. Column headings are not preserved in the text capture; do not assign meaning to the numeric columns or treat these partial rows as total request counts. Keep the chart/table discrepancy explicit.
+
+This is CDN Requests, not the unfiltered Functions view; it does not establish Function invocations, application API traffic, peak concurrency, latency or external API usage. Observability Plus upgrade notice remains visible; no plan or settings change was made.
