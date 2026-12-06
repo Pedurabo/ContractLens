@@ -531,3 +531,52 @@ The new evidence improves the technical comparison but does not close D-020:
 - Auth0 OIDC upstream claim-mapping discussion: https://community.auth0.com/t/access-amr-from-enterprise-connection-in-login-flow/195019
 - Auth0 custom access-token claims with Actions: https://support.auth0.com/center/s/article/Set-access-token-claims-using-actions
 
+
+
+## T. A1 token-validation evidence review — 2026-12-06
+
+This review distinguishes the browser/client ID token from the API access token and records the provider-specific validation contracts. Public documentation is design evidence only; exact provider configuration, selected plan, key rotation and staging negative tests remain outstanding.
+
+### T.1 WorkOS AuthKit access-token contract
+
+- AuthKit access tokens are JWTs. Retrieve the environment's OpenID configuration from the documented User Management discovery endpoint and use its `jwks_uri` to obtain signing keys.
+- In the default issuer mode, validate against the exact `issuer` published by discovery. WorkOS documents legacy and alternate issuer modes for which discovery may not reflect the configured issuer; use a separately configured expected issuer for that environment and keep issuer validation enabled. Never derive the trusted issuer from the unverified token.
+- Validate the signature using the trusted JWKS, pin an explicit algorithm allowlist, reject `none`, and validate expiry and applicable time claims. Handle key rotation through the trusted JWKS/key ID mechanism; never follow a token-supplied key URL.
+- AuthKit access tokens include `sub`, `sid`, `iss`, `client_id`, optional `org_id`/provider role/permissions, `exp`, `iat` and `auth_time`. The `client_id` must match the intended ContractLens application/environment. The default issuer can represent the environment's default Client ID and may differ from the application Client ID; do not incorrectly equate `iss` and `client_id`.
+- AuthKit does not include `aud` by default. Either enforce WorkOS's documented `client_id` application binding exactly, or deliberately configure an explicit audience claim and validate it against trusted configuration. Do not claim that a default `aud` check exists.
+- Treat `org_id`, provider `role` and `permissions` only as authentication/connection context. They do not establish ContractLens tenant membership or authorisation. Resolve internal user, tenant, workspace and permissions from ContractLens records.
+- `auth_time` is not an MFA verification timestamp. It must not refresh D-021 A2/A3 freshness.
+
+### T.2 Auth0 token contract
+
+- Auth0 access tokens may be opaque or JWTs depending on the requested resource. ContractLens APIs must request a JWT access token for a registered custom API with a specific API identifier/audience. Do not assume every Auth0 access token is a JWT.
+- Validate custom-API JWT access tokens using the trusted tenant discovery/JWKS configuration, exact issuer, expected API audience, signature, pinned allowed algorithm, expiry and applicable not-before/time claims. Validate required scopes/permissions as an additional API policy input, not as a replacement for ContractLens tenant/resource authorisation.
+- Treat Auth0 Management API tokens as opaque credentials for their intended provider API; they are not ContractLens user access tokens.
+- Validate OIDC ID tokens separately for the client application: signature, exact issuer, audience equal to the configured client ID, expiry and the request-bound nonce. An ID token proves authentication to the client; it must never be accepted as the ContractLens API access token.
+- Keep authorization-code state, nonce and PKCE verifier bound to the initiating browser transaction, with one-time use and bounded expiry. Do not accept callback values or identity claims without validating the transaction.
+- Any custom MFA/passkey claim must be namespaced, issued from trusted current-transaction evidence and bound to the intended API audience/token type. It must not be copied from mutable user metadata or treated as fresh after token refresh without a separate validated freshness record.
+
+### T.3 Provider-neutral A1 validation and negative acceptance cases
+
+For either provider, the ContractLens server-side identity boundary must:
+1. Select the expected issuer, client/application and token purpose from trusted environment configuration before token validation.
+2. Retrieve keys only from the configured trusted discovery/JWKS endpoint; validate key ID, signature and an explicit algorithm allowlist; handle legitimate key rotation without accepting unknown or attacker-supplied key sources.
+3. Enforce exact issuer and application binding (`aud` where the provider/API contract supplies it; WorkOS's documented `client_id` binding where default AuthKit tokens omit `aud`).
+4. Enforce token-purpose separation: ID token, access token, refresh token, management token, invitation token and session cookie are not interchangeable.
+5. Validate expiry, not-before where present, issued-at sanity, nonce/state/PKCE transaction binding where applicable, and bounded clock tolerance.
+6. Resolve `sub`/issuer to one stable internal user identity link; never accept user ID, organisation, workspace, role or permissions from client JSON as authoritative.
+7. Keep provider organisation and role claims non-authoritative for ContractLens tenant/resource decisions.
+8. Reject malformed tokens, unsigned tokens, disallowed algorithms, invalid signatures, unknown keys, wrong issuer, wrong application/client, wrong API audience, wrong token type/purpose, expired/not-yet-valid tokens, replayed callbacks, mismatched nonce/state/PKCE, cross-environment tokens and tokens with missing required claims.
+9. Ensure refresh does not extend A2/A3 freshness, and provider logout/revocation does not replace ContractLens local session invalidation under D-014.
+
+**Updated disposition:** IDP-01 remains OPEN for both providers. WorkOS's discovery/JWKS and client-binding contract is documented, including the default absence of `aud` and alternate issuer caveat. Auth0's custom-API audience and separate ID-token validation model is documented. Neither provider has passed ContractLens's exact selected-environment token validation or negative-test suite.
+
+**Official evidence reviewed:**
+- WorkOS Session tokens / JWKS / issuer / client binding: https://workos.com/docs/reference/authkit/session-tokens
+- WorkOS AuthKit sessions and token claims: https://workos.com/docs/authkit/sessions
+- WorkOS JWT security guidance: https://workos.com/blog/jwt-best-practices
+- Auth0 Validate Access Tokens: https://github.com/auth0/docs/blob/master/articles/tokens/guides/validate-access-tokens.md
+- Auth0 Validate JWTs: https://github.com/auth0/docs/blob/master/articles/tokens/guides/validate-jwts.md
+- Auth0 OIDC and ID-token validation overview: https://auth0.com/intro-to-iam/what-is-openid-connect-oidc
+- RFC 9068 JWT Profile for OAuth 2.0 Access Tokens: https://www.rfc-editor.org/rfc/rfc9068.pdf
+
