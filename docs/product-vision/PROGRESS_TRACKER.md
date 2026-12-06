@@ -2245,3 +2245,17 @@ Completed a design traceability review of D-025 against tenancy, resource owners
 **Direct wording conflict:** D-025 permits Admin to manage internal membership, while D-015 explicitly says membership creation is not implied. Conservative default: Admin membership creation/invitation and privilege elevation are not authorised unless a separately approved capability is defined. Other open clarifications: RA-02 default-workspace membership; RA-03 workspace baseline document visibility versus per-document access; RA-04 exact external document-read content envelope; RA-05 delegation lifecycle/non-transitivity; RA-06 support grant lifecycle, audit visibility and derived-artifact handling; RA-07 exceptional legal/incident support procedure.
 
 D-025 remains approved; no approved role is being silently changed. These specification gaps must be resolved before Design 1.0 approval. No source/schema/database/provider/environment/deployment changes or tests were performed. P0 remains frozen.
+
+## P1-A RA-01–RA-07 proposed resolutions — 2026-12-06
+
+Prepared a complete proposed resolution package for all seven role/resource-access clarifications. Detailed policy and acceptance evidence are in architecture Section 17.23 and provider worksheet Section 12.
+
+- RA-01: narrow Admin membership administration; no creation/invitation or privilege elevation by implication.
+- RA-02: derive one default workspace from active organisation membership for the initial D-007 release.
+- RA-03: workspace is an eligibility boundary, not blanket document read; proposed explicit document ACL defaults.
+- RA-04: external document read is in-app rendered view only; no binary download/export or derived resources.
+- RA-05: Owner-issued exact-capability, scoped, expiring, audited, A2-protected, non-transitive delegation.
+- RA-06: separate JIT support grant with ticket, named operator, separate approver, Owner approval for content, read-only scope and 60-minute maximum.
+- RA-07: narrowly defined legal/active-incident exceptional support procedure with two platform approvers, strict scope, audit, notification and post-event review.
+
+**Status:** Proposed resolutions complete; explicit user approval pending. Do not mark the seven items as approved or implement them until approval. D-025 remains approved and unchanged. D-020 remains OPEN. No source/schema changes, tests, vendor outreach or production actions. P0 remains frozen.
