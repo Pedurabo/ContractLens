@@ -1171,3 +1171,16 @@ P1-A Design 1.0 may be presented for approval only after:
 Formal P1-A Design 1.0 approval must be obtained explicitly from the user. Approval of individual decisions does not imply approval of the complete P1-A design.
 
 **Implementation boundary:** No source, dependency, schema, migration, database, storage, provider, key, environment, deployment, production or implementation action is authorised. P0 remains frozen under the user's direction.
+
+
+### 17.16 A1 token-validation evidence update — 2026-12-06
+
+The provider-specific A1 validation contract and negative acceptance cases are recorded in the evaluation worksheet, Section T.
+
+**WorkOS AuthKit:** access tokens are JWTs verified using the environment's trusted discovery metadata and JWKS. Validate the exact configured issuer; alternate/legacy issuer modes require a separately configured expected issuer because discovery may publish only the default issuer. The token includes `sub`, `sid`, `iss`, `client_id`, `exp`, `iat` and `auth_time), with optional provider organisation/role context. The default token omits `aud`; enforce the intended application through exact `client_id` binding or configure and validate an explicit audience. The discovery issuer can differ from the application Client ID. Do not derive trust from an unverified token. Provider `org_id`, role and permissions never replace ContractLens tenant/membership/authorisation records.
+
+**Auth0:** request a JWT access token for a registered ContractLens custom API and validate its exact issuer, expected API audience, signature, pinned algorithm, expiry and applicable time claims, plus required scopes. Access tokens can be opaque depending on the requested resource; Management API tokens are not ContractLens API credentials. Validate OIDC ID tokens separately for the client using signature, issuer, client-ID audience, expiry and nonce; never accept an ID token as an API access token.
+
+**Normative provider-neutral rule:** token purpose, issuer and intended application/API must be selected from trusted environment configuration. Validate keys only from the trusted JWKS endpoint; enforce algorithm allowlists, expiry/not-before/time sanity, callback state/nonce/PKCE, token-type separation and stable issuer/subject mapping. Provider organisation and role claims are context only. Negative tests must reject wrong issuer/client/audience/type, invalid or unsigned signatures, disallowed algorithms, unknown keys, expired/not-yet-valid tokens, cross-environment tokens, replayed callbacks and mismatched state/nonce/PKCE. Token refresh must not extend D-021 assurance freshness or replace D-014 local revocation.
+
+**Disposition:** IDP-01 remains OPEN for both providers. The provider contracts are documented, but exact ContractLens environment configuration, selected token profile, key rotation and negative staging tests have not been performed. No provider selected and no implementation authorised.
