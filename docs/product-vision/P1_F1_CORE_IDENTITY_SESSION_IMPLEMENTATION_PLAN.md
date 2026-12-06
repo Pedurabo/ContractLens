@@ -599,3 +599,37 @@ The CI PostgreSQL 17 service was disposable and removed at job completion. Schem
 
 **Disposition:** Email-verification policy implementation has advanced and the previously documented ACTIVE-on-unverified mismatch is corrected in the tested branch. Actual email delivery, resend controls, verification-token lifecycle and end-to-end post-verification flow remain open. Do not enable required-verification sign-in until delivery is functional. F1 remains IN PROGRESS / NOT ACCEPTED; F2 remains BLOCKED.
 
+
+
+## 21. F1 acceptance reconciliation after Runs #78–#87 — 2026-12-06
+
+**Application source branch:** `feature/p1-f1-core-identity-session`  
+**Latest validated source commit:** `316f1f3f02002409c6510e32d9a5cec536e6fb2a`  
+**Latest CI:** [Run #87](https://github.com/Pedurabo/ContractLens/actions/runs/47680516766) — SUCCESS; job `146180233803`; 2m 5s.
+
+### 21.1 Previously open criteria now supported by passing evidence
+
+- [x] **Email verification and principal activation:** Runs #78 and #80 validate the Better Auth verification callback through a local Resend-compatible mock, pending-to-active principal transition, post-verification sign-in, resend throttling, expiry, replay/reuse and tampering rejection, token hashing/storage, and absence of raw tokens/full verification URLs from application logs. This is mock-boundary acceptance only; no real Resend account, sender-domain verification, API credential or live delivery was configured.
+- [x] **Concurrent multi-tab/session consistency:** Run #81 validates eight concurrent session-introspection requests across two application instances, then concurrent protected-route denial and null session introspection after sign-out; the persisted session is removed.
+- [x] **Minimal browser session DTO:** Run #85 validates exact top-level/session/user key allowlists on both instances and excludes bearer tokens and device/network metadata. This closes the prior DTO-disclosure evidence gap for the tested session endpoint.
+- [x] **Self-service all-session revocation:** Run #87 validates two sign-ins for one user, revoke-all, deletion of all that user's persisted sessions, rejection on both app instances, null session introspection, protected-route 401 responses, and clearing of the initiating browser cookie. Runtime output explicitly reports: `PASS self-service revoke-all invalidates every device across both app instances and clears the initiating cookie`.
+
+### 21.2 D-014 cache and in-flight operation review
+
+- The Better Auth cookie cache is explicitly disabled. Server-side principal resolution calls Better Auth session lookup with `disableCookieCache: true` and then reads the ContractLens principal from PostgreSQL. No application-level positive authorization-decision cache is implemented in the current F1 source. Therefore F1 currently has no positive authorization cache lifetime to exceed the five-second D-014 ceiling; this is a source/configuration finding, not proof of future F2 cache invalidation.
+- Session-level revocation has passing two-process evidence: Run #35 observed denial 8 ms after sign-out; Run #81 validated concurrent multi-tab denial after sign-out; Run #87 validates self-service revoke-all across both instances. These results use two application processes sharing one disposable PostgreSQL database. They do not prove all cache-node, regional, or distributed deployment topologies.
+- Protected chat, multi-chat and research handlers authenticate and encounter the F2 resource-authorization gate before request-body processing, model calls or stream creation. Authenticated requests remain no-store HTTP 503. The current API tree contains no separate document-download Route Handler; document detail remains behind the same gate.
+- Consequently, no protected stream or download can currently be initiated through the covered API routes, and there is no legitimate active stream/download on which to test mid-flight expiry or revocation. The existing tests establish the closed boundary, not five-second revalidation of an active stream/download.
+- **Still open / integration dependency:** implement periodic session and resource-authorization revalidation and termination for any future streaming/download response, then test expiry and revocation at intervals no greater than five seconds. This must be integrated with the F2 resource/tenant authorization boundary and F5 release topology. Preserve the current 503 gate until that boundary exists.
+- **Still open / integration dependency:** verify global denial within 30 seconds across the actual supported cache-node/region topology. The two-instance shared-database test is necessary evidence but is not multi-region acceptance.
+
+### 21.3 Remaining F1 exit items and explicit boundaries
+
+1. **Privilege-change session rotation/re-authentication:** deferred to the F2 membership/role mutation boundary. No role-mutation endpoint is to be invented in F1; F2 must rotate/re-authenticate atomically before privilege changes take effect.
+2. **Administrator revocation of another user's sessions:** deferred until F2 defines authoritative roles, membership and the administrator authorization boundary. F1 self-service revoke-all is accepted; do not expose cross-user revocation without that boundary.
+3. **Live Resend delivery:** code integration is tested against a local mock. Real delivery remains an operational prerequisite requiring the product owner's Resend account, verified ContractLens sender domain, API credential and environment setup. No credential, account or deployment setting was created by this work.
+4. **Functional authenticated workflow compatibility:** document/chat/compare/research operations remain deliberately blocked by HTTP 503. Current evidence is fail-closed/no-side-effect boundary regression, not functional authenticated workflow acceptance. Keep this gate closed; functional regression belongs at the approved F2 integration gate.
+5. **Security assurance:** the F1 CI workflow is not a comprehensive SAST, DAST or penetration test. A security finding inventory and disposition is still required before a broad security/release claim.
+6. **Database compatibility:** PostgreSQL runtime/schema versus SQLite migration-history inconsistency remains a separate deferred P0/CI-CD risk. No migration was generated or applied.
+
+**Updated disposition:** Core F1 authentication/session, verification-token mock lifecycle, concurrent multi-tab consistency, minimal session DTO, self-service revoke-all and protected-route fail-closed checks have passing evidence. P1-F1 remains **IN PROGRESS / NOT ACCEPTED** pending the integration/security items above. P1-F2 remains **BLOCKED**. Do not remove the 503 gate, merge or mark PR #1 ready, configure real Resend credentials, run migrations, use shared/production data, or deploy without separate authorization.
