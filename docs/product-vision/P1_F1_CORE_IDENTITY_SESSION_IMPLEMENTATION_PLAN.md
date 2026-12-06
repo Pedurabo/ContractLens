@@ -429,3 +429,34 @@ These assertions extend the existing unauthenticated route-file coverage and pre
 The upload and delete HTTP-method/no-side-effect acceptance item is complete. Remaining F1 work is privilege-change rotation/re-authentication integration at the future F2 privilege-mutation boundary, existing-workflow compatibility regression within the fail-closed boundary, and final F1 security/acceptance review. Full D-014 stream/download, authorization-cache and cross-region acceptance remains a cross-milestone obligation.
 
 **Disposition:** F1 remains IN PROGRESS; F2 remains blocked. The PostgreSQL runtime/schema versus SQLite migration-history inconsistency remains unresolved and deferred. No migration was generated or applied; no shared/production database, customer data, provider connection, secret or deployment was touched.
+
+## 16. Authenticated protected-workflow fail-closed regression — 2026-12-06
+
+**Source implementation:** `feature/p1-f1-core-identity-session`  
+**Validated source commit:** `dcca92b6b7e9d1015fa1ae52bc35a92a2d1374aa`  
+**CI run:** [#37 — authenticated protected-workflow fail-closed regression](https://github.com/Pedurabo/ContractLens/actions/runs/47673475509) — SUCCESS.
+
+The complete F1 validation workflow passed, including dependency installation, Prisma Client generation, disposable PostgreSQL 17 schema provisioning, session-policy tests, Next.js type generation, TypeScript, F1-owned ESLint, production build, and runtime acceptance across two independent application processes.
+
+### 16.1 Authenticated protected workflow matrix
+
+With a valid authenticated session, the runtime suite exercised:
+- [x] `GET /api/documents/{id}`
+- [x] `GET /api/documents/{id}/chats`
+- [x] `POST /api/chat`
+- [x] `POST /api/chat/multi`
+- [x] `POST /api/chat/stop`
+- [x] `POST /api/compare`
+- [x] `POST /api/research`
+
+Each request returned HTTP 503 with `Cache-Control: no-store` and the resource-authorization-unavailable response. Before and after the matrix, the test compared row counts for `Document`, `Chat`, `Message` and `Citation`; no protected database records were created or mutated. Combined with Run #36, the upload and delete methods also have unauthenticated 401 and authenticated fail-closed/no-side-effect coverage.
+
+This is a bounded API-boundary regression under the intentionally closed F1/F2 authorization boundary. It is not an end-to-end functional regression of authenticated document/chat/compare/research workflows: those workflows cannot execute until F2 authorization is implemented. It also does not establish absence of every possible external side effect beyond the tested database tables.
+
+### 16.2 Updated F1 disposition
+
+**Completed:** unauthenticated method-level denial for document upload and deletion; authenticated fail-closed checks for document list/detail, document chats, upload, delete, chat, multi-chat, stop, compare and research; synthetic database no-side-effect checks for the covered requests; previous sign-up/sign-in/session expiry/rotation/sign-out and two-instance session revocation tests.
+
+**Still open:** privilege-change session rotation/re-authentication integration at the future F2 privilege-mutation boundary; final F1 security and acceptance review; cross-milestone D-014 authorization-cache, in-flight stream/download and broader cache-node/region acceptance. Full authenticated workflow functionality remains deferred until F2 rather than being treated as passed.
+
+**Disposition:** F1 remains IN PROGRESS; F2 remains blocked. The PostgreSQL runtime/schema versus SQLite migration-history inconsistency remains unresolved and deferred. No migration was generated or applied; no shared/production database, customer data, provider connection, secret or deployment was touched.
