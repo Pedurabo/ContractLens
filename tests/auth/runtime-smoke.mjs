@@ -54,6 +54,32 @@ async function request(path, options) {
   return requestAt(baseUrl, path, options);
 }
 
+async function latestVerificationUrl(email) {
+  const response = await fetch(
+    `http://127.0.0.1:4010/messages/latest?to=${encodeURIComponent(email)}`,
+  );
+  assert.equal(response.status, 200, "Resend mock must contain a message for the test account.");
+  const message = await response.json();
+  const link = message.text.split(/\\r?\\n/).find((line) => line.startsWith("http"));
+  assert.ok(link, "Verification email must contain a verification URL.");
+  return link.trim();
+}
+
+async function followVerificationUrl(url, cookie) {
+  const headers = { origin: baseUrl };
+  if (cookie) headers.cookie = cookie;
+  return fetch(url, { headers, redirect: "manual" });
+}
+
+async function assertVerificationRejected(response, description) {
+  const location = response.headers.get("location") ?? "";
+  const body = await response.clone().text();
+  assert.ok(
+    response.status >= 400 || /error=/i.test(location) || /invalid|expired/i.test(body),
+    `${description} must be rejected; received HTTP ${response.status}.`,
+  );
+}
+
 async function assertUnauthenticatedRoute(method, path) {
   const response = await request(path, {
     method,
@@ -125,13 +151,55 @@ try {
   );
   assert.equal(principalResult.rowCount, 1, "New auth user must receive one ContractLens principal.");
   assert.equal(principalResult.rows[0].status, "PENDING_EMAIL_VERIFICATION");
-  // Sign-up intentionally creates no session; authenticate explicitly before protected-route checks.
+  const tokenRecordId = `contractlens-email-verification:${userId}`;
+  const tokenRecord = await db.query('SELECT "id" FROM "verification" WHERE "id" = $1', [tokenRecordId]);
+  assert.equal(tokenRecord.rowCount, 1, "Sign-up must persist a hash-only verification token record.");
+
+  // The account cannot sign in before verification, and sign-up sends a real
+  // Better Auth verification URL through the mocked Resend HTTP boundary.
+  const blockedSignin = await request("/api/auth/sign-in/email", {
+    method: "POST",
+    body: { email, password },
+  });
+  assert.equal(blockedSignin.status, 403, "Unverified users must not establish an application session.");
+  const blockedSigninCookies = typeof blockedSignin.headers.getSetCookie === "function"
+    ? blockedSignin.headers.getSetCookie()
+    : [blockedSignin.headers.get("set-cookie") ?? ""];
+  assert.equal(blockedSigninCookies.some((value) => /session_token=/i.test(value)), false);
+  const firstVerificationUrl = await latestVerificationUrl(email);
+  const firstVerification = await followVerificationUrl(firstVerificationUrl);
+  assert.ok(firstVerification.status < 400, `Verification failed with HTTP ${firstVerification.status}.`);
+  const verifiedUser = await db.query(
+    'SELECT "emailVerified" FROM "user" WHERE "id" = $1',
+    [userId],
+  );
+  assert.equal(verifiedUser.rows[0].emailVerified, true, "Verification must update Better Auth user state.");
+  const activatedPrincipal = await db.query(
+    'SELECT "status" FROM "contractlens_principal" WHERE "authUserId" = $1',
+    [userId],
+  );
+  assert.equal(activatedPrincipal.rows[0].status, "ACTIVE", "Successful verification must activate the principal.");
+  const consumedTokenRecord = await db.query('SELECT "id" FROM "verification" WHERE "id" = $1', [tokenRecordId]);
+  assert.equal(consumedTokenRecord.rowCount, 0, "Successful verification must consume the token record.");
+  console.log("PASS Resend delivery, Better Auth verification, and pending-to-active principal transition");
+
+  // A verification URL is single-use; replay cannot repeat the transition.
+  const replayedVerification = await followVerificationUrl(firstVerificationUrl);
+  await assertVerificationRejected(replayedVerification, "Replayed verification token");
+  const stillVerified = await db.query(
+    'SELECT "emailVerified" FROM "user" WHERE "id" = $1',
+    [userId],
+  );
+  assert.equal(stillVerified.rows[0].emailVerified, true);
+  console.log("PASS verification token replay is rejected");
+
+  // Sign-in is permitted only after Better Auth persists emailVerified=true.
   const firstSignin = await request("/api/auth/sign-in/email", {
     method: "POST",
     body: { email, password },
   });
   const firstSigninText = await firstSignin.text();
-  assert.equal(firstSignin.status, 200, `Sign-in failed: ${firstSigninText}`);
+  assert.equal(firstSignin.status, 200, `Verified sign-in failed: ${firstSigninText}`);
   const firstSigninCookie = sessionCookie(firstSignin);
   const firstSigninPayload = JSON.parse(firstSigninText);
   assert.equal(firstSigninPayload.user.id, userId);
@@ -140,21 +208,7 @@ try {
   const firstSigninSessionPayload = await firstSigninSessionResponse.json();
   const firstSigninSessionId = firstSigninSessionPayload.session.id;
   assert.ok(firstSigninSessionId);
-
-  const pendingAccess = await request("/api/documents", { cookie: firstSigninCookie });
-  assert.equal(pendingAccess.status, 401, "Unverified principal must not access application APIs.");
-  console.log("PASS sign-up creates a pending principal and unverified identity is denied application access");
-
-  // This isolated CI fixture simulates the persisted state after a successful
-  // verification event so the remaining session-policy tests can run.
-  // It does not substitute for a real email-delivery/verification integration test.
-  await db.query('UPDATE "user" SET "emailVerified" = TRUE WHERE "id" = $1', [userId]);
-  await db.query(
-    'UPDATE "contractlens_principal" SET "status" = \'ACTIVE\' WHERE "authUserId" = $1',
-    [userId],
-  );
-  console.log("PASS verified-account fixture enabled for subsequent session acceptance checks");
-
+  console.log("PASS verified account can sign in and establish a server-side session");
 
   // Duplicate-email registration must be indistinguishable at the HTTP status
   // boundary and must not create a second identity or issue a session.
