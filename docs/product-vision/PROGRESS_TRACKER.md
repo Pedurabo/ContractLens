@@ -1569,3 +1569,26 @@ Review the complete external-share lifecycle matrix for consistency and identify
 ### Next bounded action
 
 Resolve the invitation-to-grant relationship: should an external invitation be independent of a ShareGrant, or may it reference a pre-authorised pending grant, with access activating only after verified acceptance?
+
+## P1-A invitation-to-grant relationship decision — 2026-12-06
+
+### Agreed decision — D-013
+
+- [x] Adopted the pre-authorised pending ShareGrant model.
+- [x] The authorised grantor creates the pending grant before issuing the invitation.
+- [x] The invitation references that exact grant; it cannot create, broaden or activate access.
+- [x] No document access is available while the grant is pending.
+- [x] Activation requires authenticated acceptance by the intended recipient, identity match, and a still-valid, unrevoked invitation and grant.
+- [x] Acceptance activates only the pre-authorised document/action scope; mismatches, expiry, cancellation, revocation and failed verification fail closed.
+- [x] Recorded D-013 and replaced the open design-gap text in P1-A.
+
+### Status and constraints
+
+- Invitation permission and grant-creation permission remain distinct; Admin delegation remains separately Owner-controlled.
+- P1-A remains a draft pending remaining decisions and explicit design approval. P1 implementation remains not started and unauthorised.
+- P0 remains in progress; CL-P0-R10 remains OPEN / High priority, with D10 partially complete/blocked and D12 blocked.
+- No application source, dependencies, manifests, schema, migrations, database, identity provider, environment, GitHub/Vercel settings, deployment or production resources were changed.
+
+### Next bounded action
+
+Define the measurable revocation/invalidation bound and its acceptance tests, including active sessions, cached authorisation decisions, outstanding links and long-running streams.
