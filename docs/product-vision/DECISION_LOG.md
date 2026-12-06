@@ -180,3 +180,22 @@ The statements in D-010 that grant modification and the complete revocation matr
 - Invitation permission and grant-creation permission remain distinct. The actor must hold the appropriate permissions for each action; Admin delegation remains separate and Owner-controlled.
 - This is a product/authorization-design decision only; it does not authorise implementation, schema changes, migrations or production changes.
 
+## D-014 — Approved external-share revocation propagation limits
+
+**Date:** 2026-12-06  
+**Status:** Approved product security requirement
+
+**Decision:** External-share revocation must achieve global access denial across all relevant access paths within a maximum of **30 seconds** from the successful revocation commit.
+
+**Required behaviour:**
+- New requests must be denied on the next authoritative authorisation check after the revocation is visible.
+- Cached authorisation decisions must have a maximum lifetime of **5 seconds**. Active cache invalidation must be used where available; it does not replace the maximum lifetime.
+- Long-running streams and active downloads must revalidate grant authority at least every **5 seconds** and terminate when revocation is detected.
+- Every outstanding view/download link must resolve current server-side grant state. Long-lived bearer URLs must not bypass revocation.
+- The 30-second maximum applies across pre-existing sessions, all application instances/regions, caches, outstanding links and in-flight operations. A still-open authenticated session must not preserve access after its grant is revoked.
+- Expiry must produce equivalent fail-closed denial without requiring a manual revocation event.
+
+**Verification requirements:** Timestamped integration and concurrency tests must measure from successful revocation commit to denial/termination across fresh requests, existing sessions, every cache node/region, previously issued links and in-flight streams/downloads. Evidence must include commit time, first-denial time, last-byte/last-event time, instance/region and relevant retry/cache conditions. Tests must cover delayed invalidation events, cache-node failure and recovery.
+
+**Scope and qualification:** This is an approved product security requirement and release acceptance target. It does not assert that the current application already complies and is not, by itself, an externally published contractual SLA. Compliance must be demonstrated before release. This decision does not authorise implementation, schema changes, migrations, database, environment or production changes.
+
