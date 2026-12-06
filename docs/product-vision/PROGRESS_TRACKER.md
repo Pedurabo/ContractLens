@@ -2369,3 +2369,17 @@ Completed a design-level consolidation and cross-check of the approved RA-01–R
 - [ ] Obtain separate explicit authorisation before vendor outreach/quotes, provider connections or staging tests.
 
 **Current status:** IDP-12 owner-approved workload input SATISFIED; provider commercial comparison OPEN. WorkOS and Auth0 remain unselected; no comparable written quote, cost total or weighted score. D-020 remains OPEN; P0 remains frozen.
+
+
+## P1-A IDP-12 public list-price baseline — 2026-12-06
+
+- [x] Reconciled current official WorkOS public pricing for AuthKit, SSO, Directory Sync, custom domains and audit-log add-ons.
+- [x] Reconciled current official Auth0 B2B pricing guidance, public plan entitlements and MAU counting definition.
+- [x] Calculated an indicative WorkOS base-case connection run-rate: 3 SSO × $125 + 2 Directory Sync × $125 = $625/month; simple annualised $7,500 and 36-month $22,500.
+- [x] Recorded Auth0 B2B Essentials public starting-price reference: $150/month up to 500 MAU, with 3 Enterprise SSO connections; simple annualised $1,800 and 36-month $5,400.
+- [x] Recorded unpriced/uncertain Auth0 SCIM connection treatment, plan entitlements and provider-specific MAU differences; no zero-cost assumption made for unresolved items.
+- [x] Kept public-price illustrations separate from written quotes, budget, TCO and provider selection; no like-for-like cost winner or weighted score claimed.
+- [x] Added official source URLs and access date to numeric schedule Section 15 and provider worksheet Section 21.
+- [ ] Obtain separate explicit authorisation before vendor outreach or quote requests to resolve remaining commercial terms and billing definitions.
+
+**Current status:** read-only public list-price baseline prepared. WorkOS $625/month and Auth0 $150/month are non-equivalent indicative references only, not a provider recommendation or comparable total cost. IDP-12 / D-020 remain OPEN; no provider selected; quote fields NOT REQUESTED; TCO NOT CALCULATED. No vendor outreach, provider connection, staging test, procurement, implementation or production activity authorised. P0 remains frozen.
