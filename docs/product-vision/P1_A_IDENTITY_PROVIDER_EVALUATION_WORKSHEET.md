@@ -420,3 +420,12 @@ This is one route's 12-hour view. It does not establish route request count, pro
 User-provided Vercel Observability → CDN Requests screenshot, Production, Last 12 hours. The main chart area states `No data in this time range`, while the Routes/Paths table displays rows. Visible rows include `/favicon.ico` with `1` and `0%`; `/api/documents` with `1` and `0%`; and several `/_next/static/immutable/...` font/chunk/stylesheet assets with `1` and `100%`. The table indicates page 1 of 2. The copied text does not preserve the table's column headings, so the numeric count/percentage fields must not be assigned semantic labels (e.g. request count, cache-hit ratio, bot share) without a screenshot showing headings. Preserve the apparent chart/table discrepancy; do not infer total request volume from this partial route list.
 
 This is CDN Requests data, not the unfiltered Functions overview. It does not establish Function invocations, application API request volume, peak concurrency, latency or external API usage. The Observability Plus upgrade prompt remains visible; no plan/settings change was made.
+
+
+### Q. Vercel dashboard-navigation closure — 2026-12-06
+
+The dashboard-navigation attempt is closed. Repeated attempts to return from the `/api/documents` route detail did not expose a usable unfiltered Functions overview; the user confirmed the page remained filtered and the interface provided no visible clear control. No further navigation or export chase is requested as part of this evidence task.
+
+Retain the confirmed `/api/documents` route-detail readings for Production, Last 12 hours: Active CPU P75 320 ms; average Memory Usage 242 MB / 2.05 GB; CPU Throttle P75 5.2%; Cold Start 100% displayed; Time to First Byte P75 label with no visible numeric value; External APIs panel shows no data/results for the selected route/window. The 320 ms reading is Active CPU P75, not request duration or TTFB. The Cold Start sample size/interpretation is not available. The External APIs panel does not prove zero external API calls.
+
+**Evidence boundary:** this is route-filtered evidence only. Project-wide Function request volume, peak concurrency, overall latency/TTFB, `/api/chat` and `/api/chat/multi` route performance, external API activity and sustainable customer capacity remain UNKNOWN / UNVERIFIED. Do not infer zero traffic or zero API activity. No application, source, instrumentation, deployment, plan, billing or account-setting changes were made.
