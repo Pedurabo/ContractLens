@@ -311,3 +311,14 @@ A further read-only Vercel API pass established:
 Google Gemini documentation states that rate limits are applied per project, not per API key, and vary by model and usage tier. Limits include requests per minute, input tokens per minute and requests per day. Separate API-key entries therefore do not establish isolated Preview quotas; a separately governed Google provider project is required for independent quota boundaries.
 
 **I0 remains BLOCKED.** Preview and Production database-variable targets remain shared; provider-project separation and enforceable provider budget remain UNKNOWN; the Vercel AI Gateway budget inventory is empty but inapplicable to direct Gemini calls; and named operator/stop authority remains unverified. I1-I3 have not started. No secrets were decrypted, no source/configuration/database/deployment/test changes were made, and the modified local checkout remains untouched. Vercel dashboard-navigation/export remains closed.
+
+
+## Gemini provider-project isolation confirmation — 2026-12-06
+
+The user confirmed that the Preview and Production Gemini API keys both belong to the same Google Cloud project: project ID `gen-lang-client-0290302748`, project number `185366950024`. The ID and number refer to the same project. This supersedes the earlier UNKNOWN provider-project identity statement in the Vercel connected-account evidence section. It does not imply that API key values were inspected or decrypted; none were.
+
+**I0 consequence:** Preview and Production share Gemini's project-level quota boundary. Separate API keys or separate Vercel environment-variable records do not provide project-level quota isolation. The earlier gate requiring distinct Preview/Production credentials or an isolated provider project is resolved as follows: the current configuration is confirmed shared and is not acceptable for Preview telemetry validation or synthetic provider traffic. A separate provider project, independently governed credentials, and verified quota/billing controls are required before such validation.
+
+The separate database-isolation gate remains unresolved: `DATABASE_URL`, `POSTGRES_URL` and `PRISMA_DATABASE_URL` each target both Preview and Production. Explicit aggregate resource/provider caps and stop thresholds, plus a named accountable operator with monitoring and stop authority, also remain unverified.
+
+**Disposition:** I0 remains BLOCKED. I1–I3 remain approved in scope but unstarted. No provider project, credential, quota, billing, environment, database, source, dependency, test or deployment changes were made. The modified local checkout remains untouched.
