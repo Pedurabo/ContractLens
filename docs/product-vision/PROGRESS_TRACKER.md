@@ -2329,3 +2329,15 @@ Completed a design-level consolidation and cross-check of the approved RA-01–R
 - [ ] Obtain separate explicit authorisation before vendor outreach/quotes, provider connections or staging tests.
 
 **Current status:** schedule structure APPROVED; numeric inputs remain TBD; quote fields NOT REQUESTED; cost totals NOT CALCULATED; IDP-12 and D-020 remain OPEN. No customer-data extraction, vendor contact, provider connection, staging test, implementation or production activity is authorised. P0 remains frozen.
+
+
+## P1-A numeric evidence-intake framework — product-owner approved — 2026-12-06
+
+- [x] Product owner approved the evidence-intake and validation process for future numeric commercial assumptions.
+- [x] Required definition, unit/window, segment, source/date, calculation, limitations/confidence, named owner and separate approval recorded.
+- [x] Missing values remain TBD; conflicting evidence requires reconciliation; no default zeroes.
+- [x] Synthetic P0 capacity scenarios remain excluded and P0 remains frozen.
+- [ ] Receive authorised evidence-backed or explicitly owner-supplied numeric values.
+- [ ] Validate and reconcile each proposed value, then obtain separate explicit approval before commercial modelling.
+
+**Current status:** intake framework APPROVED; no numeric values approved or populated. No customer-data extraction, P0 work, vendor outreach, quote requests, provider connections, staging tests, implementation or production activity authorised. IDP-12 and D-020 remain OPEN.
