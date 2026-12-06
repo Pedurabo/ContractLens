@@ -1,4 +1,4 @@
-import { getAuthenticatedPrincipal, unauthenticatedResponse } from "@/lib/auth/session";
+import { getAuthenticatedPrincipal, resourceAuthorizationPendingResponse, unauthenticatedResponse } from "@/lib/auth/session";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "../../../../lib/prisma";
 
@@ -14,6 +14,7 @@ export async function GET(
 ) {
   try {
     if (!(await getAuthenticatedPrincipal(request))) return unauthenticatedResponse();
+    return resourceAuthorizationPendingResponse();
     const { id } = await params;
 
     if (!id) {
@@ -103,6 +104,7 @@ export async function DELETE(
 ) {
   try {
     if (!(await getAuthenticatedPrincipal(request))) return unauthenticatedResponse();
+    return resourceAuthorizationPendingResponse();
     const { id } = await params;
 
     if (!id) {
