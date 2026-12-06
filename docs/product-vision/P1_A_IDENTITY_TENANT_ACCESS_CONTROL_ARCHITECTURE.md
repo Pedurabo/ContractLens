@@ -1848,7 +1848,7 @@ This consolidated Design 1.0 baseline is ready for product-owner review, but it 
 
 ## 27. D-020 consolidated provider-evidence closure register and decision boundary — 2026-12-06
 
-The controlling per-gate D-020 register is provider worksheet Section 11. It reconciles all 13 IDP gates, WorkOS/Auth0 evidence, evidence ownership, exit conditions and authorisation dependencies. No gate is PASS for either provider: each candidate has six PARTIAL gates (IDP-02, IDP-03, IDP-04, IDP-07, IDP-08, IDP-11) and seven OPEN gates (IDP-01, IDP-05, IDP-06, IDP-09, IDP-10, IDP-12, IDP-13).
+The controlling per-gate D-020 register is provider worksheet Section 15. It reconciles all 13 IDP gates, WorkOS/Auth0 evidence, evidence ownership, exit conditions and authorisation dependencies. No gate is PASS for either provider: each candidate has six PARTIAL gates (IDP-02, IDP-03, IDP-04, IDP-07, IDP-08, IDP-11) and seven OPEN gates (IDP-01, IDP-05, IDP-06, IDP-09, IDP-10, IDP-12, IDP-13).
 
 ### 27.1 Gate ownership
 
