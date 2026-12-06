@@ -1,7 +1,7 @@
 # P1-F2 — Tenant and Resource Authorization
 ## Bounded scope baseline and acceptance plan
 
-**Document status:** DRAFT FOR PRODUCT-OWNER REVIEW — NOT APPROVED.  
+**Document status:** APPROVED BOUNDED SCOPE AND ACCEPTANCE BASELINE — 2026-12-07.  
 **Milestone status:** P1-F2 is NEXT; implementation has NOT STARTED and is NOT AUTHORISED by this document.  
 **Prepared:** 2026-12-07  
 **Repository:** `Pedurabo/ContractLens`  
