@@ -1152,7 +1152,7 @@ The following product/security decision set is approved and forms the normative 
 |---|---|---|
 | D-020 final identity provider | OPEN | Mandatory A1/A2/A3 and SSO gates; exact token/session validation; contractual residency/DPA; backup/recovery; support/SLA; like-for-like 12-/36-month quotes; exact-stack proof |
 | Account linking | OPEN | Approved no-auto-link and authenticated linking/recovery policy; uniqueness, audit, notification and negative acceptance cases |
-| Data classification/customer content lifecycle | OPEN | Approved classification, handling, third-party processing, retention, legal hold, export and deletion rules |
+| Data classification/customer content lifecycle | APPROVED (design policy) | Exact retention periods, processor-specific terms, region, export/deletion SLAs and backup-expiry details remain implementation/legal inputs |
 | Legacy-record implementation mapping | BLOCKED by P0-R02 evidence | Authoritative production schema/history and independently reviewed provenance; D-024 policy remains approved |
 
 ### 23.3 Acceptance-criteria review status
@@ -1250,9 +1250,9 @@ The provider-specific A1 validation contract and negative acceptance cases are r
 This approved policy is intentionally conservative and avoids email-based account takeover/merging. Product-owner approval closes the account-linking design gap. It does not resolve D-020, select an identity provider, or authorise source/schema/dependency, account, provider, environment, deployment or production changes.
 
 
-## 25. Proposed data classification and customer-content lifecycle policy — awaiting product-owner approval
+## 25. Data classification and customer-content lifecycle policy — APPROVED
 
-**Status:** Proposal only; not approved. This section addresses the P1-A gap identified in Section 12. D-022's approved audit-event retention schedule remains separate and does not establish customer-content retention.
+**Status:** APPROVED by explicit product-owner decision on 2026-12-06. This is a design-policy approval; implementation and operational rollout remain separately unauthorised. This section addresses the P1-A gap identified in Section 12. D-022's approved audit-event retention schedule remains separate and does not establish customer-content retention.
 
 ### 25.1 Classification levels
 
@@ -1316,17 +1316,13 @@ This approved policy is intentionally conservative and avoids email-based accoun
 | Customer export requested by unauthorised role or without required A2 | Deny and audit |
 | Data-subject request conflicts with legal hold or another party's rights | Route for authorised review; do not silently purge or disclose |
 
-### 25.6 Approval boundary and unresolved inputs
+### 25.6 Approval boundary and unresolved implementation inputs
 
-This proposal does not set a statutory retention period, promise a deletion SLA, certify a provider's no-training position or approve a particular processing region. Those require legal/privacy review and applicable vendor/customer terms.
+The product owner explicitly approved all four policy areas in this section on 2026-12-06: (1) the four-level classification scheme and Confidential default for customer content and derived artifacts; (2) no-training-by-default for third-party general-purpose AI processors absent explicit customer opt-in under reviewed contractual terms; (3) the customer-content retention principle, with exact termination/export/deletion/backup periods to be defined before rollout; and (4) scoped legal holds, controlled exports and deletion verification.
 
-The product owner must approve or revise:
-1. The four-level classification scheme and default Confidential classification for customer content/derived artifacts.
-2. The proposed no-training-by-default rule for third-party general-purpose AI processors.
-3. The customer-content retention principle and the requirement to define exact termination/export/deletion/backup periods before rollout.
-4. The proposed handling of legal holds, exports and deletion verification.
+Approval does not set a statutory retention period, promise a deletion SLA, certify a provider's no-training position or approve a processing region. Those remain subject to legal/privacy review and applicable vendor/customer terms. Exact retention periods, export windows, deletion SLAs, backup-expiry cycles, processor-specific terms and regional controls remain unresolved implementation inputs and must be evidenced before production rollout.
 
-Until approved, these remain design proposals, not binding product policy. No data, provider, account, contract, source, schema, environment, deployment or production change is authorised.
+**Approval boundary:** Section 25 and its acceptance criteria are APPROVED as design requirements. No data, provider, account, contract, source, schema, environment, deployment or production change is authorised.
 
 
 ### 17.17 Commercial, DPA, support and residency evidence revalidation — 2026-12-06
@@ -1340,3 +1336,10 @@ The current public pricing and Trust & Compliance review is recorded in the eval
 - Auth0 public-cloud backup/restore remains customer-administered; Private Cloud restoration is a separate SKU. WorkOS backup/restore RPO/RTO and service-specific commitments also require written confirmation.
 
 **Gate dispositions:** IDP-07 residency PARTIAL / PARTIAL; IDP-08 DPA/subprocessors PARTIAL / PARTIAL; IDP-09 backup/restore OPEN / OPEN; IDP-11 support/SLA PARTIAL / PARTIAL; IDP-12 commercial fit OPEN / OPEN. Neither provider has a ContractLens-executed DPA, a written comparable B2B quote or a verified operational commitment. No provider selected.
+
+
+## 25.7 Product-owner approval record — 2026-12-06
+
+**Decision: APPROVED.** The product owner explicitly approved Section 25 and its acceptance criteria on 2026-12-06, including the four-level classification model; Confidential-by-default treatment for customer content and derived artifacts; no-training-by-default for third-party general-purpose AI processors unless the customer explicitly opts in under reviewed terms; customer-content retention limited by the active service relationship/approved purpose or authorised Owner deletion subject to legal, contractual and statutory obligations; separation from D-022 audit retention; scoped and audited legal holds; tenant-scoped exports; deletion across primary/derived/processor copies where contractually available; and backup tombstone/hold reapplication on restore.
+
+Exact retention periods, termination windows, deletion SLAs, backup expiry, processor-specific guarantees and regional commitments remain unresolved inputs and are not implied by this approval. This is design approval only, not implementation, provider selection, legal certification or production authorisation. P0 remains frozen.
