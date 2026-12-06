@@ -38,8 +38,8 @@ function sessionCookie(response) {
   return pair;
 }
 
-async function requestAt(url, path, { method = "GET", cookie, body } = {}) {
-  const headers = { origin: baseUrl };
+async function requestAt(url, path, { method = "GET", cookie, body, origin = baseUrl, extraHeaders = {} } = {}) {
+  const headers = { origin, ...extraHeaders };
   if (cookie) headers.cookie = cookie;
   if (body !== undefined) headers["content-type"] = "application/json";
   return fetch(`${url}${path}`, {
@@ -88,6 +88,19 @@ try {
 
   const email = `f1-runtime-${Date.now()}@contractlens.invalid`;
   const password = "ContractLens-F1-Test-Password-2026!";
+
+  // First-login CSRF: an untrusted browser origin must not create an account.
+  const rejectedSignupEmail = `f1-csrf-rejected-${Date.now()}@contractlens.invalid`;
+  const rejectedSignup = await request("/api/auth/sign-up/email", {
+    method: "POST",
+    origin: "https://attacker.invalid",
+    body: { name: "Rejected CSRF Signup", email: rejectedSignupEmail, password },
+  });
+  assert.equal(rejectedSignup.status, 403, "Sign-up from an untrusted Origin must be rejected.");
+  const rejectedSignupUser = await db.query('SELECT "id" FROM "user" WHERE "email" = $1', [rejectedSignupEmail]);
+  assert.equal(rejectedSignupUser.rowCount, 0, "Rejected first-login CSRF must not create a user.");
+  console.log("PASS first-login sign-up rejects an untrusted Origin without creating an account");
+
   const signup = await request("/api/auth/sign-up/email", {
     method: "POST",
     body: { name: "F1 Runtime Test", email, password },
@@ -97,7 +110,14 @@ try {
   const signupPayload = JSON.parse(signupText);
   assert.ok(signupPayload.user?.id, "Sign-up must return the created user.");
   const userId = signupPayload.user.id;
-  const signupCookie = sessionCookie(signup);
+  const signupSetCookies = typeof signup.headers.getSetCookie === "function"
+    ? signup.headers.getSetCookie()
+    : [signup.headers.get("set-cookie") ?? ""];
+  assert.equal(
+    signupSetCookies.some((value) => /session_token=/i.test(value)),
+    false,
+    "Sign-up must not issue a session when autoSignIn is disabled.",
+  );
 
   const principalResult = await db.query(
     'SELECT "id", "status" FROM "contractlens_principal" WHERE "authUserId" = $1',
@@ -105,15 +125,59 @@ try {
   );
   assert.equal(principalResult.rowCount, 1, "New auth user must receive one ContractLens principal.");
   assert.equal(principalResult.rows[0].status, "ACTIVE");
-  console.log("PASS sign-up creates an active ContractLens principal and secure session cookie");
+  console.log("PASS sign-up creates an active ContractLens principal without automatically issuing a session");
 
-  const currentSession = await request("/api/auth/get-session", { cookie: signupCookie });
-  assert.equal(currentSession.status, 200);
-  const sessionPayload = await currentSession.json();
-  assert.equal(sessionPayload.user.id, userId);
-  assert.ok(sessionPayload.session.id);
-  const signupSessionId = sessionPayload.session.id;
-  console.log("PASS server-side session can be resolved after sign-up");
+  // Duplicate-email registration must be indistinguishable at the HTTP status
+  // boundary and must not create a second identity or issue a session.
+  const duplicateSignup = await request("/api/auth/sign-up/email", {
+    method: "POST",
+    body: { name: "Duplicate Attempt", email, password },
+  });
+  const duplicateSignupText = await duplicateSignup.text();
+  assert.equal(duplicateSignup.status, signup.status, "Duplicate sign-up must not expose account existence by status.");
+  const duplicateSignupPayload = JSON.parse(duplicateSignupText);
+  assert.equal(
+    Object.keys(duplicateSignupPayload).sort().join(","),
+    Object.keys(signupPayload).sort().join(","),
+    "Duplicate and first-time sign-up responses must have the same top-level shape.",
+  );
+  const duplicateUserCount = await db.query('SELECT COUNT(*)::int AS count FROM "user" WHERE "email" = $1', [email]);
+  assert.equal(duplicateUserCount.rows[0].count, 1, "Duplicate sign-up must not create another user.");
+  const duplicateSetCookies = typeof duplicateSignup.headers.getSetCookie === "function"
+    ? duplicateSignup.headers.getSetCookie()
+    : [duplicateSignup.headers.get("set-cookie") ?? ""];
+  assert.equal(duplicateSetCookies.some((value) => /session_token=/i.test(value)), false);
+  console.log("PASS duplicate-email sign-up uses the non-enumerating response path");
+
+  // Invalid credentials must use the same public response for an unknown
+  // email and a known email with an incorrect password.
+  const wrongPassword = await request("/api/auth/sign-in/email", {
+    method: "POST",
+    body: { email, password: "Definitely-Wrong-Password-2026!" },
+  });
+  const unknownEmail = await request("/api/auth/sign-in/email", {
+    method: "POST",
+    body: { email: `unknown-${Date.now()}@contractlens.invalid`, password },
+  });
+  assert.equal(wrongPassword.status, unknownEmail.status);
+  const wrongPasswordPayload = await wrongPassword.json();
+  const unknownEmailPayload = await unknownEmail.json();
+  assert.equal(wrongPasswordPayload.message, unknownEmailPayload.message);
+  assert.equal(wrongPasswordPayload.code, unknownEmailPayload.code);
+  console.log("PASS sign-in uses the same public error for unknown email and incorrect password");
+
+  // A valid credential submission from an untrusted Origin must be rejected
+  // before a session is created.
+  const sessionsBeforeRejectedSignin = await db.query('SELECT COUNT(*)::int AS count FROM "session" WHERE "userId" = $1', [userId]);
+  const rejectedSignin = await request("/api/auth/sign-in/email", {
+    method: "POST",
+    origin: "https://attacker.invalid",
+    body: { email, password },
+  });
+  assert.equal(rejectedSignin.status, 403, "Sign-in from an untrusted Origin must be rejected.");
+  const sessionsAfterRejectedSignin = await db.query('SELECT COUNT(*)::int AS count FROM "session" WHERE "userId" = $1', [userId]);
+  assert.equal(sessionsAfterRejectedSignin.rows[0].count, sessionsBeforeRejectedSignin.rows[0].count);
+  console.log("PASS sign-in rejects an untrusted Origin without creating a session");
 
   // Authentication alone must never expose protected application data before F2.
   const authenticatedButNotAuthorized = await request("/api/documents", { cookie: signupCookie });
@@ -200,16 +264,31 @@ try {
   );
   console.log("PASS authenticated protected-route matrix remains fail-closed without database side effects");
 
-  const signin = await request("/api/auth/sign-in/email", {
+  const firstSignin = await request("/api/auth/sign-in/email", {
     method: "POST",
-    cookie: signupCookie,
     body: { email, password },
   });
-  const signinText = await signin.text();
-  assert.equal(signin.status, 200, `Sign-in failed: ${signinText}`);
-  const signinCookie = sessionCookie(signin);
-  const signinPayload = JSON.parse(signinText);
-  assert.equal(signinPayload.user.id, userId);
+  const firstSigninText = await firstSignin.text();
+  assert.equal(firstSignin.status, 200, `Sign-in failed: ${firstSigninText}`);
+  const firstSigninCookie = sessionCookie(firstSignin);
+  const firstSigninPayload = JSON.parse(firstSigninText);
+  assert.equal(firstSigninPayload.user.id, userId);
+  const firstSigninSessionResponse = await request("/api/auth/get-session", { cookie: firstSigninCookie });
+  assert.equal(firstSigninSessionResponse.status, 200);
+  const firstSigninSessionPayload = await firstSigninSessionResponse.json();
+  const firstSigninSessionId = firstSigninSessionPayload.session.id;
+  assert.ok(firstSigninSessionId);
+
+  const rotatedSignin = await request("/api/auth/sign-in/email", {
+    method: "POST",
+    cookie: firstSigninCookie,
+    body: { email, password },
+  });
+  const rotatedSigninText = await rotatedSignin.text();
+  assert.equal(rotatedSignin.status, 200, `Session rotation sign-in failed: ${rotatedSigninText}`);
+  const signinCookie = sessionCookie(rotatedSignin);
+  const rotatedSigninPayload = JSON.parse(rotatedSigninText);
+  assert.equal(rotatedSigninPayload.user.id, userId);
   const signinSessionResponse = await request("/api/auth/get-session", { cookie: signinCookie });
   assert.equal(signinSessionResponse.status, 200);
   const signinSessionPayload = await signinSessionResponse.json();
@@ -217,16 +296,29 @@ try {
   assert.ok(sessionId);
   assert.notEqual(
     sessionId,
-    signupSessionId,
-    "A successful sign-in must issue a fresh session identifier rather than reuse the prior session.",
+    firstSigninSessionId,
+    "A successful sign-in with the current browser session must issue a fresh session identifier.",
   );
-  const oldIdentifierRequest = await request("/api/documents", { cookie: signupCookie });
+  const oldIdentifierRequest = await request("/api/documents", { cookie: firstSigninCookie });
   assert.equal(
     oldIdentifierRequest.status,
     401,
     "The previous browser session identifier must no longer authenticate after sign-in.",
   );
   console.log("PASS sign-in rotates the current browser session and rejects its previous identifier");
+
+  // A rejected cross-site sign-out must not revoke the current valid session.
+  const rejectedSignout = await request("/api/auth/sign-out", {
+    method: "POST",
+    cookie: signinCookie,
+    origin: "https://attacker.invalid",
+    body: {},
+  });
+  assert.equal(rejectedSignout.status, 403, "Sign-out from an untrusted Origin must be rejected.");
+  const sessionAfterRejectedSignout = await request("/api/auth/get-session", { cookie: signinCookie });
+  assert.equal(sessionAfterRejectedSignout.status, 200);
+  assert.equal((await sessionAfterRejectedSignout.json()).session.id, sessionId);
+  console.log("PASS sign-out rejects an untrusted Origin and preserves the active session");
 
   // A separate client that does not present the first client's cookie receives
   // its own session without terminating the first client's active session.
