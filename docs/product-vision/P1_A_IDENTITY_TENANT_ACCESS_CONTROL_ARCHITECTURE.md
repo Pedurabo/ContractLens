@@ -1248,3 +1248,82 @@ The provider-specific A1 validation contract and negative acceptance cases are r
 ### 24.6 Approval boundary
 
 This proposal is intentionally conservative and avoids email-based account takeover/merging. It remains unapproved until the product owner explicitly accepts or revises it. It does not resolve D-020, select an identity provider, or authorise source/schema/dependency, account, provider, environment, deployment or production changes.
+
+
+## 25. Proposed data classification and customer-content lifecycle policy — awaiting product-owner approval
+
+**Status:** Proposal only; not approved. This section addresses the P1-A gap identified in Section 12. D-022's approved audit-event retention schedule remains separate and does not establish customer-content retention.
+
+### 25.1 Classification levels
+
+| Level | Meaning | Examples | Minimum handling |
+|---|---|---|---|
+| Public | Explicitly approved for unrestricted public disclosure | Published product material; public legal/regulatory source material with appropriate rights | Integrity and source/licensing controls; no customer-specific content |
+| Internal | Non-public ContractLens business or operational information not containing customer contract content or credentials | Internal procedures, non-sensitive product/operational planning | Authenticated workforce access; least privilege; no public sharing |
+| Confidential | Customer or business information whose unauthorised disclosure could harm a customer, counterparty or ContractLens | Uploaded contracts, extracted text/chunks, document metadata, parties/terms, chats, prompts/responses, citations, comparison/research outputs, annotations, customer exports and tenant-scoped audit records | Tenant/workspace isolation; least-privilege access; encryption in transit and at rest; controlled processing, sharing, export and deletion; no general-purpose logging |
+| Restricted | Credentials, cryptographic material or highly sensitive security/recovery information whose exposure could enable account or system compromise | Passwords, API keys, access/refresh tokens, session cookies, OTPs, authenticator seeds, private keys, signing/encryption keys, recovery codes, privileged support credentials and unredacted recovery proof | Never log or expose to ordinary users; dedicated secret/key handling; narrowly scoped access; encryption and rotation; audited privileged operations; short-lived use where possible |
+
+**Default classification:** customer-uploaded content and all content derived from it are Confidential unless a stricter classification applies. Customer contract text, extracted chunks, citations, prompts/responses and generated analysis inherit the highest classification of their required sources. Credentials and authentication/recovery secrets are Restricted. No customer content is Public merely because it is accessible to a tenant member or external collaborator.
+
+### 25.2 Classification and access rules
+
+- Every stored or processed data family must have an owner, purpose, classification, authorised access roles, processing locations, retention rule and deletion behaviour.
+- Classification does not grant access. Existing tenant, workspace, role, resource-lineage, ShareGrant, D-021 assurance and D-014 revocation checks remain mandatory.
+- Derived artifacts inherit the highest classification among their required source materials. Reclassification to a lower level requires an authorised, documented review; AI-generated summaries or redaction do not automatically declassify source content.
+- External collaborators receive only the exact content/actions allowed by their active ShareGrant. A grant does not permit access to unrelated metadata, chat history, citations, derived analysis, exports or audit records by implication.
+- Confidential and Restricted data must be encrypted in transit and at rest. Key custody, rotation, access separation, recovery and cryptographic deletion requirements must be specified in the implementation design. Encryption does not replace access control.
+- Logs, traces, analytics, error reports and support tooling must use allow-listed metadata and correlation references. Do not copy customer contract contents, full prompts/responses, tokens, credentials, authenticator data or private keys into general logs.
+- Restricted data must not be returned to browser JavaScript or exposed in client-side storage. Provider secrets and signing keys remain server-side.
+- Data classification and handling rules apply consistently to primary storage, replicas, backups, caches, search indexes, temporary files, generated exports, telemetry and third-party processors.
+
+### 25.3 AI and other third-party processing
+
+- Sending Confidential customer content to an AI, OCR, storage, analytics or other third-party processor is a distinct processing operation, not an automatic consequence of user upload.
+- Before enabling a processor for customer content, document the service, purpose, data categories, region(s), subprocessors, retention/deletion behaviour, security controls, incident terms and applicable DPA/contractual commitments.
+- Default policy proposal: customer content is not used to train or improve a third-party general-purpose model unless the customer has explicitly opted in under reviewed contractual terms. Do not claim that a provider does not train on or retain data unless the applicable plan and executed terms prove it.
+- Provider processing must be limited to the authorised source set and operation. Do not send content from another tenant or from a source the initiating principal is not authorised to access.
+- If the processor's region, retention, access, training-use or deletion terms cannot meet the applicable customer policy, block that processing path or require a separately approved exception. Do not silently downgrade classification.
+- Record processor invocation metadata and outcomes under D-022 without recording full content or credentials.
+
+### 25.4 Customer-content retention, legal hold and deletion
+
+- Keep customer-content retention separate from D-022 audit-event retention. The approved audit defaults (seven years, two years, seven years and 90 days for their respective audit/telemetry categories) must not be applied to contracts, extracted text, chats or derived analysis.
+- Each customer-content data family must have a documented retention trigger, retention period or event-based rule, legal-hold behaviour, export rights, deletion authority and backup-expiry treatment before production rollout.
+- Proposed default for review: retain customer content only while the tenant's service relationship and approved business purpose remain active, or until an authorised Owner requests deletion, subject to documented contractual, legal-hold and statutory obligations. Do not retain customer content indefinitely by accident.
+- Tenant termination must trigger a documented export window, access restriction, active-system deletion schedule and backup-expiry schedule. Exact grace periods and deletion SLAs remain OPEN until provider capabilities, contractual commitments and applicable legal/customer requirements are reviewed.
+- Legal hold suspends scheduled deletion only for the scoped records and documented matter. It must not silently expand to unrelated tenant data. Hold placement, change and release are authorised and audited.
+- Deletion must account for source documents, extracted chunks, messages, citations, derived artifacts, indexes, caches, exports, temporary processing data and third-party copies where deletion is contractually available. D-023 governs source-dependent artifact denial and lineage.
+- Backups may expire on a separate documented cycle. Restored data must reapply deletion tombstones and legal holds before customer access is enabled. Do not claim immediate deletion from immutable backups unless technically and contractually proven.
+- Data-subject requests and customer exports must be identity-verified, tenant-scoped, audited and reviewed against legal holds and other parties' rights. Export artifacts are Confidential by default, A2-protected where required, time-limited and access-controlled.
+
+### 25.5 Proposed acceptance criteria
+
+| Case | Expected result |
+|---|---|
+| New customer document uploaded | Classified Confidential by default before processing or storage |
+| Chat, citation, comparison or research derived from Confidential sources | Inherits Confidential or stricter source classification |
+| Attempt to downgrade a derived artifact without authorised review | Deny and audit |
+| Cross-tenant access to Confidential content | Deny regardless of classification label or provider claims |
+| External collaborator requests ungranted content | Deny; no metadata or existence leakage |
+| General logs or traces receive customer content or Restricted secrets | Redact/omit before persistence; test verifies absence |
+| Restricted credential requested by client-side code | Deny; never expose |
+| AI/third-party processing lacks approved purpose, DPA/terms or required region | Block processing or require separately approved exception |
+| Customer content would be used for provider model training without explicit opt-in and reviewed terms | Deny by default |
+| Retention period expires without legal hold | Trigger authorised deletion workflow and record evidence |
+| Legal hold applies to a scoped record | Suspend deletion only for that scope and audit the hold |
+| Tenant termination begins | Apply approved export window, access restriction, active deletion and backup-expiry process |
+| Backup restore reintroduces previously deleted data | Reapply tombstones/holds before enabling customer access |
+| Customer export requested by unauthorised role or without required A2 | Deny and audit |
+| Data-subject request conflicts with legal hold or another party's rights | Route for authorised review; do not silently purge or disclose |
+
+### 25.6 Approval boundary and unresolved inputs
+
+This proposal does not set a statutory retention period, promise a deletion SLA, certify a provider's no-training position or approve a particular processing region. Those require legal/privacy review and applicable vendor/customer terms.
+
+The product owner must approve or revise:
+1. The four-level classification scheme and default Confidential classification for customer content/derived artifacts.
+2. The proposed no-training-by-default rule for third-party general-purpose AI processors.
+3. The customer-content retention principle and the requirement to define exact termination/export/deletion/backup periods before rollout.
+4. The proposed handling of legal holds, exports and deletion verification.
+
+Until approved, these remain design proposals, not binding product policy. No data, provider, account, contract, source, schema, environment, deployment or production change is authorised.
