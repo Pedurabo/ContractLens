@@ -796,3 +796,19 @@ These figures are non-equivalent public list-price illustrations, not a like-for
 **Approval boundary:** This decision selects the free-only architecture direction and authorises the read-only preflight/design path. It does not claim package installation or implementation. Source/schema/migration changes remain gated by revised P1-A Design 1.0 approval, root `AGENTS.md` local Next.js guide inspection, safe database/migration reconciliation and isolated non-production environment. P0 remains frozen.
 
 **Disposition:** free-only Better Auth open-source path selected for detailed design/preflight; managed WorkOS/Auth0 NOT SELECTED; paid Better Auth Infrastructure NOT USED; self-service SSO DEFERRED.
+
+## D-027 — P1-F2 bounded scope and acceptance baseline approval — 2026-12-07
+
+**Status:** Approved scope baseline; detailed implementation decisions pending.
+
+**Decision:** The product owner explicitly approved the bounded P1-F2 Tenant and Resource Authorization scope and acceptance baseline on 2026-12-07, as recorded in `P1_F2_TENANT_RESOURCE_AUTHORIZATION_IMPLEMENTATION_PLAN.md`.
+
+**Consequences:**
+- The approved scope, exclusions, normative P1-A role/visibility rules, implementation sequence and 14 F2 exit criteria are the controlling F2 scope.
+- Approval authorises source-aware detailed design and explicit review of the ten implementation recommendations in `P1_F2_TENANT_RESOURCE_AUTHORIZATION_DETAILED_DESIGN.md`; it does not by itself authorise application implementation.
+- No schema/DDL change, migration generation/application, database operation, dependency installation, provider/environment change, production access, deployment, PR merge or PR-ready transition is authorised by this decision.
+- The PostgreSQL runtime/schema versus SQLite migration-history inconsistency remains a separate P0 prerequisite to persistence/migration work.
+- The F1 HTTP 503 protected-resource gate remains in place until F2 implementation, regression evidence and explicit acceptance.
+- Approved P1-A policy decisions, including RA-01–RA-07, D-014 and D-023, are not reopened by this scope approval.
+
+**Disposition:** P1-F2 scope/acceptance baseline APPROVED; detailed design and decision closure in progress; implementation NOT STARTED.
