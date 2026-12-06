@@ -1,7 +1,7 @@
 # ContractLens Enterprise Programme — Progress Tracker
 
 **Last updated:** 2026-12-06  
-**Status:** P0 remains FROZEN. P1-A Design 1.0 is APPROVED / CLOSED (2026-12-06). F0 Compatibility and Repository Preflight is COMPLETE / CLOSED (2026-12-06). P1-F1 implementation is explicitly authorised and IN PROGRESS on `feature/p1-f1-core-identity-session`; CI run #25 passed dependency installation, Prisma generation, session-policy tests, Next.js type generation, TypeScript, F1-owned lint and production build. Runtime acceptance remains outstanding. The PostgreSQL runtime/schema versus SQLite migration inconsistency is deferred to later CI/CD validation and does not block F1 code implementation; it is not claimed to be technically resolved.
+**Status:** P0 remains FROZEN. P1-A Design 1.0 is APPROVED / CLOSED (2026-12-06). F0 Compatibility and Repository Preflight is COMPLETE / CLOSED (2026-12-06). P1-F1 implementation is explicitly authorised and IN PROGRESS on `feature/p1-f1-core-identity-session`; CI run #30 passed dependency installation, Prisma generation, disposable PostgreSQL schema provisioning, session-policy tests, Next.js type generation, TypeScript, F1-owned lint, production build and bounded runtime authentication/session acceptance. Session rotation and broader revocation/workflow acceptance remain outstanding. The PostgreSQL runtime/schema versus SQLite migration inconsistency is deferred to later CI/CD validation and does not block F1 code implementation; it is not claimed to be technically resolved.
 
 > This file is the persistent hand-off point between work sessions. Read it before proposing or starting the next ContractLens task. Update it whenever status changes.
 
@@ -14,8 +14,8 @@
 | Current phase | P1 — Enterprise foundations; P1-A and F0 closed; P1-F1 implementation underway on dedicated feature branch |
 | Current milestone | P1-F1 — Core identity and session foundation: implementation IN PROGRESS / AUTHORISED. F0 remains COMPLETE / CLOSED. |
 | Overall completion | Not estimated; baseline evidence is insufficient |
-| Current blocker | F1 validation is still open: run #23 exposed legacy repository-wide lint debt; run #25 passed F1-owned lint and production build. Runtime auth/session and protected-route denial acceptance remain outstanding. The deferred PostgreSQL/SQLite migration validation is a later CI/CD work item; no claim is made that the underlying inconsistency is fixed. |
-| Next authorised activity | Complete runtime Better Auth/session lifecycle and protected-route denial acceptance; then complete runtime session/authentication acceptance and route regression evidence. Keep F2 resource authorization sequenced after F1; protected data routes remain fail-closed and no deployment is authorised. |
+| Current blocker | F1 validation is still open: run #23 exposed legacy repository-wide lint debt; run #30 passed F1-owned lint, production build, runtime sign-up/sign-in/session/expiry/logout checks and unauthenticated denial on all eight protected API route files. Session rotation, broader revocation and existing-workflow regression remain outstanding. The deferred PostgreSQL/SQLite migration validation is a later CI/CD work item; no claim is made that the underlying inconsistency is fixed. |
+| Next authorised activity | Complete session identifier rotation and broader revocation acceptance, then finish existing-workflow regression and F1 security review. Keep F2 resource authorization sequenced after F1; protected data routes remain fail-closed and no deployment is authorised. |
 | Production changes authorised by this roadmap | No |
 
 ## Current controlling milestone position — 2026-12-06
@@ -2711,3 +2711,26 @@ Run [#25](https://github.com/Pedurabo/ContractLens/actions/runs/47669849147) com
 - [ ] Verify protected data remains fail-closed until F2 tenant/resource authorization is implemented.
 
 **Current disposition:** F1 remains IN PROGRESS. Run #25 does not constitute runtime authentication/session acceptance, repository-wide lint cleanliness, migration validation, F2 authorization or production acceptance. The legacy repository-wide lint findings remain tracked separately. No migration, shared/production database, provider connection, secret or deployment was touched. Next action: execute bounded runtime auth/session and route-denial acceptance; do not start F2 until F1 is accepted.
+
+
+## F1 runtime authentication and protected-route acceptance — 2026-12-06
+
+GitHub Actions run [#30](https://github.com/Pedurabo/ContractLens/actions/runs/47671554027) passed for commit `df5eb1c109fed198f63a83d2f0004dc4e9b97de2`. The single job concluded `success`.
+
+The workflow used a fresh disposable PostgreSQL 17 service. Prisma schema provisioning used `prisma db push` against that empty CI database; it did not run, rewrite or validate the existing migration history. The database service was destroyed after the job.
+
+**Runtime acceptance evidence:**
+- [x] All eight protected API route files reject unauthenticated requests with HTTP 401 and `Cache-Control: no-store`.
+- [x] Sign-up creates a Better Auth user and an active ContractLens principal.
+- [x] Production session cookie attributes verified: HttpOnly, Secure and SameSite=Lax.
+- [x] Server-side session resolution succeeds after sign-up.
+- [x] Sign-in succeeds and issues a session cookie.
+- [x] One-hour inactivity expiry is enforced.
+- [x] Twelve-hour absolute lifetime is enforced even when the rolling expiry is still in the future.
+- [x] Sign-out revokes the database-backed session; reuse of the old cookie is rejected.
+- [x] An authenticated request to a protected data endpoint remains fail-closed with HTTP 503 pending F2; no document data is exposed.
+- [x] CI dependency install, Prisma generation, disposable schema provisioning, session-policy unit tests, Next.js type generation, TypeScript, F1-owned lint and production build passed.
+
+**Remaining F1 work:** session identifier rotation after authentication and privilege changes; broader administrative/multi-instance revocation and D-014 timing acceptance; full method/route and existing-workflow regression; and final security/acceptance review. Repository-wide legacy lint debt remains separately tracked.
+
+**Current disposition:** P1-F1 remains IN PROGRESS. Do not start F2 until F1 is accepted. All protected data routes remain fail-closed. The deferred PostgreSQL runtime/schema versus SQLite migration-history inconsistency remains unresolved; disposable schema provisioning is not migration-history validation. No shared/production database, customer data, provider connection, secret or deployment was touched.
