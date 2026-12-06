@@ -15,7 +15,7 @@
 | Current milestone | P0 baseline evidence work; parallel P1-A identity/security architecture design (no implementation) |
 | Overall completion | Not estimated; baseline evidence is insufficient |
 | Current blocker | Dependabot alerts DISABLED; code scanning NEEDS SETUP; dependency-graph and GitHub Actions enablement states not independently verified; no GitHub Actions workflows/runs found; Vercel project vulnerability/scan inventory remains UNKNOWN; Security Review public-beta entitlement is not available on the team's verified Hobby plan; Vercel rate-limit category/reset pending account-owner reply; monitoring/retention and backup/restore evidence; isolated build/lint; CL-P0-R10 project-specific librsvg/SVG mitigation and runtime evidence plus authoritative GitHub alert inventory |
-| Next authorised activity | Continue P1-A design-only work on the remaining identity-provider selection gate and final architecture acceptance criteria. D-025 role/action matrix and RM-01–RM-05 are approved; D-020 provider selection remains OPEN. P0 continues independently; no implementation or production changes authorised. |
+| Next authorised activity | Obtain/review written provider evidence required by P1-A Section 17.10: D-021 A3/SSO assurance proof, primary/backup/DR regions and DPA, like-for-like B2B quotes, and a bounded Next.js/Vercel plus D-014 staging proof plan. D-020 remains OPEN; no provider selected. P0 continues independently; no implementation or production changes authorised. |
 | Production changes authorised by this roadmap | No |
 
 ## Completed
@@ -1852,3 +1852,16 @@ Continue existing blocked P0 evidence work independently. Preserve unknown alert
 - [x] Recorded D-025 in the Decision Log and P1-A Section 22; roadmap and tracker synchronised.
 
 **Status:** Design/policy approved only. No source, schema, migration, database, data, storage, dependency, provider, key, environment, deployment, production, account or implementation changes authorised. P1-A remains a draft; P0 remains in progress. D-020 identity-provider selection remains OPEN.
+
+
+## D-020 provider-selection evidence revalidated — 2026-12-06
+
+- [x] Rechecked current official WorkOS AuthKit MFA, sessions, revocation events, Next.js 16 SDK, security review and pricing documentation.
+- [x] Rechecked current official Auth0 MFA/Actions, Next.js 16 SDK guidance, application-session synchronisation and pricing documentation.
+- [x] Confirmed WorkOS Hosted AuthKit still lacks a built-in session-bound MFA-completion claim/field; its environment-wide Required MFA does not generally apply to SSO.
+- [x] Recorded Auth0's post-MFA ID-token amr and Actions approach as a stronger MFA-evidence starting point, not a passed D-021 proof.
+- [x] Recorded both vendors' Next.js 16 proxy support as framework-level evidence only; exact ContractLens 16.3.6/Vercel compatibility remains untested.
+- [x] Reconfirmed WorkOS published US East primary/US West backup posture; Auth0's exact proposed tenant/backup/DR regions remain unverified.
+- [x] Added P1-A Section 17.9 gate matrix and Section 17.10 outstanding evidence requirements; roadmap and tracker synchronised.
+
+**Disposition:** D-020 remains OPEN; WorkOS remains conditional preferred candidate under D-019; Auth0 remains a credible alternative with stronger documented MFA evidence starting point. No provider selected. No account, procurement, contract, paid plan, SDK/dependency, source, schema, migration, environment, deployment or production change authorised.
