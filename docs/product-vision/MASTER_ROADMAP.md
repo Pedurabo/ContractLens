@@ -692,3 +692,10 @@ The revised free-software path is self-hosted Better Auth using MIT-licensed `be
 The implementation sequence and acceptance criteria are recorded in `P1_A_FREE_ONLY_AUTHENTICATION_IMPLEMENTATION_PLAN.md`. The managed WorkOS/Auth0 D-020 selection is closed for the current release scope as DEFERRED / NO MANAGED PROVIDER SELECTED; this is not a PASS of the historical provider gates.
 
 **Next development gate:** F0 read-only compatibility preflight and revised P1-A design consolidation. Main source inspection shows no authentication/session or tenant membership model, so authentication and tenant/resource authorization remain critical prerequisites before multi-customer development. Do not bypass the existing database/migration inconsistency, root `AGENTS.md` local Next.js documentation requirement, isolated non-production database requirement or P0 freeze. No package installation, source/schema/migration, test, environment, provider, deployment or production changes have been performed by this planning update.
+
+
+## P1-A free-only Better Auth F0 compatibility preflight — 2026-12-06
+
+Read-only inspection confirmed Next.js 16.3.6 and Prisma/Prisma Client/PostgreSQL adapter 7.10.0 in the authoritative main branch. The runtime uses PrismaPg with the generated client. The migration directory's `migration_lock.toml` still declares SQLite, creating a material mismatch with the PostgreSQL runtime/schema. Better Auth packages are not installed. The exact SCIM native-transaction behaviour is not tested; local installed Next.js documentation required by root `AGENTS.md` and isolated non-production database credentials remain unverified.
+
+**Disposition:** F0 PARTIAL / BLOCKED. Do not install packages, generate/apply schema migrations or run auth tests until migration history is reconciled under the existing P0 controls, local Next.js guides are inspected, and a separate non-production database boundary is proven. No source/dependency/schema/migration/test/environment/deployment change occurred. P0 remains frozen.
