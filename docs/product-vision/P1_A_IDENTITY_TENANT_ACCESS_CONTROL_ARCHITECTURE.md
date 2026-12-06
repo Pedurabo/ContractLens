@@ -1388,3 +1388,64 @@ Provider-response topics include upstream OIDC/SAML assurance semantics; session
 ContractLens-owned tests include exact token issuer/audience/type validation; A2/A3 session/action binding and freshness; cross-tenant/workspace isolation; D-014 local denial and active-stream handling; D-018 recovery-bypass rejection; identity-link uniqueness; exact Next.js 16.3.6/Vercel compatibility; and restore/export validation. These tests require separate approval and an isolated environment; they are not authorised by this planning record.
 
 **Sequencing:** continue read-only public evidence review; reconcile the written-response questions and internal test matrix; obtain explicit authorisation before vendor outreach; obtain separate approval and isolation evidence before staging tests; evaluate all mandatory gates without weighted-score compensation; only then prepare a D-020 recommendation. No provider is selected and no implementation is authorised.
+
+
+## 17.21 Source-backed tenant-isolation traceability review — 2026-12-06
+
+### Evidence baseline and scope
+
+A read-only review was performed against the authoritative application branch `main`, source baseline commit `9d1e4a5ff300920fcd28cf28b838cab795c88c8f`, with direct inspection of the Prisma schema and all eight API route handlers in the current P1-A enforcement map. This is source inspection, not a penetration test, deployed-runtime inspection or proof of live exposure. Hosting-side access controls remain unverified.
+
+The current Prisma schema (`prisma/schema.prisma`, blob `addf11df95b5a87afa8b509074d14f16be960f79`) defines only `Document`, `DocumentChunk`, `Chat`, `Message` and `Citation`. It contains no User, verified identity link, Organization, Workspace, Membership, WorkspaceMembership, role/permission, ShareGrant, audit or service-principal model. Tenant ownership cannot currently be expressed or enforced by these records.
+
+### Source-backed route findings
+
+| Route | Inspected source behaviour | Tenant-isolation implication |
+|---|---|---|
+| `GET /api/documents` | Calls `document.findMany` without a tenant predicate | No server-derived tenant boundary is visible on document listing |
+| `POST /api/documents` | Creates a Document from upload metadata/content without organisation, workspace or creator association | New content has no persisted tenant/creator provenance |
+| `GET /api/documents/[id]` | Uses `findUnique({id})`; returns extracted text and chunks | Identifier-only lookup is not scoped to a verified principal or tenant |
+| `DELETE /api/documents/[id]` | Reads and deletes by document ID | Destructive operation has no visible tenant or permission predicate |
+| `GET /api/documents/[id]/chats` | Resolves document by ID, then retrieves chat history by document ID | No visible principal, membership or resource-level authorization |
+| `POST /api/chat` | Resolves document by ID and optional chat by ID independently; if the supplied chat exists, no explicit `chat.documentId === document.id` relationship check appears before writing messages | In addition to absent tenant authorization, the selected document and message-owning chat can be inconsistent; relationship validation is required before any content retrieval or write |
+| `POST /api/chat/multi` | Fetches all caller-supplied document IDs and checks only count/status before building the cross-document prompt | No verified common tenant/workspace check before extracted content is loaded; mixed-scope selection must be denied before retrieval/provider invocation |
+| `POST /api/chat/stop` | Finds assistant message by message ID and updates it using client-supplied accumulated content | No visible authorization through message → chat → document → tenant; the caller-controlled content update also requires separate integrity review |
+| `POST /api/compare` | Fetches both documents independently by ID and checks existence/status | No visible common-tenant/workspace authorization before comparison content is processed |
+| `POST /api/research` | Fetches document and chunks by caller-supplied document ID | No visible tenant-scoped document authorization before retrieval/research |
+
+The route handlers above contain no visible principal/session/membership/tenant/permission enforcement calls. This statement is limited to the inspected source paths; it is not a claim about uninspected hosting controls or a live exploit result. The exact file blob SHAs and review matrix are recorded in worksheet Section 10.
+
+### Data-model integrity gaps
+
+- `Document` has no tenant, workspace or creator foreign key.
+- `Chat` points to one Document but carries no tenant/workspace key of its own; its selected document relationship is not checked against the caller's document in the current single-chat handler.
+- `Message` derives its data relationship through Chat, but current stop and generation lookups use message/chat IDs without a verified tenant context.
+- `Citation` independently references Message and Document. The schema does not express a composite invariant proving that the citation document is the same document or an explicitly permitted source in the message's chat/analysis context.
+- `DocumentChunk` derives from Document, but the source route retrieves it after an unscoped document lookup.
+- There are no tenant-aware query repositories, shared authorization service, tenant-aware cache/storage boundary or explicit service identity in the inspected route handlers.
+
+### Required target invariants and implementation constraints
+
+1. Resolve a verified principal and current active organisation/workspace membership before any protected data lookup. A provider `org_id`, role, permission or workspace claim is context evidence only; it must map to authoritative ContractLens membership and never grant access by itself.
+2. Treat client-supplied organisation/workspace IDs as selectors only. Verify selection against the current principal's active membership and the resource's authoritative tenant relationship on every protected operation.
+3. Scope reads and mutations in the database operation itself wherever practical: resource ID plus authorised tenant/workspace and required parent relationship. Do not perform a global fetch followed by an optional UI check.
+4. Enforce parent-child consistency for Document→Chunk, Document→Chat, Chat→Message and Message→Citation. A Citation must be tied to a source document that was authorised and included in that specific analysis; an FK to each parent independently is insufficient.
+5. For single chat, reject a supplied chat whose document/tenant/workspace scope differs from the requested authorised document/context. For stop-generation, resolve and authorize the entire message→chat→document chain before updating anything; do not trust client-provided accumulated text as authoritative persisted content without a separate approved integrity rule.
+6. For multi-document chat and comparison, authorize every requested document before loading extracted text, chunks or invoking an AI provider; require a common permitted scope or an explicit, reviewed sharing policy. Reject mixed-scope requests without disclosing the existence or metadata of inaccessible records.
+7. Research tools, citations, downloads, exports, signed URLs, caches, search indexes, temporary processing files and future background jobs must inherit the same verified scope. A tenant ID in a cache key, object path or queued payload is not authorization by itself.
+8. Use explicit, least-privileged service identities for genuinely cross-tenant administration or scheduled processing. Ordinary request paths must not possess a global bypass. Support access remains separately ticket/purpose/operator/resource-bound and audited under the approved policy.
+9. If PostgreSQL RLS is selected as defence in depth, prove the runtime role cannot bypass it; set tenant context transaction-locally or prove reliable pool reset/reuse; cover jobs, migrations and administrative paths. RLS selection remains an implementation-design decision, not an assumption.
+10. Log allow/deny outcomes with actor, tenant, action, resource, correlation and reason metadata without logging customer content or Restricted secrets.
+
+### Design questions still requiring explicit disposition
+
+- Decide whether WorkspaceMembership is a mandatory separate relationship in the initial enterprise release or whether organisation membership grants default workspace access under an explicit inheritance rule. The current phrase “if adopted” is not sufficiently deterministic for authorization implementation. No implicit inheritance should be assumed.
+- Decide the canonical active-workspace selection and switching contract, including how the server rejects stale, suspended or no-longer-authorized selections.
+- Confirm the exact relational strategy for citation source-context consistency and chat/document consistency (composite constraints, service-level transactional invariants, or both).
+- Confirm the intended isolation tier: shared PostgreSQL with tenant-scoped queries plus optional RLS, schema/database separation, or a documented hybrid for regulated customers. Do not choose based solely on provider organisation features.
+
+### Acceptance evidence required for IDP-06
+
+The complete positive/negative matrix is in provider worksheet Section 10. It includes cross-tenant and cross-workspace guessed-ID substitution; list/search/count isolation; upload/read/update/delete/export; document/chat/message/citation parent substitution; single-chat mismatched chat/document; multi-document mixed-scope; comparison mixed-scope; research and tool isolation; stop-generation ownership; external ShareGrant scope; stale provider claims; suspended/revoked membership; support/service principal separation; cache/storage/object URL isolation; and concurrency/revocation cases.
+
+**Disposition:** The target architecture already specifies deny-by-default tenant and resource authorization, but source-backed evidence shows the current application baseline does not implement those controls in the inspected schema/routes. IDP-06 remains OPEN for both provider candidates because provider selection cannot resolve ContractLens's own tenant boundary. No tests were executed, and no source, schema, dependency, database, environment, provider, deployment or production changes were made. P0 remains frozen; this is a P1-A design/evidence review only.
