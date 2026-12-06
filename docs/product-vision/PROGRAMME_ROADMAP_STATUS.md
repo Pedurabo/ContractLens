@@ -306,3 +306,12 @@ The workflow provisioned a fresh disposable PostgreSQL 17 service and synchroniz
 - This closes the upload/delete route-method and no-side-effect test item. It does not close existing-workflow regression or final F1 review.
 - Remaining F1 work: privilege-change rotation/re-authentication integration at the future F2 mutation boundary; bounded existing-workflow regression while preserving the F2 gate; final security/acceptance review.
 - F1 remains IN PROGRESS and F2 remains blocked. Full D-014 cache/stream/download and cross-region acceptance remains open. The PostgreSQL runtime/schema versus SQLite migration-history inconsistency remains unresolved and deferred.
+
+### P1-F1 authenticated protected-workflow regression — Run #37 — 2026-12-06
+
+- CI run [#37](https://github.com/Pedurabo/ContractLens/actions/runs/47673475509) passed for source commit `dcca92b6b7e9d1015fa1ae52bc35a92a2d1374aa`; the complete F1 validation workflow succeeded.
+- With a valid session, document detail, document chat history, chat, multi-chat, stop, compare and research endpoints all returned the deliberate no-store HTTP 503 while F2 resource authorization is absent.
+- The test compared `Document`, `Chat`, `Message` and `Citation` row counts before and after the authenticated protected-workflow requests; no records were created or mutated. Together with Run #36, document upload and delete have method-level unauthenticated denial and authenticated no-side-effect coverage.
+- This closes the bounded protected API-boundary/fail-closed regression item. It is not an end-to-end pass of authenticated workflows, which remain intentionally unavailable pending F2.
+- Remaining F1 work: privilege-change session rotation/re-authentication integration at the future F2 mutation boundary and final F1 security/acceptance review. Full D-014 authorization-cache, active stream/download and broader cache-node/region acceptance remains open across F1/F2/F5.
+- F1 remains IN PROGRESS; F2 remains blocked. The PostgreSQL runtime/schema versus SQLite migration-history inconsistency remains unresolved and deferred.
