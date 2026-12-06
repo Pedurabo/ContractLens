@@ -152,3 +152,46 @@ The repository root `AGENTS.md` requires reading the locally installed, version-
 | Package installation/schema migration/source change | **NOT PERFORMED** |
 
 **F0 disposition:** PARTIAL / BLOCKED. The existing PostgreSQL runtime does match Better Auth's documented Prisma 7/PostgreSQL integration pattern, but that is not proof of this exact adapter's SCIM transaction behaviour or safe migration readiness. Do not install packages or generate/apply migrations until the SQLite/PostgreSQL migration inconsistency, local Next.js guide requirement and isolated non-production database boundary are resolved. P0 remains frozen.
+
+
+## 10. F0 public-source compatibility evidence update — 2026-12-06
+
+This section records a read-only review of the current Better Auth upstream package metadata and implementation source. It does not change the selected free-only direction or authorise package installation.
+
+### 10.1 Package and licence evidence
+
+The current upstream Better Auth repository package manifests report version **1.7.29** and **MIT** licence for each of:
+
+- `better-auth` (core framework).
+- `@better-auth/sso` (operator-managed OIDC/SAML plugin).
+- `@better-auth/scim` (inbound SCIM plugin).
+- `@better-auth/prisma-adapter` (standalone Prisma adapter package).
+
+The Prisma adapter package declares optional peer dependencies `prisma` and `@prisma/client` supporting Prisma 5, 6 and 7. This includes the repository's Prisma 7.10.0 version range. The Better Auth core package also exports the `better-auth/adapters/prisma` subpath, and the current official Prisma guide demonstrates that import while also describing the Prisma adapter package. Resolve the exact supported import/dependency packaging for the pinned 1.7.29 release before implementation; do not install both adapter forms speculatively.
+
+Upstream source reviewed: `packages/better-auth/package.json`, `packages/prisma-adapter/package.json`, `packages/prisma-adapter/src/prisma-adapter.ts`, `packages/scim/package.json`, and `docs/content/docs/plugins/scim/index.mdx` in `better-auth/better-auth` on 2026-12-06. Package manifests and source were inspected read-only; no package was installed.
+
+### 10.2 SCIM transaction compatibility — source-level result
+
+- Better Auth SCIM documentation explicitly requires native interactive transaction support and shows Prisma configured with `provider: "postgresql"` and `transaction: true`.
+- The inspected Prisma adapter source implements this option by calling Prisma's `$transaction(async tx => ...)` callback and creating the transaction-scoped adapter from `tx`.
+- The Prisma adapter's default is `transaction: false`; SCIM must not be assumed transaction-enabled by default.
+- The SCIM identity reconciliation callback runs inside the SCIM transaction and must use the supplied transaction-scoped database handle; a thrown error rolls back the SCIM operation.
+
+**Disposition:** upstream implementation provides a concrete native interactive-transaction code path for Prisma, and the package peer range includes Prisma 7. This upgrades the prior source-only unknown to **UPSTREAM SUPPORT CONFIRMED / CONTRACTLENS EXACT-RUNTIME ACCEPTANCE NOT VERIFIED**. It does not prove that the installed Prisma 7.10.0 + `@prisma/adapter-pg` + deployed PostgreSQL environment can execute and roll back the required callback. That exact-stack check remains blocked until a genuinely isolated non-production database and credentials are independently established and the P0 database/migration restrictions permit a test. Do not test against Preview or Production or infer isolation from the existence of separate Vercel environments.
+
+### 10.3 F0 status after this review
+
+| Check | Current result |
+|---|---|
+| Better Auth core/SSO/SCIM/Prisma adapter upstream version and MIT metadata | 1.7.29 / MIT confirmed in current upstream manifests |
+| Prisma adapter peer compatibility with Prisma 7 | Declared peer range includes Prisma 7 |
+| SCIM native transaction requirement | Explicitly documented |
+| Prisma adapter transaction implementation | Source-level `$transaction(callback)` path confirmed; option must be enabled |
+| Exact ContractLens Prisma 7.10.0 + PostgreSQL driver-adapter runtime transaction/rollback | NOT VERIFIED; isolated database gate blocks testing |
+| Correct adapter import/dependency packaging for pinned release | Requires final pin-level resolution; do not add duplicate adapter packages |
+| Locally installed Next.js 16.3.6 guides required by root `AGENTS.md` | NOT INSPECTED |
+| Migration/provider alignment | BLOCKED: PostgreSQL runtime/schema versus SQLite migration lock/initial SQL |
+| Isolated non-production database and independent credentials | NOT VERIFIED |
+
+**F0 remains PARTIAL / BLOCKED.** Public upstream code evidence is not a substitute for local Next.js guidance, exact-stack transaction acceptance, isolated database evidence or migration reconciliation. P0 remains frozen. No package installation, test execution, source/schema/migration change, database access, provider connection, environment/secret change, deployment or production operation has occurred or is authorised.
