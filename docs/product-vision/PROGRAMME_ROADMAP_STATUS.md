@@ -357,4 +357,8 @@ The bounded source/test/CI reconciliation confirms the core authentication/sessi
 Federated identity-linking tests remain deferred to the separately gated F4 federation scope; no provider flow is enabled. Full D-014 authorization-cache, active stream/download and cache-node/region acceptance remains a cross-milestone F1/F2/F5 obligation.
 
 **Disposition:** P1-F1 remains IN PROGRESS / NOT ACCEPTED. P1-F2 remains BLOCKED. Protected data routes continue returning deliberate no-store HTTP 503 for authenticated callers. PR #1 remains draft; no merge/ready-for-review action is authorized by this review. The PostgreSQL runtime/schema versus SQLite migration-history inconsistency remains unresolved and deferred; no migrations or shared/production database were used.
+ 
+### Email verification policy — decision adopted 2026-12-06
+
+ContractLens will require email verification before a new account can authenticate into application functionality or become an active application principal. The policy is decided; implementation is **BLOCKED pending explicit email-delivery provider approval and integration**. No email-delivery integration currently exists in the inspected source. Do not enable Better Auth's required-verification sign-in gate until the verification sender is functional and tested. The current ACTIVE-principal-on-unverified-sign-up behaviour is a known mismatch to correct before real user onboarding. Detailed acceptance tests and provider gate are recorded in the F1 implementation plan, Section 20. F1 remains NOT ACCEPTED / IN PROGRESS; F2 remains BLOCKED.
 
