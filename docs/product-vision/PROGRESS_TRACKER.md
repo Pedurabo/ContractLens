@@ -2095,3 +2095,16 @@ No application source, local working copy, instrumentation, dependencies, schema
 - [ ] Keep technical, operational and financial ceilings and the 12-month acquisition target NOT SET until measured evidence, verified quotas/prices, service commitments and approved headroom support decisions.
 
 **Boundaries:** synthetic assumptions remain unvalidated. No load test, telemetry implementation, source/local checkout change, provider/quota/plan change, procurement, production setting or deployment is authorised. Vercel dashboard-navigation/export remains closed.
+
+
+### Telemetry and non-production validation design — 2026-12-06
+- [x] Prepared `P0_TELEMETRY_NONPRODUCTION_VALIDATION_DESIGN.md` for separate product-owner review.
+- [x] Specified evidence classifications/provenance, required metric and event domains, privacy/redaction, bounded cardinality, sampling, telemetry failure handling, access and proposed retention.
+- [x] Reconciled current Gemini, Prisma, Vercel and application-source evidence gaps; preserved unknowns and the closed Vercel dashboard-navigation/export boundary.
+- [x] Defined isolated non-production safeguards, staged validation gates, workload families, stop conditions and required evidence outputs.
+- [ ] Obtain product-owner approval of the telemetry design before any implementation proposal.
+- [ ] Obtain separate explicit approval for instrumentation implementation, if desired.
+- [ ] Obtain separate explicit approval of a specific non-production test plan and its execution; no load test is currently authorised.
+- [ ] Keep technical, operational and financial ceilings and the 12-month acquisition target NOT SET until measured evidence, verified quotas/prices, approved headroom, service commitments and unit economics support decisions.
+
+**Boundaries:** design only. No instrumentation, source/local checkout change, dependency, schema/migration, queue/worker, database, provider/identity connection, secret, quota, billing/plan, procurement, infrastructure, production setting, deployment or test execution is authorised. Vercel dashboard-navigation/export remains closed.
