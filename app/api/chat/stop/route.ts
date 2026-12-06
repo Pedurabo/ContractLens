@@ -4,8 +4,7 @@ import { prisma } from "../../../../lib/prisma";
 
 export async function POST(request: NextRequest) {
   try {
-    const principal = await getAuthenticatedPrincipal(request);
-    if (!principal) return unauthenticatedResponse();
+    if (!(await getAuthenticatedPrincipal(request))) return unauthenticatedResponse();
     const body = await request.json();
     const { messageId, content } = body;
 
