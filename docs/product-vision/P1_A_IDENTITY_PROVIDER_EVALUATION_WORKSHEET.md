@@ -226,6 +226,19 @@ No values are assumed or quoted here. The eventual request must use the same sce
 | 36-month total cost | To be calculated from written quote | OPEN | OPEN |
 | One-time fees, overages, annual uplift and termination | Must be itemised | OPEN | OPEN |
 
+
+### E. Initial read-only platform inventory — 2026-12-06
+
+**Evidence collected:**
+- Vercel team listing returned the Perdurabo team (team_V2qTrbT9kweDOna4jb3bhvTG).
+- Vercel project metadata identifies contract-lens (prj_2nvA9tgJKLxMeiEbCMCATbmbXIUQ) as a Next.js project configured for Node.js 24.x. The latest deployment metadata was READY but had no production target indicated in that response; this alone does not establish production traffic or availability.
+- The Vercel project-view integration-configuration query returned no configurations. This is limited to that query/view and does not disprove previously identified external Marketplace resources or independently managed integrations.
+- Vercel AI Gateway returned no project usage rows for the queried 30-day window (2026-11-06 through 2026-12-07 UTC). This establishes only that no usage was returned through this Vercel AI Gateway reporting surface; it does not establish that the application makes no AI-provider calls through other integrations or direct provider credentials.
+
+**Still UNKNOWN / not established by this inventory:** live MAU, concurrent users, request throughput, production traffic, actual database resource and plan limits, database connections/latency/storage growth, document volume and processing backlog, direct AI-provider spend/quotas, SSO/SCIM counts, audit-event rates, storage/egress, monitoring coverage, support/onboarding throughput, and fully loaded unit economics. Existing project metadata is not a capacity test.
+
+**Disposition:** Initial read-only inventory is PARTIAL. Do not infer zero usage or zero capacity from empty integration/AI Gateway results. The next evidence task is to identify the actual data/AI providers and obtain authorised, non-secret usage/quota/cost metadata from their supported read-only surfaces, plus existing application observability and database metrics. Do not retrieve secret values. No settings, deployments, plans, integrations or production resources were changed.
+
 ## 8. Decision method
 
 1. Complete all mandatory gates with authoritative evidence.
