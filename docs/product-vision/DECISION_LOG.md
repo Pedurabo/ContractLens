@@ -812,3 +812,19 @@ These figures are non-equivalent public list-price illustrations, not a like-for
 - Approved P1-A policy decisions, including RA-01–RA-07, D-014 and D-023, are not reopened by this scope approval.
 
 **Disposition:** P1-F2 scope/acceptance baseline APPROVED; detailed design and decision closure in progress; implementation NOT STARTED.
+
+## D-028 — P0 administrative completion and indefinite freeze; P1-F2 activation — 2026-12-07
+
+**Status:** Owner-directed and controlling until superseded by explicit owner instruction.
+
+**Decision:** The product owner directed that P0 be marked administratively COMPLETE and remain INDEFINITELY FROZEN until the product owner explicitly instructs that it be unfrozen. P1-F2 is to proceed as the active implementation milestone without reopening P0.
+
+**Interpretation and controls:**
+- P0 administrative completion is a programme-status/closure decision. It does not assert that every historical P0 technical finding has been technically remediated.
+- No P0 investigation, remediation, deployment retry, Vercel quota/settings change, source/dependency/schema/migration/environment/production change, or other P0 work is authorised while the freeze remains active.
+- P0 findings remain preserved as frozen historical risks and must not be used as an active P1-F2 blocker.
+- P1-F2 proceeds under its approved bounded scope and source-aware detailed design. Keep the F1 HTTP 503 resource gate until F2 implementation, regression evidence and explicit acceptance.
+- If a particular F2 change is found to require modifying a frozen P0 artefact, stop only that conflicting change and seek explicit product-owner direction; continue independent F2 work.
+- PR #1 remains open, draft and unmerged. No production deployment or protected-data release is authorised by this decision.
+
+**Disposition:** P0 = ADMINISTRATIVELY COMPLETE / INDEFINITELY FROZEN. P1-F2 = ACTIVE / IN PROGRESS.
