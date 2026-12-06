@@ -35,6 +35,10 @@ jobs:
       BETTER_AUTH_SECRET: contractlens-ci-only-runtime-secret-not-for-deployment-2026
       BETTER_AUTH_URL: http://127.0.0.1:3000
       BETTER_AUTH_TRUSTED_ORIGINS: http://127.0.0.1:3000
+      RESEND_API_KEY: ci-resend-test-key
+      RESEND_FROM_EMAIL: ContractLens <no-reply@contractlens.test>
+      RESEND_MOCK_ENDPOINT: http://127.0.0.1:4010
+      EMAIL_VERIFICATION_EXPIRES_IN_SECONDS: "3600"
       # Build-time placeholder only; CI never calls the Gemini API.
       GEMINI_API_KEY: contractlens-ci-build-placeholder
     steps:
@@ -86,11 +90,18 @@ jobs:
 
       - name: Run isolated Better Auth runtime and protected-route acceptance across two app instances
         run: |
-          npm run start > /tmp/contractlens-next-primary.log 2>&1 &
+          node tests/auth/resend-mock-server.mjs > /tmp/contractlens-resend-mock.log 2>&1 &
+          MOCK_PID=$!
+          trap 'kill "$PRIMARY_PID" "$SECONDARY_PID" "$MOCK_PID" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4010/health > /dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:4010/health > /dev/null
+          NODE_OPTIONS="--import=./tests/auth/resend-fetch-mock.mjs" npm run start > /tmp/contractlens-next-primary.log 2>&1 &
           PRIMARY_PID=$!
-          npm run start -- --port 3001 > /tmp/contractlens-next-secondary.log 2>&1 &
+          NODE_OPTIONS="--import=./tests/auth/resend-fetch-mock.mjs" npm run start -- --port 3001 > /tmp/contractlens-next-secondary.log 2>&1 &
           SECONDARY_PID=$!
-          trap 'kill "$PRIMARY_PID" "$SECONDARY_PID" 2>/dev/null || true' EXIT
           CONTRACTLENS_SECONDARY_BASE_URL=http://127.0.0.1:3001 node tests/auth/runtime-smoke.mjs
 
       - name: Preserve regenerated lockfile for repository update
