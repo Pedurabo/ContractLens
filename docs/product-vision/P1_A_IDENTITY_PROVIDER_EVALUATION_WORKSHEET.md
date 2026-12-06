@@ -915,3 +915,36 @@ A support access grant must bind named operator, separate platform approver, ver
 - RA-07 exceptional legal/incident support procedure.
 
 **Status:** D-025 remains approved; these clarifications remain OPEN. They must be resolved before final Design 1.0 approval. No tests or implementation were performed.
+
+## 12. RA-01–RA-07 proposed resolutions and consolidated authorization acceptance
+
+**Status:** Proposed policy resolution package awaiting explicit approval. D-025 remains the approved role/action baseline; this section clarifies its enforcement semantics without authorising implementation.
+
+| ID | Proposed resolution | Controlling constraints |
+|---|---|---|
+| RA-01 Admin membership | Admin may view and suspend/revoke existing non-Owner memberships within assigned organisation scope. No membership creation/invitation, role/privilege elevation, Owner appointment/removal, self-grant or onward delegation by default. | D-008, D-015, D-021, D-025 |
+| RA-02 Workspace membership | In the D-007 initial release, each active organisation membership resolves to exactly one server-controlled default workspace. Client IDs are selectors only. Suspension/revocation removes workspace eligibility. Multi-workspace is future scope. | D-007, D-014, D-025 |
+| RA-03 Document visibility | Workspace membership is an eligibility/isolation boundary, not blanket document read. Proposed initial access: Owner within tenant/workspace, creator for own document, other Members/Admins only through exact internal resource grant, Reviewers through exact assignment, External Collaborators through exact ShareGrant. | D-015, D-025 |
+| RA-04 External document read | document:read means in-app rendered document viewing, metadata required for identification and rendered text/chunks. No original binary download, export, print-to-file, chat, citation, analysis, research or derived artifact. | D-023, D-025 |
+| RA-05 Delegation | Owner-only, exact capability/grantee/tenant/workspace/resource, purpose, mandatory expiry, A2, audit, immediate revocation; non-transitive and rechecked at use. No capability implies another. | D-008, D-016, D-021, D-025 |
+| RA-06 Support grant | Separate JIT platform principal/grant, named operator plus different platform approver, ticket, purpose, exact scope, max 60 minutes. Customer content additionally requires Owner approval; read-only. Tenant audit view exposes scoped support events without platform secrets. | D-017, D-022, D-023 |
+| RA-07 Exceptional support | Only documented legal compulsion or active security incident; two distinct platform approvers separate from operator, exact necessity/scope, max 60 minutes, audit, prompt Owner notification when permissible and independent post-event review. | D-017, D-018, D-022 |
+
+### Consolidated enforcement invariant
+
+Allow only when the verified principal, active tenant membership or exact special grant, server-resolved workspace, resource relationship, operation permission, grant/delegation status, retention/legal-hold state, D-023 source lineage, D-021 assurance and D-014 revocation checks all pass. A provider role claim, client-supplied ID, cached result, support ticket or prior generated output is not an authorization grant.
+
+### Required verification evidence before implementation acceptance
+
+- Route-by-route positive/negative authorization matrix for every API route, server action, background job, stream, export, citation, search/cache and file access path.
+- Admin membership/delegation tests, including no self-grant, no transitivity and capability separation.
+- Default-workspace derivation and cross-organisation selector rejection.
+- Explicit document ACL and reviewer assignment tests; no blanket workspace read.
+- External ShareGrant content-envelope tests, including raw binary/download and derived-resource denial.
+- D-023 complete-source lineage and source-revocation invalidation tests.
+- Support routine and exceptional grant lifecycle, dual control, Owner approval, expiry, notification and audit tests.
+- D-014 five-second cache/stream revalidation and 30-second global denial evidence.
+- D-021 A2/A3 freshness, binding and invalidation evidence.
+- D-016/D-022 audit access, export separation, integrity and tenant isolation tests.
+
+**Disposition:** All seven gaps have proposed resolution text, but none is marked as approved by this document. Explicit user approval is required before Design 1.0 consolidation can treat them as normative. D-020 remains OPEN; no staging tests, vendor outreach or implementation are authorised.
