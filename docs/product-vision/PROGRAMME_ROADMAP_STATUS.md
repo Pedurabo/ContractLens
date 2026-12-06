@@ -35,7 +35,7 @@ Completion is evidence-based. A design approval is not an implementation approva
 | P1-A — Identity, tenant and server-side access-control Design 1.0 | **APPROVED / CLOSED** | Product-owner approval recorded 2026-12-06. |
 | F0 — Compatibility and Repository Preflight | **COMPLETE / CLOSED** | All F0 acceptance items completed and recorded 2026-12-06. |
 | P1-F1 — Core identity and session foundation | **COMPLETE WITHIN DEFINED SCOPE (2026-12-07)** | CI run #103 succeeded; local authentication tests passed 13/13. Delivered verified-email gating, identity/session lifecycle, cross-instance revocation, self-service revoke-all, minimal session DTO and fail-closed protected routes. Deferred boundaries are carried forward explicitly; PR #1 remains open and draft. |
-| P1-F2 — Tenant and resource authorization | **IN PROGRESS / ACTIVE** | Source inventory complete; fail-closed document-policy and trusted tenant-context modules implemented; CI run #7 passed 63/63 tests and F2 lint. Tenant persistence, repository and route integration remain outstanding. P0 remains indefinitely frozen. Protected data routes remain fail-closed until F2 acceptance. |
+| P1-F2 — Tenant and resource authorization | **IN PROGRESS / ACTIVE** | Source inventory complete; fail-closed document-policy and trusted tenant-context modules implemented; CI run #7 passed 63/63 tests and F2 lint. Tenant/grant/source-lineage schema is validated in disposable CI PostgreSQL; repository enforcement and route integration remain outstanding. P0 remains indefinitely frozen. Protected data routes remain fail-closed until F2 acceptance. |
 | P1-F3 — Assurance, audit and recovery | **PLANNED** | MFA, audit, recovery and lifecycle controls. |
 | P1-F4 — Optional self-managed enterprise protocols | **DEFERRED / PLANNED** | OIDC/SAML/SCIM only after core foundations; SCIM disabled pending end-to-end validation. |
 | P1-F5 — Release acceptance | **PLANNED** | Security, isolation, operational and user acceptance. |
@@ -51,7 +51,7 @@ Completion is evidence-based. A design approval is not an implementation approva
 
 ### P1-F2 implementation checkpoint — 2026-12-07
 
-P0 is administratively complete and indefinitely frozen until explicit owner unfreeze; historical P0 findings remain unresolved and untouched. P1-F2 is ACTIVE. The source inventory covers 79 tracked files and eight protected API route files. The pure document-policy and trusted tenant-context slices are implemented; CI run #7 passed 63/63 tests and F2-scoped ESLint. This is not yet repository/database/route isolation evidence. Keep the F1 HTTP 503 gate until full F2 acceptance.
+P0 is administratively complete and indefinitely frozen until explicit owner unfreeze; historical P0 findings remain unresolved and untouched. P1-F2 is ACTIVE. The source inventory covers 79 tracked files and eight protected API route files. The pure document-policy and trusted tenant-context slices are implemented; CI run #10 passed Prisma Client generation, disposable PostgreSQL schema provisioning without migrations, 63/63 tests and F2-scoped ESLint. This is not yet repository/database/route isolation evidence. Keep the F1 HTTP 503 gate until full F2 acceptance.
 
 
 ### P1-F1 — COMPLETE within defined scope
