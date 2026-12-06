@@ -828,3 +828,17 @@ These figures are non-equivalent public list-price illustrations, not a like-for
 - PR #1 remains open, draft and unmerged. No production deployment or protected-data release is authorised by this decision.
 
 **Disposition:** P0 = ADMINISTRATIVELY COMPLETE / INDEFINITELY FROZEN. P1-F2 = ACTIVE / IN PROGRESS.
+
+## D-029 — P1-F2 first policy-engine implementation slice — 2026-12-07
+
+**Status:** Implemented and CI-validated; limited to pure policy evaluation.
+
+**Decision/record:** P1-F2 implementation commenced on `feature/p1-f2-tenant-resource-authorization`, branched from accepted F1 source head `a7373b0fdec7c0238875ecfe4e3221987b020a2f`. The initial slice adds a pure, fail-closed document authorization policy, unit tests and a dedicated CI workflow.
+
+**Evidence:** [P1-F2 GitHub Actions run #2](https://github.com/Pedurabo/ContractLens/actions/runs/47705462593) completed successfully: 48/48 unit tests passed (including existing F1 pure suites), exact locked dependency installation passed, and F2-scoped ESLint passed.
+
+**Implemented policy paths:** Owner/creator read; exact Admin/Member resource grant; exact Reviewer assignment; exact recipient-bound external ShareGrant read; tenant/default-workspace/resource-lifecycle checks; grant expiry/revocation and grantor-authority checks; action-specific assurance; unsupported actions deny by default.
+
+**Boundary:** This does not yet prove database predicates, tenant persistence, route integration, provider-call ordering, streaming revalidation, or cross-instance revocation. All protected application routes remain behind the F1 HTTP 503 gate. No production data, provider, environment, deployment or PR #1 state was changed.
+
+**P0 interaction:** D-028 remains controlling. P0 is administratively complete and indefinitely frozen. P1-F2 continues independently; no P0 artefact was changed.
