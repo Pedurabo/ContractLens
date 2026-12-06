@@ -15,7 +15,7 @@
 | Current milestone | P0 baseline evidence work; parallel P1-A identity/security architecture design (no implementation) |
 | Overall completion | Not estimated; baseline evidence is insufficient |
 | Current blocker | Dependabot alerts DISABLED; code scanning NEEDS SETUP; dependency-graph and GitHub Actions enablement states not independently verified; no GitHub Actions workflows/runs found; Vercel project vulnerability/scan inventory remains UNKNOWN; Security Review public-beta entitlement is not available on the team's verified Hobby plan; Vercel rate-limit category/reset pending account-owner reply; monitoring/retention and backup/restore evidence; isolated build/lint; CL-P0-R10 project-specific librsvg/SVG mitigation and runtime evidence plus authoritative GitHub alert inventory |
-| Next authorised activity | Parallel P1-A task: complete WorkOS AuthKit preferred-candidate due diligence against D-019, keeping Auth0 as fallback and provider selection OPEN. P0 continues independently: CL-P0-R10-D12 remains BLOCKED pending authoritative Vercel runtime/mitigation and GitHub alert-inventory evidence; preserve UNKNOWN and do not enable settings, change dependencies or retry deployments. D9B and D11 are complete; D10 remains partially complete; D4 remains BLOCKED |
+| Next authorised activity | Parallel P1-A task: review the completed D-020 WorkOS/Auth0 due-diligence assessment and explicitly decide whether to retain WorkOS as preferred candidate or elevate Auth0 for deeper comparison; provider selection remains OPEN. P0 continues independently: CL-P0-R10-D12 remains BLOCKED pending authoritative Vercel runtime/mitigation and GitHub alert-inventory evidence; preserve UNKNOWN and do not enable settings, change dependencies or retry deployments. D9B and D11 are complete; D10 remains partially complete; D4 remains BLOCKED |
 | Production changes authorised by this roadmap | No |
 
 ## Completed
@@ -1749,4 +1749,30 @@ Evaluate identity-provider and server-side session architecture options against 
 
 ### Next bounded task
 
-Complete WorkOS/Auth0 due diligence focused on MFA assurance and session-bound evidence, exact issuer/client/audience validation, Next.js 16/Vercel compatibility, session revocation behaviour, data-processing and regional terms, support and total cost. Return a documented recommendation for final provider selection; do not connect or implement either provider.
+Review D-020's conditional WorkOS recommendation and explicitly decide whether to retain WorkOS as preferred candidate despite the backend-controlled MFA evidence requirement and published US primary/backup regions, or elevate Auth0 for deeper comparison. Do not select, connect or implement either provider.
+
+
+## P1-A WorkOS/Auth0 due-diligence assessment — completed — 2026-12-06
+
+- [x] Rechecked current WorkOS AuthKit MFA, sessions/token claims, session revocation, Next.js 16 SDK, Hosted UI recovery, organisation-member MFA reset, DPA, security review, staging/production separation and pricing/support documentation.
+- [x] Rechecked Auth0 MFA `amr` guidance, Actions custom claims, Next.js 16 SDK v4 proxy integration, refresh-token revocation, recovery/MFA reset, regional deployment and pricing.
+- [x] Recorded that WorkOS Hosted AuthKit has no built-in session-bound MFA claim/field; Required MFA does not apply generally to SSO, and existing sessions/refresh are not MFA proof. A backend-controlled, session-bound challenge/verification record is required where ContractLens needs that assurance.
+- [x] Recorded WorkOS token validation caveat: no default `aud`; exact trusted issuer plus application `client_id` binding is required unless an explicit audience is configured.
+- [x] Confirmed both providers document Next.js 16 `proxy.ts` support; exact Next.js 16.3.6/Vercel compatibility remains untested.
+- [x] Reconciled WorkOS list/revoke-session and Auth0 refresh-token revocation with D-014: neither replaces ContractLens local server-side session state, five-second cache/stream revalidation and 30-second global denial.
+- [x] Recorded WorkOS published data location (AWS us-east-1; replicated backups us-west-2), DPA/security evidence, Auth0 public/private regional options, and the need for contractual confirmation.
+- [x] Recorded public support/SLA and indicative pricing structures for both vendors; no like-for-like quote exists yet.
+- [x] Confirmed provider account recovery/MFA reset does not replace D-018 organisational ownership recovery.
+- [x] Added D-020 and updated P1-A architecture and Master Roadmap with a conditional recommendation and explicit selection gates.
+
+### Assessment outcome
+
+- WorkOS remains the preferred candidate for continued evaluation, conditionally; Auth0 remains fallback. Provider selection is **OPEN**.
+- Continue WorkOS only if the user accepts the need for ContractLens-controlled session-bound MFA evidence and the published US primary/backup data location is acceptable for target customers. If either condition fails, elevate Auth0 for final comparison; its `amr`/Actions approach is a stronger starting point, but must still be tested for access-token/session binding, SSO and refresh.
+- Written DPA/subprocessor/SOC 2 review, exact data/backup/DR commitments, support and uptime SLA, realistic total-cost quote, exact issuer/client/audience validation, Next.js/Vercel cache tests and D-014 end-to-end revocation proof remain selection gates.
+- No vendor account, connection, procurement, paid plan, source/dependency, schema/migration, secret/environment, deployment or production change occurred.
+- P1-A remains draft; implementation NOT STARTED and NOT AUTHORISED. P0 remains in progress with its existing blockers unchanged.
+
+### Next bounded task
+
+Obtain the user's explicit decision on the conditional WorkOS recommendation and whether to retain WorkOS as preferred candidate despite the custom MFA evidence and US data/backup constraints, or elevate Auth0 for a deeper final comparison. Do not connect or implement either provider.
