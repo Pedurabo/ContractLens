@@ -488,3 +488,10 @@ The product owner approved the design baseline in `P0_TELEMETRY_NONPRODUCTION_VA
 ## I0 compatibility preflight — 2026-12-06
 
 The approved I0–I3 telemetry implementation scope has entered read-only preflight. GitHub source review reconfirmed the main baseline and inspected repository instructions, manifest/lockfile, TypeScript/Next configuration, target routes and shared utilities. Next.js is pinned to 16.3.6; exact local Node runtime and local installed Next.js guide remain unverified. Root `AGENTS.md` expressly requires reading the relevant guide from local `node_modules/next/dist/docs/` before writing code. GitHub-only access cannot satisfy that condition; dedicated non-production environment isolation, provider budget and named operator also remain unverified. **I0 is partially complete and blocked; I1–I3 have not started.** No source, dependency, configuration, environment, database, deployment or test changes were made. The modified local checkout remains untouched. Vercel dashboard-navigation/export remains closed.
+
+
+## Telemetry I0 preflight update — 2026-12-06
+
+Local evidence now confirms Node.js `v22.17.0` and installed Next.js `16.3.6`, consistent with the source lockfile. The matching installed Next.js instrumentation and Route Handler guides required by root `AGENTS.md` have been inspected. This closes the local runtime and documentation discovery/review items. Instrumentation must use runtime-aware registration, await async error reporting, narrow unknown errors and apply strict metadata allowlisting.
+
+I0 remains blocked on the dedicated non-production environment/data boundary, provider/resource budget and named operator, and final implementation-specific compatibility/rollback record. No implementation or tests have started. The supplied multi-document stream excerpt highlights an early-close path requiring full lifecycle review before I2; its terminal reason must be distinguished without changing persistence behaviour. No local or remote application source/configuration, dependency, database, environment or deployment changes occurred.
