@@ -3,16 +3,16 @@
 **Document status:** PLANNING BASELINE — 2026-12-06  
 **Milestone:** P1-F1 — Core identity and session foundation  
 **Planning branch:** `product/enterprise-platform-vision`  
-**Application source branch:** `main`  
+**Application source branch:** `feature/p1-f1-core-identity-session`  
 **Read-only source baseline:** `9d1e4a5ff300920fcd28cf28b838cab795c88c8f`  
 **Governing design:** Approved P1-A Identity, Tenant and Server-Side Access-Control Architecture Design 1.0  
-**Implementation status:** NOT STARTED — no implementation go-ahead has been issued by this plan.
+**Implementation status:** IN PROGRESS — implementation was explicitly authorised on 2026-12-06 and is committed on `feature/p1-f1-core-identity-session`; CI run #25 passed.
 
 ---
 
 ## 1. Purpose and status
 
-This document converts the approved P1-A design into a bounded, file-level plan for F1. It is a planning artifact only. It does not authorise package installation, application-source edits, lockfile changes, schema or migration changes, database access, provider connections, environment/secret changes, deployment or production operations.
+This document records the approved file-level plan and test matrix for F1. Implementation authorisation was subsequently granted on 2026-12-06; see the execution and CI addenda below. This document does not authorise database migration, shared/production database access, provider connections, environment/secret changes, deployment or production operations.
 
 The first F1 checklist item, confirming scope against P1-A Design 1.0, is complete. This document addresses the second item: a proposed file-level implementation plan and test matrix.
 
@@ -318,3 +318,20 @@ Run #24 ([GitHub Actions](https://github.com/Pedurabo/ContractLens/actions/runs/
 Commit `22e2453` adds `GEMINI_API_KEY: contractlens-ci-build-placeholder` only to the GitHub Actions job environment, with an explicit comment that it is a build-time placeholder and CI never calls the Gemini API. It is not a real provider credential, is not stored as a secret, and must never be used outside the isolated CI build. Run #25 is executing against this correction.
 
 **Current disposition:** F1 remains IN PROGRESS. F1-owned lint passed in run #24. Production build is pending run #25. Better Auth runtime/session lifecycle acceptance and protected-route no-data-disclosure regression evidence remain outstanding. Repository-wide legacy lint debt remains separately tracked; no ESLint rules were disabled. No migration, shared/production database, provider connection, secret or deployment was touched.
+
+
+## 12. CI run #25 production-build result — 2026-12-06
+
+Run [#25](https://github.com/Pedurabo/ContractLens/actions/runs/47669849147) for commit `22e2453114c2532bcf08a7927d3289e5cefabe57` completed with job conclusion `success` (one warning). The following CI checks passed:
+
+- [x] Locked dependency installation.
+- [x] Prisma Client generation.
+- [x] Session-policy unit tests.
+- [x] Next.js type generation.
+- [x] TypeScript type-check.
+- [x] F1-owned ESLint validation; configured rules were not disabled.
+- [x] Next.js production build, with the inert CI-only Gemini build placeholder; no real provider credential or API call.
+
+This closes the CI build-validation task only. Repository-wide ESLint remains non-clean due to the separately recorded legacy baseline findings; the scoped F1 lint result must not be represented as a repository-wide lint pass.
+
+**F1 remains IN PROGRESS.** Runtime acceptance is still required for auth initialization and Prisma adapter startup; sign-up/sign-in; server-side session resolution; logout; secure cookie attributes; one-hour inactivity and 12-hour absolute expiry; session rotation and revocation; and protected-route unauthenticated denial/no-data-disclosure. Protected data routes must remain fail-closed until F2 tenant/resource authorization is implemented. No migration was generated/applied, no shared/production database or customer data was accessed, and no provider connection, secret or deployment was changed.
