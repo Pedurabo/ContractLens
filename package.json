@@ -6,17 +6,20 @@
     "dev": "next dev",
     "build": "prisma generate && next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "node --test tests/auth/session-policy.test.mjs tests/auth/resend-email.test.mjs tests/auth/verification-token.test.mjs"
   },
   "dependencies": {
+    "@better-auth/prisma-adapter": "1.7.29",
     "@google/genai": "^2.24.0",
     "@napi-rs/canvas": "^1.0.9",
-    "@prisma/adapter-better-sqlite3": "^7.10.0",
-    "@prisma/adapter-pg": "^7.10.0",
-    "@prisma/client": "^7.10.0",
-    "better-sqlite3": "^13.0.3",
+    "@prisma/adapter-better-sqlite3": "7.10.1",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "better-auth": "1.7.29",
+    "better-sqlite3": "12.11.1",
     "mammoth": "^1.12.3",
-    "next": "16.3.6",
+    "next": "16.5.0",
     "pdf-parse": "^2.4.5",
     "pdfjs-dist": "^6.3.289",
     "pg": "^8.23.0",
@@ -32,9 +35,18 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.3.6",
-    "prisma": "^7.10.0",
+    "eslint-config-next": "16.5.0",
+    "prisma": "7.10.1",
     "tailwindcss": "^4",
     "typescript": "^5"
+  },
+  "overrides": {
+    "zod": "^4.6.6",
+    "ws": "^8.23.0",
+    "source-map-js": "^1.2.2",
+    "cross-spawn": "^7.1.0",
+    "effect": "3.22.1",
+    "minimatch": "^11.0.8",
+    "fast-uri": "^3.1.9"
   }
 }

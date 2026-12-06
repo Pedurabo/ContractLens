@@ -1,3 +1,4 @@
+import { getAuthenticatedPrincipal, resourceAuthorizationGate, unauthenticatedResponse } from "@/lib/auth/session";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "../../../lib/prisma";
 import { gemini, GEMINI_MODEL } from "../../../lib/gemini";
@@ -81,6 +82,9 @@ function rankChunks(chunks: any[], question: string): any[] {
 
 export async function POST(request: NextRequest) {
   try {
+    if (!(await getAuthenticatedPrincipal(request))) return unauthenticatedResponse();
+    const authorizationGate = resourceAuthorizationGate();
+    if (!authorizationGate.allowed) return authorizationGate.response;
     const body = await request.json();
     const { documentId, question, chatId } = body;
 

@@ -1,3 +1,4 @@
+import { getAuthenticatedPrincipal, resourceAuthorizationGate, unauthenticatedResponse } from "@/lib/auth/session";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "../../../../lib/prisma";
 
@@ -12,6 +13,9 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    if (!(await getAuthenticatedPrincipal(request))) return unauthenticatedResponse();
+    const authorizationGate = resourceAuthorizationGate();
+    if (!authorizationGate.allowed) return authorizationGate.response;
     const { id } = await params;
 
     if (!id) {
@@ -100,6 +104,9 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    if (!(await getAuthenticatedPrincipal(request))) return unauthenticatedResponse();
+    const authorizationGate = resourceAuthorizationGate();
+    if (!authorizationGate.allowed) return authorizationGate.response;
     const { id } = await params;
 
     if (!id) {

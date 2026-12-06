@@ -1,10 +1,14 @@
+import { getAuthenticatedPrincipal, resourceAuthorizationGate, unauthenticatedResponse } from "@/lib/auth/session";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "../../../lib/prisma";
 import { extractDocument } from "../../../lib/extract";
 import { chunkText } from "../../../lib/chunking";
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
+    if (!(await getAuthenticatedPrincipal(request))) return unauthenticatedResponse();
+    const authorizationGate = resourceAuthorizationGate();
+    if (!authorizationGate.allowed) return authorizationGate.response;
     const documents = await prisma.document.findMany({
       select: {
         id: true,
@@ -36,6 +40,9 @@ export async function POST(request: NextRequest) {
   let createdDocumentId: string | null = null;
 
   try {
+    if (!(await getAuthenticatedPrincipal(request))) return unauthenticatedResponse();
+    const authorizationGate = resourceAuthorizationGate();
+    if (!authorizationGate.allowed) return authorizationGate.response;
     const formData = await request.formData();
     const file = formData.get("file") as File | null;
 
