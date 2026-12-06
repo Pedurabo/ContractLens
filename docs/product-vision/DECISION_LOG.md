@@ -706,3 +706,11 @@ Provider worksheet Section 15 is now the controlling D-020 evidence closure regi
 **Status reconciliation:** WorkOS and Auth0 each have 0 PASS, 6 PARTIAL (IDP-02, IDP-03, IDP-04, IDP-07, IDP-08 and IDP-11) and 7 OPEN (IDP-01, IDP-05, IDP-06, IDP-09, IDP-10, IDP-12 and IDP-13). No weighted score or final provider recommendation is permitted while mandatory gates remain unresolved. WorkOS remains conditional D-019 evaluation preference; Auth0 remains fallback; neither is selected.
 
 **Closure boundary:** read-only public evidence reconciliation and internal design/assumption preparation may continue. Vendor outreach/quotes/DPA negotiation, provider account/connection creation, staging tests, implementation and production changes each require separate explicit authorisation. D-020 remains OPEN; P0 remains frozen.
+
+## P1-A no-numbers provider commercial workload baseline — 2026-12-06
+
+Created `docs/product-vision/P1_A_PROVIDER_COMMERCIAL_WORKLOAD_ASSUMPTIONS.md` as the internal qualitative baseline for future like-for-like WorkOS/Auth0 commercial comparison. It preserves the approved segment priority (mid-sized organisations and large enterprises primary; small law firms secondary) and defines common identity, federation, SCIM, MFA/passkey, tenant, audit, residency, support, recovery, environment and quote-normalisation assumptions.
+
+No numeric workload quantities, customer counts, MAU, connections, percentages, prices, budget, forecast or capacity ceiling are assigned. Existing P0 synthetic numeric workload scenarios remain separate, unvalidated and not adopted as approved quote inputs. A future numeric schedule requires evidence provenance and explicit product-owner approval.
+
+**Disposition:** IDP-12 remains OPEN for both providers; no comparable quote, score or selection. This documentation authorises no vendor outreach, quote requests, provider connections, staging tests, procurement, implementation or production activity. D-020 remains OPEN; P0 remains frozen.
