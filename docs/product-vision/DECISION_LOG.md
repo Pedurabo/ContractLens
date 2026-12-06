@@ -852,3 +852,15 @@ These figures are non-equivalent public list-price illustrations, not a like-for
 **Evidence:** [P1-F2 GitHub Actions run #7](https://github.com/Pedurabo/ContractLens/actions/runs/47705817617) completed successfully: 63/63 tests passed, including the existing F1 pure suites; exact locked dependency installation and F2-scoped ESLint passed.
 
 **Boundary:** The resolver currently accepts trusted records as inputs; Prisma persistence loading, request integration, external-principal context resolution and protected route integration remain outstanding. All protected API routes remain fail-closed behind the F1 HTTP 503 gate. P0 remains administratively complete and indefinitely frozen under D-028.
+
+## D-031 — P1-F2 tenant and resource persistence model — 2026-12-07
+
+**Status:** Implemented and CI-validated against disposable PostgreSQL; no migration generated or applied.
+
+**Record:** The P1-F2 branch adds Organization, Workspace, Membership, ResourceGrant and permission, ShareGrant and permission, ReviewerAssignment and permission, and ChatDocumentSource Prisma models. Document gains nullable organisation/workspace/creator provenance and a default-true quarantine flag so existing legacy documents are not attributed to a tenant or user without evidence. Chat gains optional tenant context and explicit source relations; Citation can reference its source-set row.
+
+**Validation:** [P1-F2 GitHub Actions run #10](https://github.com/Pedurabo/ContractLens/actions/runs/47706474617) passed exact dependency installation, Prisma Client 7.10.1 generation, disposable PostgreSQL 17 schema provisioning via `prisma db push` (no migrations), 63/63 tests and F2-scoped ESLint.
+
+**P0 preservation:** The existing P0 `prisma/migrations/migration_lock.toml` and `20260924063744_init/migration.sql` were verified unchanged by their original Git blob SHAs. No P0 migration history, shared/production database, or Vercel settings were touched. P0 remains administratively complete and indefinitely frozen under D-028.
+
+**Boundary:** This does not yet implement tenant bootstrap, database-backed context loading, scoped repositories, legacy-data disposition UI/workflow, route integration, provider-call ordering, source-set transaction writes, stream revalidation or complete F2 acceptance. The F1 HTTP 503 gate remains in force.
