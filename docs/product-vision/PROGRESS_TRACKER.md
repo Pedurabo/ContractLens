@@ -70,7 +70,7 @@
 | P1-A consolidated Design 1.0 | **APPROVED / CLOSED** | Explicit product-owner approval recorded 2026-12-06 in the architecture document. |
 | F0 — Compatibility and Repository Preflight | **COMPLETE / CLOSED** | Product-owner closure 2026-12-06. Includes Next.js docs 5/5, Better Auth adapter packaging resolution, isolated disposable PostgreSQL, and exact Prisma 7.10.0 interactive commit/rollback acceptance. Deferred PostgreSQL/SQLite migration inconsistency is tracked as a P0 risk for later CI/non-production validation. |
 | P1-F1 — Core identity and session foundation | **COMPLETE WITHIN DEFINED SCOPE (2026-12-07)** | CI run #103 succeeded; local authentication tests 13/13 passed. PR #1 remains open/draft and unmerged. See latest checkpoint below. |
-| P1-F2 — Tenant and Resource Authorization | **NEXT / NOT STARTED** | Baseline and approve scope/acceptance criteria before implementation. Protected data routes remain fail-closed pending F2 acceptance. |
+| P1-F2 — Tenant and Resource Authorization | **SCOPE APPROVED / DESIGN IN PROGRESS** | Scope/acceptance baseline approved 2026-12-07; source-aware detailed design and ten decision recommendations prepared. Implementation not started; protected data routes remain fail-closed. |
 | P1 — Enterprise Foundations | **IN PROGRESS** | F1 is complete within scope; F2–F5 and phase-level exit criteria remain. |
 | P0 | **FROZEN** | No migration/database/production work. |
 
