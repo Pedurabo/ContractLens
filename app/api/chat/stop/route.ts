@@ -1,10 +1,11 @@
-import { getAuthenticatedPrincipal, unauthenticatedResponse } from "@/lib/auth/session";
+import { getAuthenticatedPrincipal, resourceAuthorizationPendingResponse, unauthenticatedResponse } from "@/lib/auth/session";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "../../../../lib/prisma";
 
 export async function POST(request: NextRequest) {
   try {
     if (!(await getAuthenticatedPrincipal(request))) return unauthenticatedResponse();
+    return resourceAuthorizationPendingResponse();
     const body = await request.json();
     const { messageId, content } = body;
 
