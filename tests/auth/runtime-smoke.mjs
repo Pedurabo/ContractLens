@@ -105,6 +105,7 @@ try {
   const sessionPayload = await currentSession.json();
   assert.equal(sessionPayload.user.id, userId);
   assert.ok(sessionPayload.session.id);
+  const signupSessionId = sessionPayload.session.id;
   console.log("PASS server-side session can be resolved after sign-up");
 
   // Authentication alone must never expose protected application data before F2.
@@ -123,14 +124,25 @@ try {
   const signinCookie = sessionCookie(signin);
   const signinPayload = JSON.parse(signinText);
   assert.equal(signinPayload.user.id, userId);
-  console.log("PASS sign-in issues a new secure session cookie");
-
-  const sessionRows = await db.query(
-    'SELECT "id" FROM "session" WHERE "userId" = $1 ORDER BY "createdAt" DESC LIMIT 1',
-    [userId],
+  const signinSessionResponse = await request("/api/auth/get-session", { cookie: signinCookie });
+  assert.equal(signinSessionResponse.status, 200);
+  const signinSessionPayload = await signinSessionResponse.json();
+  const sessionId = signinSessionPayload.session.id;
+  assert.ok(sessionId);
+  assert.notEqual(
+    sessionId,
+    signupSessionId,
+    "A successful sign-in must issue a fresh session identifier rather than reuse the prior session.",
   );
-  assert.equal(sessionRows.rowCount, 1, "Sign-in must persist a database-backed session.");
-  const sessionId = sessionRows.rows[0].id;
+  console.log("PASS sign-in rotates to a fresh database-backed session identifier");
+
+  // A sign-in from a separate client must not silently terminate the pre-existing
+  // device session; device-specific revocation remains an explicit operation.
+  const priorDeviceSession = await request("/api/auth/get-session", { cookie: signupCookie });
+  assert.equal(priorDeviceSession.status, 200);
+  const priorDevicePayload = await priorDeviceSession.json();
+  assert.equal(priorDevicePayload.session.id, signupSessionId);
+  console.log("PASS sign-in on a separate client preserves the earlier device session");
 
   // Better Auth inactivity expiry is enforced by the persisted expiresAt boundary.
   await db.query(
