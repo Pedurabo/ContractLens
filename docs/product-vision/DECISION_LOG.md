@@ -657,3 +657,12 @@ A read-only review of the authoritative `main` source baseline (`9d1e4a5ff300920
 The source findings, route-by-route target controls and mandatory IDP-06 negative-test matrix are in architecture Section 17.21 and provider worksheet Section 10. This is source inspection, not a penetration test or proof of live production exposure; hosting-side controls remain unknown. IDP-06 remains OPEN for both providers. No tests or application changes were made.
 
 **Unresolved design item:** Section 4.3's optional `WorkspaceMembership` wording must be resolved before implementation. The architecture must state whether workspace membership is explicit or whether a documented inheritance policy applies; no implicit workspace access may be assumed.
+
+
+### P1-A D-025 role/action consistency review — 2026-12-06
+
+A consistency review compared D-025 with D-007–D-018 and D-021–D-023 and architecture Sections 4, 6–9 and 20–22. The approved role principles remain directionally consistent with tenant/resource isolation, external-share boundaries, derived-source lineage and privileged-support separation. The review does not amend D-025.
+
+The review identified one direct wording conflict: D-025 says Admin may manage internal membership, while D-015 states this does not imply membership creation. Until explicitly resolved, membership creation/invitation and privilege elevation must not be inferred from generic Admin membership-management authority. Other unresolved specification items are: (RA-02) how active organisation membership maps to the single default workspace under D-007; (RA-03) whether workspace membership grants baseline document read or only eligibility for document-specific access; (RA-04) exact content covered by external document:read, distinct from download/export; (RA-05) common Owner-delegation lifecycle and non-transitivity; (RA-06) support grant lifecycle/audit visibility and D-023 treatment of derived artifacts; and (RA-07) the separate exceptional legal/incident support procedure required before any such support exception can operate.
+
+Architecture Section 17.22 and provider worksheet Section 11 contain the detailed capability boundaries and acceptance matrix. D-025 remains approved policy; the RA items remain OPEN and must be resolved before Design 1.0. No implementation or test execution is authorised.
