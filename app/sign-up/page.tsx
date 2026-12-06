@@ -18,21 +18,26 @@ export default function SignUpPage() {
     setError("");
     setBusy(true);
 
-    const result = await authClient.signUp.email({
-      name: name.trim(),
-      email: email.trim(),
-      password,
-      callbackURL: "/",
-    });
+    try {
+      const result = await authClient.signUp.email({
+        name: name.trim(),
+        email: email.trim(),
+        password,
+        callbackURL: "/",
+      });
 
-    setBusy(false);
-    if (result.error) {
-      setError("Account creation failed. Check the details and try again.");
-      return;
+      if (result.error) {
+        setError("Account creation failed. Check the details and try again.");
+        return;
+      }
+
+      router.replace("/");
+      router.refresh();
+    } catch {
+      setError("Account creation is temporarily unavailable. Please try again.");
+    } finally {
+      setBusy(false);
     }
-
-    router.replace("/");
-    router.refresh();
   }
 
   return (
