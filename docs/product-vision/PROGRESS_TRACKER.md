@@ -1677,3 +1677,25 @@ Complete the remaining P1-A role/action boundaries for internal sharing, audit-l
 ### Next bounded action
 
 Validate the approved permission boundaries against the complete route/service inventory, then continue the remaining P1-A identity-provider, owner-recovery, audit-event/retention and legacy-record decisions.
+
+## P1-A route/service permission-boundary validation — completed — 2026-12-06
+
+- [x] Inspected complete authoritative `main` Git tree at `9d1e4a5ff300920fcd28cf28b838cab795c88c8f` (52 tracked files; tree complete).
+- [x] Reviewed all eight API route files / ten handlers: documents list/upload, document read/delete, document chat history, single chat, multi-document chat, stop, compare and research.
+- [x] Reviewed Prisma schema and initial migration; confirmed only Document, DocumentChunk, Chat, Message and Citation models, with no tenant/identity/membership/role/share-grant/audit-event models.
+- [x] Mapped every handler to the approved Owner/Admin/Member/Reviewer/External Collaborator and platform-support permission boundaries.
+- [x] Identified route-specific relationship gaps requiring design coverage: chatId/documentId relationship; messageId/parent-chat authority; multi-document analysis source set; citation-to-message/source-document relationships; stream-time grant revocation.
+- [x] Identified that document detail and chat history expose contract text, chunks, messages and citations and therefore require protected-content authorisation.
+- [x] Recorded route-specific negative and regression acceptance tests in P1-A.
+
+### Findings and status
+
+- No authentication/session resolution, verified principal, tenant/workspace context, role/permission enforcement, share-grant resolution or audit-event write is visible in the inspected API handlers. The repository tree contains no middleware/proxy file and package.json has no authentication SDK. This is a source-level finding only; hosting-side controls remain unknown.
+- The chat stop flag is not an authorisation or grant-revocation mechanism. The inspected streams do not evidence D-014's 5-second revalidation or 30-second global revocation requirement.
+- Multi-document chats are anchored to the first document while citations may reference other documents; P1 must explicitly model all source-document relationships and derived-content access.
+- This task is a read-only source review and planning-document update. No application source, dependencies, schema, migrations, database, environment, deployment or production settings changed.
+- P1-A remains a draft, not implementation-ready. P0 remains in progress; CL-P0-R01/R02 remain open and CL-P0-R10 remains OPEN / High.
+
+### Next bounded task
+
+Resolve the remaining P1-A owner recovery and identity-provider/session decisions, while keeping audit event catalogue/retention and legacy record ownership open until the required legal/operational and P0-R02 evidence is available. Do not begin implementation without full P1-A approval and separate implementation authorisation.
