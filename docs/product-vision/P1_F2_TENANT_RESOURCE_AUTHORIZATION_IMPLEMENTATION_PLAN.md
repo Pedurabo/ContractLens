@@ -2,7 +2,7 @@
 ## Bounded scope baseline and acceptance plan
 
 **Document status:** APPROVED BOUNDED SCOPE AND ACCEPTANCE BASELINE — 2026-12-07.  
-**Milestone status:** P1-F2 detailed design in progress; application implementation has NOT STARTED. Scope approval authorises design progression only; implementation remains gated by detailed-design decisions and the P0 database/migration prerequisite.  
+**Milestone status:** P1-F2 ACTIVE / IN PROGRESS. Scope/acceptance baseline approved; implementation proceeds in bounded slices under the owner-directed indefinite P0 freeze.  
 **Prepared:** 2026-12-07  
 **Repository:** `Pedurabo/ContractLens`  
 **Planning branch:** `product/enterprise-platform-vision`  
@@ -15,7 +15,7 @@
 
 Define a bounded, testable implementation scope for P1-F2 so ContractLens can safely move from authenticated identity to tenant-scoped, resource-level access. The current F1 boundary authenticates a verified principal but intentionally denies all protected application data access until this milestone is accepted.
 
-The product owner approved the included/excluded F2 scope, normative P1-A rules, implementation/test sequence and exit criteria on 2026-12-07. The approval authorises detailed design and decision review only. The ten implementation choices in Section 10 are being resolved in `P1_F2_TENANT_RESOURCE_AUTHORIZATION_DETAILED_DESIGN.md` before coding. No implementation, schema/DDL change, migration, database access, production migration, deployment, live provider setup or PR merge is authorised by the scope approval.
+The product owner approved the included/excluded F2 scope, normative P1-A rules, implementation/test sequence and exit criteria on 2026-12-07, and subsequently directed that P1-F2 proceed while P0 remains indefinitely frozen. P1-F2 is active. The detailed design recommendations are the working implementation baseline; any material policy deviation must be brought back for approval. Do not reopen P0 or alter its frozen artefacts.
 
 ## 2. Evidence baseline
 
@@ -235,7 +235,7 @@ The approved P1-A policies are normative. These are remaining implementation cho
 
 The detailed design and decision recommendations are recorded in `P1_F2_TENANT_RESOURCE_AUTHORIZATION_DETAILED_DESIGN.md`. Explicit resolution of those decisions and the separate P0 database/migration prerequisite are required before implementation.
 
-**Current disposition:** APPROVED SCOPE; DETAILED DESIGN PENDING DECISION REVIEW. No F2 implementation, dependency installation, schema/DDL change, migration, test execution, provider setup, environment change, production access, deployment, PR merge or PR-ready transition is authorised by this document.
+**Current disposition:** APPROVED SCOPE; DETAILED DESIGN PENDING DECISION REVIEW. P1-F2 implementation is authorised within the approved scope and owner-directed P0 freeze. P0 work, P0 remediation, Vercel retries/settings changes, production access, deployment, PR merge or PR-ready transition remain unauthorised.
 
 The scope approval is recorded in D-027. Record the ten detailed-design decisions separately before implementation. Any change to the approved RA-01–RA-07 role/visibility policy, D-014 revocation limits, D-023 lineage requirements or the F1/F2/F3 milestone boundary requires a separate explicit product-owner decision.
 
