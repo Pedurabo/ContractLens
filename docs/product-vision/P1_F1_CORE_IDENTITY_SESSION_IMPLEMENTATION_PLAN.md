@@ -6,7 +6,7 @@
 **Application source branch:** `feature/p1-f1-core-identity-session`  
 **Read-only source baseline:** `9d1e4a5ff300920fcd28cf28b838cab795c88c8f`  
 **Governing design:** Approved P1-A Identity, Tenant and Server-Side Access-Control Architecture Design 1.0  
-**Implementation status:** IN PROGRESS — implementation was explicitly authorised on 2026-12-06 and is committed on `feature/p1-f1-core-identity-session`; CI run #25 passed.
+**Implementation status:** IN PROGRESS — implementation was explicitly authorised on 2026-12-06 and is committed on `feature/p1-f1-core-identity-session`; latest CI run #39 passed, with final F1 acceptance review still open.
 
 ---
 
@@ -460,3 +460,23 @@ This is a bounded API-boundary regression under the intentionally closed F1/F2 a
 **Still open:** privilege-change session rotation/re-authentication integration at the future F2 privilege-mutation boundary; final F1 security and acceptance review; cross-milestone D-014 authorization-cache, in-flight stream/download and broader cache-node/region acceptance. Full authenticated workflow functionality remains deferred until F2 rather than being treated as passed.
 
 **Disposition:** F1 remains IN PROGRESS; F2 remains blocked. The PostgreSQL runtime/schema versus SQLite migration-history inconsistency remains unresolved and deferred. No migration was generated or applied; no shared/production database, customer data, provider connection, secret or deployment was touched.
+
+
+## 17. Session-introspection absolute-expiry consistency — Run #39 — 2026-12-06
+
+**Source implementation commits:**
+- `d226c43ebd8796ffe87e4951a161aab8989a8ccd` — enforce the application absolute-lifetime policy in `GET /api/auth/get-session`.
+- `dbc45b040712d7b2fbedaa4acc0d1978bf8b5eda` — add runtime regression coverage.
+
+**CI evidence:** [Run #39 — session-introspection absolute-expiry acceptance](https://github.com/Pedurabo/ContractLens/actions/runs/47673897555) — SUCCESS; job `146159148200`; complete workflow finished in 1m 23s.
+
+The runtime smoke test advances a session beyond the approved 12-hour absolute lifetime while its rolling expiry remains in the future. The protected API already rejects this session; the test now additionally calls `GET /api/auth/get-session` and verifies HTTP 200 with JSON `null`. The handler bypasses cookie-cache ambiguity for this introspection check and returns a no-store null session when the application policy rejects the session. This closes the inconsistency where browser-facing `useSession()` introspection could otherwise report a session as active after protected APIs had begun rejecting it.
+
+- [x] Absolute expiry is consistently enforced by protected API session resolution and Better Auth session introspection.
+- [x] Runtime regression verifies the expired session is represented as `null` to the browser session client.
+- [x] Complete CI workflow passed: dependency installation, Prisma generation, disposable PostgreSQL 17 provisioning, session-policy tests, Next.js type generation, TypeScript, F1-owned lint, production build and two-instance runtime acceptance.
+- [x] Disposable PostgreSQL service and CI network were stopped/removed at job completion.
+
+**Scope limits:** this check does not delete the expired persisted session row; it establishes rejection/consistent introspection. It does not close privilege-change rotation at the future F2 mutation boundary, administrative revocation workflows, full D-014 cache/stream/download/multi-region obligations, or authenticated functional document workflows. The CI runner emitted a Node.js 20 deprecation warning for GitHub actions; the job still succeeded and the warning did not fail validation.
+
+**Updated disposition:** the session-introspection absolute-expiry regression is COMPLETE / PASS. P1-F1 remains IN PROGRESS pending final security/acceptance review and the specifically deferred integration items; P1-F2 remains blocked. Protected data routes remain fail-closed with HTTP 503 for authenticated callers until F2 resource authorization exists. No migration was generated/applied; no shared/production database, customer data, provider account, secret or deployment was touched. The PostgreSQL runtime/schema versus SQLite migration-history inconsistency remains unresolved and deferred to isolated CI/CD validation before migration or production rollout.
