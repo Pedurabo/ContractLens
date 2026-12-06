@@ -1,98 +1,106 @@
 # P1-F1 Dependency Risk Register
 
-**Status:** Inventory reconciled; remediation outstanding  
-**Inventory run:** [GitHub Actions run #1](https://github.com/Pedurabo/ContractLens/actions/runs/47682025910)  
-**Inventory commit:** `a6b364a8f7cea61e275f4994c39e1a15bc9e59e4`  
+**Status:** Current dependency advisory inventory clean; P1-F1 remains in progress  
+**Latest inventory:** [GitHub Actions run #6](https://github.com/Pedurabo/ContractLens/actions/runs/47683951868)  
+**Latest validation:** [P1-F1 validation run #97](https://github.com/Pedurabo/ContractLens/actions/runs/47683951789)  
+**Scanned commit:** `38d2979eda527db9c2987f77098d032c478db454`  
 **Branch:** `feature/p1-f1-core-identity-session`  
 **Date:** 2026-12-06
 
 ## 1. Executive result
 
-The npm and OSV reports identify **33 distinct GHSA advisory IDs across 11 root-cause package names** in the regenerated dependency lockfile.
+The latest complete dependency inventory reports **zero known advisories** in all three captured views:
 
-| Evidence view | Package-level records | Severity summary | Distinct GHSA IDs |
-|---|---:|---|---:|
-| `npm audit` (all dependency classes) | 19 | 2 critical, 9 high, 8 moderate | 33 |
-| `npm audit --omit=dev` | 12 | 2 critical, 9 high, 1 moderate | 31 |
-| OSV Scanner | 11 affected package entries | Advisory-level severity in the report | 33 |
+| Evidence view | Result | Exit / outcome |
+|---|---:|---|
+| `npm audit` — all dependency classes | 0 vulnerabilities | Exit 0 |
+| `npm audit --omit=dev` — production-oriented view | 0 vulnerabilities | Exit 0 |
+| OSV Scanner — regenerated npm lockfile | 0 findings (`results: []`) | Success |
 
-These figures are different views of the same dependency graph. **Do not add the row counts together.** The 19 and 12 npm figures count affected package nodes, including transitive effects; the 33 figure is the deduplicated GHSA identifier count across the lockfile. Several npm package records inherit the same underlying advisory through a dependency chain.
+The previous `fast-uri@3.1.8` finding is no longer present. The committed override `fast-uri: ^3.1.9` is included in the scan at commit `38d2979`. Earlier remediation also upgraded the Prisma family coherently to 7.10.1 and applied the documented overrides for `zod`, `ws`, `source-map-js`, `cross-spawn`, `effect`, and `minimatch`.
 
-The inventory workflow itself completed and uploaded its artifact. The npm commands returned exit code 1 and OSV Scanner returned exit code 1 because findings were present. The workflow intentionally captured those statuses and continued so the reports could be uploaded; a green workflow is therefore evidence that collection completed, not that the dependency tree is clean.
+**Interpretation:** this is a clean point-in-time npm/OSV advisory inventory for the regenerated lockfile. It is not proof of exploitability/reachability, not a penetration test, and not evidence that every other P1-F1 security control is complete. In particular, the npm `--omit=dev` view is retained as a separate scanner view; a separately recorded clean `npm ci --omit=dev` installed-tree test has not been established by this artifact.
 
-## 2. Evidence and reproducibility
+## 2. Latest evidence and reproducibility
 
-- Artifact: [p1-f1-dependency-advisory-inventory.zip](https://github.com/Pedurabo/ContractLens/actions/runs/47682025910/artifacts/16001685656)
-- Artifact SHA-256: `b923f7f8a3e309a22215625da1bdeb73beeac13bb90e9d9bd01cfc54d591873e`
-- Inventory source commit: `a6b364a8f7cea61e275f4994c39e1a15bc9e59e4` (parent: the corrected Run #91 source commit `6ea1c7f6047f7a637716621c0f07e6b497a9ba35`)
+- Inventory workflow: [Run #6](https://github.com/Pedurabo/ContractLens/actions/runs/47683951868)
+- Artifact: [p1-f1-dependency-advisory-inventory](https://github.com/Pedurabo/ContractLens/actions/runs/47683951868/artifacts/16001767475)
+- Artifact ID: `16001767475`
+- GitHub artifact digest: `sha256:b50a95027a1c802969b01b28a5d72c007a7d0de421c23a13e9c1d231f74cfa30`
+- Artifact size: 96,042 bytes; created 2026-12-06 18:14:36 UTC; GitHub retention expiry 2026-12-20 18:14:35 UTC.
+- Repository: `Pedurabo/ContractLens`
+- Commit: `38d2979eda527db9c2987f77098d032c478db454`
+- Branch: `feature/p1-f1-core-identity-session`
 - Runtime: Node `v22.17.0`, npm `10.9.2`
-- The workflow regenerated `package-lock.json` from the committed `package.json` using `npm install --package-lock-only --ignore-scripts --no-audit --no-fund`. The lockfile in the artifact is the regenerated scan input; it was not committed by this inventory run.
-- Artifact provenance hashes: `package.json` SHA-256 `0902ef426d7afb735a064b57df33077ff8138148d66aab4fbdced847cc78f7b9`; regenerated `package-lock.json` SHA-256 `5c73faa4245a6a897c4641cc7909fdbd513510697d019b5b53709b7016629a53`.
-- OSV scanned the regenerated lockfile and reported 800 packages. Its JSON output is present despite the scanner step's non-zero finding exit status.
+- Provenance reports `osv_scanner_step_outcome=success`, `npm_audit_all_exit_code=0`, and `npm_audit_production_exit_code=0`.
+- `package.json` SHA-256: `c5c83b1eeb2cab1c55147b81ced52a7c25dba783baf52cb8d8c5b86ab8435ec2`
+- Regenerated `package-lock.json` SHA-256: `c977b2359190c64812e8af31444cb2fcc236c7fc8d24d07e781bcf88c24b8b41`
+- Both npm audit JSON reports contain zero vulnerability records and metadata total 0. Their dependency metadata reports 374 production, 369 development, 128 optional, and 814 total dependency entries.
+- OSV JSON contains `results: []`.
 
-## 3. Deduplicated root-cause register
+The workflow regenerated the lockfile from the committed manifest before scanning. The hashes above identify the exact manifest and scan-input lockfile in the uploaded artifact; the artifact is reproducible evidence for this commit, not a guarantee about future dependency updates.
 
-| Root-cause package and locked version | Dependency path / exposure class | Advisory count and highest severity | Patched version indicated by the captured advisory data | Disposition |
-|---|---|---:|---|---|
-| `next@16.3.6` | Direct production dependency | 16; Critical | `next@16.5.0` is the npm audit fix candidate; advisory floors range from 16.3.8 through 16.4.5 | **P0 — remediate first.** Includes two Critical Next.js advisories. |
-| `sharp@0.35.4` | Optional dependency of production `next` | 1; High | `sharp@0.35.5` | **P0 — remediate with Next.** Also named as a workaround floor for the image-optimization RCE advisory. |
-| `zod@4.6.5` | Transitive dependency of production `better-auth` | 1; High | `zod@4.6.6` | **P1 — production-tree remediation.** |
-| `ws@8.21.3` | Transitive dependency of production `@google/genai` | 1; High | `ws@8.23.0` | **P1 — production-tree remediation.** |
-| `source-map-js@1.2.1` | Shared PostCSS dependency path, including Next's nested PostCSS and root PostCSS | 1; High | `source-map-js@1.2.2` | **P1 — remediate and verify the shared lockfile resolution.** |
-| `mysql2@3.15.3` | `prisma@7.10.0` CLI dependency; OSV marks the path dev/optional | 2; High | `mysql2@3.23.1` | **P1 build-toolchain review.** Not established as the application's PostgreSQL runtime driver. |
-| `deepmerge-ts@7.1.5` | `prisma -> @prisma/config -> deepmerge-ts`; dev/optional | 1; High | `deepmerge-ts@8.0.0` | **P1 build-toolchain review.** Prisma 7.10.1 release notes report dependency updates for advisories. |
-| `effect@3.20.0` | `prisma -> @prisma/config -> effect`; dev/optional | 1; High | `effect@3.22.1` | **P1 build-toolchain review.** |
-| `fast-uri@3.1.8` | Prisma CLI's optional/development dependency path | 4; Moderate | `fast-uri@3.1.9` | **P1 build-toolchain review.** Four advisories share one affected package node. |
-| `cross-spawn@7.0.6` | Development/optional path via `foreground-child` | 3; Critical | `cross-spawn@7.1.1` | **P1 build-toolchain review.** Use 7.1.1 or later because one advisory is not fixed by 7.1.0. |
-| `minimatch@10.2.6` | Development-only path via `typescript-eslint` / `@typescript-eslint/typescript-estree` | 2; Moderate | `minimatch@11.0.8` | **P2 development-tooling remediation.** The same two advisories propagate to multiple @typescript-eslint npm package records; count them once here. |
+## 3. Reconciled historical advisory/root-cause register
 
-### Advisory identifier groups
+The initial inventory (Run #1, commit `a6b364a8f7cea61e275f4994c39e1a15bc9e59e4`) identified 33 distinct GHSA IDs across 11 root-cause package names. Subsequent commits remediated those dependency exposures. The table below preserves that historical reconciliation without treating each scanner record as a separate root cause.
 
-- **Next.js (16):** GHSA-2464-fhr4-w9xw, GHSA-39w2-rjm5-chcv, GHSA-3w37-wq28-93x7, GHSA-4jqv-mc3x-m676, GHSA-673q-mjm6-r5xr, GHSA-7qx7-33qx-rqx2, GHSA-cjq9-62q9-8jv4, GHSA-f3mh-rxg3-f5g2, GHSA-f87g-xv8r-7p7x, GHSA-h694-7cp9-m8p3, GHSA-mcj8-r9mp-w47p, GHSA-mfr8-8qww-v76h, GHSA-p3m5-59mp-jv5r, GHSA-pc58-hwjq-p385, GHSA-rhh4-g77r-r9qj, GHSA-vc7v-qv4w-wrv8.
-- **cross-spawn (3):** GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f.
-- **fast-uri (4):** GHSA-333x-w4r6-6crp, GHSA-w74x-v6f9-j3xg, GHSA-wjr9-j795-jxcr, GHSA-xhq7-xmqj-769h.
-- **mysql2 (2):** GHSA-3f6p-5ww8-9rcr, GHSA-rgwj-5xj2-c3m3.
-- **deepmerge-ts:** GHSA-ggr8-5vv4-36mx.
-- **effect:** GHSA-7589-6fvf-x4pw.
-- **minimatch (2):** GHSA-c859-jr93-m5j4, GHSA-g3hv-75wg-m249.
-- **sharp:** GHSA-wq5f-xc86-pv6w.
-- **source-map-js:** GHSA-68fv-2mgg-jv7q.
-- **ws:** GHSA-37g9-w4hg-h9qr.
-- **zod:** GHSA-mrhx-c7xc-m3w5.
+| Historical root-cause package | Initial advisory count | Initial highest severity | Remediation recorded | Latest inventory disposition |
+|---|---:|---|---|---|
+| `next` | 16 | Critical | Next.js and `eslint-config-next` upgraded to 16.5.0 | No current npm/OSV finding |
+| `sharp` | 1 | High | Resolved patched version verified in prior lockfile review; Next.js stack upgraded | No current npm/OSV finding |
+| `zod` | 1 | High | Override `^4.6.6` | No current npm/OSV finding |
+| `ws` | 1 | High | Override `^8.23.0` | No current npm/OSV finding |
+| `source-map-js` | 1 | High | Override `^1.2.2` | No current npm/OSV finding |
+| `mysql2` | 2 | High | Prisma family upgraded coherently to 7.10.1 | No current npm/OSV finding |
+| `deepmerge-ts` | 1 | High | Prisma 7.10.1 dependency update | No current npm/OSV finding |
+| `effect` | 1 | High | Override `^3.22.1` | No current npm/OSV finding |
+| `fast-uri` | 4 | Moderate | Override `^3.1.9` | No current npm/OSV finding |
+| `cross-spawn` | 3 | Critical | Override `^7.1.0` | No current npm/OSV finding |
+| `minimatch` | 2 | Moderate | Override `^11.0.8` | No current npm/OSV finding |
 
-## 4. Production exposure versus development/build exposure
+The initial counts are historical advisory IDs grouped by affected root-cause package. npm audit package-node records and OSV affected-package entries are alternate representations of the same dependency graph and must not be summed. Four `fast-uri` advisories, for example, represented one affected package root, not four independent package remediation tasks.
 
-The direct production dependency `next@16.3.6` is the dominant risk. The captured OSV record associates it with 16 advisories, including two Critical unauthenticated remote-code-execution advisories. Their specific preconditions differ, but the locked version falls within the affected ranges. The Next.js maintainer advisories identify 16.4.1 as the fix floor for the two Critical issues and later 16.4.5 for several November advisories. The current 16.5.0 release is the appropriate candidate to validate against the complete captured set.
+The original GHSA identifiers are preserved in the initial inventory evidence and prior version of this register. The current Run #6 artifact contains no findings, so no advisory IDs are currently outstanding in the scanned dependency graph.
 
-The other clearly runtime-reachable paths in the lockfile include `zod` through Better Auth and `ws` through Google GenAI. `sharp` is an optional Next.js dependency. `source-map-js` is shared by PostCSS paths and needs a lockfile-level verification.
+## 4. Validation after remediation
 
-The Prisma CLI is declared in `devDependencies` and the package build script runs `prisma generate`. The Prisma datasource in the checked-in schema is PostgreSQL and the application declares the PostgreSQL adapter. The MySQL2 finding is therefore not evidence that the application's selected PostgreSQL adapter uses MySQL2 at runtime. It remains a real build-toolchain exposure and must not be discarded.
+- [P1-F1 full validation Run #97](https://github.com/Pedurabo/ContractLens/actions/runs/47683951789): succeeded on commit `38d2979`. Install, tests, type-check, lint, build, and runtime acceptance completed successfully.
+- [Dependency inventory Run #6](https://github.com/Pedurabo/ContractLens/actions/runs/47683951868): succeeded on the same commit. Both npm audit views and OSV returned zero findings.
+- Prior full validation Run #96 also succeeded on the preceding dependency-remediation commit. Run #97 is the relevant validation for the final `fast-uri` override.
+- These GitHub Actions results validate the repository build/test/runtime workflow and the dependency inventory. They do not validate a production deployment or a live email-provider integration.
 
-The lockfile marks `cross-spawn`, `deepmerge-ts`, `effect`, `fast-uri`, and `mysql2` as dev/optional or dev-optional paths; `minimatch` is development-only. However, `npm audit --omit=dev` still reports several of those dev-optional/optional-peer package records. This means the production-audit output is **not a clean proof of the exact deployed production installation**. Resolve this by testing a clean `npm ci --omit=dev` installation and recording its installed dependency tree and audit output, separately from the full build/test installation.
+## 5. Outstanding assurance and P1-F1 exit criteria
 
-## 5. Remediation sequence (proposed, not yet executed)
+The dependency advisory workstream can be marked **clean for the scanned commit**. P1-F1 itself remains **IN PROGRESS / NOT ACCEPTED** until its other exit criteria are evidenced and explicitly accepted.
 
-1. **P0 — Next.js and image stack:** move the direct `next` dependency to `16.5.0` or a later supported stable patch, and ensure the resolved `sharp` is at least `0.35.5`. Keep `eslint-config-next` aligned to the same Next.js release. Run the full P1-F1 validation and application route/build smoke checks.
-2. **P1 — Runtime transitive dependencies:** resolve `ws >=8.23.0`, `zod >=4.6.6`, and `source-map-js >=1.2.2`; inspect the resulting lockfile paths rather than relying only on top-level manifest ranges.
-3. **P1 — Prisma build toolchain:** upgrade Prisma and its adapters coherently to a compatible patched release. Prisma ORM `7.10.1` release notes state that it updates dependencies with security advisories, including `mysql2`, `fast-uri`, and `deepmerge-ts`. Confirm the exact resulting transitive versions and tests before accepting it; do not assume the release resolves every separate PostCSS path.
-4. **P1 — Remaining build utilities:** ensure `cross-spawn >=7.1.1` and `effect >=3.22.1` if they remain in the resolved tree.
-5. **P2 — ESLint/TypeScript tooling:** update the TypeScript-ESLint dependency set and ensure `minimatch >=11.0.8`; verify all peer constraints before using an override.
-6. Re-run full npm audit and OSV against the committed lockfile, plus a separate clean production-only install scan. Compare by GHSA ID and root-cause package, not by npm package-node totals.
+| Control / criterion | Current disposition |
+|---|---|
+| npm all-dependency advisory inventory | **PASS — zero findings** on commit `38d2979` |
+| npm production-oriented advisory inventory | **PASS — zero findings** on commit `38d2979` |
+| OSV lockfile inventory | **PASS — zero findings** on commit `38d2979` |
+| Full P1-F1 CI validation | **PASS** — Run #97 |
+| GitHub Dependabot alert inventory | **UNKNOWN** — independently retrieve and reconcile |
+| GitHub Code Scanning / SAST inventory | **UNKNOWN** — independently retrieve and reconcile |
+| GitHub secret-scanning alert inventory | **UNKNOWN** — independently retrieve and reconcile |
+| DAST / application security testing | **NOT YET EVIDENCED** |
+| Live email verification delivery | **PENDING** — Better Auth mock acceptance is not proof of real provider delivery; provider choice, credentials and environment changes remain unauthorized |
+| Production database compatibility and migration safety | **DEFERRED / OPEN** — PostgreSQL runtime/schema versus SQLite migration-history inconsistency requires isolated validation |
+| Final F1 documentation and acceptance | **OPEN** |
 
-No package versions, lockfiles, application code, database schemas, or deployment configuration were changed as part of this inventory reconciliation.
+### Security and rollout guardrails
 
-## 6. Assurance limitations and outstanding checks
+- Keep the pull request draft; do not merge or mark ready without explicit authorization.
+- Do not deploy, change Cloudflare configuration, provision production resources, or touch live/customer data.
+- The Cloudflare Workers Builds failure previously reported — `This Worker does not exist on your account` — is a separate external integration/configuration issue, not a dependency scan or application CI failure. Do not create the Worker or change account configuration without authorization.
+- Preserve the protected-route HTTP 503 fail-closed gate pending F2.
+- Do not enable mandatory email-verification sign-in gating until actual provider delivery and callback behavior are configured and tested.
+- Do not include the separate `D:\\2026 projects\\ContractLens-Anna` integration folder in this repository workstream.
+- F2 remains blocked until all F1 exit criteria are complete and accepted.
 
-- The inventory is a point-in-time scan of the regenerated lockfile at commit `a6b364a8f7cea61e275f4994c39e1a15bc9e59e4`; rescan after any dependency change.
-- The uploaded artifact has a 14-day retention period. Its checksum is recorded above; preserve the artifact externally if longer-term evidence retention is required.
-- GitHub Dependabot alert, Code Scanning/SAST and secret-scanning alert inventories have not yet been independently obtained. Their status remains **UNKNOWN**, not zero.
-- This register is dependency advisory triage, not a penetration test, reachability proof, or complete security assessment.
-- F1 remains in progress. The non-gating inventory workflow is not an acceptance gate, and no findings are considered remediated until patched versions are committed and validated.
+## 6. Evidence limitations and maintenance
 
-## 7. External advisory and release references
-
-- [Next.js Critical image-optimization RCE advisory GHSA-2464-fhr4-w9xw](https://github.com/vercel/next.js/security/advisories/GHSA-2464-fhr4-w9xw)
-- [Next.js Critical Cache Components RCE advisory GHSA-673q-mjm6-r5xr](https://github.com/vercel/next.js/security/advisories/GHSA-673q-mjm6-r5xr)
-- [Next.js v16.5.0 release](https://github.com/vercel/next.js/releases/tag/v16.5.0)
-- [Prisma ORM v7.10.1 release](https://github.com/prisma/orm/releases/tag/7.10.1)
-- [Prisma ORM advisory-dependency update issue #30295](https://github.com/prisma/orm/issues/30295)
+- This inventory is point-in-time evidence for commit `38d2979eda527db9c2987f77098d032c478db454`. Rescan after any dependency or lockfile change.
+- GitHub artifact retention is time-limited. Preserve the artifact outside GitHub if longer-term audit retention is required.
+- A zero-advisory scanner result means no matching advisories were returned by these databases for the scanned dependency graph at scan time. It does not establish that the software is free of vulnerabilities.
+- Dependabot, Code Scanning/SAST, secret-scanning and DAST statuses must remain unknown/not evidenced until their own results are retrieved; do not infer zero from unavailable access.
+- This register tracks dependency advisories and related evidence. It is not a complete security assessment or penetration-test report.
