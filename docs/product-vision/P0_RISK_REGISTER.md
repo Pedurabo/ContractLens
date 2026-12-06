@@ -318,3 +318,13 @@ The inspected source logs Gemini stream errors and route errors but does not emi
 A source-level stream-persistence inconsistency was identified. Single-chat proceeds to update the pre-created assistant message with accumulated content or an interruption marker after a stream exception unless the persisted user-stop flag is set. Multi-chat sets isStopped in its stream catch and returns before the normal assistant-message update, potentially leaving the pre-created assistant message empty. This is a code-path concern, not evidence of an observed production incident.
 
 **Disposition:** CL-P0-R12 remains OPEN / Medium. Structured telemetry, log redaction/retention, alert coverage and consistent terminal-state persistence require separate design and verification. No source change or instrumentation was authorised or performed.
+
+## Vercel runtime evidence follow-up — 2026-12-06
+
+### CL-P0-R09 / CL-P0-R12 — runtime evidence
+
+A connected read-only Production runtime-error query for the latest 24 hours returned one PostgreSQL SSL-mode alias warning group: 12 occurrences across 4 users on /api/documents, last seen 2026-12-05T22:37:13Z. The warning concerns current pg-connection-string alias handling and future major-version semantics. It is a compatibility warning, not a confirmed application failure; no connection-string value was read or changed.
+
+Production and Preview runtime-log groupings over the latest 30 minutes returned no rows. This does not establish zero traffic, complete logging, or alert coverage. A separate request-count Observability query returned HTTP 400 with no metrics; the reason is unresolved. Preserve request volume, function latency, external API duration and concurrency as UNKNOWN.
+
+**Disposition:** CL-P0-R09 and CL-P0-R12 remain OPEN. No plan upgrade, monitor, drain, source, environment, provider setting or deployment was changed.
