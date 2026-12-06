@@ -396,3 +396,10 @@ The first sensitivity analysis is recorded in `P0_CAPACITY_SENSITIVITY_ANALYSIS.
 **Risk disposition:** existing AI cost/abuse and observability risks remain OPEN. The sensitivity pass does not resolve CL-P0-R07 or CL-P0-R12. Actual AI model/provider quotas and costs, request/token burst rates, document processing throughput, database saturation, runtime latency/concurrency, storage/egress, audit load, support handling capacity and fully loaded unit economics remain unverified or unparameterised. Financial sensitivity is not monetised. Technical, operational and financial ceilings and the numeric 12-month acquisition target remain NOT SET.
 
 Next planning activity is a telemetry and non-production validation design for separate review/approval. No instrumentation, load test, provider/quota/plan change, procurement, source, deployment or production action is authorised. The Vercel dashboard-navigation/export closure remains in force.
+
+
+## Telemetry and non-production validation design — 2026-12-06
+
+A design-only proposal is recorded in `P0_TELEMETRY_NONPRODUCTION_VALIDATION_DESIGN.md`. It specifies privacy-minimised operational events and metrics, bounded cardinality, provenance, sampling, retention/access controls, telemetry failure behaviour, current evidence gaps, isolated non-production safeguards, staged validation, test families and mandatory stop conditions. It does not establish that the required telemetry exists or that any test environment is ready.
+
+**Risk disposition unchanged:** CL-P0-R07 (AI usage/cost/abuse controls), CL-P0-R05 (upload/processing resource controls), CL-P0-R09 (backup/recovery and operational readiness) and CL-P0-R12 (logging/redaction/observability) remain OPEN. No telemetry was implemented and no load test was run. Product-owner review is pending; instrumentation and execution require separate explicit approvals. The Vercel dashboard-navigation/export closure remains in force. Capacity ceilings and the numeric 12-month acquisition target remain NOT SET.
