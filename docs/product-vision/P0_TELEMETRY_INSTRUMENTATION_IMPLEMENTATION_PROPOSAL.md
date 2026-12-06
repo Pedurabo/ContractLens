@@ -1,0 +1,232 @@
+# ContractLens — Telemetry Instrumentation Implementation Proposal
+
+**Date:** 2026-12-06  
+**Status:** Proposed implementation scope; approval required before any source/configuration change  
+**Parent design:** `P0_TELEMETRY_NONPRODUCTION_VALIDATION_DESIGN.md` (approved as design baseline on 2026-12-06)  
+**Authoritative application source:** `Pedurabo/ContractLens`, branch `main`, inspected source commit `9d1e4a5ff300920fcd28cf28b838cab795c88c8f`  
+**Planning branch:** `product/enterprise-platform-vision`
+
+## 1. Executive recommendation
+
+Implement a small, vendor-neutral application telemetry foundation in stages, beginning with request lifecycle metrics and document-processing timings, then AI provider operation accounting. Keep the telemetry exporter behind an adapter so no observability vendor, account connection, paid service or provider contract is selected by this proposal.
+
+Use the hosting platform's existing runtime metrics as a separate evidence source; do not attempt to recreate unavailable platform-wide measurements inside application code. Do not reopen the closed Vercel dashboard-navigation/export investigation.
+
+The inspected source has no visible general application telemetry layer or AI token accounting. The document upload handler performs extraction, chunking and persistence synchronously within the request. Single-chat and multi-chat use streaming provider responses. The Gemini client is initialised in `lib/gemini.ts` from `GEMINI_API_KEY`, with `GEMINI_MODEL` defaulting to `gemini-2.5-flash`; the actual deployed model remains unverified.
+
+This is a design proposal only. No code has been changed and no tests have been run.
+
+## 2. Source baseline and target map
+
+The following files were fetched from GitHub `main` and inspected read-only:
+
+| Source file | Observed responsibility | Proposed instrumentation boundary |
+|---|---|---|
+| `app/api/documents/route.ts` | GET document list; POST upload, DB record creation, file buffering, extraction, chunking and transaction persistence | Request duration/outcome; upload byte and MIME-class buckets; extraction/chunking/persistence stage durations; page/chunk counts; failure class |
+| `app/api/chat/route.ts` | Single-document chat, context selection, Gemini streaming, chunk delivery and persistence | Request/stream lifecycle; feature operation; provider attempt/fallback; time-to-first-chunk and total duration; terminal outcome/cancellation |
+| `app/api/chat/multi/route.ts` | Multi-document selection/context and streaming analysis | Same AI lifecycle with bounded source-count bucket; no document IDs in metrics |
+| `app/api/compare/route.ts` | Synchronous document comparison | Request duration/outcome; bounded document-size/section-count buckets if safely available |
+| `app/api/research/route.ts` | Multi-round research/tool orchestration and AI operations | Overall research duration/outcome; round count; provider-call count; bounded tool-name/outcome counts; timeout/failure categories |
+| `lib/gemini.ts` | Shared GoogleGenAI client and configured model name | Expose safe model/provider metadata to telemetry without exposing API key or other environment values |
+| `package.json` | Next.js 16.3.6, React 19, @google/genai 2.24, Prisma 7.10; build and lint scripts | Dependency and instrumentation compatibility review before any package change |
+| `prisma/schema.prisma` | Current Document, DocumentChunk, Chat, Message and Citation models | No telemetry persistence model is proposed in this phase |
+
+Observed source-file blob identifiers at review:
+- `app/api/documents/route.ts`: `b96dadfd60d6871bbece87fa14f6248e81a25de0`
+- `app/api/chat/route.ts`: `d0c7850f6b372bc5cf0d8cdc1659b4a03f0063aa`
+- `app/api/chat/multi/route.ts`: `0756410145732f81e651fee3d7e1f316336ac1a5`
+- `app/api/research/route.ts`: `5ff12a8bca33fea7268d72edad12fcaec08f619c`
+- `lib/gemini.ts`: `8bd6e62a4dbdf2a012516eabb419c6979a28f120`
+- `package.json`: `91339394e6cdd7a420d423638c5efb83b2fce200`
+- `prisma/schema.prisma`: `addf11df95b5a87afa8b509074d14f16be960f79`
+
+This map is not a complete route inventory or proof that hosting-side instrumentation does not exist. Re-fetch and re-review the source branch immediately before any approved implementation because main may have changed.
+
+## 3. Proposed implementation stages
+
+Each stage has its own approval boundary. No later stage is implied by approval of an earlier stage.
+
+### I0 — Compatibility and repository preflight (read-only)
+
+Before code changes:
+1. Confirm the exact base commit and current target branch.
+2. Inspect the complete current source tree, all route handlers, shared utilities, deployment/runtime configuration and existing telemetry packages.
+3. Follow root `AGENTS.md`: this repository uses a changed Next.js version; read the version-matched Next.js guide from the installed package before writing code. The relevant local `node_modules/next/dist/docs/` guide has not been inspected in this planning task.
+4. Inspect current Next.js instrumentation and route-handler guidance, the installed Node.js runtime and TypeScript configuration.
+5. Verify whether any existing provider/host telemetry already supplies equivalent metrics, without reopening Vercel dashboard navigation.
+6. Check the active dependency tree and lockfile before proposing an SDK. Do not install packages or update the lockfile during preflight.
+7. Confirm a dedicated non-production environment, data boundary, provider budget and operator are available before any implementation/test work that requires them.
+
+**Exit:** a version-specific technical design with exact files, dependency decision, compatibility evidence, environment boundary and rollback plan. If the Next.js docs or environment evidence cannot be inspected, stop and preserve UNKNOWN.
+
+### I1 — Vendor-neutral telemetry core
+
+Candidate source additions (exact names to be finalised only after I0):
+- `instrumentation.ts` or the version-supported equivalent for one-time process/runtime initialisation, if required.
+- `lib/observability/types.ts` for bounded event/metric contracts.
+- `lib/observability/noop.ts` for a safe no-op implementation.
+- `lib/observability/provider.ts` for a narrow adapter interface.
+- `lib/observability/safe-metadata.ts` for route/feature/error classification and privacy-safe field allowlisting.
+
+No vendor SDK or remote exporter is selected. A no-op mode must remain safe when telemetry is disabled or unavailable. Avoid network calls or blocking writes on user request paths. Avoid a database telemetry table in this stage.
+
+**Acceptance:** type-safe contracts; no secrets/content in events; bounded label set; no-op operation; exporter failure does not break application workflows; unit tests prove redaction and cardinality policy.
+
+### I2 — Request lifecycle metrics
+
+Candidate touchpoints:
+- Route handlers in `app/api/documents/route.ts`, `app/api/chat/route.ts`, `app/api/chat/multi/route.ts`, `app/api/compare/route.ts` and `app/api/research/route.ts`.
+- A shared wrapper/helper to record route template, method, elapsed duration, outcome class and bounded error category.
+
+Metrics:
+- Request count and duration histogram by route template/method/outcome.
+- In-flight request gauge only if the chosen runtime model can report it accurately.
+- Explicit timeout/cancellation and stream terminal outcomes.
+- Streaming time-to-first-content and total stream duration, measured without logging generated text.
+
+**Acceptance:** all selected paths produce consistent bounded metrics; exceptions and early returns are classified; streaming success/error/cancel paths close measurements exactly once; no raw URL, query string, user/document/chat ID or request body is captured.
+
+### I3 — Document processing timings
+
+Instrument the existing synchronous lifecycle in `app/api/documents/route.ts`:
+- Request parsing/validation duration.
+- File buffering duration and byte-size bucket.
+- Extraction duration and outcome.
+- Chunking duration and chunk-count bucket.
+- Persistence/transaction duration and outcome.
+- Total upload request duration.
+- Extracted page count only where the extractor provides a trustworthy value.
+
+Do not record filenames, extracted text, document contents, document IDs, raw errors or user-supplied metadata. Do not create background jobs or queues in this stage.
+
+**Acceptance:** stage timings reconcile with total request duration within measurement overhead; failures at each stage are represented; telemetry does not change upload status or transaction semantics; synthetic PDF/DOCX fixtures exercise success and failure paths.
+
+### I4 — AI/provider operation accounting
+
+Instrument provider invocation boundaries in the single-chat, multi-chat, compare and research paths:
+- Feature operation count and outcome.
+- Provider call attempts, selected model class and fallback count.
+- Provider latency, time-to-first-chunk and stream duration.
+- Provider status/error class, throttling and timeout categories.
+- Input/output token counts only when the SDK response reliably supplies usage metadata; otherwise record the count as unavailable, never estimate silently.
+- Cancellation and incomplete-stream outcomes.
+
+Do not log prompts, document context, generated answers, citations, user questions, raw provider payloads or API keys. Do not change model selection, fallback order, retry behaviour, request limits or provider configuration as part of instrumentation.
+
+The inspected streaming source uses `@google/genai` `generateContentStream`; availability and semantics of usage metadata for each streaming response must be verified against the exact installed SDK version during I0. No assumption is made that the final stream chunk exposes complete token usage.
+
+**Acceptance:** provider attempts reconcile with feature operations; fallback is distinguished from retry; token counts are sourced from documented SDK metadata only; absent metadata is explicitly counted as unavailable; no provider behaviour changes.
+
+### I5 — Privacy, redaction and telemetry reliability tests
+
+Required test groups:
+- Allowlist tests for every emitted event and metric.
+- Secret-pattern and personal-data redaction tests using synthetic values.
+- High-cardinality input rejection/bucketing tests.
+- Telemetry disabled/no-op tests.
+- Exporter unavailable/slow/full-buffer tests, proving core app operations remain unaffected under approved failure policy.
+- Route success, error, early-return, timeout and stream cancellation coverage.
+- Document processing stage failure coverage.
+- AI provider fallback/error/partial-stream coverage using mocks or approved fake provider responses.
+- Verification that telemetry never writes to Prisma application tables or authoritative D-022 audit records.
+
+No production data or live provider load is required for these tests.
+
+### I6 — Non-production deployment and validation (separate approval)
+
+Only after I0–I5 implementation is separately approved and reviewed:
+- Deploy to a dedicated isolated non-production environment.
+- Use synthetic users and synthetic documents only.
+- Confirm no production DB, storage, credentials, quotas, endpoints or real counterparties are reachable.
+- Validate telemetry end-to-end at low volume before any load.
+- Review data flow, access controls, retention and deletion.
+- Confirm exporter outage does not block requests.
+- Run only a separately approved bounded test plan with explicit resource/provider spend limits, abort thresholds, named operator and cleanup.
+
+This proposal does not authorise a non-production deployment or load test.
+
+## 4. Proposed metrics catalogue
+
+| Metric | Type/unit | Bounded attributes | Notes |
+|---|---|---|---|
+| `contractlens_http_requests_total` | Counter / requests | route, method, outcome, environment | Exclude raw paths/IDs |
+| `contractlens_http_request_duration_ms` | Histogram / ms | route, method, outcome | Report p50/p95/p99 from histogram backend |
+| `contractlens_stream_time_to_first_content_ms` | Histogram / ms | feature, outcome | No streamed content captured |
+| `contractlens_stream_duration_ms` | Histogram / ms | feature, terminal outcome | Close once |
+| `contractlens_document_upload_bytes` | Histogram / bytes | file type class, size bucket | Never filename |
+| `contractlens_document_stage_duration_ms` | Histogram / ms | stage, outcome, file type class | Extraction/chunking/persistence |
+| `contractlens_document_pages` | Histogram / pages | file type class | Only trustworthy page counts |
+| `contractlens_document_chunks` | Histogram / chunks | file type class | Count only |
+| `contractlens_ai_operations_total` | Counter / operations | feature, outcome | User operation, not provider call |
+| `contractlens_ai_provider_calls_total` | Counter / calls | provider, model class, outcome, attempt class | Distinguish primary/fallback |
+| `contractlens_ai_provider_duration_ms` | Histogram / ms | feature, model class, outcome | Provider boundary |
+| `contractlens_ai_tokens_input_total` | Counter / tokens | feature, model class | Only provider-reported usage |
+| `contractlens_ai_tokens_output_total` | Counter / tokens | feature, model class | Only provider-reported usage |
+| `contractlens_ai_usage_metadata_unavailable_total` | Counter / operations | feature, model class | Makes missing usage explicit |
+| `contractlens_telemetry_export_failures_total` | Counter / failures | exporter class, bounded reason | Must not contain exception text |
+
+Metric names are proposals, not final OpenTelemetry semantic conventions. Confirm naming/unit conventions during I0 before implementation. Do not add a tenant label to these metrics by default.
+
+## 5. Privacy and security controls
+
+- Never emit prompts, contract text, extracted text, model answers, citations, file names, emails, user IDs, document IDs, chat IDs, raw tenant IDs, cookies, tokens, secrets, connection strings or raw exception messages.
+- Route labels must use static route templates.
+- Error attributes must be mapped to a fixed allowlist; do not serialize arbitrary exception objects.
+- No user-level metric labels. Tenant fairness attribution requires a separate privacy/security decision and a keyed pseudonym design; it is not in the initial scope.
+- No database persistence for telemetry in the initial scope.
+- No exporter/provider selected. External transmission is prohibited until separate vendor due diligence, data-processing review, account connection and explicit approval.
+- Operational telemetry is not the D-022 authoritative audit ledger. Required audit events cannot be sampled or replaced by this telemetry.
+- Retention remains proposed at 30 days pending separate privacy/security approval and provider capabilities.
+
+## 6. Dependency and platform decision
+
+No new dependency is approved by this proposal. During I0, compare:
+1. Native/runtime capabilities already present in the exact Next.js/Node version.
+2. Existing host-provided metrics available through supported read-only sources.
+3. A minimal OpenTelemetry-compatible abstraction, only if the installed versions and deployment runtime support it.
+4. A vendor exporter, only after separate provider due diligence and approval.
+
+Do not install OpenTelemetry packages, an observability vendor SDK, or any other dependency before the compatibility review and separate implementation approval. Do not modify `package.json` or the lockfile in this planning stage.
+
+## 7. Rollout and rollback proposal
+
+If implementation is later approved:
+1. Implement behind an explicit disabled-by-default feature/configuration switch.
+2. Start with no-op mode and unit tests.
+3. Enable local synthetic test collection only.
+4. Verify privacy/redaction and bounded cardinality.
+5. Enable isolated non-production export only after provider approval.
+6. Observe overhead and exporter failure behaviour.
+7. Roll back by disabling the exporter/telemetry switch; core application functionality must remain available.
+8. Remove any temporary test resources and credentials through approved owner-controlled procedures.
+
+No production rollout is included. Any production telemetry rollout requires a separate approval, privacy/security review, retention decision, cost review and rollback plan.
+
+## 8. Required implementation acceptance gates
+
+Implementation may be proposed for approval only when:
+- Current main commit and all target files are re-fetched.
+- The matching Next.js 16.3.6 documentation has been inspected from the installed package, as required by root `AGENTS.md`.
+- The exact Node/runtime constraints and TypeScript settings are confirmed.
+- The telemetry adapter and exporter decision are documented without exposing secrets.
+- Event schema, metrics, units, labels and error mapping are reviewed.
+- Privacy, access, retention and vendor data-processing decisions are approved.
+- Unit/integration tests and synthetic fixtures are specified.
+- Failure isolation, performance overhead, feature-flag and rollback behaviour are defined.
+- No unresolved dependency, schema, migration, provider, quota or production change is hidden inside the scope.
+
+## 9. Explicit exclusions and approvals
+
+This proposal does not authorise:
+- Any application source edit, commit or pull request.
+- Any dependency installation/update or lockfile change.
+- Any Prisma schema, migration or database change.
+- Any queue, worker or background processing architecture.
+- Any telemetry vendor account connection, SDK export, external data transfer or procurement.
+- Any secret access, provider credential creation, quota/plan/billing change.
+- Any production or non-production deployment.
+- Any live-provider test, load test, benchmark or synthetic traffic execution.
+- Any Vercel dashboard-navigation/export attempt.
+- Any change to model selection, retries, fallback, timeouts or user-visible behaviour.
+
+**Current decision requested:** approve or revise this implementation proposal. If approved, a separate implementation authorisation must specify the exact stage(s), branch, environment and permitted changes. The recommended first implementation scope is I1–I3 only, with I4 held until SDK usage-metadata semantics are verified and separately accepted.
