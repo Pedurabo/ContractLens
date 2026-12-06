@@ -127,6 +127,23 @@ try {
   assert.equal(principalResult.rows[0].status, "ACTIVE");
   console.log("PASS sign-up creates an active ContractLens principal without automatically issuing a session");
 
+  // Sign-up intentionally creates no session; authenticate explicitly before protected-route checks.
+  const firstSignin = await request("/api/auth/sign-in/email", {
+    method: "POST",
+    body: { email, password },
+  });
+  const firstSigninText = await firstSignin.text();
+  assert.equal(firstSignin.status, 200, `Sign-in failed: ${firstSigninText}`);
+  const firstSigninCookie = sessionCookie(firstSignin);
+  const firstSigninPayload = JSON.parse(firstSigninText);
+  assert.equal(firstSigninPayload.user.id, userId);
+  const firstSigninSessionResponse = await request("/api/auth/get-session", { cookie: firstSigninCookie });
+  assert.equal(firstSigninSessionResponse.status, 200);
+  const firstSigninSessionPayload = await firstSigninSessionResponse.json();
+  const firstSigninSessionId = firstSigninSessionPayload.session.id;
+  assert.ok(firstSigninSessionId);
+
+
   // Duplicate-email registration must be indistinguishable at the HTTP status
   // boundary and must not create a second identity or issue a session.
   const duplicateSignup = await request("/api/auth/sign-up/email", {
@@ -180,7 +197,7 @@ try {
   console.log("PASS sign-in rejects an untrusted Origin without creating a session");
 
   // Authentication alone must never expose protected application data before F2.
-  const authenticatedButNotAuthorized = await request("/api/documents", { cookie: signupCookie });
+  const authenticatedButNotAuthorized = await request("/api/documents", { cookie: firstSigninCookie });
   assert.equal(authenticatedButNotAuthorized.status, 503);
   assert.equal(authenticatedButNotAuthorized.headers.get("cache-control"), "no-store");
   assert.match((await authenticatedButNotAuthorized.json()).error, /resource authorization/i);
@@ -195,7 +212,7 @@ try {
   const documentCountBeforeUpload = await db.query('SELECT COUNT(*)::int AS count FROM "Document"');
   const authenticatedUpload = await request("/api/documents", {
     method: "POST",
-    cookie: signupCookie,
+    cookie: firstSigninCookie,
     body: {},
   });
   assert.equal(authenticatedUpload.status, 503, "Authenticated upload must remain blocked by the F2 gate.");
@@ -208,7 +225,7 @@ try {
 
   const authenticatedDelete = await request(`/api/documents/${guardedDocumentId}`, {
     method: "DELETE",
-    cookie: signupCookie,
+    cookie: firstSigninCookie,
   });
   assert.equal(authenticatedDelete.status, 503, "Authenticated delete must remain blocked by the F2 gate.");
   const guardedFixture = await db.query('SELECT "id" FROM "Document" WHERE "id" = $1', [guardedDocumentId]);
@@ -243,7 +260,7 @@ try {
   for (const [method, path] of protectedWorkflowMethods) {
     const response = await request(path, {
       method,
-      cookie: signupCookie,
+      cookie: firstSigninCookie,
       body: method === "GET" ? undefined : {},
     });
     assert.equal(
@@ -263,21 +280,6 @@ try {
     "Blocked authenticated workflow requests must not create or mutate protected database records.",
   );
   console.log("PASS authenticated protected-route matrix remains fail-closed without database side effects");
-
-  const firstSignin = await request("/api/auth/sign-in/email", {
-    method: "POST",
-    body: { email, password },
-  });
-  const firstSigninText = await firstSignin.text();
-  assert.equal(firstSignin.status, 200, `Sign-in failed: ${firstSigninText}`);
-  const firstSigninCookie = sessionCookie(firstSignin);
-  const firstSigninPayload = JSON.parse(firstSigninText);
-  assert.equal(firstSigninPayload.user.id, userId);
-  const firstSigninSessionResponse = await request("/api/auth/get-session", { cookie: firstSigninCookie });
-  assert.equal(firstSigninSessionResponse.status, 200);
-  const firstSigninSessionPayload = await firstSigninSessionResponse.json();
-  const firstSigninSessionId = firstSigninSessionPayload.session.id;
-  assert.ok(firstSigninSessionId);
 
   const rotatedSignin = await request("/api/auth/sign-in/email", {
     method: "POST",
