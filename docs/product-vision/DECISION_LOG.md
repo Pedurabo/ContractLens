@@ -76,3 +76,16 @@ This log records durable product and programme decisions. Add new entries rather
 - Access to chats, messages, citations, downloads, exports and derived analysis must be separately authorised; the default is controlled viewing of the specifically shared document only.
 - Full negotiation, redlining, approval routing and counterparty lifecycle collaboration remain in P3; P1 supplies the secure access-control foundation.
 - This is a product-scope decision, not implementation or production authorisation. P0 remains in progress.
+
+## D-007 — One default workspace per organisation at initial release
+
+**Date:** 2026-12-06  
+**Status:** Agreed product decision
+
+**Decision:** The initial enterprise release will provide one default workspace per organisation. The underlying tenancy and authorisation architecture must support an organisation having multiple workspaces later, with workspace-aware resource scoping designed from the beginning. Multi-workspace creation is not part of the initial release.
+
+**Consequences:**
+- Organisation remains the security tenant boundary; a workspace is an administrative/collaboration partition within that tenant.
+- The initial user experience and administration model can assume one default workspace, but data ownership and authorisation must not hard-code a permanent one-workspace limit.
+- Enabling multiple workspaces later is a separate future release decision and requires its own acceptance and rollout planning.
+- This decision approves product scope only; it does not authorise schema changes, implementation, migrations or production changes.
