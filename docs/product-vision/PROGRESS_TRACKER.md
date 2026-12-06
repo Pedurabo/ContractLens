@@ -1926,3 +1926,17 @@ Continue existing blocked P0 evidence work independently. Preserve unknown alert
 - [ ] Produce measured bottleneck/capacity report and obtain product-owner approval of numerical target.
 
 **Status:** Design/evidence plan recorded. No numeric capacity or headroom is invented. No production load test, quota increase, plan upgrade, vendor outreach, procurement, infrastructure or application change authorised. D-020 remains OPEN.
+
+
+## Initial read-only capacity inventory — 2026-12-06
+
+- [x] Confirmed Vercel team and ContractLens project identity from read-only metadata.
+- [x] Recorded Next.js framework and Node.js 24.x project runtime setting.
+- [x] Queried project-view Vercel integration configurations; none were returned in that view (does not disprove other Marketplace resources).
+- [x] Queried Vercel AI Gateway usage for 30 days; no project usage rows were returned (does not establish absence of direct/non-Gateway AI use).
+- [ ] Establish live MAU/concurrency/traffic and application request metrics.
+- [ ] Establish database plan/resource limits, connections, query latency, storage and growth from authoritative database metrics.
+- [ ] Identify direct AI providers and obtain non-secret quotas, usage and cost metadata.
+- [ ] Establish document pipeline volumes, audit-event rates, storage/egress, monitoring and support/onboarding throughput.
+
+**Status:** Initial read-only inventory PARTIAL. Empty query results remain scoped to their specific reporting surfaces and are not treated as zero usage. No secret values were retrieved; no settings, deployment, plan, integration or production resource was changed.
