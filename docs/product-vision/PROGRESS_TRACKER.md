@@ -2211,3 +2211,12 @@ The user confirmed that the Preview and Production Gemini API keys both belong t
 - [ ] IDP-13: obtain complete provider recovery/factor-reset evidence and verify no provider recovery path bypasses D-018 organisational ownership checks.
 
 **Disposition:** IDP-05 OPEN / OPEN; IDP-10 OPEN / OPEN; IDP-13 OPEN / OPEN. WorkOS has a documented session API/event path; Auth0 JWT access tokens remain valid until expiry and refresh-token revocation is eventually consistent. Neither provider's public docs prove ContractLens D-014 latency bounds. Both document a Next.js 16 integration path, but exact-stack acceptance remains untested. D-020 remains OPEN and no provider is selected. No vendor outreach, account, procurement, contract, implementation, source/schema/dependency, secret/environment, deployment or production change is authorised. P0 remains frozen.
+
+
+## P1-A D-020 account recovery evidence — 2026-12-06
+
+Completed a public official-documentation review of WorkOS/AuthKit password recovery, MFA factor removal and passkey administration, and Auth0 password reset, recovery codes, MFA reset and support-mediated recovery. Findings are recorded in provider worksheet Section 8, architecture Section 17.19 and the D-020 Decision Log addendum.
+
+Key distinction: provider credential recovery cannot grant or restore ContractLens tenant ownership, membership or authority. D-018 remains independent. WorkOS documents password-reset session revocation but its reviewed public docs do not establish a complete built-in lost-factor recovery-code journey; Auth0 documents recovery codes and support-mediated MFA reset, but recovery-code login does not automatically re-enroll MFA and password reset may leave the app-local session active unless ContractLens clears it.
+
+**Current affected gate statuses:** IDP-02 PARTIAL/PARTIAL; IDP-03 PARTIAL/PARTIAL; IDP-05 OPEN/OPEN; IDP-13 OPEN/OPEN. D-020 remains OPEN; no provider selected. Public evidence review is not a substitute for written provider commitments or isolated staging tests. Vendor outreach and staging tests remain unauthorised. P0 remains frozen.
