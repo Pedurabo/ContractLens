@@ -2796,3 +2796,23 @@ GitHub Actions run [#37](https://github.com/Pedurabo/ContractLens/actions/runs/4
 **Evidence boundary:** this confirms consistent expiry rejection/introspection; it does not delete the persisted expired row. The non-fatal Node.js 20 deprecation warning from GitHub Actions dependencies did not affect the successful run. Privilege-change rotation at the future F2 mutation boundary, administrative revocation workflows, full D-014 cache/stream/download/multi-region obligations and functional authenticated data workflows remain open.
 
 **Disposition:** P1-F1 remains IN PROGRESS pending final security/acceptance review and the remaining deferred integrations. P1-F2 remains blocked. Protected data routes remain fail-closed with HTTP 503 until F2 resource authorization exists. The PostgreSQL runtime/schema versus SQLite migration-history inconsistency remains unresolved and deferred to isolated CI/CD validation. No migration, shared/production database, customer data, provider account, secret or deployment was touched.
+
+## F1 origin-protection and account-enumeration regression — Run #46 — 2026-12-06
+
+GitHub Actions [Run #46](https://github.com/Pedurabo/ContractLens/actions/runs/47675704546) passed for commit `395e0b20d13ecb86c574e8981fbf512db06181e2` (job `146164961413`; 1m 37s).
+
+- [x] Untrusted-Origin sign-up rejected without account creation.
+- [x] Sign-up creates an active ContractLens principal without auto-issuing a session.
+- [x] Duplicate-email registration uses the non-enumerating response path.
+- [x] Unknown-email and incorrect-password sign-in return the same public error.
+- [x] Untrusted-Origin sign-in rejected without session creation.
+- [x] Untrusted-Origin sign-out rejected while preserving the active session.
+- [x] Existing session rotation, independent-device preservation, two-instance session behavior, protected-route fail-closed and no-side-effect regressions remained green.
+- [x] Complete CI workflow passed: exact dependency install, Prisma generation, disposable PostgreSQL 17 schema provisioning, session-policy tests, Next.js type generation, TypeScript, F1-owned lint, production build and two-instance runtime acceptance.
+- [x] Disposable PostgreSQL service and network removed at job completion.
+
+Run #44's 429 was a test-order conflict with Better Auth's configured sign-in throttle. Run #46 waits 11 seconds in the test sequence before the untrusted-origin sign-in assertion. Production rate limits were not weakened.
+
+**Limitations:** the test covers the listed Origin checks; it is not exhaustive CSRF coverage for every mutation endpoint. Privilege-change session rotation/re-authentication at the future F2 mutation boundary, administrative revocation workflows and full D-014 authorization-cache/stream/download/cache-node/region acceptance remain open. Authenticated protected data workflows remain fail-closed with HTTP 503 until F2 authorization is implemented.
+
+**Disposition:** Run #46's origin-protection/account-enumeration regression set is PASS. P1-F1 remains IN PROGRESS pending final security/acceptance review and remaining deferred integrations. P1-F2 remains blocked. The PostgreSQL runtime/schema versus SQLite migration-history inconsistency remains unresolved and deferred to isolated CI/CD validation. No migration, shared/production database, customer data, provider account, real secret or deployment was touched.
