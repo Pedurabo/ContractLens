@@ -1,7 +1,7 @@
 # ContractLens Enterprise Programme — Progress Tracker
 
 **Last updated:** 2026-12-06  
-**Status:** P0 baseline in progress; P1-A architecture design proceeding in parallel by explicit user agreement.
+**Status:** P0 baseline temporarily FROZEN by user direction until the agreed Vercel 30-hour waiting period expires; P1-A design-only work is the active workstream.
 
 > This file is the persistent hand-off point between work sessions. Read it before proposing or starting the next ContractLens task. Update it whenever status changes.
 
@@ -11,11 +11,11 @@
 |---|---|
 | Programme | ContractLens Enterprise Platform |
 | Strategic decision | Expand into a full enterprise platform |
-| Current phase | P0 — Product and technical baseline |
-| Current milestone | P0 baseline evidence work; parallel P1-A identity/security architecture design (no implementation) |
+| Current phase | P1-A — Identity, tenant and server-side access-control architecture (design only; P0 frozen) |
+| Current milestone | P1-A outstanding: D-020 provider decision/evidence gates, remaining architecture and acceptance review, Design 1.0 consolidation, and explicit complete-design approval |
 | Overall completion | Not estimated; baseline evidence is insufficient |
-| Current blocker | Dependabot alerts DISABLED; code scanning NEEDS SETUP; dependency-graph and GitHub Actions enablement states not independently verified; no GitHub Actions workflows/runs found; Vercel project vulnerability/scan inventory remains UNKNOWN; Security Review public-beta entitlement is not available on the team's verified Hobby plan; Vercel rate-limit category/reset pending account-owner reply; monitoring/retention and backup/restore evidence; isolated build/lint; CL-P0-R10 project-specific librsvg/SVG mitigation and runtime evidence plus authoritative GitHub alert inventory |
-| Next authorised activity | Prepare a telemetry and non-production validation design for separate review/approval, using the completed synthetic sensitivity analysis in `docs/product-vision/P0_CAPACITY_SENSITIVITY_ANALYSIS.md` and its machine-readable companion. Keep synthetic values clearly distinguished from evidence and keep Vercel dashboard-navigation/export closed. No telemetry implementation, load test, provider/quota/plan change or production action without separate explicit approval. D-020 remains OPEN. |
+| Current blocker | D-020 remains OPEN: no final provider decision; MFA/A2, phishing-resistant A3 and per-connection SSO assurance are only PARTIAL; exact token/session and Next.js 16.3.6/Vercel staging proof, written residency/DPA/support/SLA evidence, recovery commitments and comparable 12-/36-month quotes remain outstanding |
+| Next authorised activity | Continue P1-A design-only work: complete the remaining D-020 provider evidence gates and architecture/acceptance review, then consolidate P1-A Design 1.0 for explicit user approval. P0 remains frozen until the agreed Vercel 30-hour waiting period expires. No vendor outreach, account, procurement, contract, provider connection, SDK/source/schema, secret/environment, deployment or production change without separate explicit approval. |
 | Production changes authorised by this roadmap | No |
 
 ## Completed
@@ -44,8 +44,8 @@
 
 | Phase | Status | Exit evidence |
 |---|---|---|
-| P0 — Product and technical baseline | <strong>In progress</strong> | Full verified architecture, feature, security, data and test baseline |
-| P1 — Enterprise foundations | Not started | Tenant/security/operations acceptance evidence |
+| P0 — Product and technical baseline | <strong>Paused — user-directed freeze</strong> | Full verified architecture, feature, security, data and test baseline |
+| P1-A — Identity, tenant and server-side access-control architecture | <strong>Design in progress</strong> | Tenant/security/operations acceptance evidence |
 | P2 — Contract intelligence | Not started | Verified end-to-end contract intelligence workflows |
 | P3 — Contract lifecycle management | Not started | Governed lifecycle workflow acceptance |
 | P4 — Obligations and compliance | Not started | Source-linked obligations and evidence-backed controls |
