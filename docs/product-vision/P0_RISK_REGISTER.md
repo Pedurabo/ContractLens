@@ -360,3 +360,12 @@ Route-specific, short-window evidence only; no request volume, peak concurrency,
 A user-provided Production → CDN Requests screenshot for Last 12 hours displays `No data in this time range` in the chart area, while the Routes/Paths table lists `/favicon.ico` (`1`, `0%`), `/api/documents` (`1`, `0%`) and multiple Next.js static assets (`1`, `100%`). The table is page 1 of 2. The copied text does not preserve column headings, so the numeric columns are not classified and must not be interpreted as total requests, cache rates or bot percentages. Preserve the chart/table discrepancy.
 
 CDN route rows do not establish Function invocations, application API request volume, peak concurrency, latency, external API activity or sustainable capacity. No plan/settings change was made.
+
+
+## Vercel dashboard-navigation closure — 2026-12-06
+
+The Vercel dashboard-navigation attempt is closed. Repeated attempts to return from the `/api/documents` route detail did not expose an unfiltered Functions overview; the user confirmed the view remained filtered and no clear control was visible. No further dashboard navigation or export pursuit is part of this evidence task.
+
+Retain the `/api/documents` Production, Last 12 hours readings: Active CPU P75 320 ms; average memory 242 MB / 2.05 GB; CPU Throttle P75 5.2%; Cold Start 100% displayed; TTFB P75 has no visible numeric value; External APIs panel shows no results for this route/window. The 320 ms value is Active CPU P75, not request duration/TTFB. Cold-start sample size/interpretation is unknown. Empty External APIs results do not prove zero external API calls.
+
+**Risk disposition unchanged:** CL-P0-R09 and CL-P0-R12 remain OPEN. Project-wide request volume, peak concurrency, overall latency/TTFB, `/api/chat` and `/api/chat/multi` route performance, external API activity and sustainable customer capacity remain UNKNOWN / UNVERIFIED. The navigation closure is not a finding of zero traffic or absence of risk. No source, instrumentation, plan, billing, deployment or production setting was changed.
