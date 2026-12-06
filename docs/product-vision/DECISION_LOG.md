@@ -147,3 +147,17 @@ This log records durable product and programme decisions. Add new entries rather
 - Owners retain ultimate authority to revoke external access. Whether an Admin may revoke grants under a separate delegated permission, and the detailed revocation matrix for other roles, remain open for review.
 - This is a product/authorization-design decision only; it does not authorise implementation, schema changes, migrations or production changes.
 
+## D-012 — Owner-controlled revocation of external document-sharing grants
+
+**Date:** 2026-12-06  
+**Status:** Agreed product decision
+
+**Decision:** An Owner may revoke any external document-sharing grant at any time. An Admin may revoke external grants only after an Owner explicitly grants a separate external-share-revocation permission, and only within the scope of that delegation. This permission is distinct from external-counterparty invitation, external-share-creation and external-share-modification permissions. Members, Reviewers and External Collaborators cannot revoke external grants by default.
+
+**Consequences:**
+- The Admin permission must be separately represented, explicitly granted, revocable by an Owner and auditable. An Admin cannot grant this permission to themselves or another Admin.
+- Revocation must invalidate access promptly, including relevant active sessions, cached access and outstanding download/view links where technically applicable.
+- Record the actor, target grant, outcome, timestamp and correlation context without logging document contents, credentials or secrets.
+- Owners retain unconditional authority to revoke any external grant.
+- This is a product/authorization-design decision only; it does not authorise implementation, schema changes, migrations or production changes.
+
