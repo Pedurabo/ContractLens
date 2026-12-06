@@ -1618,10 +1618,34 @@ Define the measurable revocation/invalidation bound and its acceptance tests, in
 
 ### Status and constraints
 
-- This is a proposed security target awaiting explicit user adoption; no D-014 has been recorded.
+- This proposed security target was subsequently approved by the user and recorded as D-014; see the approved revocation propagation limits section below.
 - P1-A remains a draft. No implementation, schema, migration, database, provider, environment, deployment or production changes are authorised.
 - P0 remains in progress; CL-P0-R10 remains OPEN / High priority, with D10 partially complete/blocked and D12 blocked.
 
 ### Next bounded action
 
 Confirm whether to adopt the proposed 30-second global invalidation maximum and 5-second cache/stream revalidation limits, or revise the thresholds.
+
+## P1-A revocation propagation limits — approved — 2026-12-06
+
+### Approved decision — D-014
+
+- [x] Approved maximum global access-denial window: **30 seconds** from successful revocation commit.
+- [x] Approved maximum cached authorisation decision lifetime: **5 seconds**, with active invalidation where available.
+- [x] Approved stream and active-download revalidation interval: at least every **5 seconds**, with termination when revocation is detected.
+- [x] Approved server-side grant-state resolution for all outstanding view/download links; no long-lived bearer URL may bypass revocation.
+- [x] Applied the 30-second maximum across existing sessions, caches, links, application instances/regions and in-flight operations.
+- [x] Required timestamped integration/concurrency evidence, including delayed invalidation and cache-node failure/recovery cases.
+- [x] Recorded D-014 and updated P1-A acceptance criteria.
+
+### Status and constraints
+
+- These are approved product security requirements and release acceptance targets; current compliance is not established until tested.
+- They are not, by themselves, externally published contractual SLAs.
+- P1-A remains a draft pending remaining decisions and explicit design approval. P1 implementation remains not started and unauthorised.
+- P0 remains in progress; CL-P0-R10 remains OPEN / High priority, with D10 partially complete/blocked and D12 blocked.
+- No application source, dependencies, manifests, schema, migrations, database, identity provider, environment, GitHub/Vercel settings, deployment or production resources were changed.
+
+### Next bounded action
+
+Complete the remaining P1-A role/action boundaries for internal sharing, audit-log access and privileged support access, then reconcile all open decisions before requesting architecture approval.
