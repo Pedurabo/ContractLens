@@ -667,9 +667,9 @@ The review identified one direct wording conflict: D-025 says Admin may manage i
 
 Architecture Section 17.22 and provider worksheet Section 11 contain the detailed capability boundaries and acceptance matrix. D-025 remains approved policy; the RA items remain OPEN and must be resolved before Design 1.0. No implementation or test execution is authorised.
 
-## P1-A RA-01–RA-07 proposed authorization clarifications — 2026-12-06
+## P1-A RA-01–RA-07 authorization clarification history — superseded by approval — 2026-12-06
 
-The seven clarification items from the D-025 consistency review have been resolved into a proposed, internally consistent policy package in architecture Section 17.23 and worksheet Section 12. The package does not amend the approved D-025 role/action matrix and is awaiting explicit user approval.
+This entry records the pre-approval proposal. It is superseded by the product-owner approval recorded below; architecture Section 17.23 and worksheet Section 12 are now normative approved policy. D-025 remains unchanged.
 
 Proposed outcomes:
 - **RA-01:** Admin may inspect and suspend/revoke existing non-Owner memberships within scope; membership creation/invitation, role/privilege elevation, Owner actions, self-grant and onward delegation are excluded by default.
@@ -680,7 +680,7 @@ Proposed outcomes:
 - **RA-06:** Separate just-in-time SupportAccessGrant, named operator and different platform approver, ticket/purpose/exact scope, maximum 60 minutes; customer content additionally requires Owner approval and is read-only; tenant audit shows appropriate support events without platform secrets.
 - **RA-07:** Exceptional support only under documented legal compulsion or active security incident, two distinct platform approvers separate from operator, exact necessity/scope, maximum 60 minutes, audit, prompt Owner notification when permissible and independent post-event review.
 
-The proposed policy preserves D-007, D-008, D-014–D-018 and D-021–D-023. Explicit user approval is required before these clarifications become normative and before final P1-A Design 1.0 approval. No implementation, schema changes, staging tests, vendor outreach, environment changes or production access are authorised. P0 remains frozen.
+The approved policy preserves D-007, D-008, D-014–D-018 and D-021–D-023. The pre-approval status in this historical entry is superseded by the approval record below. D-020 remains OPEN. No implementation, schema changes, staging tests, vendor outreach, environment changes or production access are authorised. P0 remains frozen.
 
 ## P1-A consolidated authorization model — final consistency review — 2026-12-06
 
@@ -688,7 +688,7 @@ Architecture Section 17.24 and provider worksheet Section 13 record the consolid
 
 The review confirms that Admin, Member, Reviewer, External Collaborator and platform-support principal boundaries can be expressed without granting implied authority across domains. The proposed RA-01–RA-07 clarifications remain subject to explicit user approval. D-021 A3 phishing-resistant step-up, normally within five minutes, applies to platform-support access and is now explicitly reflected in the support grant requirements. Owner approval for customer content and separate platform dual control remain additional controls.
 
-**Disposition:** Conditional consistency pass for the authorization architecture only. P1-A is not complete: D-020 provider selection/evidence gates remain open, the clarification package awaits approval, and final Design 1.0 consolidation/approval remains outstanding. No implementation, tests, vendor outreach, provider/environment or production changes are authorised. P0 remains frozen.
+**Disposition:** This was the pre-approval conditional review and is superseded by the subsequent explicit RA-01–RA-07 approval and consolidated Design 1.0 baseline record below. D-020 remains OPEN; complete P1-A approval remains outstanding. No implementation, tests, vendor outreach, provider/environment or production changes are authorised. P0 remains frozen.
 
 
 ## P1-A RA-01–RA-07 product-owner approval — 2026-12-06
