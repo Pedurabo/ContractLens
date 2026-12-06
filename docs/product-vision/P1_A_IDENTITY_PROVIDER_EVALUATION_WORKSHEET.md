@@ -343,3 +343,36 @@ Read-only source review against `Pedurabo/ContractLens` `main` (source commit `9
 **Vercel plan distinction correction:** Basic Vercel Observability is available on all plans. Observability Plus is an additional Pro/Enterprise feature; advanced metrics, query-engine access, longer retention and certain latency/path breakdowns require Plus. Therefore, the earlier note that Observability Plus is not enabled must not be read as saying that all Observability is unavailable. The team-scoped legacy query API attempt returned HTTP 400, and the connected runtime-log query for the latest 30 minutes returned no runtime log events for either Production or Preview. These runtime-log results are application log-event counts, not request totals, and do not establish zero traffic. Hobby runtime-log retention is limited to one hour. The next read-only evidence source is the project's standard Observability dashboard for its available top-level Function/External API/CDN insights; request/latency granularity and retention may be limited. [Vercel Observability overview](https://vercel.com/docs/observability).
 
 **No action taken:** No dashboard setting was changed, no account was connected, no paid plan was enabled, and no credentials or secret values were accessed.
+
+### J. Gemini usage and application resilience evidence — 2026-12-06
+
+**Provider dashboard evidence supplied for the ContractLens project:**
+- Reporting window: 28 days; tier shown: Free.
+- Total API requests: 15.
+- Input tokens: 9,842.
+- Output tokens: 4,595.
+- Combined input/output tokens: 14,437.
+- Usage-per-model panels identify **Gemini 3.5 Flash Lite**.
+- Total API Errors panel displayed “No data available”; this is an unavailable/empty error series, not evidence of zero errors.
+- Dashboard notes usage data may take up to 15 minutes to update and distinguishes API-key usage from free AI Studio usage without an API key.
+
+**Derived descriptive averages (not peak measurements):** approximately 0.54 requests/day over the 28-day window; 656 input tokens/request; 306 output tokens/request; 963 combined tokens/request. These are arithmetic averages of the supplied aggregate totals and must not be extrapolated into peak throughput, quota headroom, customer capacity or cost forecasts.
+
+**Application source review:** A read-only keyword scan covered 22 tracked TypeScript/JavaScript source files in the user's local ContractLens checkout, followed by targeted inspection of lib/gemini.ts, single-chat, multi-chat, comparison and research handlers. No application references to usageMetadata, promptTokenCount, candidatesTokenCount or equivalent token accounting were found. No request-duration metric was found: the single Date.now() match is used to detect an assistant message created within a 15-second duplicate-generation window, not to measure latency. No structured metrics, counters or histograms were identified in the scan.
+
+**Verified provider-call and resilience behaviour in the inspected code:**
+- Single-document chat and multi-document chat use generateContentStream; comparison and research use generateContent.
+- Single-chat model fallback recognises 429, 500, 502, 503 and 504; MAX_STREAM_ATTEMPTS is 1, and the next fallback is attempted immediately. This is model fallback, not repeated same-model retry/backoff.
+- Multi-chat tries a configured model list and falls back for those same status codes; no backoff was visible in the inspected section.
+- Research races each generation call against a 20-second timeout and tries fallback models for those status codes. Promise.race is used; cancellation of the underlying provider request was not evidenced.
+- The inspected comparison generation call has no visible fallback or timeout wrapper.
+- The source fallback in lib/gemini.ts is gemini-2.5-flash, while the dashboard reports Gemini 3.5 Flash Lite. The deployed Production GEMINI_MODEL value and actual model use across fallback paths remain unreconciled; the source fallback is not proof of the deployed setting.
+- Errors and warnings are logged, but the inspected code does not produce structured per-request token, latency, retry, model-outcome or cost records.
+
+**Streaming persistence observation:** Single-chat updates the pre-created assistant message with accumulated content or an interruption marker after a stream exception, unless the persisted stop flag indicates a user stop. Multi-chat sets isStopped after a stream exception and returns before its normal assistant-message update; the pre-created assistant message may therefore remain empty. This is a source-level reliability concern, not evidence of a production incident.
+
+**Capacity disposition:** Direct Gemini consumption is now evidenced for the supplied 28-day period, resolving the previous absence of provider usage totals. Peak RPM/TPM/RPD usage and limits, error rate, latency percentiles, request/token distributions, deployed model configuration, provider billing/cost and application-level per-feature consumption remain UNKNOWN. Fifteen requests over 28 days do not establish a sustainable enterprise workload ceiling. Gemini capacity remains PARTIAL / UNVERIFIED.
+
+**Next evidence:** Obtain authorised aggregate rate-limit and billing/cost evidence for the same project and reporting period, reconcile the deployed model configuration without retrieving secret values, and inspect existing standard Vercel Observability aggregates. If those existing surfaces cannot provide representative application workload and latency data, prepare a separate telemetry proposal for explicit approval.
+
+**Boundary:** Read-only evidence consolidation only. No source or local checkout changes, instrumentation, dependencies, provider connections, settings, quotas, billing plans, load tests or deployments were changed or authorised.
