@@ -1,7 +1,7 @@
 # ContractLens Enterprise Programme — Progress Tracker
 
 **Last updated:** 2026-12-07  
-**Status:** P0 remains FROZEN. P1-A Design 1.0 is APPROVED / CLOSED (2026-12-06). F0 Compatibility and Repository Preflight is COMPLETE / CLOSED (2026-12-06). P1-F1 Core Identity and Session Foundation is COMPLETE within its defined scope (2026-12-07), supported by CI run #103 and 13/13 local authentication tests. P1-F2 Tenant and Resource Authorization bounded scope/acceptance baseline is APPROVED (2026-12-07); detailed design is in progress and implementation has NOT STARTED. Read-only F1 source inspection confirms `prisma/schema.prisma` and `lib/prisma.ts` target PostgreSQL while `prisma/migrations/migration_lock.toml` declares SQLite; migration-file completeness and any database state remain unverified. This P0 mismatch requires separately approved isolated CI/non-production validation before persistence/migration work.
+**Status:** P0 is ADMINISTRATIVELY COMPLETE and INDEFINITELY FROZEN by product-owner instruction (2026-12-07); no P0 work may resume without explicit unfreeze. This is administrative closure, not a claim that every recorded P0 technical issue was remediated. P1-A Design 1.0 is APPROVED / CLOSED (2026-12-06). F0 Compatibility and Repository Preflight is COMPLETE / CLOSED (2026-12-06). P1-F1 Core Identity and Session Foundation is COMPLETE within its defined scope (2026-12-07), supported by CI run #103 and 13/13 local authentication tests. P1-F2 Tenant and Resource Authorization bounded scope/acceptance baseline is APPROVED (2026-12-07); detailed design is in progress and implementation has NOT STARTED. Read-only F1 source inspection confirms `prisma/schema.prisma` and `lib/prisma.ts` target PostgreSQL while `prisma/migrations/migration_lock.toml` declares SQLite; migration-file completeness and any database state remain unverified. This P0 mismatch requires separately approved isolated CI/non-production validation before persistence/migration work.
 
 > This file is the persistent hand-off point between work sessions. Read it before proposing or starting the next ContractLens task. Update it whenever status changes.
 
@@ -11,15 +11,22 @@
 |---|---|
 | Programme | ContractLens Enterprise Platform |
 | Strategic decision | Expand into a full enterprise platform |
-| Current phase | P1 — Enterprise foundations; P1-A, F0 and P1-F1 closed; P1-F2 next |
-| Current milestone | P1-F2 — Tenant and Resource Authorization: bounded scope/acceptance baseline APPROVED (2026-12-07); detailed design/decision review in progress. Implementation has not started. |
+| Current phase | P1 — Enterprise foundations; P1-A, F0 and P1-F1 closed; P1-F2 active |
+| Current milestone | P1-F2 — Tenant and Resource Authorization: ACTIVE (2026-12-07); bounded scope approved; source-aware detailed design prepared; implementation work proceeds under the owner-directed P0 freeze. |
 | Overall completion | Not estimated; baseline evidence is insufficient |
-| Current blocker | F2 detailed-design decisions remain open, and the PostgreSQL/SQLite migration-history inconsistency remains an unresolved P0 prerequisite to persistence/schema work. Tenant/resource authorization is not implemented; protected application data routes must remain fail-closed (HTTP 503 for authenticated callers) until F2 is implemented, regression-tested and accepted. Administrator-driven revocation of another user's sessions and in-flight stream/download revocation semantics remain tracked boundaries. The PostgreSQL/SQLite migration-history inconsistency remains a separate unresolved deferred P0 risk. |
-| Next authorised activity | Review the source-aware P1-F2 detailed design and explicitly resolve its ten recommendations; conduct read-only P0 migration-history preflight. No F2 implementation, schema change or migration until detailed-design decisions and the separate P0 gate are approved. Keep protected data routes fail-closed. |
+| Current blocker | F2 detailed-design decision closure and full source-path inventory. P0 is not an active workstream or a reason to pause P1-F2. P0-related migration-history issues remain frozen and untouched; any implementation step that would require changing P0 artefacts must be isolated and brought back for explicit direction rather than silently reopening P0. Protected data routes remain fail-closed until F2 acceptance. |
+| Next authorised activity | Continue P1-F2 implementation preparation: complete the source-path inventory, close the detailed-design decisions, then implement and test in bounded slices. Do not reopen P0. Keep protected data routes fail-closed until F2 acceptance. |
 | Production changes authorised by this roadmap | No |
 
 
 ## Latest session checkpoint — 2026-12-07
+
+### P0 administrative closure and P1-F2 activation — 2026-12-07
+
+- Product owner directed that P0 be marked administratively COMPLETE and remain INDEFINITELY FROZEN until the product owner explicitly instructs otherwise.
+- No P0 investigation, remediation, deployment retry, Vercel setting change, source/dependency/schema/migration/environment/production change is authorised while frozen.
+- Administrative completion does not mean unresolved technical findings have been repaired; retain them as frozen historical risks only.
+- P1-F2 is ACTIVE and proceeds without reopening P0. The owner-directed freeze is not to be restated as an active P1-F2 work blocker.
 
 ### P1-F2 scope approval and detailed-design checkpoint
 
@@ -27,8 +34,8 @@
 - Approval authorises detailed design only; application implementation has NOT started.
 - Source-aware design: `P1_F2_TENANT_RESOURCE_AUTHORIZATION_DETAILED_DESIGN.md`, based on inspection of the F1 Prisma schema, principal/session boundary and protected API handlers.
 - Concrete findings: tenant/workspace/creator fields and membership/grant models are absent; Chat has only a single Document parent; Citation does not prove source-set membership; route handlers must enforce authorization before content reads, provider calls, writes or streams.
-- Ten recommended implementation decisions remain for explicit review. No DDL, migration, database operation, application source change, dependency change or F1 gate removal was performed.
-- F1 HTTP 503 resource gate remains mandatory; PostgreSQL/SQLite migration-history inconsistency remains a separate P0 prerequisite.
+- The ten detailed-design recommendations are the working decision baseline for P1-F2 progression; record any needed policy clarification before implementing the affected behaviour.
+- F1 HTTP 503 resource gate remains mandatory until F2 acceptance. P0 is frozen and is not to be investigated or modified.
 
 
 ### Completed and verified: P1-F1
