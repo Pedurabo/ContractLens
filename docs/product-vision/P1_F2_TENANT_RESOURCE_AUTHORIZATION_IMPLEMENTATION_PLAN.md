@@ -134,7 +134,7 @@ Unless a separate approved change expands the milestone, F2 does not include:
 - Full audit search/export UI, retention operations, account recovery and full disaster-recovery controls (P1-F3/P1-F5 as sequenced).
 - Billing, entitlements, new product modules or unrelated UI redesign.
 - Production data backfill, legacy ownership assignment, destructive cleanup, migration execution, production database access or deployment.
-- Resolution of the frozen P0 PostgreSQL runtime/schema versus SQLite migration-history inconsistency within F2 itself; that remains a separately governed prerequisite/risk.
+- P0 migration-history reconciliation, Vercel retry/settings work and P0 technical remediation; P0 remains administratively complete and indefinitely frozen. F2 does not modify P0 artefacts.
 
 ## 6. Required safety and implementation constraints
 
@@ -184,7 +184,7 @@ All tests must run with synthetic fixtures in an isolated environment. A test th
 
 ## 8. Proposed implementation sequence
 
-1. **F2-0 — Read-only implementation preflight:** inspect current F1 branch/source and all data-access paths; map every protected entry point, cache, storage path, background task and current gate. Confirm exact dependencies and the P0 database gate.
+1. **F2-0 — Read-only implementation preflight:** inspect current F1 branch/source and all data-access paths; map every protected entry point, cache, storage path, background task and current gate. Confirm F2-owned schema/query validation can run in disposable CI PostgreSQL without changing frozen P0 migration-history artefacts.
 2. **F2-1 — Detailed domain and data-access design:** settle the open decisions in Section 10; produce the Prisma logical/relational design, tenant-scoped repository contracts, policy vocabulary and route matrix. No DDL yet.
 3. **F2-2 — Isolated persistence and principal context:** only after separate database/migration approval, implement the minimum identity-to-organisation/default-workspace model and safe synthetic fixtures.
 4. **F2-3 — Central policy and scoped data access:** implement policy evaluation, role/action catalogue, internal resource grants and deny-by-default repositories.
@@ -207,7 +207,7 @@ P1-F2 may be marked COMPLETE only when all of the following are evidenced and ac
 8. D-014 cache, stream and revocation acceptance is met for the supported test topology; unsupported workflows remain disabled.
 9. Required minimum F2 audit events and privacy exclusions are verified.
 10. Existing authorized workflows pass regression tests using synthetic data.
-11. The isolated database/migration path is approved and validated; no unresolved P0 schema/history mismatch is bypassed.
+11. F2-owned schema and tenant-query behaviour is validated against a disposable CI PostgreSQL database using an isolated provisioning path that does not alter frozen P0 migration-history files or access shared/production databases.
 12. The 503 gate is removed only as part of the accepted implementation, and every formerly gated route has positive and negative authorization evidence.
 13. CI, focused local tests, type checks, scoped lint and production build pass on the final F2 source commit.
 14. The progress tracker, roadmap and decision log record evidence, deferred items and explicit acceptance.
@@ -220,7 +220,7 @@ The approved P1-A policies are normative. These are remaining implementation cho
 
 1. **Tenant bootstrap and first Owner:** define who/what creates the first organisation and Owner membership, how invitation/acceptance is verified, and how ownerless or suspended-Owner recovery remains aligned with D-018. No self-assignable Owner path.
 2. **Workspace persistence:** choose whether the approved derived default-workspace association is persisted or resolved through a trusted relation; prove both lifecycle and uniqueness semantics.
-3. **Database isolation strategy:** decide tenant-scoped relational queries/constraints and whether PostgreSQL RLS is defence-in-depth. Do not assume RLS. Resolve the separate P0 PostgreSQL/SQLite migration-history risk before any migration.
+3. **Database isolation strategy:** decide tenant-scoped relational queries/constraints and whether PostgreSQL RLS is defence-in-depth. Do not assume RLS. Keep the legacy P0 migration lock/history unchanged; validate F2 schema changes only in disposable CI PostgreSQL without shared/production migrations.
 4. **Resource-grant schema and precedence:** define unique keys, grant status transitions, action vocabulary, grantor authority, recipient eligibility, revoke ordering and database constraints while preserving RA-03 precedence.
 5. **ShareGrant staging:** confirm F2's exact positive scope for existing active ShareGrant reads versus the F3-gated invitation/create/modify/revoke lifecycle. This draft proposes read enforcement in F2 and keeps all A2-dependent lifecycle mutations closed until F3.
 6. **Assurance integration contract:** define the typed fail-closed A2/A3 decision interface and how F2 denies sensitive actions until F3 supplies accepted assurance evidence.
@@ -233,9 +233,9 @@ The approved P1-A policies are normative. These are remaining implementation cho
 
 **Scope disposition: APPROVED on 2026-12-07.** The product owner approved the bounded F2 scope and acceptance baseline. Approval is limited to scope and design progression; it does not approve the ten implementation choices or authorise code, dependency, schema/DDL, migration, database, provider, environment, production, deployment, PR merge or PR-ready changes.
 
-The detailed design and decision recommendations are recorded in `P1_F2_TENANT_RESOURCE_AUTHORIZATION_DETAILED_DESIGN.md`. Explicit resolution of those decisions and the separate P0 database/migration prerequisite are required before implementation.
+The detailed design and decision recommendations are recorded in `P1_F2_TENANT_RESOURCE_AUTHORIZATION_DETAILED_DESIGN.md`. P1-F2 implementation is active. The approved recommendations are the working baseline. P0 database/migration reconciliation is excluded and remains indefinitely frozen; F2 must not modify P0 migration-history artefacts.
 
-**Current disposition:** APPROVED SCOPE; DETAILED DESIGN PENDING DECISION REVIEW. P1-F2 implementation is authorised within the approved scope and owner-directed P0 freeze. P0 work, P0 remediation, Vercel retries/settings changes, production access, deployment, PR merge or PR-ready transition remain unauthorised.
+**Current disposition:** APPROVED SCOPE; P1-F2 IMPLEMENTATION ACTIVE; P0 ADMINISTRATIVELY COMPLETE / INDEFINITELY FROZEN. P1-F2 implementation is authorised within the approved scope and owner-directed P0 freeze. P0 work, P0 remediation, Vercel retries/settings changes, production access, deployment, PR merge or PR-ready transition remain unauthorised.
 
 The scope approval is recorded in D-027. Record the ten detailed-design decisions separately before implementation. Any change to the approved RA-01–RA-07 role/visibility policy, D-014 revocation limits, D-023 lineage requirements or the F1/F2/F3 milestone boundary requires a separate explicit product-owner decision.
 
