@@ -484,3 +484,44 @@ The statements in D-010 that grant modification and the complete revocation matr
 **Existing decisions preserved:** D-006–D-018, D-021–D-024, including D-014 revocation, D-016 audit read/export separation, D-017 privileged support, D-018 owner recovery, D-021 MFA, D-022 audit, D-023 derived lineage and D-024 legacy ownership.
 
 **Scope:** Design/policy approval only. No source, schema, migration, database, data, storage, dependency, provider, key, environment, deployment, production, account or implementation change is authorised. P1-A remains a draft pending remaining architecture decisions and full design approval; P0 remains in progress.
+
+
+### D-020 evidence revalidation addendum — 2026-12-06
+
+The provider documentation and public commercial pages were rechecked against current vendor-published material. This addendum refines the comparison; it does not select a provider or replace the outstanding contractual and staging gates.
+
+**WorkOS AuthKit — current documentation**
+- The current MFA guide states that Hosted AuthKit's built-in MFA uses TOTP; a user-verified passkey can satisfy the MFA requirement without a separate TOTP challenge. It explicitly confirms that the backend receives no built-in amr, acr or MFA-completion claim/field identifying the factor completed by a particular session. auth_time, iat, session timestamps and factor enrolment are not proof of a completed MFA event.
+- The environment-wide Required MFA setting does not apply generally to SSO. The organisation's own connection and upstream policy matter. A backend-controlled challenge can create session-bound proof for a fresh TOTP challenge, but this does not by itself establish A3 phishing-resistant verification. A trusted upstream SSO assurance assertion or verifiable passkey event must be demonstrated for the relevant session and action.
+- Current session documentation confirms sid, org_id, client_id and auth_time; aud is absent by default. Validation must use trusted issuer configuration and the intended application client_id, or an explicitly configured and validated audience.
+- Current session references document listing and revoking AuthKit sessions. WorkOS emits session.revoked events. These controls support revocation propagation but do not prove immediate invalidation of ContractLens local sessions, cached decisions or active streams.
+- Current Next.js SDK documentation explicitly uses proxy.ts for Next.js 16 and documents sensitive internal session-header handling and no-store behaviour when cookies are present. This is useful compatibility evidence, not an exact ContractLens/Vercel test.
+- Current public pricing lists AuthKit free up to 1 million monthly active users and $2,500/month per additional million; SSO and Directory Sync are priced per connection (published first-tier rate $125/connection/month); custom domain is $99/month; log streaming is $125/month per SIEM connection and event retention $99 per million events stored. Scale/Enterprise support commitments differ. Confirm current scope, currency, tax and negotiated terms in writing.
+- WorkOS's current security review still identifies customer data in AWS us-east-1 and replicated backups in us-west-2. This remains a material constraint for customers requiring non-US processing or backup.
+
+**Auth0 — current documentation**
+- Current Auth0 MFA guidance describes checking amr for mfa in the ID token after successful MFA. Post-login Actions can add namespaced claims to ID and access tokens. This is a stronger documented starting point for recording successful MFA than WorkOS Hosted AuthKit's default token/session contract, but it is not yet a complete D-021 proof: the exact factor (especially phishing-resistant A3), SSO path, freshness, same-session binding, token type and refresh persistence must be tested. Do not use an ID token as an API access token.
+- The current Auth0 Next.js SDK v4 guidance documents proxy.ts for Next.js 16 and server-side session access. An Auth0 support article dated 2026-02-20 confirms that the Next.js application session and Auth0 tenant session are distinct and are not automatically synchronised by the SDK; explicit expiry/revocation coordination is required.
+- Current public pricing distinguishes Free, Essentials, Professional and Enterprise tiers, with B2B feature selection and plan limits. The public page lists Enterprise SLA at 99.99% and enterprise support; private deployment is an add-on. Pricing varies by plan, MAU, B2B/SSO/MFA entitlements and commercial terms. The public page is not a ContractLens quote.
+- Auth0 public-cloud and private-deployment options exist, but the actual proposed tenant region, primary/backup/DR placement, subprocessors and contractual residency commitments remain unverified.
+
+**Updated comparative disposition**
+- WorkOS remains the preferred candidate for continued evaluation under D-019 because of its organisation-oriented AuthKit/SSO/Directory Sync capabilities, documented Next.js 16 integration, session APIs/events and comparatively transparent public pricing.
+- Auth0 is a credible, materially stronger alternative for the MFA-evidence design because its documented post-MFA amr ID-token path and Actions can provide a basis for server-verifiable evidence. It is not selected: factor-level A3 proof, token/session binding, SSO behaviour, refresh behaviour, exact Next.js/Vercel compatibility, local-session revocation and a written B2B quote remain unproven.
+- Neither candidate has passed the D-021 A3 gate or D-014 end-to-end revocation gate. Neither candidate's applicable executed DPA, precise primary/backup/DR locations, retention/deletion terms or customer-specific commitments have been accepted.
+- No vendor account, connection, contract, paid plan, SDK, dependency, environment, secret, schema, application source, deployment or production setting was changed.
+
+**Official evidence reviewed**
+- WorkOS MFA: https://workos.com/docs/authkit/mfa
+- WorkOS sessions: https://workos.com/docs/authkit/sessions
+- WorkOS session API: https://workos.com/docs/reference/authkit/session
+- WorkOS events: https://workos.com/docs/events
+- WorkOS Next.js SDK: https://workos.com/docs/sdks/authkit-nextjs
+- WorkOS security review: https://workos.com/blog/workos-security-review
+- WorkOS pricing: https://workos.com/pricing
+- Auth0 MFA guidance: https://learning.auth0.com/path/secure-auth0-applications-with-mfa
+- Auth0 Actions custom claims: https://support.auth0.com/center/s/article/Set-ID-token-claims-using-actions
+- Auth0 Next.js 16 guidance: https://auth0.com/blog/handling-auth-nextjs16-with-server-actions-middleware/
+- Auth0 Next.js session synchronisation: https://support.auth0.com/center/s/article/Sync-session-with-Auth0-when-using-Next-js
+- Auth0 pricing: https://auth0.com/pricing
+
