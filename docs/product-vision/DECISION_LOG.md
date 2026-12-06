@@ -723,3 +723,12 @@ The product owner explicitly approved the qualitative workload assumptions basel
 Created `P1_A_PROVIDER_COMMERCIAL_NUMERIC_ASSUMPTIONS_SCHEDULE.md` as a blank controlled input template. No numeric customer counts, MAU, connection counts, event volumes, adoption rates, budgets, prices, forecasts, capacity ceilings or staffing assumptions have been entered or approved. Existing P0 synthetic numeric capacity scenarios remain separate and unvalidated. Any future numeric value requires evidence provenance and separate explicit product-owner approval.
 
 **Disposition:** IDP-12 remains OPEN for both candidates; no comparable quote, score or provider selection. Qualitative baseline approval does not authorise vendor outreach, quote requests, provider connections, staging tests, procurement, implementation or production activity. D-020 remains OPEN; P0 remains frozen.
+
+
+## P1-A approval — numeric commercial assumptions schedule structure — 2026-12-06
+
+The product owner explicitly approved the blank `P1_A_PROVIDER_COMMERCIAL_NUMERIC_ASSUMPTIONS_SCHEDULE.md` as the controlled structure for future evidence-backed numeric commercial assumptions. Approval covers the schedule structure, definitions, provenance and approval controls only.
+
+No numeric values, forecasts, budgets, prices or capacity ceilings are approved or populated. Synthetic P0 capacity scenarios remain excluded. Any future numeric entry requires authorised evidence or explicit owner-supplied input, a defined unit/measurement window, provenance, limitations and separate explicit approval. This does not authorise P0 work, customer-data extraction, vendor outreach, quote requests, provider connections, staging tests, procurement, implementation or production changes.
+
+**Disposition:** schedule structure APPROVED; numeric inputs NOT APPROVED; IDP-12 and D-020 remain OPEN; P0 remains frozen.
