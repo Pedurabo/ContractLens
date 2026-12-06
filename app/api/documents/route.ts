@@ -1,4 +1,4 @@
-import { getAuthenticatedPrincipal, unauthenticatedResponse } from "@/lib/auth/session";
+import { getAuthenticatedPrincipal, resourceAuthorizationPendingResponse, unauthenticatedResponse } from "@/lib/auth/session";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "../../../lib/prisma";
 import { extractDocument } from "../../../lib/extract";
@@ -7,6 +7,7 @@ import { chunkText } from "../../../lib/chunking";
 export async function GET(request: NextRequest) {
   try {
     if (!(await getAuthenticatedPrincipal(request))) return unauthenticatedResponse();
+    return resourceAuthorizationPendingResponse();
     const documents = await prisma.document.findMany({
       select: {
         id: true,
@@ -39,6 +40,7 @@ export async function POST(request: NextRequest) {
 
   try {
     if (!(await getAuthenticatedPrincipal(request))) return unauthenticatedResponse();
+    return resourceAuthorizationPendingResponse();
     const formData = await request.formData();
     const file = formData.get("file") as File | null;
 
