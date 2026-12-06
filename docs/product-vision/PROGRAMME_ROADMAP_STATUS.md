@@ -7,7 +7,7 @@
 **Programme direction:** Full enterprise platform  
 **Current phase:** P1 — Enterprise foundations  
 **Current closed milestones:** P1-A Design 1.0; F0 Compatibility and Repository Preflight; P1-F1 Core Identity and Session Foundation (within defined scope)  
-**Current milestone:** P1-F2 — Tenant and Resource Authorization (ACTIVE / IN PROGRESS; first policy-engine slice implemented; CI run #2 passed 48/48 tests)
+**Current milestone:** P1-F2 — Tenant and Resource Authorization (ACTIVE / IN PROGRESS; document-policy and tenant-context slices implemented; CI run #7 passed 63/63 tests)
 
 > This is the concise, operational tracking view. The [Master Roadmap](MASTER_ROADMAP.md) remains the authoritative scope and phase-exit definition; the [Progress Tracker](PROGRESS_TRACKER.md) is the session hand-off record; the [Decision Log](DECISION_LOG.md) remains authoritative for product decisions.
 
