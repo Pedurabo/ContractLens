@@ -2035,3 +2035,8 @@ No application source, local working copy, instrumentation, dependencies, schema
 - [x] Recheck latest 30-minute Production and Preview runtime logs: no rows returned. Do not interpret bounded log absence as zero traffic or complete logging coverage.
 - [ ] Keep request volume, latency, concurrency and database saturation UNKNOWN pending authorised aggregate evidence.
 - [ ] Do not change database connection settings or inspect connection-string secrets as part of this task.
+
+### Production Functions dashboard evidence — 2026-12-06
+- [x] Capture user-provided Production → Functions dashboard readings for Last 12 hours: Compute Model Fluid; Active CPU P75 320 ms; average memory 242 MB / 2.05 GB; CPU Throttle P75 5.2%; one matching `/api/documents` route entry.
+- [ ] Do not classify the additional 320 ms route-result value as duration/TTFB until its column heading is confirmed; copied screen layout also shows `Cold Start % 100%` with ambiguous label/value association.
+- [ ] Keep project-wide request volume, peak concurrency, all-route latency, external API activity and sustainable customer ceiling unverified.
