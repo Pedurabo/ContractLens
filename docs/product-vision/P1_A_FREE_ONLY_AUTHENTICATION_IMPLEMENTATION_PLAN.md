@@ -1,6 +1,6 @@
 # ContractLens — Free-Only Authentication and Tenant Identity Implementation Plan
 
-**Status:** Product-owner direction recorded 2026-12-06; self-hosted open-source implementation path selected for detailed design/preflight. No packages installed and no application implementation performed.  
+**Status:** P1-A Design 1.0 APPROVED / CLOSED on 2026-12-06. This plan remains an implementation-preflight and sequencing document; implementation is NOT AUTHORISED. No packages installed and no application implementation performed.  
 **Source of truth:** `Pedurabo/ContractLens`; application source remains on `main`; this plan is maintained on `product/enterprise-platform-vision`.
 
 ## 1. Product-owner direction
@@ -231,3 +231,12 @@ The supplied local Next.js 16.3.6 excerpts establish asynchronous `cookies()`, a
 Upstream Better Auth source confirms Prisma interactive-transaction support when explicitly enabled. Exact ContractLens Prisma 7.10.0 + `@prisma/adapter-pg` + PostgreSQL commit/rollback remains unverified because an isolated non-production database and independent credentials are not established. The PostgreSQL runtime/schema versus SQLite migration lock/initial SQL mismatch remains under frozen P0 controls. Do not test against Preview or Production, inspect customer records, or modify migrations/database.
 
 This F0 status does not block presenting the revised architecture for design review, but it blocks implementation and SCIM enablement. No packages, source, schema, migrations, database, environment, provider connections or deployments were changed.
+
+
+## 13. Design approval and implementation authorisation boundary — 2026-12-06
+
+The product owner approved the consolidated P1-A Design 1.0 on 2026-12-06. The architecture/design milestone is CLOSED. This plan remains the controlled record of F0–F5 implementation sequencing and does not itself authorise execution.
+
+F0 remains PARTIAL / BLOCKED: four local Next.js guides remain unreviewed; exact Prisma 7.10.0 + `@prisma/adapter-pg` + PostgreSQL transaction commit/rollback is not verified; isolated non-production database credentials/boundary are not established; adapter packaging/pin remains to be resolved; and the migration/provider mismatch remains under frozen P0 restrictions. SCIM is not enabled.
+
+No package installation, lockfile or source change, schema/migration change, database access, database-backed test, identity-provider connection, environment/secret change, deployment or production operation is authorised. A separate explicit implementation authorisation and satisfied F0/P0 gates are required before any such activity. Design approval does not waive those gates.
