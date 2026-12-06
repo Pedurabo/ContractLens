@@ -15,7 +15,7 @@
 | Current milestone | P0 baseline evidence work; parallel P1-A identity/security architecture design (no implementation) |
 | Overall completion | Not estimated; baseline evidence is insufficient |
 | Current blocker | Dependabot alerts DISABLED; code scanning NEEDS SETUP; dependency-graph and GitHub Actions enablement states not independently verified; no GitHub Actions workflows/runs found; Vercel project vulnerability/scan inventory remains UNKNOWN; Security Review public-beta entitlement is not available on the team's verified Hobby plan; Vercel rate-limit category/reset pending account-owner reply; monitoring/retention and backup/restore evidence; isolated build/lint; CL-P0-R10 project-specific librsvg/SVG mitigation and runtime evidence plus authoritative GitHub alert inventory |
-| Next authorised activity | Define the sustainable-capacity measurement model and evidence plan; inventory read-only architecture/quotas/observability/cost inputs, then design representative segment workloads. Numeric targets remain blocked on measured capacity, support throughput, recovery/security acceptance and approved unit economics. Isolated load testing requires separate explicit authorisation. D-020 remains OPEN. |
+| Next authorised activity | Obtain authoritative non-secret Prisma Postgres storage/performance/connection and Google Gemini usage/quota/cost evidence; resolve the unavailable Vercel request/function metrics path without enabling paid features. Then correlate provider measurements with application workload. Numeric targets remain blocked; any provider connection, plan change or load test requires separate explicit authorisation. D-020 remains OPEN. |
 | Production changes authorised by this roadmap | No |
 
 ## Completed
@@ -1956,3 +1956,17 @@ Continue existing blocked P0 evidence work independently. Preserve unknown alert
 - [ ] Correlate provider metrics with application MAU, concurrency, document and analysis workload.
 
 **Status:** Provider identity and plan limits established; performance, demand and AI unit economics remain UNKNOWN. Empty AI Gateway results are not treated as zero direct Gemini usage. No secrets, provider configuration, plans, deployments or production resources were changed.
+
+
+## Provider evidence correction and access boundary — 2026-12-06
+
+- [x] Corrected the Prisma Postgres Free-plan storage allowance to **2 GB total** using the full resource billing-plan metadata; the earlier 500 MB figure is withdrawn.
+- [x] Reconfirmed the 100,000 monthly database-operation allowance and the dated 14-operation usage snapshot.
+- [x] Rechecked project-scoped Vercel AI Gateway usage for 2026-11-29 through 2026-12-07 UTC; no rows/series returned. This does not measure direct Google Gemini use.
+- [x] Checked team Observability Plus configuration; API reports that Observability Plus is not enabled. The attempted request/function query returned HTTP 400.
+- [ ] Obtain authoritative Prisma Postgres storage-used, connection, query latency/throughput and recovery evidence.
+- [ ] Obtain Google Gemini request/token/model usage, quota/rate-limit and billing evidence through an authorised provider reporting surface.
+- [ ] Obtain Vercel request/function metrics without enabling paid features; otherwise record the plan/access limitation and request owner-supplied aggregate evidence.
+- [ ] Correlate measured traffic, database and AI consumption with segment workload profiles.
+
+**Status:** Provider identities and contractual plan allowances are known; actual performance and direct Gemini usage remain UNKNOWN. No paid feature was enabled, no provider was connected, no secrets were read, and no production resource was changed.
