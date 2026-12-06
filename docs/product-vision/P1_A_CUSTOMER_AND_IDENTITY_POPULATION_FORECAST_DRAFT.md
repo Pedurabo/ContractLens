@@ -1,6 +1,6 @@
-# ContractLens — Customer and Identity-Population Forecast (Draft)
+# ContractLens — Customer and Identity-Population Forecast
 
-**Status:** DRAFT — generated planning model; numeric assumptions are proposed, not approved  
+**Status:** APPROVED BASE-CASE PLANNING ASSUMPTIONS — product owner approval recorded 2026-12-06; conservative/stretch cases remain unapproved sensitivities  
 **Forecast horizon:** 12 months from 2026-12-06 to 2027-12-05  
 **Planning branch:** `product/enterprise-platform-vision`  
 **Related decisions:** P1-A, D-020 / IDP-12; `P1_A_PROVIDER_COMMERCIAL_WORKLOAD_ASSUMPTIONS.md`; `P1_A_PROVIDER_COMMERCIAL_NUMERIC_ASSUMPTIONS_SCHEDULE.md`  
@@ -20,7 +20,7 @@ This draft proposes three 12-month acquisition scenarios:
 | Planning / base | 2 | 4 | 1 | **7** |
 | Stretch | 3 | 7 | 2 | **12** |
 
-The base case is a working planning scenario, not an approved target or a claim that seven customers are in the pipeline. The stretch case is not a capacity promise. The sustainable customer ceiling remains **NOT ESTABLISHED** and must be calculated from demonstrated technical, operational, financial, security and recovery constraints.
+The product owner approved the base case on 2026-12-06 for internal commercial planning. It is not a claim that seven customers are in the pipeline or a sales commitment. The conservative and stretch cases remain unapproved sensitivities, not capacity promises. The sustainable customer ceiling remains **NOT ESTABLISHED** and must be calculated from demonstrated technical, operational, financial, security and recovery constraints.
 
 ## 2. Evidence classification
 
@@ -68,7 +68,7 @@ Months 1–3 carry no base-case customer acquisition because the current source 
 
 ## 4. Identity-population assumptions
 
-The following per-organisation figures are proposed commercial sizing assumptions for this forecast only. They are intentionally separate from the P0 synthetic capacity profiles and must not be copied into P0 or represented as measured customer behaviour.
+The following per-organisation figures are approved base-case commercial sizing assumptions for this forecast only. They are intentionally separate from the P0 synthetic capacity profiles and must not be copied into P0 or represented as measured customer behaviour.
 
 | Segment | Provisioned human identities per organisation | Forecast MAU per organisation | Implied MAU / provisioned ratio |
 |---|---:|---:|---:|
@@ -122,7 +122,7 @@ Applying whole-customer rounding to the segment counts gives:
 | SSO-enabled organisations / production connections | 0 | 3 | 6 |
 | SCIM-enabled organisations / production connections | 0 | 2 | 4 |
 
-The one-connection-per-adopting-customer assumption is a simplifying placeholder. It does not establish provider pricing, protocol mix, environment separation, multiple-domain topology, SCIM directory size, sync-event volume or actual customer requirements. No provider quote or weighted provider comparison may use these quantities until the product owner approves the scenario and each provider's billing definitions are reconciled.
+The one-connection-per-adopting-customer assumption is an approved base-case planning placeholder. It does not establish provider pricing, protocol mix, environment separation, multiple-domain topology, SCIM directory size, sync-event volume or actual customer requirements. Provider quote normalisation still requires separate outreach authorisation and reconciliation of each provider's billing definitions.
 
 ## 7. Base-case ramp checkpoints
 
@@ -188,8 +188,24 @@ For every replacement value, record the source, collection date, scope, unit, co
 - Base-case mix: 2 small law firms, 4 mid-sized organisations, 1 large enterprise.
 - Base-case month-12 new-cohort population: 506 provisioned human identities and 279 ContractLens MAU.
 - Base-case identity feature assumptions: 3 SSO-enabled organisations/connections and 2 SCIM-enabled organisations/connections.
-- Forecast status: draft planning assumptions; LOW / UNVALIDATED confidence.
+- Forecast status: base-case planning assumptions APPROVED 2026-12-06; LOW / UNVALIDATED confidence.
 - Sustainable customer capacity: NOT ESTABLISHED.
 - Existing customer and identity baseline: UNKNOWN, not assumed to be zero.
 
-**Approval state:** NOT APPROVED. This draft does not alter the approved no-numbers baseline or populate the controlled numeric assumptions schedule. Explicit product-owner approval is required before these proposed values are treated as approved commercial assumptions or used for provider quote normalisation, budget, capacity promises or external commitments.
+**Approval state:** The product owner explicitly approved the base-case assumptions on 2026-12-06 for internal commercial planning. The approved values are recorded in the controlled numeric assumptions schedule. Conservative and stretch scenarios remain unapproved sensitivities. This approval does not establish observed customer facts, provider billable quantities, revenue, budget, sustainable capacity, external commitments or provider selection.
+
+
+## 12. Product-owner approval — base-case forecast — 2026-12-06
+
+The product owner explicitly approved the base-case 12-month customer and identity-population assumptions in this document for internal commercial planning:
+
+- 7 new customer organisations: 2 small law firms, 4 mid-sized organisations and 1 large enterprise.
+- 506 provisioned human identities and 279 ContractLens-defined MAU at the month-12 snapshot.
+- 3 provisional SSO-enabled customer organisations/production connections and 2 provisional SCIM-enabled customer organisations/production connections.
+- The segment-level identity sizes, active-user ratios, acquisition phasing and calculation methods stated in this forecast.
+
+The approval is limited to the base case. Conservative and stretch scenarios remain unapproved planning sensitivities. All forecast quantities remain generated assumptions with LOW / UNVALIDATED representativeness; they are not measured customers, signed commitments, verified pipeline or provider-billable units. Existing customer and identity population remains UNKNOWN, not assumed to be zero. Sustainable customer capacity remains NOT ESTABLISHED.
+
+The controlled numeric assumptions schedule records the approved base-case entries. No revenue/budget, provider price, quote, total-cost estimate, capacity ceiling, vendor outreach, provider connection, staging test, procurement, implementation or production activity is authorised. P0 remains frozen and its synthetic figures remain excluded.
+
+**Disposition:** base-case forecast APPROVED for internal planning 2026-12-06; sensitivities NOT APPROVED; IDP-12 / D-020 OPEN; provider NOT SELECTED.
