@@ -1523,3 +1523,25 @@ Resolve external-share lifecycle controls: who may modify an existing grant's pe
 ### Next bounded action
 
 Resolve external-share revocation authority: confirm whether Admins may revoke grants under a separate Owner-delegated permission, while preserving Owners' unconditional ability to revoke any external grant.
+
+## P1-A external document-sharing revocation decision — 2026-12-06
+
+### Agreed product decision
+
+- [x] Confirmed Owners may revoke any external document-sharing grant at any time.
+- [x] Confirmed Admins may revoke external grants only after an Owner explicitly grants a separate external-share-revocation permission, and only within the delegated scope.
+- [x] Kept revocation delegation distinct from invitation, grant-creation and grant-modification permissions.
+- [x] Confirmed Members, Reviewers and External Collaborators cannot revoke external grants by default.
+- [x] Required prompt access invalidation, including relevant sessions, cached access and outstanding links where technically applicable, plus an auditable revocation event.
+- [x] Recorded D-012 and updated the P1-A permission matrix and safeguards.
+
+### Status and constraints
+
+- Admin revocation delegation must be explicit, separately represented, revocable by an Owner and auditable.
+- P1-A remains a draft pending remaining decisions and explicit design approval. P1 implementation remains not started and unauthorised.
+- P0 remains in progress; CL-P0-R10 remains OPEN / High priority, with D10 partially complete/blocked and D12 blocked.
+- No application source, dependencies, manifests, schema, migrations, database, identity provider, environment, GitHub/Vercel settings, deployment or production resources were changed.
+
+### Next bounded action
+
+Review the complete external-share lifecycle matrix for consistency and identify any remaining open role/action boundaries before P1-A is consolidated for design approval.
