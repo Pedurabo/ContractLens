@@ -1,7 +1,7 @@
 # ContractLens Enterprise Programme — Progress Tracker
 
 **Last updated:** 2026-12-07  
-**Status:** P0 remains FROZEN. P1-A Design 1.0 is APPROVED / CLOSED (2026-12-06). F0 Compatibility and Repository Preflight is COMPLETE / CLOSED (2026-12-06). P1-F1 Core Identity and Session Foundation is COMPLETE within its defined scope (2026-12-07), supported by CI run #103 and 13/13 local authentication tests. P1-F2 Tenant and Resource Authorization is NEXT; its bounded scope/acceptance baseline is drafted (2026-12-07) and awaits explicit product-owner approval before implementation. The PostgreSQL runtime/schema versus SQLite migration inconsistency remains unresolved and deferred to separately approved isolated CI/non-production validation.
+**Status:** P0 remains FROZEN. P1-A Design 1.0 is APPROVED / CLOSED (2026-12-06). F0 Compatibility and Repository Preflight is COMPLETE / CLOSED (2026-12-06). P1-F1 Core Identity and Session Foundation is COMPLETE within its defined scope (2026-12-07), supported by CI run #103 and 13/13 local authentication tests. P1-F2 Tenant and Resource Authorization bounded scope/acceptance baseline is APPROVED (2026-12-07); detailed design is in progress and implementation has NOT STARTED. The PostgreSQL runtime/schema versus SQLite migration inconsistency remains unresolved and deferred to separately approved isolated CI/non-production validation.
 
 > This file is the persistent hand-off point between work sessions. Read it before proposing or starting the next ContractLens task. Update it whenever status changes.
 
