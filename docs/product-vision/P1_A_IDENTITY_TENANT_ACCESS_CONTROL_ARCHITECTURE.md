@@ -1103,3 +1103,34 @@ The vendor-neutral evaluation worksheet is now maintained at `docs/product-visio
 The worksheet does not change the selection gate: no provider is selected. Current public documentation is only a baseline. Missing vendor-specific, contractual and staging evidence remains OPEN/BLOCKED. Vendor outreach, account creation, contract acceptance, procurement, paid plans and staging connections require separate explicit authorisation.
 
 The remaining internal prerequisite before a comparable commercial quote can be requested is a documented ContractLens scenario: expected monthly active users, customer organisations, enterprise SSO connections, Directory Sync/SCIM scope, MFA/passkey population, custom domains, audit/log volume, environments, support/SLA and region requirements. These values are not inferred from current application traffic or deployment metadata. They must be supplied or explicitly approved by the product owner.
+
+
+### 17.15 D-021 MFA and enterprise SSO assurance evidence update — 2026-12-06
+
+The current official-documentation review and detailed acceptance update are recorded in `P1_A_IDENTITY_PROVIDER_EVALUATION_WORKSHEET.md`, Section S. This section synchronises the architecture baseline.
+
+**WorkOS AuthKit**
+- Required Hosted AuthKit MFA enforces TOTP on supported non-SSO sign-in flows; user-verified passkeys satisfy the MFA requirement.
+- Environment-wide Required MFA does not apply to SSO. An organisation's own MFA requirement is waived only for SSO through that organisation's own connection. This is a connection-policy rule, not factor-specific proof.
+- AuthKit access tokens and SDK Session objects do not expose built-in `amr`, `acr` or MFA-completion evidence. `auth_time` is not a factor-verification timestamp.
+- The Authenticate API response exposes an `authentication_method` transaction value, including `Passkey` and `SSO`. This is a useful server-observed transaction signal, but it must not be treated as proof of an SSO upstream factor. For a passkey, the server must validate the code exchange/token and establish exact session and operation correlation before creating an A3 record.
+- WorkOS documents a backend TOTP challenge flow with explicit successful verification. This can support A2 when ContractLens stores a short-lived server-side evidence record bound to the validated identity, provider/application session, tenant, factor and operation.
+- Hosted passkey support is not a backend-verifiable A3 proof by itself. The fresh protected-operation ceremony and session correlation remain unproven.
+
+**Auth0**
+- Post-Login Actions expose authentication methods and timestamps, including passkey use. Auth0 documents that `api.multifactor.enable()` can omit the completed MFA method from the first-login Action event; the newer `api.authentication.challengeWith()` / `challengeWithAny()` flow is required for subsequent Actions to observe the completed method.
+- Actions can emit custom token claims, but claims must be transaction-derived, factor-specific, correctly bound and freshness-limited. Static or stale claims are not assurance.
+- Upstream enterprise IdP MFA remains controlled by the upstream IdP. OIDC claim mapping and SAML authentication-context handling must be explicitly configured and validated per connection. SSO success or generic `amr:mfa` is insufficient for A3.
+
+**Normative assurance direction for design review**
+1. ContractLens, not the identity provider, remains authoritative for protected-operation assurance.
+2. Normalise accepted evidence into a server-side record bound to provider issuer/subject/session, internal user, ContractLens session, tenant, exact operation, factor, verification time, expiry and replay state.
+3. A2 requires fresh server-verifiable step-up evidence within 10 minutes.
+4. A3 requires a fresh phishing-resistant passkey/WebAuthn event with user verification within five minutes, bound to the same user, session, tenant and operation. TOTP, generic MFA, SSO success and passkey enrollment are not A3.
+5. For SSO, allow only explicitly trusted per-connection issuer and factor/assurance semantics. Missing, ambiguous, stale or unsupported evidence fails closed; require a separate step-up where upstream proof is inadequate.
+6. Token refresh, SSO session reuse, tenant/action changes, factor reset, logout, membership suspension and identity recovery must not extend or transfer assurance evidence.
+7. D-014 local session denial and its five-second cache/stream and 30-second global denial requirements remain independent.
+
+**Gate disposition after this review:** IDP-02 WorkOS PARTIAL / Auth0 PARTIAL; IDP-03 WorkOS PARTIAL / Auth0 PARTIAL; IDP-04 WorkOS PARTIAL / Auth0 PARTIAL. Public documentation improves the design evidence but no provider gate is passed. IDP-01, IDP-05 and IDP-10 still require exact token/session and ContractLens-stack proof. Contractual, residency, support, recovery and commercial gates remain open as recorded in the worksheet.
+
+**Decision impact:** retain D-019's conditional WorkOS evaluation preference and Auth0 fallback. No provider is selected. Do not calculate a weighted score before mandatory gates are evidenced or formally dispositioned. This is a design update only and does not authorise vendor outreach, accounts, procurement, contracts, paid plans, SDKs, source, schema, secrets, environments, deployment or production changes.
