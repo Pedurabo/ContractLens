@@ -40,6 +40,9 @@ jobs:
       - name: Run session policy tests
         run: npm test
 
+      - name: Generate Next.js route and layout types
+        run: npx next typegen
+
       - name: Type-check
         run: npx tsc --noEmit
 
