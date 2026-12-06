@@ -216,7 +216,29 @@ D-014's five-second cache/stream and 30-second global revocation criteria must b
 
 ## 6. Dependency, schema and environment gates
 
-1. Better Auth core and the Prisma adapter are expected to use the F0-reviewed v1.7.29 release line and documented import convention. The exact package pins and Next.js 16.3.6 compatibility must be confirmed as the next separate F1 task before any install.
+### 6.1 Free package/version and framework compatibility review — COMPLETE (2026-12-06)
+
+The read-only package-lock inspection and tag-pinned Better Auth v1.7.29 manifest review confirm the following compatible baseline:
+
+| Component | Exact current / proposed version | Licence / compatibility result |
+|---|---:|---|
+| `better-auth` | **1.7.29** proposed F1 pin | MIT; declares Next.js `^14 || ^15 || ^16`, React/React DOM `^18 || ^19`, Prisma and Prisma Client `^5 || ^6 || ^7`, and `pg ^8` peer compatibility |
+| `@better-auth/prisma-adapter` | **1.7.29** proposed F1 pin | MIT; declares Prisma and Prisma Client `^5 || ^6 || ^7` peer compatibility |
+| Next.js | **16.3.6** locked | Satisfies Better Auth's `^16` peer range; local Next.js 16.3.6 security/request documentation review is complete (5/5) |
+| React / React DOM | **19.2.8** locked | Satisfies Better Auth's React `^19` peer ranges and the locked Next.js peer contract |
+| Prisma CLI / Prisma Client / `@prisma/adapter-pg` | **7.10.0** locked | Satisfies Better Auth and its Prisma adapter's Prisma 7 peer ranges; exact PrismaPg interactive commit/rollback passed in F0 against disposable PostgreSQL 17 |
+| `pg` | **8.23.0** locked | Satisfies Better Auth's `pg ^8` peer range |
+| Node.js | **22.17.0** in owner-run F0 test | Satisfies Prisma 7.10.0's Node 22.12+ requirement and Next.js's Node 20.9+ minimum |
+
+**Supported installation/import convention:** install the version-aligned `@better-auth/prisma-adapter@1.7.29` package and import `prismaAdapter` from `better-auth/adapters/prisma`. Do not create a competing direct import from the standalone adapter package. The Better Auth v1.7.29 package manifest exports this subpath. The Next.js App Router integration uses `toNextJsHandler(auth)` from `better-auth/next-js` in `app/api/auth/[...all]/route.ts`.
+
+**F1 dependency scope:** only `better-auth@1.7.29` and `@better-auth/prisma-adapter@1.7.29` are proposed for the F1 core. Do not install `@better-auth/sso` or `@better-auth/scim` in F1; those remain F4-only and SCIM stays disabled. All selected F1 packages are free/MIT; no managed identity provider, Better Auth Infrastructure, paid email/SMS or paid add-on is included.
+
+**Compatibility disposition:** documented package and framework compatibility is **CONFIRMED** by pinned-release package metadata, official Next.js integration guidance and the F0 exact Prisma/PrismaPg transaction test. This is not an end-to-end Better Auth runtime test. The first implementation smoke test must still verify auth initialization, Prisma adapter startup, session creation/read/logout and cookie behaviour on the exact ContractLens runtime. No package has been installed and no lockfile has changed.
+
+**Evidence references:** [Better Auth 1.7.29 package](https://www.npmjs.com/package/better-auth); [Prisma adapter 1.7.29](https://www.npmjs.com/package/@better-auth/prisma-adapter); [Better Auth Next.js integration](https://better-auth.com/docs/integrations/next); [F0 Prisma/PostgreSQL transaction acceptance](evidence/F0_PRISMA_7_10_0_POSTGRESQL_INTERACTIVE_TRANSACTION_ACCEPTANCE_2026-12-06.md); [F0 Next.js 16.3.6 security guidance review](evidence/F0_NEXTJS_16_3_6_LOCAL_SECURITY_GUIDANCE_REVIEW_2026-12-06.md).
+
+1. Keep the exact F1 pins at Better Auth core 1.7.29 and Prisma adapter 1.7.29. No install is authorised by this planning record.
 2. ContractLens currently uses Prisma/Client/`@prisma/adapter-pg` 7.10.0 and a generated client in `src/generated/prisma`. F0's disposable PostgreSQL 17 test proved interactive transaction commit/rollback on the exact Prisma adapter stack; it did not test Better Auth schema migration or end-to-end auth.
 3. The PostgreSQL runtime/schema versus SQLite migration lock/initial SQL inconsistency remains an open P0 technical risk. No migration, schema rollout, shared database or production action is permitted until the separately approved isolated CI/non-production validation resolves the intended provider and migration sequence.
 4. No provider account/connection, paid plan, Better Auth Infrastructure, paid email/SMS, secrets or deployment configuration may be introduced by this plan.
@@ -238,4 +260,4 @@ No decision above may be silently resolved through a package default or plugin d
 
 Before changing application files, the product owner must explicitly authorise the bounded F1 implementation. That approval must not be interpreted as permission to alter P0-controlled migration history, access shared/production databases, change secrets, connect a provider, enable SCIM or deploy. Those remain separate approval gates.
 
-**Current disposition:** F1 scope confirmation COMPLETE; file-level plan and test matrix PREPARED; package/framework compatibility confirmation NOT YET COMPLETE; implementation NOT STARTED / NOT AUTHORISED.
+**Current disposition:** F1 scope confirmation COMPLETE; file-level plan and test matrix PREPARED; free-only package/version and documented framework compatibility review COMPLETE; end-to-end Better Auth runtime smoke tests remain pending implementation; implementation NOT STARTED / NOT AUTHORISED.
