@@ -298,3 +298,10 @@ The fourth is a commercial decision constrained by the first three; it is not au
 ## 8. Explicit non-authorisations
 
 This planning document does not authorise application source changes, instrumentation, dependencies, database/schema/migrations, provider or identity connections, secrets access, quota changes, paid plan upgrades, vendor outreach, procurement, production configuration changes, deployment, production load tests or customer-data processing. Each requires separate explicit approval.
+
+
+## 4A.8 Sensitivity-analysis result — 2026-12-06
+
+The first synthetic sensitivity pass is recorded in `P0_CAPACITY_SENSITIVITY_ANALYSIS.md` with machine-readable derived results in `P0_CAPACITY_SENSITIVITY_ANALYSIS.json`. In the illustrative 2-small / 5-mid-sized / 3-enterprise portfolio, the three enterprise tenants contribute approximately 85–92% of typical/peak technical workload totals and approximately 69% of synthetic onboarding effort and support-ticket volume. Low-to-peak source-payload multipliers range from 18.75× to 32×; AI feature-operation multipliers range from 18× to 25×. The feature mix means operation counts alone do not represent token load: the assumed 5% research share contributes approximately 15.6% of weighted input tokens.
+
+These are arithmetic consequences of unvalidated synthetic inputs, not measured demand, market share, provider sufficiency, capacity or cost. Technical, operational and financial ceilings and the 12-month acquisition target remain NOT SET. Financial sensitivity is deliberately not monetised because verified unit prices and fully loaded operating costs are absent. No load test or telemetry implementation is authorised.
