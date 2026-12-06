@@ -316,3 +316,19 @@ No values are assumed or quoted here. The eventual request must use the same sce
 **AI Gateway recheck:** A fresh project-scoped query for 2026-11-29 through 2026-12-07 UTC returned no rows or series. The application source uses the Google GenAI SDK directly, so this remains only an absence of Vercel AI Gateway records, not evidence of zero Gemini API calls or spend.
 
 **Outstanding provider evidence:** The available connected tools expose no Prisma database query/metrics interface and no Google AI Studio / Google Cloud billing or quota interface. Consequently database size-used, connections, latency, throughput, backup/restore timings and Gemini requests/tokens/model/quota/cost remain UNKNOWN. Obtain these from authoritative provider reporting exports or an explicitly authorised provider read-only integration; never request or expose secret values. No plan upgrade, provider connection, setting change, source change or production operation is authorised.
+
+
+### H. Application-side capacity telemetry inspection — 2026-12-06
+
+Read-only source review against `Pedurabo/ContractLens` `main` (source commit `9d1e4a5ff300920fcd28cf28b838cab795c88c8f`) covered `lib/prisma.ts`, `lib/gemini.ts`, `package.json`, and the document upload, single-chat, multi-chat, comparison and research API handlers.
+
+**Verified observations**
+- `lib/prisma.ts` constructs `PrismaPg` using `DATABASE_URL` and does not set an explicit pool maximum, minimum, idle timeout or connection timeout in the inspected file. This does not establish the effective pool defaults or runtime connection count.
+- The inspected routes do not emit structured request duration, database query duration, queue wait, concurrency, memory or workload-size measurements.
+- The Gemini handlers use `generateContentStream` / `generateContent`; the inspected route code does not persist or aggregate Gemini `usageMetadata` token counts. Existing console output is principally error/warning handling and citation-verification messages, not a capacity telemetry system.
+- Document upload, extraction, chunking and database persistence run synchronously inside the upload request handler. No durable background-job queue or worker was evidenced in the inspected upload route.
+- `package.json` defines build, start, dev and lint scripts; it does not define a telemetry/metrics export or load-test command.
+
+**Capacity consequence:** Current application source does not provide enough workload instrumentation to derive reliable request volume, p95/p99 route latency, concurrent generation, per-document processing time, database query/pool saturation or Gemini token/cost distributions. Provider dashboards alone will not fully supply the missing segment workload dimensions.
+
+**Boundary:** This is an evidence finding, not authorisation to add telemetry, alter logging, change pooling, move extraction to workers, add a queue/dependency, or run load tests. A separate implementation proposal and explicit approval are required before source or runtime changes. For the present evidence phase, obtain non-secret provider exports and any already-existing Vercel aggregate usage reports available to the account owner.
