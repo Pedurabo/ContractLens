@@ -83,8 +83,11 @@ jobs:
 
       - name: Run OWASP ZAP passive baseline scan
         run: |
+          set +e
+          mkdir -p "$RUNNER_TEMP/contractlens-zap-reports"
+          chmod 777 "$RUNNER_TEMP/contractlens-zap-reports"
           docker run --rm --network host \
-            -v "$PWD:/zap/wrk/:rw" \
+            -v "$RUNNER_TEMP/contractlens-zap-reports:/zap/wrk/:rw" \
             ghcr.io/zaproxy/zaproxy:stable \
             zap-baseline.py \
               -t http://127.0.0.1:3000 \
@@ -92,6 +95,14 @@ jobs:
               -J zap-report.json \
               -r zap-report.html \
               -I
+          zap_status=$?
+          cp "$RUNNER_TEMP/contractlens-zap-reports/zap-report.json" "$GITHUB_WORKSPACE/" 2>/dev/null || true
+          cp "$RUNNER_TEMP/contractlens-zap-reports/zap-report.html" "$GITHUB_WORKSPACE/" 2>/dev/null || true
+          if [ ! -f "$GITHUB_WORKSPACE/zap-report.json" ] || [ ! -f "$GITHUB_WORKSPACE/zap-report.html" ]; then
+            echo "::error::OWASP ZAP did not produce both machine-readable and HTML reports."
+            exit 1
+          fi
+          exit "$zap_status"
 
       - name: Stop isolated application
         if: always()
@@ -109,5 +120,5 @@ jobs:
             zap-report.json
             zap-report.html
             /tmp/contractlens-dast-next.log
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 14
