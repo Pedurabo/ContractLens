@@ -21,6 +21,16 @@
 
 ## Latest session checkpoint — 2026-12-07
 
+### P1-F2 scope approval and detailed-design checkpoint
+
+- Product owner explicitly approved the bounded P1-F2 scope and acceptance baseline on 2026-12-07.
+- Approval authorises detailed design only; application implementation has NOT started.
+- Source-aware design: `P1_F2_TENANT_RESOURCE_AUTHORIZATION_DETAILED_DESIGN.md`, based on inspection of the F1 Prisma schema, principal/session boundary and protected API handlers.
+- Concrete findings: tenant/workspace/creator fields and membership/grant models are absent; Chat has only a single Document parent; Citation does not prove source-set membership; route handlers must enforce authorization before content reads, provider calls, writes or streams.
+- Ten recommended implementation decisions remain for explicit review. No DDL, migration, database operation, application source change, dependency change or F1 gate removal was performed.
+- F1 HTTP 503 resource gate remains mandatory; PostgreSQL/SQLite migration-history inconsistency remains a separate P0 prerequisite.
+
+
 ### Completed and verified: P1-F1
 
 **Disposition: COMPLETE within the defined P1-F1 scope.** This is the current controlling status and supersedes older historical entries below that describe F1 as in progress or not accepted. Those entries remain preserved as the audit trail of earlier checkpoints.
