@@ -1038,3 +1038,59 @@ Before provider selection can be requested, the following evidence is required:
 5. A multi-instance D-014 test plan proving local-session invalidation, five-second cache/stream checks and global denial within 30 seconds.
 
 Until these are obtained and reviewed, D-020 remains OPEN and P1-A remains a draft. No account connection, contract, procurement, paid plan, SDK/dependency, source, schema, migration, environment, secret, deployment or production change is authorised.
+
+
+### 17.11 Additional Auth0 regional, recovery and factor-evidence findings
+
+Current Auth0 support material states that public-cloud tenant sub-regions are assigned by Auth0 architecture and cannot be manually selected. Private Cloud offers region selection from supported locations. A region-specific tenant hostname must not be represented as proof that ContractLens can choose the exact underlying sub-region or control backup/DR placement.
+
+Auth0 further states that public-cloud tenant backup and restore services are not provided by Auth0; tenant owners/administrators are responsible for user-data and tenant-configuration backups using export/import and configuration tooling. Private Cloud restoration is an additional SKU. This creates explicit customer-side recovery duties and must be evaluated against P1-I backup/DR policy, identity recovery, recovery-point objectives, recovery-time objectives, restore testing and password-hash portability constraints. No backup/restore capability is assumed unless contractually confirmed and tested.
+
+Auth0 states that JWT access tokens cannot be revoked and remain valid until expiry. Refresh-token revocation does not invalidate an already issued access-token copy. Enterprise OIDC back-channel logout may trigger application session-clearing procedures, but exact plan entitlement and tested application integration remain unknown. D-014 must therefore be enforced by ContractLens local session state and authorisation checks, not by relying on provider logout or access-token revocation.
+
+Auth0's current Post-Login Action guidance exposes passkey use through event.authentication.methods with a method whose name is passkey. This is a potentially useful factor-specific signal. It is not, by itself, sufficient D-021 A3 evidence: staging proof must establish validated token issuer/audience/type, user and organisation binding, session/transaction correlation, event freshness, successful user verification, authenticator properties and resistance to downgrade/replay. A generic amr: mfa claim is not enough to identify a phishing-resistant factor.
+
+WorkOS AuthKit documents that a user-verified passkey satisfies its MFA requirement, and describes WebAuthn user verification, but Hosted AuthKit still does not expose a built-in session-bound MFA-completion/factor claim. A backend proof record remains necessary for protected A3 actions.
+
+### 17.12 Provider evidence request and acceptance package
+
+This is a design-stage evidence package for a future authorised vendor evaluation. It is not an instruction to contact vendors, create accounts, accept terms, or purchase services.
+
+**A. Security and identity evidence — request from both providers**
+- Current technical description of supported MFA factors, including exact evidence available to the relying application after authentication.
+- Factor-specific proof for passkey/WebAuthn user verification, including what the application can validate and how the result is bound to a user, session, organisation, client and authentication transaction.
+- SSO-specific MFA assurance semantics, upstream claims, supported trust configuration, issuer/audience validation, freshness and behaviour when assurance is absent or ambiguous.
+- Token type, issuer, audience/client binding, key rotation, refresh behaviour, claim persistence and downgrade/replay protections.
+- Session lifecycle, logout, administrative session revocation, event delivery guarantees, event retries, ordering, latency and limitations.
+- Written confirmation of any feature/plan dependencies, including OIDC back-channel logout and factor-specific passkey signals.
+
+**B. Privacy, residency and resilience evidence — request from both providers**
+- Exact service and tenant region; whether customer can select region/sub-region; primary, replica, backup and disaster-recovery locations; cross-region transfer paths; and any failover-region changes.
+- Executable DPA and current subprocessor list, including locations, processing purposes and change-notification rights.
+- Data retention, deletion timelines, backup expiry, legal hold, incident notification and data-subject request handling.
+- Backup/restore responsibility matrix: provider-managed versus customer-managed data/configuration, supported export/import, password-hash portability, backup frequency, RPO/RTO, restoration support and test evidence.
+- Availability/SLA, support escalation, incident communications and service-continuity commitments for the exact proposed plan.
+
+**C. Commercial evidence — request on an identical ContractLens scenario**
+- Written 12- and 36-month quotes using the same assumed monthly active users, organisation count, enterprise SSO connections, Directory Sync/SCIM, MFA/passkey use, custom domains, audit/log volume, environments, support tier, SLA and deployment region.
+- Itemised recurring and one-time fees, overages, minimum commitments, annual uplift, taxes/currency, implementation/support charges, renewal and termination terms.
+- Identify every capability that requires Enterprise, private deployment, add-on, minimum spend or separate contract.
+
+**D. Staging proof acceptance — no provider may pass by documentation alone**
+- Demonstrate A1/A2/A3 and SSO evidence against D-021, including negative cases for missing/invalid assurance, stale evidence, wrong session/user/org, refresh, replay and factor downgrade.
+- Validate tokens server-side: signature/algorithm, trusted issuer, intended audience or application client binding, expiry/not-before, token type, key rotation and exact claim semantics.
+- Demonstrate D-014 under multiple app instances: session termination/revocation, stale access tokens, maximum five-second authorisation cache, stream/download revalidation at least every five seconds, and global denial within 30 seconds of committed revocation.
+- Exercise Next.js 16.3.6 on the actual Vercel topology: proxy.ts, server actions, route handlers, cookies/headers, streaming, preview/production hostnames, caching and failure paths.
+- Demonstrate tenant/user export, configuration backup, restore, account/factor recovery and identity-provider outage scenarios. Record evidence, limitations and operational owner.
+
+**E. Decision rule**
+- A provider is ineligible if it cannot satisfy D-021 A3 and SSO assurance, D-014 revocation, tenant isolation, contractual data handling or required recovery obligations.
+- Among eligible providers, compare total cost, operational burden, portability, regional control, support/SLA and customer requirements using like-for-like evidence.
+- Public marketing pages, generic MFA claims, availability statements, unexecuted DPAs, indicative pricing and SDK quickstarts are not acceptance evidence.
+- Record every unmet item as OPEN or BLOCKED; do not convert absence of evidence into a pass.
+
+### 17.13 Updated selection disposition
+
+No provider is selected. WorkOS remains the conditional preferred candidate for continued evaluation under D-019. Auth0 remains a credible alternative for factor-specific passkey detection but now has an explicit public-cloud backup/restore and tenant sub-region control gap requiring customer-side mitigation or a separately priced Private Cloud proposal. Neither provider has passed the D-021, D-014, contractual residency, recovery, exact-stack compatibility or commercial gates.
+
+The next bounded activity is to turn the evidence package into a vendor-neutral comparison/decision worksheet with evidence owners and pass/fail criteria. Actual vendor outreach, account creation, procurement, contract review/acceptance, paid plans, staging connections, code/dependency changes, environment/secrets, deployment or production changes require separate explicit authorisation.
