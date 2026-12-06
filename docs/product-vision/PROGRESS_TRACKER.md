@@ -1417,3 +1417,22 @@ Resolve the remaining P1-A design decisions: identity provider/session architect
 ### Next bounded action
 
 Obtain user review of the proposed baseline, beginning with the initial workspace launch model and the candidate role/permission boundaries. Incorporate only confirmed decisions, then prepare P1-A Design 1.0 for explicit approval. Keep provider selection, retention duration and legacy ownership conditional on their required evidence and policy decisions.
+
+## P1-A workspace launch decision — 2026-12-06
+
+### Agreed product decision
+
+- [x] Confirmed one default workspace per organisation for the initial enterprise release.
+- [x] Retained an organisation-to-many-workspaces architecture and workspace-aware resource authorisation so multiple workspaces can be enabled in a later release without changing the organisation security boundary.
+- [x] Recorded the decision as D-007 in `DECISION_LOG.md` and updated P1-A to remove the workspace launch-model question from its unresolved decisions.
+
+### Status and constraints
+
+- This is a product-scope decision only. It does not authorise schema changes, implementation, migrations, provider selection, deployment or production changes.
+- P1-A remains a draft pending resolution/review of the remaining identity-provider, role/permission, owner-recovery, audit/retention and legacy-record decisions and explicit design approval.
+- P1 implementation remains not started and unauthorised. P0 remains in progress; CL-P0-R10 remains OPEN / High priority, with D10 partially complete/blocked and D12 blocked.
+- No application source, dependencies, manifests, schema, migrations, database, identity provider, environment, GitHub/Vercel settings, deployment or production resources were changed.
+
+### Next bounded action
+
+Review the candidate Owner/Admin/Member/Reviewer and External Collaborator permission boundaries, including who may create and revoke external-counterparty shares. Keep the P0-R10 D12 evidence gap open and do not change account settings or dependencies.
