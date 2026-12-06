@@ -264,9 +264,9 @@ No decision above may be silently resolved through a package default or plugin d
 
 **Initial implementation changes committed:** exact Better Auth dependency pins in `package.json`; Better Auth server/client configuration; Prisma identity/session/principal models; server-side session and absolute-lifetime policy helpers; auth API route; sign-in/sign-up pages; session-aware home-page controls; authentication guards added to all eight existing protected API route files; protected data endpoints fail closed until F2 tenant/resource authorization is implemented; Node built-in session-policy tests and environment-variable template added.
 
-**Outstanding verification:** the repository `package-lock.json` has not yet been regenerated for the two new dependencies; Prisma Client has not yet been regenerated from the expanded schema; tests, lint, type-check and Next.js build have not yet been executed against this branch. No migration has been generated or applied. These are visible outstanding tasks, not claimed passes. The branch is not release-ready until the lockfile, generated client, runtime session tests and F2 resource authorization are complete.
+**Initial outstanding verification (superseded by the later CI addenda):** the lockfile, generated Prisma Client, CI checks and runtime acceptance have since been completed as described in Sections 9–13. No migration has been generated or applied. F1 remains open for the session-rotation, broader revocation and existing-workflow acceptance listed in Section 13; F2 resource authorization remains a separate subsequent milestone.
 
-**Current disposition:** F1 implementation IN PROGRESS / AUTHORIZED. Scope, file-level plan/test matrix and documented package compatibility are complete. Runtime acceptance and release acceptance remain open.
+**Current disposition:** F1 implementation IN PROGRESS / AUTHORIZED. Scope, file-level plan/test matrix, documented package compatibility, CI build and bounded runtime acceptance are complete. Remaining F1 session-rotation, broader revocation and workflow/release acceptance remain open.
 
 
 ## 9. Initial CI evidence and corrective work — 2026-12-06
@@ -335,3 +335,25 @@ Run [#25](https://github.com/Pedurabo/ContractLens/actions/runs/47669849147) for
 This closes the CI build-validation task only. Repository-wide ESLint remains non-clean due to the separately recorded legacy baseline findings; the scoped F1 lint result must not be represented as a repository-wide lint pass.
 
 **F1 remains IN PROGRESS.** Runtime acceptance is still required for auth initialization and Prisma adapter startup; sign-up/sign-in; server-side session resolution; logout; secure cookie attributes; one-hour inactivity and 12-hour absolute expiry; session rotation and revocation; and protected-route unauthenticated denial/no-data-disclosure. Protected data routes must remain fail-closed until F2 tenant/resource authorization is implemented. No migration was generated/applied, no shared/production database or customer data was accessed, and no provider connection, secret or deployment was changed.
+
+
+## 13. Runtime authentication and protected-route acceptance — 2026-12-06
+
+GitHub Actions run [#30](https://github.com/Pedurabo/ContractLens/actions/runs/47671554027) passed for commit `df5eb1c109fed198f63a83d2f0004dc4e9b97de2`. The complete job covered clean dependency installation, Prisma Client generation, disposable PostgreSQL schema provisioning, session-policy unit tests, Next.js type generation, TypeScript, F1-owned ESLint, production build and runtime acceptance.
+
+**Test environment:** fresh GitHub Actions PostgreSQL 17 service; schema synchronized using `prisma db push` with the repository's Prisma 7 config. This was a disposable schema-only operation and did not execute migration files or touch a shared/production database. The service was removed at job completion.
+
+**Runtime assertions passed:**
+- [x] Unauthenticated GET/POST requests to all eight protected API route files returned 401 with `Cache-Control: no-store`.
+- [x] Sign-up created the Better Auth user and active ContractLens principal.
+- [x] Production session cookie included HttpOnly, Secure and SameSite=Lax.
+- [x] Server-side session lookup succeeded.
+- [x] Sign-in succeeded and issued a new session cookie.
+- [x] Inactivity expiry rejected the expired database session.
+- [x] Absolute lifetime rejected a session created 13 hours earlier even with a future rolling expiry.
+- [x] Sign-out revoked/deleted the persisted session; reuse of the prior cookie was rejected.
+- [x] Authenticated access to the protected document endpoint returned the expected fail-closed 503 while F2 is pending, with no protected content.
+
+**F1 work not yet accepted:** session identifier rotation after authentication and privilege changes; administrative/multi-instance revocation and D-014 global-denial timing; complete route/method and existing-workflow regression; final security review. The runtime test is bounded and does not imply full production readiness or F1 closure.
+
+**Disposition:** F1 remains IN PROGRESS. Do not proceed to F2 until remaining F1 acceptance is completed. Keep protected data routes fail-closed. The PostgreSQL runtime/schema versus SQLite migration-history inconsistency remains a deferred open P0 risk; this disposable schema push is not migration-history validation. No shared/production database, customer data, provider connection, secret or deployment was touched.
