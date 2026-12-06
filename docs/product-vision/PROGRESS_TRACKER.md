@@ -1822,8 +1822,19 @@ Continue the existing blocked P0 evidence work independently. Preserve unknown a
 
 ### Next bounded P1-A task
 
-Define legacy-record ownership, tenant/workspace mapping and migration/reconciliation principles for existing documents, chunks, chats, messages and citations. Design only; do not change schemas, migrations or data.
+Continue P1-A design-only review of remaining architecture decisions and unresolved acceptance criteria. D-024 legacy-record ownership/mapping policy is approved and recorded; no schema, migration, data or production changes are authorised.
 
 ### P0 hand-off
 
 Continue existing blocked P0 evidence work independently. Preserve unknown alert inventories and deployment-specific mitigation status; do not change dependencies, enable account settings, retry blocked deployments or modify production resources.
+
+
+### D-024 — Legacy-record ownership and reconciliation policy approved (2026-12-06)
+
+- [x] User approved E1–E4 ownership-evidence classifications and deny-by-default quarantine for unknown, conflicting, orphaned and inconsistent records.
+- [x] Approved parent-context inheritance for chunks, chats and messages; independent citation lineage/source-scope validation.
+- [x] Approved evidence-backed mapping proposals, independent review, separately authorised dry runs and separately authorised production migration.
+- [x] Required preservation of identifiers, timestamps and provenance; integrity checks, idempotency, source/destination reconciliation, audit history, backups and rollback criteria.
+- [x] Recorded D-024 in the Decision Log and P1-A Section 21; roadmap and tracker synchronised.
+
+**Status:** Design/policy approved only. No source, schema, migration, database, data, storage, dependency, provider, key, environment, deployment, production or account changes authorised. P1-A remains a draft; P0 remains in progress.
