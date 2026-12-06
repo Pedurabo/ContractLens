@@ -418,3 +418,10 @@ The design is approved and I0–I3 are authorised in scope, conditional on I0 ex
 ## Telemetry I0 preflight evidence update — 2026-12-06
 
 The local Node.js runtime (`v22.17.0`) and installed Next.js package (`16.3.6`) are now user-verified and match the source lockfile. The matching installed Next.js instrumentation and Route Handler documentation required by root `AGENTS.md` has been inspected. Local runtime/documentation checks are therefore closed. I0 remains blocked pending proof of a dedicated isolated non-production environment and data boundary, provider/resource budget, named operator, and final implementation-specific compatibility/rollback record. I1–I3 remain unstarted. No code, dependency, configuration, database, test, environment or deployment changes were made. The multi-document stream's supplied early-close branch requires full lifecycle review before I2 to classify terminal outcomes accurately.
+
+
+## Telemetry source lifecycle and rollback update — 2026-12-06
+
+Read-only source review at commit `9d1e4a5ff300920fcd28cf28b838cab795c88c8f` identified route-specific terminal behaviour relevant to instrumentation: single-chat provider failures can be represented as stopped/interrupted; multi-chat provider failures return before assistant-message persistence; research abort and failed stream writes share a close flag and abort does not itself cancel an in-flight provider operation. Comparison is non-streaming and document ingestion has distinct synchronous processing stages. The implementation proposal records these observations and compatibility/rollback controls. They are not fixes; no application source or tests were changed.
+
+Local runtime and version-matched documentation checks are complete. I0 remains blocked pending verified dedicated non-production isolation/data boundary, provider/resource budget and named operator. I1–I3 remain unstarted. No local checkout, source, dependency, configuration, database, environment or deployment changes occurred.
