@@ -2236,3 +2236,12 @@ Read-only inspection of the authoritative `main` source baseline confirmed the P
 Architecture Section 17.21 and worksheet Section 10 now record the source evidence, target controls and mandatory IDP-06 negative-test matrix. This is source inspection only, not a penetration test or proof of live production exposure. Hosting-side controls remain unknown. No tests were run and no source/schema/database/configuration/environment/provider/deployment changes were made.
 
 **IDP-06 remains OPEN for both candidates.** The principal remaining design ambiguity is whether WorkspaceMembership is mandatory or workspace access inherits from organisation membership under an explicit policy. This must be decided before implementation. P0 remains frozen; this work is P1-A design/evidence review only.
+
+
+## P1-A D-025 role/action matrix consistency review — 2026-12-06
+
+Completed a design traceability review of D-025 against tenancy, resource ownership, internal/external sharing, D-016 audit, D-017 privileged support, D-018 recovery and D-023 derived lineage. Detailed findings and acceptance cases are recorded in architecture Section 17.22 and provider worksheet Section 11.
+
+**Direct wording conflict:** D-025 permits Admin to manage internal membership, while D-015 explicitly says membership creation is not implied. Conservative default: Admin membership creation/invitation and privilege elevation are not authorised unless a separately approved capability is defined. Other open clarifications: RA-02 default-workspace membership; RA-03 workspace baseline document visibility versus per-document access; RA-04 exact external document-read content envelope; RA-05 delegation lifecycle/non-transitivity; RA-06 support grant lifecycle, audit visibility and derived-artifact handling; RA-07 exceptional legal/incident support procedure.
+
+D-025 remains approved; no approved role is being silently changed. These specification gaps must be resolved before Design 1.0 approval. No source/schema/database/provider/environment/deployment changes or tests were performed. P0 remains frozen.
