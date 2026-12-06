@@ -557,3 +557,12 @@ Created the vendor-neutral evaluation worksheet at `docs/product-vision/P1_A_IDE
 The worksheet explicitly prohibits treating absent evidence as a pass and separates provider selection from implementation authorisation. It is a planning artefact only. No vendor outreach, account creation, contract acceptance, procurement, paid plan, staging connection, SDK/dependency, source, schema, environment, secret, deployment or production action was performed or authorised.
 
 **Disposition:** D-020 remains OPEN; no provider selected.
+
+
+### D-020 commercial target-market priority clarified — 2026-12-06
+
+The product owner clarified that ContractLens targets a combination of small law firms, mid-sized organisations and large enterprises, with emphasis on mid-sized organisations and large enterprises. Small law firms remain in scope as a secondary segment.
+
+This establishes qualitative market prioritisation only. It does not establish numeric customer counts, MAU, growth, SSO/SCIM connection counts, passkey adoption, audit-event volume, support/SLA, regional requirements, pricing bands or revenue forecasts. Those remain TBD until separately approved. The identity/security baseline remains common across segments; no mandatory D-021, D-014, tenant-isolation, privacy, audit or recovery requirement is relaxed for smaller customers.
+
+The vendor-neutral evaluation worksheet now includes segment profiles, segment-specific sizing questions and a commercial weighting rule. Mid-sized and large-enterprise needs are primary evaluation dimensions; small-law-firm fit is secondary. Provider selection remains OPEN, and no vendor outreach or staging connection is authorised.
