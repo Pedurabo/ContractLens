@@ -732,3 +732,12 @@ The product owner explicitly approved the blank `P1_A_PROVIDER_COMMERCIAL_NUMERI
 No numeric values, forecasts, budgets, prices or capacity ceilings are approved or populated. Synthetic P0 capacity scenarios remain excluded. Any future numeric entry requires authorised evidence or explicit owner-supplied input, a defined unit/measurement window, provenance, limitations and separate explicit approval. This does not authorise P0 work, customer-data extraction, vendor outreach, quote requests, provider connections, staging tests, procurement, implementation or production changes.
 
 **Disposition:** schedule structure APPROVED; numeric inputs NOT APPROVED; IDP-12 and D-020 remain OPEN; P0 remains frozen.
+
+
+## P1-A approval — numeric evidence-intake and validation framework — 2026-12-06
+
+The product owner approved the evidence-intake and validation framework for future provider-commercial numeric assumptions. Proposed entries must include definition, unit/measurement window, segment applicability, source/date, calculation where derived, limitations/confidence, named owner and separate explicit approval. Conflicting evidence requires reconciliation; missing values remain TBD, never zero by default.
+
+This approval authorises only the documented intake/validation process. It does not approve numeric values, customer-data extraction, P0 evidence work, vendor outreach, quote requests, provider connections, staging tests, procurement, implementation or production changes. Synthetic P0 capacity scenarios remain excluded.
+
+**Disposition:** framework APPROVED; numeric values NOT APPROVED; IDP-12 and D-020 remain OPEN; P0 remains frozen.
