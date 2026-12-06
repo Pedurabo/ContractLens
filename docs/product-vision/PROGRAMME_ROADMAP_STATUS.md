@@ -409,3 +409,14 @@ The bounded source review confirms disabled Better Auth cookie caching, fresh se
 Run #89 failed type-check because an attempted cleanup removed `router` from `app/page.tsx`, where it is still used by three navigation paths. The failure was a test-detected regression; the runtime stage did not run. The router import/declaration was restored in commit `8be4bad45e2e337714b3e79e0baaeff3097e6f78`.
 
 Inspection of the Run #88 lint output identified the actual unused variable at `app/sign-up/page.tsx`, not `app/page.tsx`. The unused sign-up router import/declaration was removed in commit `6ea1c7f6047f7a637716621c0f07e6b497a9ba35`. Run #90 was cancelled by the subsequent push; Run #91 is the active validation for the corrected source. Do not mark the lint warning resolved until Run #91 passes the F1-owned lint stage.
+
+
+## 16. P1-F1 corrected-source validation — Run #91 — 2026-12-06
+
+[Run #91](https://github.com/Pedurabo/ContractLens/actions/runs/47681589944) passed in 1m 56s for source head `6ea1c7f6047f7a637716621c0f07e6b497a9ba35`. All workflow steps succeeded: exact dependency installation, Prisma generation, disposable PostgreSQL 17 schema provisioning, 13 session-policy tests (0 failures), Next.js type generation, TypeScript, F1-owned lint, production build and two-instance runtime acceptance.
+
+The corrected source retains the required home-page navigation router and removes only the unused sign-up router. The sign-up unused-router lint warning is absent from Run #91. Runtime checks again passed verification lifecycle, session expiry, cross-instance revocation, self-service revoke-all, and protected-route fail-closed/no-side-effect cases. The disposable database service/network were removed after the job.
+
+Node/dependency/module deprecation warnings and the GitHub Actions Node 20 runtime deprecation warning remain non-blocking and tracked; no broad upgrade was made.
+
+**Disposition remains:** P1-F1 IN PROGRESS / NOT ACCEPTED; P1-F2 BLOCKED. Dependency and GitHub security-alert inventories, comprehensive security assurance, live Resend delivery, deferred F2/F5 authorization/session integrations, D-014 active stream/download and topology acceptance, and PostgreSQL/SQLite migration-history validation remain open. Keep protected routes at HTTP 503, PR #1 draft, and operational boundaries unchanged.
