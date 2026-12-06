@@ -948,3 +948,24 @@ Allow only when the verified principal, active tenant membership or exact specia
 - D-016/D-022 audit access, export separation, integrity and tenant isolation tests.
 
 **Disposition:** All seven gaps have proposed resolution text, but none is marked as approved by this document. Explicit user approval is required before Design 1.0 consolidation can treat them as normative. D-020 remains OPEN; no staging tests, vendor outreach or implementation are authorised.
+
+## 13. Consolidated authorization model — final consistency review
+
+**Status:** Conditional design consistency pass; RA-01–RA-07 proposals await explicit user approval. This is not final P1-A approval or implementation evidence.
+
+The consolidated request decision is the intersection of:
+1. Verified session and immutable provider identity binding to an internal ContractLens principal.
+2. Active organisation membership or exact, separate ShareGrant/SupportAccessGrant principal path.
+3. Server-resolved default workspace for the active organisation.
+4. Tenant/workspace-scoped resource lookup and validated parent-child relationships.
+5. Role operation permission plus any exact resource grant or Owner delegation.
+6. Resource state, grant/delegation status, expiry and revocation.
+7. Retention and legal-hold restrictions.
+8. D-023 parent and all-required-source lineage for derived resources.
+9. D-021 A2/A3 freshness and action/resource binding.
+10. D-014 session, permission, cache and active-stream revocation.
+11. D-017 support grant and audit controls for platform support; no customer-role fallback.
+
+The proposed RA package defines Admin's bounded membership administration; one server-resolved default workspace; explicit document visibility rather than blanket workspace read; the exact external in-app document-read envelope; non-transitive Owner delegations; routine JIT support with Owner approval for customer content, A3 operator step-up and a 60-minute maximum; and exceptional legal/incident access with two platform approvers, A3, audit and notification/review.
+
+**Consistency result:** No direct contradiction remains between the proposed authorization model and D-007, D-008, D-014–D-018, D-021–D-023 and D-025. This result is conditional on explicit approval of RA-01–RA-07. D-020 provider selection and evidence gates remain OPEN. Exact route-level tests, exact-stack compatibility and implementation evidence remain outstanding. No tests or implementation were performed.
