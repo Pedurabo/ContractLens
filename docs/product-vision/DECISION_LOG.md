@@ -681,3 +681,11 @@ Proposed outcomes:
 - **RA-07:** Exceptional support only under documented legal compulsion or active security incident, two distinct platform approvers separate from operator, exact necessity/scope, maximum 60 minutes, audit, prompt Owner notification when permissible and independent post-event review.
 
 The proposed policy preserves D-007, D-008, D-014–D-018 and D-021–D-023. Explicit user approval is required before these clarifications become normative and before final P1-A Design 1.0 approval. No implementation, schema changes, staging tests, vendor outreach, environment changes or production access are authorised. P0 remains frozen.
+
+## P1-A consolidated authorization model — final consistency review — 2026-12-06
+
+Architecture Section 17.24 and provider worksheet Section 13 record the consolidated authorization model and final consistency review. The proposed authorization model is conditionally consistent with D-007, D-008, D-014–D-018, D-021–D-023 and D-025. The request decision is the intersection of verified principal, active tenant membership or exact special grant, server-resolved workspace, resource relationship, operation permission, grant/delegation scope, lifecycle, D-023 lineage, D-021 assurance and D-014 revocation.
+
+The review confirms that Admin, Member, Reviewer, External Collaborator and platform-support principal boundaries can be expressed without granting implied authority across domains. The proposed RA-01–RA-07 clarifications remain subject to explicit user approval. D-021 A3 phishing-resistant step-up, normally within five minutes, applies to platform-support access and is now explicitly reflected in the support grant requirements. Owner approval for customer content and separate platform dual control remain additional controls.
+
+**Disposition:** Conditional consistency pass for the authorization architecture only. P1-A is not complete: D-020 provider selection/evidence gates remain open, the clarification package awaits approval, and final Design 1.0 consolidation/approval remains outstanding. No implementation, tests, vendor outreach, provider/environment or production changes are authorised. P0 remains frozen.
