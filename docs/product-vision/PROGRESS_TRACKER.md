@@ -2246,9 +2246,9 @@ Completed a design traceability review of D-025 against tenancy, resource owners
 
 D-025 remains approved; no approved role is being silently changed. These specification gaps must be resolved before Design 1.0 approval. No source/schema/database/provider/environment/deployment changes or tests were performed. P0 remains frozen.
 
-## P1-A RA-01–RA-07 proposed resolutions — 2026-12-06
+## P1-A RA-01–RA-07 resolutions — product-owner approved — 2026-12-06
 
-Prepared a complete proposed resolution package for all seven role/resource-access clarifications. Detailed policy and acceptance evidence are in architecture Section 17.23 and provider worksheet Section 12.
+The product owner explicitly approved the complete resolution package for all seven role/resource-access clarifications. Sections 17.23–17.24 of the architecture are now normative approved policy. Detailed policy and acceptance evidence are in architecture Section 17.23 and provider worksheet Section 12.
 
 - RA-01: narrow Admin membership administration; no creation/invitation or privilege elevation by implication.
 - RA-02: derive one default workspace from active organisation membership for the initial D-007 release.
@@ -2258,7 +2258,7 @@ Prepared a complete proposed resolution package for all seven role/resource-acce
 - RA-06: separate JIT support grant with ticket, named operator, separate approver, Owner approval for content, read-only scope and 60-minute maximum.
 - RA-07: narrowly defined legal/active-incident exceptional support procedure with two platform approvers, strict scope, audit, notification and post-event review.
 
-**Status:** Proposed resolutions complete; explicit user approval pending. Do not mark the seven items as approved or implement them until approval. D-025 remains approved and unchanged. D-020 remains OPEN. No source/schema changes, tests, vendor outreach or production actions. P0 remains frozen.
+**Status:** APPROVED by explicit product-owner decision on 2026-12-06. D-025 remains approved and unchanged. D-020 remains OPEN. No source/schema changes, tests, vendor outreach or production actions. P0 remains frozen.
 
 ## P1-A consolidated authorization model and final consistency review — 2026-12-06
 
@@ -2267,3 +2267,16 @@ Completed a design-level consolidation and cross-check of the proposed RA-01–R
 **Result:** Conditional consistency pass for the authorization architecture. No direct contradiction remains if RA-01–RA-07 are explicitly approved. D-021 A3 step-up is now explicitly required for routine and exceptional platform-support access; customer Owner approval and platform dual control remain separate requirements.
 
 **Not complete:** RA-01–RA-07 await explicit approval; D-020 provider selection/evidence remains OPEN; final P1-A Design 1.0 consolidation and approval remain outstanding. No implementation or tests were performed. P0 remains frozen.
+
+
+## P1-A Design 1.0 consolidation and RA approval — 2026-12-06
+
+- [x] Product-owner approval recorded for RA-01–RA-07; architecture Sections 17.23–17.24 and worksheet Sections 12–13 are normative.
+- [x] Account-linking policy (Section 24) and data-classification/customer-content lifecycle policy (Section 25) reconciled as APPROVED, not open decisions.
+- [x] Architecture front matter, Section 12, Section 14, Section 23, and Design 1.0 exit conditions reconciled to the approved decisions and remaining D-020/P0-R02 dependencies.
+- [x] Consolidated Design 1.0 baseline prepared in the P1-A architecture document and approval boundary recorded in Section 26.
+- [x] Final authorization-policy consistency review completed; no unresolved policy contradiction identified across D-007–D-025.
+- [ ] D-020 provider selection/evidence gates closed or bounded limitation explicitly accepted by product owner.
+- [ ] Complete P1-A Design 1.0 explicitly approved.
+
+**Current status:** Design 1.0 baseline consolidated; complete-design approval pending D-020. No implementation, tests, vendor outreach, staging connection or production changes authorised. P0 remains frozen.
