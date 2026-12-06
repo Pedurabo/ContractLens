@@ -1063,3 +1063,12 @@ The product owner explicitly approved the blank numeric assumptions schedule `P1
 All numeric fields remain TBD, quote fields remain NOT REQUESTED, and cost totals remain NOT CALCULATED. Synthetic P0 capacity scenarios remain excluded. Numeric values require authorised source evidence or explicit owner-supplied values, defined units/windows, provenance, limitations and separate owner approval. No P0 evidence work, customer-data extraction, vendor outreach, quote request, provider connection, staging test or implementation is authorised.
 
 **Disposition:** template structure APPROVED; numeric inputs NOT APPROVED; IDP-12 remains OPEN for both candidates; D-020 remains OPEN; P0 remains frozen.
+
+
+## 19. Product-owner approval — numeric evidence-intake framework — 2026-12-06
+
+The product owner approved the evidence-intake and validation framework for future numeric commercial assumptions. Each proposed value must have an exact definition, unit and measurement period, segment applicability, evidence source/date, calculation method where derived, limitations/confidence, named owner and separate explicit approval. Conflicting evidence must be reconciled; absent values remain TBD rather than zero.
+
+Approval is limited to this process. No numeric quantities or forecasts are approved, no customer data may be extracted under this decision, and the synthetic P0 capacity scenarios remain excluded. No vendor outreach, quote request, provider connection, staging test, implementation or production activity is authorised.
+
+**Disposition:** evidence-intake framework APPROVED; numeric values NOT APPROVED; IDP-12 remains OPEN for both candidates; D-020 remains OPEN; P0 remains frozen.
