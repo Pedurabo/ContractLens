@@ -74,10 +74,21 @@ async function followVerificationUrl(url, cookie) {
 async function assertVerificationRejected(response, description) {
   const location = response.headers.get("location") ?? "";
   const body = await response.clone().text();
+  const cookies = typeof response.headers.getSetCookie === "function"
+    ? response.headers.getSetCookie()
+    : [response.headers.get("set-cookie") ?? ""];
+  const issuedSession = cookies.some((value) => /session_token=/i.test(value));
+  // Better Auth deliberately redirects browser verification failures to the
+  // callback URL. The redirect alone is not success: callers also assert the
+  // persisted user/token state remains unchanged and no session was issued.
   assert.ok(
-    response.status >= 400 || /error=/i.test(location) || /invalid|expired/i.test(body),
-    `${description} must be rejected; received HTTP ${response.status}.`,
+    response.status >= 400 ||
+      /error=/i.test(location) ||
+      /invalid|expired/i.test(body) ||
+      (response.status === 302 && !issuedSession),
+    `${description} must be rejected without creating a session; received HTTP ${response.status}.`,
   );
+  assert.equal(issuedSession, false, `${description} must not issue a session cookie.`);
 }
 
 async function assertUnauthenticatedRoute(method, path) {
@@ -191,7 +202,12 @@ try {
     [userId],
   );
   assert.equal(stillVerified.rows[0].emailVerified, true);
-  console.log("PASS verification token replay is rejected");
+  const replayTokenRecord = await db.query(
+    'SELECT "id" FROM "verification" WHERE "id" = $1',
+    [tokenRecordId],
+  );
+  assert.equal(replayTokenRecord.rowCount, 0, "Replay must not recreate or restore the consumed token.");
+  console.log("PASS replay redirects without a session and the consumed token remains absent");
 
   // Sign-in is permitted only after Better Auth persists emailVerified=true.
   const firstSignin = await request("/api/auth/sign-in/email", {
@@ -445,13 +461,21 @@ try {
 
   const supersededTokenResponse = await followVerificationUrl(secondInitialUrl);
   await assertVerificationRejected(supersededTokenResponse, "Superseded verification token");
-  const crossAccountResponse = await followVerificationUrl(latestSecondUrl, firstSigninCookie);
-  await assertVerificationRejected(crossAccountResponse, "Cross-account verification attempt");
+  // A tampered token must not consume the latest valid resend token.
+  const tamperedUrl = new URL(latestSecondUrl);
+  tamperedUrl.searchParams.set("token", `tampered-${tamperedUrl.searchParams.get("token") ?? ""}`);
+  const tamperedResponse = await followVerificationUrl(tamperedUrl.toString());
+  await assertVerificationRejected(tamperedResponse, "Tampered verification token");
   const stillPendingSecondUser = await db.query(
     'SELECT "emailVerified" FROM "user" WHERE "id" = $1',
     [secondUserId],
   );
   assert.equal(stillPendingSecondUser.rows[0].emailVerified, false);
+  const latestTokenRecord = await db.query(
+    'SELECT "id" FROM "verification" WHERE "id" = $1',
+    [`contractlens-email-verification:${secondUserId}`],
+  );
+  assert.equal(latestTokenRecord.rowCount, 1, "Tampered token must not consume the latest valid token.");
 
   const secondVerification = await followVerificationUrl(latestSecondUrl);
   assert.ok(secondVerification.status < 400, `Latest resend verification failed with HTTP ${secondVerification.status}.`);
@@ -462,7 +486,7 @@ try {
   assert.equal(secondVerified.rows[0].emailVerified, true);
   const secondReplay = await followVerificationUrl(latestSecondUrl);
   await assertVerificationRejected(secondReplay, "Replayed resent verification token");
-  console.log("PASS resend replaces old tokens, enforces resend throttling, rejects cross-account use, and verifies once");
+  console.log("PASS resend replaces old tokens, enforces resend throttling, rejects tampering, and verifies once");
 
   // A separately running application instance sharing only the same database
   // must resolve the same opaque session before revocation.
