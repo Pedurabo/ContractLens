@@ -1,0 +1,157 @@
+{
+  "schema_version": "1.0",
+  "project": "ContractLens",
+  "created_at": "2026-12-06",
+  "classification": "SYNTHETIC_SCENARIO_DERIVATION",
+  "validation_status": "UNVALIDATED_NOT_CUSTOMER_EVIDENCE",
+  "source_files": [
+    "P0_CAPACITY_WORKLOAD_PROFILES.md",
+    "P0_CAPACITY_WORKLOAD_SCENARIOS.json"
+  ],
+  "portfolio_mix": {
+    "small_law_firms": 2,
+    "mid_sized_organisations": 5,
+    "large_enterprises": 3,
+    "classification": "SYNTHETIC_MODELLING_MIX_NOT_SALES_FORECAST"
+  },
+  "typical_enterprise_contribution_percent": {
+    "provisioned_users": 87.5,
+    "active_users_per_day": 85.2,
+    "summed_peak_concurrency": 73.3,
+    "documents_per_month": 87.5,
+    "ai_feature_operations_per_day": 85.2,
+    "gross_source_payload_per_month": 91.9,
+    "support_tickets_per_month": 69.4,
+    "onboarding_staff_hours": 69
+  },
+  "peak_enterprise_contribution_percent": {
+    "provisioned_users": 90.4,
+    "active_users_per_day": 86.9,
+    "summed_peak_concurrency": 74.3,
+    "documents_per_month": 88.7,
+    "ai_feature_operations_per_day": 86.5,
+    "gross_source_payload_per_month": 92.2,
+    "support_tickets_per_month": 69.3,
+    "onboarding_staff_hours": 69
+  },
+  "low_to_peak_multipliers": {
+    "small_law_firm": {
+      "documents_per_month": 7.5,
+      "gross_source_payload_per_month": 18.75,
+      "ai_feature_operations_per_day": 18,
+      "peak_concurrent_users": 6,
+      "support_tickets_per_month": 8,
+      "onboarding_staff_hours": 2
+    },
+    "mid_sized_organisation": {
+      "documents_per_month": 10,
+      "gross_source_payload_per_month": 26.67,
+      "ai_feature_operations_per_day": 18,
+      "peak_concurrent_users": 7.5,
+      "support_tickets_per_month": 6.25,
+      "onboarding_staff_hours": 3.33
+    },
+    "large_enterprise": {
+      "documents_per_month": 13.33,
+      "gross_source_payload_per_month": 32,
+      "ai_feature_operations_per_day": 25,
+      "peak_concurrent_users": 6,
+      "support_tickets_per_month": 6.67,
+      "onboarding_staff_hours": 4
+    }
+  },
+  "monthly_page_volume": {
+    "small_law_firm": {
+      "low": 400,
+      "typical": 2100,
+      "peak": 7500
+    },
+    "mid_sized_organisation": {
+      "low": 9000,
+      "typical": 45000,
+      "peak": 180000
+    },
+    "large_enterprise": {
+      "low": 120000,
+      "typical": 720000,
+      "peak": 3200000
+    },
+    "portfolio_2_5_3": {
+      "low": 408800,
+      "typical": 2389200,
+      "peak": 10515000
+    }
+  },
+  "ai_feature_mix_contribution_percent": {
+    "single_document_qa": {
+      "operation_share": 70,
+      "input_token_share": 43.75,
+      "output_token_share": 50
+    },
+    "multi_document_qa": {
+      "operation_share": 15,
+      "input_token_share": 28.13,
+      "output_token_share": 21.43
+    },
+    "document_comparison": {
+      "operation_share": 10,
+      "input_token_share": 12.5,
+      "output_token_share": 14.29
+    },
+    "research_workflow": {
+      "operation_share": 5,
+      "input_token_share": 15.63,
+      "output_token_share": 14.29
+    }
+  },
+  "priorities": [
+    {
+      "rank": 1,
+      "area": "AI provider demand and feature mix",
+      "evidence": "Synthetic AI operations rise 18x to 25x from Low to Peak; token demand varies by feature and retries/fallback are unmodelled."
+    },
+    {
+      "rank": 2,
+      "area": "Document ingestion and extraction",
+      "evidence": "Synthetic source payload rises 18.75x to 32x; peak mixed portfolio represents 10,515,000 pages/month."
+    },
+    {
+      "rank": 3,
+      "area": "Concurrency and tenant fairness",
+      "evidence": "Per-tenant peak concurrency rises 6x to 7.5x; portfolio sum assumes simultaneous overlap."
+    },
+    {
+      "rank": 4,
+      "area": "Support and onboarding",
+      "evidence": "Peak model includes 866 support tickets/month and 1,392 onboarding staff-hours; ticket handling time and service commitments are absent."
+    },
+    {
+      "rank": 5,
+      "area": "Storage, identity, audit and egress",
+      "evidence": "These dimensions are incompletely parameterised and need separate measurements and unit prices."
+    }
+  ],
+  "financial_model_status": "NOT_CALCULATED_NO_VERIFIED_UNIT_PRICES_OR_FULLY_LOADED_COSTS",
+  "ceilings": {
+    "technical": "NOT_SET",
+    "operational": "NOT_SET",
+    "financial": "NOT_SET",
+    "twelve_month_acquisition_target": "NOT_SET"
+  },
+  "authorisation": {
+    "telemetry_implementation": false,
+    "nonproduction_load_test": false,
+    "production_load_test": false,
+    "provider_or_quota_change": false,
+    "procurement": false,
+    "source_change": false,
+    "deployment": false
+  },
+  "exclusions": [
+    "No customer evidence or market benchmarks were used.",
+    "Enterprise contribution percentages are derived from a synthetic 2/5/3 portfolio and are not actual market shares.",
+    "Peak concurrency assumes simultaneous overlap and is not an observed distribution.",
+    "No provider quotas, pricing, SLA, support handling time, retention, audit event rates or egress prices are inferred.",
+    "No financial sensitivity, capacity certification, deployability conclusion or customer target is derived."
+  ]
+}
