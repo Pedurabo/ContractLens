@@ -1033,3 +1033,13 @@ This is the controlling gate-by-gate D-020 closure register. It reconciles the o
 **D-020 remains OPEN. No provider is selected.** The public-documentation review is substantially consolidated, but none of the 13 gates is PASS for either provider. IDP-06 source findings are limited to the inspected baseline and routes; they are not a penetration test or proof of live production exposure.
 
 The next authorised work is limited to read-only public-evidence reconciliation and internal design/assumption preparation. Written provider commitments require explicit vendor-outreach authorisation. ContractLens integration/acceptance tests require separate staging/test authorisation. Implementation and production changes remain unauthorised. P0 remains frozen.
+
+## 16. Internal no-numbers provider commercial workload assumptions baseline — 2026-12-06
+
+The standalone controlling qualitative baseline is `docs/product-vision/P1_A_PROVIDER_COMMERCIAL_WORKLOAD_ASSUMPTIONS.md`. It defines a common WorkOS/Auth0 comparison across small law firms (secondary), mid-sized organisations (primary) and large enterprises (primary), with no numeric workload quantities, budget, forecast or capacity claim.
+
+The baseline covers tenant and identity population definitions; authentication/session events; SAML/OIDC connection topology; Directory Sync/SCIM; MFA/passkey/A2/A3 assurance; custom domains and environments; audit/logging; residency and data processing; support/SLA; backup/recovery/portability; qualitative routine and peak event patterns; quote-normalisation rules; unknowns and approval boundaries.
+
+**Important separation:** the existing P0 capacity workload profiles and sensitivity analysis contain synthetic numeric scenarios. Those values remain unvalidated planning inputs and are not adopted as approved commercial quantities, customer forecasts or provider quote assumptions by this P1-A baseline. The P1-A no-numbers baseline is the stable qualitative reference. Any later numeric quote schedule requires a separately versioned schedule, evidence provenance and explicit product-owner approval.
+
+**Current disposition:** IDP-12 remains OPEN for both candidates. No comparable quote, cost model, budget, provider score or provider selection is produced. This internal documentation does not authorise vendor outreach, quote requests, provider connections, staging tests, implementation or production activity. D-020 remains OPEN; P0 remains frozen.
