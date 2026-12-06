@@ -5,39 +5,17 @@ import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
 import { prisma } from "@/lib/prisma";
 
-type AuthInstance = ReturnType<typeof betterAuth>;
-
-let authInstance: AuthInstance | undefined;
-
-/**
- * Lazily create Better Auth so build-time module evaluation does not require
- * deployment secrets. Requests fail closed until both runtime settings exist.
- */
-export function getAuth(): AuthInstance {
-  if (authInstance) return authInstance;
-
-  const secret = process.env.BETTER_AUTH_SECRET;
-  const baseURL = process.env.BETTER_AUTH_URL;
-
-  if (!secret || secret.length < 32) {
-    throw new Error("BETTER_AUTH_SECRET must be configured with at least 32 characters.");
-  }
-
-  if (!baseURL) {
-    throw new Error("BETTER_AUTH_URL must be configured explicitly.");
-  }
-
-  const trustedOrigins = (process.env.BETTER_AUTH_TRUSTED_ORIGINS ?? "")
-    .split(",")
-    .map((origin) => origin.trim())
-    .filter(Boolean);
-
-  authInstance = betterAuth({
+function createAuth(
+  secret: string,
+  baseURL: string,
+  trustedOrigins: string[] | undefined,
+) {
+  return betterAuth({
     appName: "ContractLens",
     baseURL,
     secret,
     database: prismaAdapter(prisma, { provider: "postgresql" }),
-    trustedOrigins: trustedOrigins.length > 0 ? trustedOrigins : undefined,
+    trustedOrigins,
     emailAndPassword: {
       enabled: true,
       disableSignUp: false,
@@ -79,6 +57,41 @@ export function getAuth(): AuthInstance {
     },
     plugins: [nextCookies()],
   });
+}
 
-  return authInstance;
+type AuthInstance = ReturnType<typeof createAuth>;
+
+let authInstance: AuthInstance | undefined;
+
+/**
+ * Lazily create Better Auth so build-time module evaluation does not require
+ * deployment secrets. Requests fail closed until both runtime settings exist.
+ */
+export function getAuth(): AuthInstance {
+  if (authInstance) return authInstance;
+
+  const secret = process.env.BETTER_AUTH_SECRET;
+  const baseURL = process.env.BETTER_AUTH_URL;
+
+  if (!secret || secret.length < 32) {
+    throw new Error("BETTER_AUTH_SECRET must be configured with at least 32 characters.");
+  }
+
+  if (!baseURL) {
+    throw new Error("BETTER_AUTH_URL must be configured explicitly.");
+  }
+
+  const trustedOrigins = (process.env.BETTER_AUTH_TRUSTED_ORIGINS ?? "")
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+
+  const instance = createAuth(
+    secret,
+    baseURL,
+    trustedOrigins.length > 0 ? trustedOrigins : undefined,
+  );
+
+  authInstance = instance;
+  return instance;
 }
