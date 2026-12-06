@@ -1569,3 +1569,167 @@ The approved D-025 role/action matrix is not being changed by this review. The f
 - **RA-07:** Separate legal/active-incident exceptional-support procedure; D-017 prohibits operationalising the exception before this is approved.
 
 **Conclusion:** No contradiction requires reversing the approved Owner/Member/Reviewer/External Collaborator role principles. There is, however, a direct wording conflict between broad Admin "membership management" in D-025 and D-015's exclusion of implied membership creation. The conservative interpretation is to exclude membership creation by default until RA-01 is explicitly resolved. The other RA items are material specification gaps, not permissions to infer. D-025 remains approved as policy; P1-A Design 1.0 remains not ready for final approval. No source, schema, database, provider, environment, support account, deployment or production changes were made. P0 remains frozen.
+
+## 17.23 RA-01–RA-07 proposed resolutions and consolidated authorization policy
+
+**Date:** 2026-12-06  
+**Status:** Complete proposed resolution package; explicit user approval required before these clarifications become approved policy. D-025 and D-007–D-023 remain unchanged.  
+**Scope:** Resolves the seven specification gaps identified in Section 17.22 and consolidates their interaction with identity, tenant/workspace/resource authorization, sharing, delegation, support, audit, MFA and revocation. Design only; no implementation is authorised.
+
+### 17.23.1 RA-01 — Admin membership boundary
+
+**Resolution proposed:** Interpret Admin's D-025 phrase "manage membership" as administration of existing non-Owner membership records only, within the Admin's organisation scope and applicable workspace policy.
+
+Admin may:
+- View the organisation's existing membership roster and permitted membership status fields.
+- Suspend or revoke an existing non-Owner membership where organisation policy permits, with reason and audit event.
+- View the effective role and separately delegated capabilities of an existing member where needed for administration.
+- Request Owner action for membership creation, invitation, role elevation, Owner appointment or other actions outside this bounded capability.
+
+Admin may not, by virtue of the Admin role alone:
+- Create or invite an internal member; invite an external counterparty; or create/activate a new membership.
+- Change a member's role, elevate privileges, assign Admin, grant a delegated capability or change the Admin's own authority.
+- Create, promote, transfer, suspend or remove an Owner, or remove/suspend the final active Owner.
+- Delegate membership administration onward, change organisation security policy, weaken isolation, or alter retention/legal-hold rules.
+
+D-008 remains the separate Owner-delegated external-counterparty invitation capability. D-025's individually delegated external invitation, ShareGrant create/modify/revoke and contract-data export capabilities remain independent. D-016 audit:read remains separate and audit export remains Owner-only. Membership suspension/revocation changes take effect under D-014; sensitive membership/delegation changes require D-021 A2.
+
+This is a narrow interpretation of existing D-025 authority, not a new permission to invite or elevate members. If a future release needs Admin membership creation or role changes, those must be introduced as separate named capabilities through a new explicit decision.
+
+### 17.23.2 RA-02 — Initial workspace membership and selection
+
+**Resolution proposed:** For the D-007 initial release, each active organisation membership is associated with exactly one server-resolved default workspace for that organisation. This association is derived from active organisation membership or maintained automatically by its lifecycle; it is not a user-selectable entitlement and cannot be self-created by a client.
+
+- The organisation is the security tenant boundary; the default workspace is a collaboration/resource partition inside it.
+- A user with multiple organisation memberships receives a separate server-resolved default workspace context for each organisation. Membership in one organisation never implies membership in another.
+- The active organisation is explicit in the authenticated request context. The server resolves that organisation's default workspace from trusted membership/configuration data; a client-supplied workspace ID is only a selector and must be checked against that resolved context.
+- Suspension, revocation or expiry of organisation membership immediately removes the derived default-workspace eligibility and invalidates associated sessions/assurance as required by D-014/D-021.
+- No independent workspace invitation or workspace self-enrolment exists in the initial release. Multiple workspaces, explicit WorkspaceMembership administration and user workspace switching are future-release scope requiring a separate approved decision.
+
+This resolves the Section 4.3 optional WorkspaceMembership ambiguity for the initial one-workspace product without approving a permanent one-workspace data model. The implementation may persist a derived association or resolve it through a trusted relation, but must preserve the same lifecycle and authorization semantics.
+
+### 17.23.3 RA-03 — Workspace boundary and document visibility
+
+**Resolution proposed:** Workspace membership is an eligibility and isolation boundary, not a blanket grant to read every document in that workspace. Document access is default-deny and resource-specific.
+
+Initial-release document-read policy:
+- The organisation Owner may read documents within the organisation's default workspace for governance and continuity, subject to tenant isolation, retention/legal holds, audit and D-021 where the operation is sensitive.
+- The document creator/uploader receives read access to the document they created, subject to current organisation/workspace membership and resource state.
+- Other Members and Admins receive document read access only through an explicit internal resource grant or assignment. Admin role alone does not grant content read access.
+- Reviewers receive read/review access only to explicitly assigned review resources and actions.
+- External Collaborators receive only the exact active ShareGrant actions; they are not workspace members.
+- An Admin's separately delegated internal-sharing administration authority allows it to create/revoke resource grants only within its organisation/workspace scope and only for eligible active members. It does not itself confer read access to the document being administered.
+- Member sharing remains notification/linking to a colleague who already has access; it does not create a grant or alter ACLs.
+
+An internal document grant must identify recipient, organisation, workspace, exact document, allowed actions, grantor, reason, effective time, status and revocation state. It cannot cross organisations or workspaces. The Owner and an Admin acting under approved internal-sharing policy may grant/remove access within their scope; no grant may override tenant membership, workspace eligibility, resource state, D-014 revocation, legal hold or D-023 source lineage. No implicit inheritance from a folder, chat, citation or related document is permitted unless separately defined.
+
+**Precedence:** deny if identity, organisation membership, workspace eligibility, resource relationship, operation permission, grant validity, retention/legal hold, assurance or source lineage fails. An explicit resource grant can supply the resource-level allow for an eligible principal; it cannot override a higher-level deny. Membership revocation, workspace/organisation suspension, grant revocation and source access loss trigger D-014 revalidation and D-023 dependent-artifact invalidation.
+
+This is a proposed initial-release visibility rule and requires approval because D-025 did not explicitly settle the default read rights of Owner/Admin/creator versus other members.
+
+### 17.23.4 RA-04 — External document-read content envelope
+
+**Resolution proposed:** In the initial release, a ShareGrant action document:read authorises in-application viewing of the exact granted document, including the minimum metadata needed to identify it and its rendered page/content representation, extracted text and chunks necessary to provide that view.
+
+It does not authorise:
+- Retrieval or download of the original uploaded binary/source file.
+- Download, export, print-to-file, bulk extraction or generation of a portable copy.
+- Chat history, messages, citations, comparisons, research, tool execution, derived analysis, reports or exports.
+- Other documents, attachments, versions, audit records, tenant/workspace discovery, membership or administrative functions.
+- Onward sharing or creation/modification of any ShareGrant.
+
+The viewer must not expose hidden surrounding passages, other documents, ungranted attachments or source content through search, metadata, errors, previews, caches, URLs or citation links. Citation/source opening performs fresh authorization and remains unavailable to the External Collaborator unless a separate exact grant is approved for that resource/action. Download/export actions are not part of the initial External Collaborator baseline; adding them requires a separate decision and explicit action permission. A read grant remains recipient-bound, exact-resource-bound, time-limited and revocable.
+
+### 17.23.5 RA-05 — Owner delegation lifecycle and non-transitivity
+
+**Resolution proposed:** Use one provider-neutral, server-authoritative delegation lifecycle for every D-025 capability separately delegated to an Admin.
+
+Each delegation records:
+- Unique delegation ID and exact capability/action key; never a generic unrestricted Admin override.
+- Owner grantor and Admin grantee, each bound to verified internal identities.
+- Organisation plus optional workspace and exact resource scope.
+- Purpose/reason, creation/effective time, mandatory expiry, status and review metadata.
+- Grantor, revocation actor/time, approval/step-up reference, correlation ID and immutable audit reference.
+
+Lifecycle rules:
+1. Only an active Owner may create, change or revoke an Admin delegation, and only within that Owner's authority.
+2. Grant, material scope change and revocation require fresh A2 assurance under D-021 and a durable audit event.
+3. Every delegation must have an explicit expiry; no permanent or indefinite delegation. A delegation is invalid outside its exact scope and after expiry.
+4. Delegations are non-transitive: an Admin cannot delegate, subdelegate, copy or use one capability to grant another. An Admin cannot grant authority to itself or another Admin.
+5. The grantor cannot delegate a capability it does not possess. A delegation cannot override Owner-only actions, D-016 audit export, D-018 ownership recovery, D-017 support boundaries, D-014 revocation, D-021 assurance, retention/legal holds or D-023 lineage.
+6. Suspension/revocation of the grantee's organisation membership, Owner authority loss, delegation expiry or explicit revocation invalidates the delegation. The system must re-check delegation state at each protected action; no stale authorization cache may exceed D-014.
+7. A delegated capability is limited to the named action. For example, external invitation does not include ShareGrant creation/modification/revocation; audit:read does not include audit export; contract-data export does not include membership or retention administration.
+8. Any renewal is a new or explicitly renewed Owner decision with fresh A2 and audit evidence; no silent auto-renewal.
+
+D-008, D-016 and D-025 continue to define which capabilities may be delegated. This section defines their common lifecycle, not a new list of delegable capabilities.
+
+### 17.23.6 RA-06 — Privileged support grant, audit visibility and derived resources
+
+**Resolution proposed:** Implement D-017 as a distinct just-in-time SupportAccessGrant domain. It never creates an organisation membership, customer role, customer session or impersonated identity.
+
+A grant binds the named platform operator, a different authorised platform approver, verified ticket, documented purpose, exact tenant, exact resources and actions, customer Owner approval where required, approval evidence, start time, expiry no later than 60 minutes, status and revocation state. Routine renewal requires fresh approvals and a new audit event. Support access is denied by default and checked on every request; expiry/revocation terminates active support sessions and dependent access under D-014.
+
+- Default access is operational metadata and diagnostics only; exclude contract contents, credentials, tokens and unnecessary personal data.
+- Customer-confidential content requires explicit recorded approval by an authorised Owner for the named ticket, operator, resources and purpose, plus separate platform dual-control approval. Content access is read-only. Download/export, mutation, deletion, sharing, membership administration, permission changes and policy changes are not granted.
+- The support grant enumerates each permitted resource/action. Approval for a document does not imply approval for chats, messages, citations, comparisons, research, exports or other derived artifacts.
+- For a derived artifact, D-023 applies: the grant must name the exact artifact and its required source resources, and support authorization must cover the artifact and every required source. If any source is outside the grant or no longer available under the approved support scope, deny the complete derived artifact.
+- Support cannot approve its own request, use a customer account, act as the customer, perform customer-only actions or use support access to bypass Owner/tenant/resource policy.
+- The tenant-facing audit view includes support request, approval/denial, operator identity, ticket reference, purpose category, tenant/resource identifiers, action, start/stop, expiry, renewal, revocation and outcome. It excludes platform secrets, internal security notes, other-tenant information and unnecessary personal data. D-016 governs who can read/export the tenant audit view; D-022 governs integrity and retention.
+- Platform-internal audit retains the additional approval and operational evidence required for oversight, separately access-controlled and without duplicating customer content.
+
+### 17.23.7 RA-07 — Exceptional legal/active-incident support procedure
+
+**Resolution proposed:** Exceptional access without prior customer Owner approval is permitted only under a separately governed, documented legal-compulsion or active-security-incident procedure. It is not a general break-glass support feature and cannot be used for convenience, ordinary troubleshooting, customer delay or provider support requests.
+
+Minimum procedure:
+1. Record the legal instrument/obligation or active incident, necessity, urgency, affected tenant, exact resources, exact actions, expected harm avoided, alternatives considered and why prior Owner approval cannot be obtained without violating law or materially compromising the incident response.
+2. Obtain approval from two distinct authorised platform approvers, neither of whom is the requesting operator. Where legally relevant, obtain Legal/Privacy review or record why it cannot be obtained before action. No single operator can self-authorise.
+3. Issue a separate exceptional SupportAccessGrant bound to the named operator, case, tenant, minimum resources/actions and short duration, never exceeding D-017's 60-minute maximum. Any renewal requires fresh two-person approval and a new audit event.
+4. Limit activity to the documented necessity. Read-only access is the default. Customer permission changes, ownership changes, export, deletion, sharing and impersonation remain prohibited. Any platform containment action outside ordinary customer authorization must be governed by a separate incident-response authority and must not be disguised as customer support access.
+5. Record all access and denied attempts in the tamper-evident platform audit trail. Preserve the legal/incident evidence, approvals, exact resource/action list, timestamps, results and reasons without copying customer content into general logs.
+6. Notify the organisation Owner through an established channel as soon as legally and operationally permissible; document any delay or prohibition and the authority for it.
+7. Complete an independent post-event review, including necessity, scope, actions, notification, data accessed, policy deviations and corrective actions. The review must be recorded and attributable to personnel other than the requesting operator.
+8. If the legal basis, active-incident necessity, approvers, scope or audit capability cannot be established, deny access and escalate through the approved legal/security governance route.
+
+This procedure is a proposed policy resolution, not a statement that ContractLens currently has legal authority, operational capability or an approved incident-response process to perform exceptional access. It must receive explicit approval and be reconciled with applicable law and customer contracts before it can be operationalised.
+
+### 17.23.8 Consolidated authorization decision rule
+
+For every protected request, the authorization service must evaluate the intersection of all applicable conditions:
+
+1. Verified active principal and session; valid provider token and exact issuer/subject binding.
+2. Active organisation membership for the requested tenant, or a separately authorised external ShareGrant/SupportAccessGrant principal path.
+3. Server-resolved workspace context; client-supplied tenant/workspace/resource IDs are selectors only.
+4. Exact resource ownership and parent-child relationship integrity.
+5. Role permission for the operation, plus any separately delegated capability or resource grant.
+6. Resource state, document ACL, recipient verification, grant scope, expiry and revocation.
+7. Retention, deletion, legal hold and lifecycle restrictions.
+8. D-023 parent/required-source lineage for every derived artifact, citation, comparison, research result, message and export.
+9. D-021 A2/A3 assurance, freshness, factor and operation binding where required.
+10. D-014 session/permission revocation and cache/stream revalidation limits.
+11. For platform support, a separate valid SupportAccessGrant and D-017/D-022 controls; no customer-role fallback.
+
+Any missing, ambiguous, stale, inconsistent or failed condition results in denial. No role, provider claim, client ID, URL, cached response, prior generated quotation, support ticket or approval record alone grants access.
+
+### 17.23.9 Consolidated acceptance matrix
+
+| Test family | Required negative and positive cases |
+|---|---|
+| Identity and tenant | Unauthenticated, wrong issuer/subject, cross-tenant selector, suspended membership and stale session deny; active member in the selected organisation resolves only that organisation's default workspace |
+| Admin membership | Admin can inspect existing non-Owner membership and perform permitted suspension/revocation; cannot invite/create, elevate, assign Admin/Owner, alter self or remove final Owner |
+| Workspace | Client cannot choose another organisation's workspace; membership revocation removes derived workspace eligibility; future multi-workspace paths remain disabled until separately approved |
+| Document visibility | Creator and Owner read within approved scope; Member/Admin require exact internal resource grant; Reviewer requires assignment; resource grant cannot cross tenant/workspace or override higher-level deny |
+| Internal sharing | Admin sharing authority is independently checked; Member link/notification does not create access; grant revocation denies within D-014 limits |
+| External collaborator | Recipient sees only exact in-app document read scope; no binary download, export, chat, message, citation, analysis, research, tenant discovery or onward share |
+| Derived lineage | Every required source is checked; loss of any source denies complete artifact and invalidates caches/streams under D-014 |
+| Delegation | Wrong capability, scope, grantee, expired/revoked grant, self-grant, subdelegation and privilege escalation deny; A2 and audit are mandatory |
+| Support | No standing access or impersonation; routine support requires ticket, separate operator/approver, exact scope and expiry; content requires Owner plus platform approval; no write/export/membership/policy actions |
+| Exceptional support | No access without documented legal/incident basis, two distinct approvers, exact scope, 60-minute maximum, audit and notification/review obligations |
+| Audit | Tenant sees its own support/delegation events; Admin audit:read cannot export; audit queries/exports are themselves recorded; no platform secrets or other-tenant events leak |
+| Derived export/cache/stream | Source permission, artifact permission, export permission, assurance and revocation are rechecked at creation and use; no cache, temporary file, URL or active stream bypasses denial |
+
+### 17.23.10 Final design disposition
+
+RA-01 through RA-07 now have complete proposed resolution text. They are not silently marked as approved: the user must explicitly approve this clarification package before it becomes normative policy. Once approved, the package should be incorporated into the complete P1-A Design 1.0 baseline and the older Section 17.22 open-item wording should be marked superseded by this resolution, not deleted from history.
+
+The proposed policy is internally consistent with D-007, D-008, D-014–D-018, D-021–D-023 and D-025, subject to the final review and explicit approval. It does not resolve D-020 provider selection or its evidence gates, and does not authorise implementation, schema changes, tests, vendor outreach, accounts, environments, deployment or production access. P0 remains frozen.
