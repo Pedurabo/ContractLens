@@ -102,7 +102,9 @@ jobs:
           PRIMARY_PID=$!
           NODE_OPTIONS="--import=./tests/auth/resend-fetch-mock.mjs" npm run start -- --port 3001 > /tmp/contractlens-next-secondary.log 2>&1 &
           SECONDARY_PID=$!
-          CONTRACTLENS_SECONDARY_BASE_URL=http://127.0.0.1:3001 node tests/auth/runtime-smoke.mjs
+          CONTRACTLENS_SECONDARY_BASE_URL=http://127.0.0.1:3001 \
+          CONTRACTLENS_LOG_FILES=/tmp/contractlens-next-primary.log:/tmp/contractlens-next-secondary.log \
+          node tests/auth/runtime-smoke.mjs
 
       - name: Preserve regenerated lockfile for repository update
         if: always()
