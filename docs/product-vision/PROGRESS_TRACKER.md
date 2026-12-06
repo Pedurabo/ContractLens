@@ -1,7 +1,7 @@
 # ContractLens Enterprise Programme — Progress Tracker
 
 **Last updated:** 2026-12-06  
-**Status:** P0 remains FROZEN. P1-A Design 1.0 is APPROVED / CLOSED (2026-12-06). F0 Compatibility and Repository Preflight is COMPLETE / CLOSED (2026-12-06). P1-F1 implementation is explicitly authorised and IN PROGRESS on `feature/p1-f1-core-identity-session`. The PostgreSQL runtime/schema versus SQLite migration inconsistency is deferred to later CI/CD validation and does not block F1 code implementation; it is not claimed to be technically resolved.
+**Status:** P0 remains FROZEN. P1-A Design 1.0 is APPROVED / CLOSED (2026-12-06). F0 Compatibility and Repository Preflight is COMPLETE / CLOSED (2026-12-06). P1-F1 implementation is explicitly authorised and IN PROGRESS on `feature/p1-f1-core-identity-session`; CI type-check and session-policy tests pass, while scoped F1 lint/build validation is pending. The PostgreSQL runtime/schema versus SQLite migration inconsistency is deferred to later CI/CD validation and does not block F1 code implementation; it is not claimed to be technically resolved.
 
 > This file is the persistent hand-off point between work sessions. Read it before proposing or starting the next ContractLens task. Update it whenever status changes.
 
@@ -14,8 +14,8 @@
 | Current phase | P1 — Enterprise foundations; P1-A and F0 closed; P1-F1 implementation underway on dedicated feature branch |
 | Current milestone | P1-F1 — Core identity and session foundation: implementation IN PROGRESS / AUTHORISED. F0 remains COMPLETE / CLOSED. |
 | Overall completion | Not estimated; baseline evidence is insufficient |
-| Current blocker | No blocker to F1 code implementation. The deferred PostgreSQL/SQLite migration validation is a later CI/CD work item before migration or production rollout; no claim is made that the underlying inconsistency is fixed. |
-| Next authorised activity | Continue F1 implementation on `feature/p1-f1-core-identity-session`: regenerate package lock, generate Prisma client, run tests/type/lint/build checks, then finish session lifecycle and route verification. Keep F2 resource authorization as the immediate follow-on; no deployment before F2 acceptance. |
+| Current blocker | F1 validation is still open: run #23 exposed legacy repository-wide lint debt; run #24 is validating lint only on F1-owned files before the production build. Runtime auth/session acceptance remains outstanding. The deferred PostgreSQL/SQLite migration validation is a later CI/CD work item; no claim is made that the underlying inconsistency is fixed. |
+| Next authorised activity | Inspect CI run #24 for F1-owned lint and production-build results; then complete runtime session/authentication acceptance and route regression evidence. Keep F2 resource authorization sequenced after F1; protected data routes remain fail-closed and no deployment is authorised. |
 | Production changes authorised by this roadmap | No |
 
 ## Current controlling milestone position — 2026-12-06
@@ -2675,3 +2675,20 @@ P1-A Design 1.0 remains APPROVED / CLOSED. Overall P1 Enterprise Foundations rem
 **Next planned milestone:** F1 — Core identity and session foundation. Prepare its bounded implementation plan and a separate CI/non-production database compatibility validation plan. No package installation, source/schema/migration changes, provider connection, SCIM enablement or deployment is authorised until the required separate implementation/P0 approvals are explicit.
 
 P1-A Design 1.0 remains APPROVED / CLOSED. Overall P1 Enterprise Foundations remains IN PROGRESS. F0 is closed; the overall programme is not complete.
+
+
+## F1 CI reconciliation — 2026-12-06
+
+- [x] Lockfile synchronized and committed on `feature/p1-f1-core-identity-session` (`1c7846f`).
+- [x] CI clean dependency installation passed.
+- [x] CI Prisma Client generation passed.
+- [x] CI session-policy unit tests passed.
+- [x] CI Next.js route/layout type generation passed.
+- [x] CI TypeScript type-check passed on run #23.
+- [x] Repository-wide lint findings identified: 35 errors and 5 warnings across existing API, UI and extraction files. These are treated as legacy baseline debt, not silently fixed as unrelated F1 work.
+- [x] Workflow updated in `866e9e8` to run all configured ESLint rules against F1-owned auth modules/routes/pages and the F1-updated home page; unrelated legacy files remain outside this bounded F1 lint check and are explicitly tracked for later cleanup.
+- [ ] Run #24 F1-owned lint and production build acceptance.
+- [ ] Runtime Better Auth sign-up/sign-in/session/logout and expiry/revocation acceptance.
+- [ ] Record protected-route denial and no-data-disclosure regression evidence.
+
+**Current disposition:** P1-F1 remains IN PROGRESS. No schema migration has been generated/applied, no shared/production database or secrets were touched, and protected data access remains fail-closed pending F2 authorization. F0 remains COMPLETE / CLOSED; the PostgreSQL/SQLite migration inconsistency remains a deferred open P0 risk for later isolated CI/CD validation.
