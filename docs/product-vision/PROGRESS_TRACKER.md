@@ -2259,3 +2259,11 @@ Prepared a complete proposed resolution package for all seven role/resource-acce
 - RA-07: narrowly defined legal/active-incident exceptional support procedure with two platform approvers, strict scope, audit, notification and post-event review.
 
 **Status:** Proposed resolutions complete; explicit user approval pending. Do not mark the seven items as approved or implement them until approval. D-025 remains approved and unchanged. D-020 remains OPEN. No source/schema changes, tests, vendor outreach or production actions. P0 remains frozen.
+
+## P1-A consolidated authorization model and final consistency review — 2026-12-06
+
+Completed a design-level consolidation and cross-check of the proposed RA-01–RA-07 resolutions against D-007, D-008, D-014–D-018, D-021–D-023 and D-025. Architecture Section 17.24 and worksheet Section 13 record the consolidated authorization decision sequence, principal boundaries, capability separation, A2/A3 assurance, revocation and final findings.
+
+**Result:** Conditional consistency pass for the authorization architecture. No direct contradiction remains if RA-01–RA-07 are explicitly approved. D-021 A3 step-up is now explicitly required for routine and exceptional platform-support access; customer Owner approval and platform dual control remain separate requirements.
+
+**Not complete:** RA-01–RA-07 await explicit approval; D-020 provider selection/evidence remains OPEN; final P1-A Design 1.0 consolidation and approval remain outstanding. No implementation or tests were performed. P0 remains frozen.
