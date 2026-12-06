@@ -335,3 +335,10 @@ A further official-documentation review identified material qualifications:
 - WorkOS documents user-verified passkeys but Hosted AuthKit still lacks built-in session-bound MFA-completion/factor evidence.
 
 P1-A now records a vendor-neutral evidence request and staging acceptance package. This is a planning artefact only; no vendor outreach or account/procurement action has occurred. No provider selected; D-020 remains OPEN.
+
+
+## Identity-provider evaluation worksheet established — 2026-12-06
+
+Created `docs/product-vision/P1_A_IDENTITY_PROVIDER_EVALUATION_WORKSHEET.md` as the vendor-neutral working evidence ledger for WorkOS/Auth0. It defines mandatory eligibility gates, evidence owners and reviewers, acceptance criteria, D-021 assurance cases, D-014 revocation tests, like-for-like quote assumptions and the final decision method. Missing evidence remains OPEN/BLOCKED; marketing statements and quickstarts are not acceptance proof.
+
+The next internal prerequisite is an approved ContractLens sizing and service scenario for comparable quotes. User/tenant/SSO/SCIM/MFA/log-volume/region/support assumptions must not be guessed from current usage or deployment metadata. Vendor outreach and staging connections remain separately unauthorised. D-020 remains OPEN; no provider selected.
