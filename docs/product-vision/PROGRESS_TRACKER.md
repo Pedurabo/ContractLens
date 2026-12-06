@@ -2199,3 +2199,15 @@ The user confirmed that the Preview and Production Gemini API keys both belong t
 - [ ] Validate processor-specific training/use, retention, region, subprocessor and deletion commitments before enabling each processor.
 
 **Disposition:** Section 25 and its acceptance criteria are APPROVED as design policy. No provider, contract, implementation, source/schema/data, environment, deployment or production change is authorised. P1-A remains open on D-020 and final architecture/acceptance traceability and Design 1.0 approval. P0 remains frozen.
+
+
+## D-020 session revocation and exact-stack evidence update — 2026-12-06
+
+- [x] Reviewed official WorkOS Sessions API, session events, AuthKit session and Next.js SDK documentation.
+- [x] Reviewed official Auth0 JWT access-token invalidation, refresh-token revocation/back-channel logout and Next.js 16 SDK v4 guidance.
+- [x] Recorded the comparative implications in provider worksheet Section X and P1-A Architecture Section 17.18.
+- [ ] IDP-05: run ContractLens multi-instance revocation, cache-expiry and active stream/download denial acceptance tests; obtain any applicable written provider commitment.
+- [ ] IDP-10: run bounded exact-stack compatibility tests on Next.js 16.3.6 and actual Vercel topology across proxy, route handlers, Server Actions, cookies/headers, streaming, preview domains, caching and failure paths.
+- [ ] IDP-13: obtain complete provider recovery/factor-reset evidence and verify no provider recovery path bypasses D-018 organisational ownership checks.
+
+**Disposition:** IDP-05 OPEN / OPEN; IDP-10 OPEN / OPEN; IDP-13 OPEN / OPEN. WorkOS has a documented session API/event path; Auth0 JWT access tokens remain valid until expiry and refresh-token revocation is eventually consistent. Neither provider's public docs prove ContractLens D-014 latency bounds. Both document a Next.js 16 integration path, but exact-stack acceptance remains untested. D-020 remains OPEN and no provider is selected. No vendor outreach, account, procurement, contract, implementation, source/schema/dependency, secret/environment, deployment or production change is authorised. P0 remains frozen.
