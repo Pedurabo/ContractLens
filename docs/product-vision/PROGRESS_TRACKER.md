@@ -14,8 +14,8 @@
 | Current phase | P1-A — Identity, tenant and server-side access-control architecture (design only; P0 frozen) |
 | Current milestone | P1-A: complete F0 read-only compatibility preflight, consolidate revised free-only Better Auth Design 1.0, then request explicit complete-design approval |
 | Overall completion | Not estimated; baseline evidence is insufficient |
-| Current blocker | D-026 closes the managed WorkOS/Auth0 path for the current release as DEFERRED / NO MANAGED PROVIDER SELECTED; historical D-020 vendor gates are not PASS and are no longer the active selection path. F0 is PARTIAL / BLOCKED: exact locally installed Next.js 16.3.6 guidance not inspected; native SCIM interactive-transaction support on the exact Prisma 7.10.0/PostgreSQL adapter not verified; isolated non-production database/credentials not verified; SQLite migration lock/initial SQL conflicts with PostgreSQL runtime/schema and remains under frozen P0 controls. Revised P1-A Design 1.0 approval remains pending. |
-| Next authorised activity | Continue only the D-026-authorised read-only F0 preflight: inspect the locally installed version-matched Next.js guidance; establish exact-adapter native transaction support without changing the database; and keep database isolation/migration reconciliation parked under P0 freeze. Then consolidate revised free-only P1-A Design 1.0 and present it for explicit approval. No package installation, source/schema/migration change, test requiring a database, provider connection, paid service, environment/secret change, deployment or production operation. |
+| Current blocker | D-026 selects self-hosted Better Auth as the free authentication framework direction; managed WorkOS/Auth0 are deferred/not selected and their D-020 gates are historical, not active provider-selection work. F0 is PARTIALLY VERIFIED / IMPLEMENTATION BLOCKED: supplied local Next.js cookies/headers/Server Actions excerpts reviewed; local Authentication, Data Security, Route Handler and Proxy guides outstanding; upstream Prisma interactive-transaction code path confirmed but exact Prisma 7.10.0/PostgreSQL adapter commit/rollback not verified; isolated non-production DB/credentials not verified; SQLite migration lock/initial SQL conflicts with PostgreSQL runtime/schema under frozen P0 controls. Revised P1-A Design 1.0 has been reconciled and is ready for product-owner review; explicit approval remains pending. |
+| Next authorised activity | Present the revised free-only P1-A Design 1.0 for product-owner review and explicit approval. F0 remains a bounded implementation gate: review the four remaining local Next.js guides when their contents are available; do not attempt exact-stack transaction tests until an isolated non-production database and independent credentials are established and P0 restrictions permit it. Do not reopen WorkOS/Auth0 managed-provider comparison. No package installation, source/schema/migration change, test requiring a database, provider connection, paid service, environment/secret change, deployment or production operation. |
 | Production changes authorised by this roadmap | No |
 
 ## Completed
@@ -2484,3 +2484,16 @@ Inspect the locally installed Next.js 16.3.6 documentation required by root `AGE
 - [ ] Complete substantive review of local Authentication, Data Security, Route Handler and Proxy guides; their paths were located but their contents have not yet been supplied/reviewed.
 
 **F0 remains PARTIAL / BLOCKED.** Local Next.js guidance is partially reviewed. P0 database/migration restrictions remain unchanged. No application or infrastructure changes.
+
+
+## Corrective execution update — D-026 reconciliation and revised Design 1.0 — 2026-12-06
+
+The prior execution loop repeatedly requested local documentation output and updated progress notes without completing the central P1-A deliverable. This update records the corrective action and supersedes any earlier tracker wording that made D-020 managed-provider selection an active prerequisite.
+
+- [x] Reconciled the P1-A architecture's authentication/session boundary to D-026: self-hosted Better Auth direction; no managed provider; ContractLens retains tenant/authorization authority; Proxy is not authoritative; every Route Handler and Server Action independently enforces authentication/authorization.
+- [x] Reconciled the architecture's open decisions, review outcome and Design 1.0 approval boundary to D-026.
+- [x] Recorded actual F0 evidence: local cookies/headers/Server Actions excerpts partially reviewed; four local guides outstanding; upstream Better Auth Prisma interactive transaction path confirmed; exact-stack acceptance and isolated DB remain unverified; P0 migration mismatch remains frozen.
+- [x] Updated the free-only implementation plan to align its F0 disposition with the evidence actually supplied.
+- [ ] Product-owner review and explicit approval of revised P1-A Design 1.0.
+
+**Current disposition:** P1-A Design 1.0 is consolidated for review; F0 is PARTIALLY VERIFIED / IMPLEMENTATION BLOCKED. The remaining F0 items block implementation/SCIM enablement, not review of the design. No implementation, tests, database/migration activity, package installation, provider connection, environment or deployment changes are authorised. P0 remains frozen.
