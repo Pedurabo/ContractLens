@@ -10,12 +10,14 @@
     "test": "node --test tests/auth/session-policy.test.mjs tests/auth/resend-email.test.mjs tests/auth/verification-token.test.mjs"
   },
   "dependencies": {
+    "@better-auth/prisma-adapter": "1.7.29",
     "@google/genai": "^2.24.0",
     "@napi-rs/canvas": "^1.0.9",
     "@prisma/adapter-better-sqlite3": "7.10.1",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
-    "better-sqlite3": "^13.0.3",
+    "better-auth": "1.7.29",
+    "better-sqlite3": "12.11.1",
     "mammoth": "^1.12.3",
     "next": "16.5.0",
     "pdf-parse": "^2.4.5",
@@ -23,9 +25,7 @@
     "pg": "^8.23.0",
     "react": "19.2.8",
     "react-dom": "19.2.8",
-    "react-markdown": "^9.0.1",
-    "better-auth": "1.7.29",
-    "@better-auth/prisma-adapter": "1.7.29"
+    "react-markdown": "^9.0.1"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
@@ -45,7 +45,7 @@
     "ws": "^8.23.0",
     "source-map-js": "^1.2.2",
     "cross-spawn": "^7.1.0",
-    "effect": "^3.22.1",
+    "effect": "3.22.1",
     "minimatch": "^11.0.8",
     "fast-uri": "^3.1.9"
   }
