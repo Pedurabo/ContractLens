@@ -336,3 +336,9 @@ The initial connected query returned HTTP 400 due to malformed project scope. Af
 Do not upgrade the plan or change billing/settings, create monitors/drains, or add instrumentation under this evidence task. An existing standard-dashboard aggregate export from an already-authorised administrator may be used if available without changing plan or configuration. Otherwise traffic and latency metrics remain UNKNOWN.
 
 **Disposition:** CL-P0-R09 and CL-P0-R12 remain OPEN. This query restriction is an evidence-access limitation, not proof of absent traffic or absence of observability data.
+
+## Seven-day Vercel runtime-warning scope follow-up — 2026-12-06
+
+A fresh read-only seven-day query returned one PostgreSQL `pg-connection-string` SSL-mode compatibility warning group: 23 occurrences, 5 affected users, routes `/api/chat`, `/api/chat/multi` and `/api/documents`; first seen `2026-09-24T14:57:26Z`, last seen `2026-12-05T22:37:13Z`. This is a future major-version SSL-mode semantics warning, not confirmed request failure. Production and Preview 30-minute runtime-log queries returned no rows; neither result establishes zero traffic or complete logging coverage.
+
+Do not change connection-string settings or inspect secrets under this evidence task. This finding adds affected-route scope but does not establish throughput, latency, concurrency or a capacity ceiling. Existing P0 risk dispositions remain open.
