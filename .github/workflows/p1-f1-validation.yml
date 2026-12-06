@@ -84,12 +84,14 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Run isolated Better Auth runtime and protected-route acceptance
+      - name: Run isolated Better Auth runtime and protected-route acceptance across two app instances
         run: |
-          npm run start > /tmp/contractlens-next.log 2>&1 &
-          SERVER_PID=$!
-          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
-          node tests/auth/runtime-smoke.mjs
+          npm run start > /tmp/contractlens-next-primary.log 2>&1 &
+          PRIMARY_PID=$!
+          npm run start -- --port 3001 > /tmp/contractlens-next-secondary.log 2>&1 &
+          SECONDARY_PID=$!
+          trap 'kill "$PRIMARY_PID" "$SECONDARY_PID" 2>/dev/null || true' EXIT
+          CONTRACTLENS_SECONDARY_BASE_URL=http://127.0.0.1:3001 node tests/auth/runtime-smoke.mjs
 
       - name: Preserve regenerated lockfile for repository update
         if: always()
