@@ -106,3 +106,14 @@ These are cross-cutting capabilities, not optional add-ons:
 ## 7. Strategic destination versus current reality
 
 This board describes the destination. It does not certify implementation. Current implementation status is governed by [Current-State Baseline](CURRENT_STATE_BASELINE.md) and [Progress Tracker](PROGRESS_TRACKER.md).
+
+## 8. Delivery checkpoint — 2026-12-07
+
+The strategic destination above remains unchanged. The current implementation checkpoint is recorded separately so that delivered work is not confused with the full enterprise vision:
+
+- **P1-A Identity, Tenant and Server-Side Access-Control Design 1.0:** APPROVED / CLOSED (2026-12-06).
+- **F0 Compatibility and Repository Preflight:** COMPLETE / CLOSED (2026-12-06).
+- **P1-F1 Core Identity and Session Foundation:** COMPLETE within its defined scope (2026-12-07). GitHub Actions validation run [#103](https://github.com/Pedurabo/ContractLens/actions/runs/47699620857) succeeded; the local authentication test suite passed 13/13.
+- **P1-F2 Tenant and Resource Authorization:** NEXT. Protected application data routes remain fail-closed until server-side tenant/resource authorization is implemented and accepted.
+
+P1-F1 completion does not mean the enterprise platform, overall P1 phase, or production release is complete. Administrator-driven revocation of another user's sessions, in-flight stream/download revocation semantics, live production email-provider validation, and the deferred PostgreSQL/SQLite migration-history validation remain explicitly visible follow-up boundaries. See the [Consolidated Programme Roadmap and Status](PROGRAMME_ROADMAP_STATUS.md) and [Progress Tracker](PROGRESS_TRACKER.md) for controlling details.
