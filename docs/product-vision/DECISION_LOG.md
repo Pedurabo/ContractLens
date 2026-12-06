@@ -601,3 +601,12 @@ WorkOS currently lists AuthKit free up to 1 million monthly active users, SSO an
 Auth0's current public page shows Free up to 25,000 MAU, Essentials at $35/month up to 500 MAU, Professional at $240/month up to 500 MAU and Enterprise custom. The page has a B2B/B2C selector; these visible prices are not a ContractLens B2B quote. The current Okta DPA Rev 011426 applies to Auth0 but is not binding until correctly executed. The May 2026 subprocessor list identifies broad selectable public-cloud regions (USA, Canada, UK, EU, Japan and Australia); public-cloud sub-regions are architecture-assigned and global CDN/cross-region subprocessor processing remains relevant. Auth0 public-cloud backup/restore is customer-managed; Private Cloud restoration is a separate SKU.
 
 **Updated gate dispositions:** IDP-07 residency PARTIAL/PARTIAL; IDP-08 DPA/subprocessors PARTIAL/PARTIAL; IDP-09 backup/restore OPEN/OPEN; IDP-11 support/SLA PARTIAL/PARTIAL; IDP-12 commercial fit OPEN/OPEN. No executed DPA, ContractLens-specific B2B quote or written operational commitment has been obtained. D-020 remains OPEN; no provider selected and no vendor outreach authorised.
+
+
+## P1-A product-owner approval — account-linking policy — 2026-12-06
+
+**Decision:** APPROVED.
+
+The product owner explicitly approved P1-A Architecture Section 24, Account-linking policy, on 2026-12-06. The approved policy requires stable internal ContractLens user IDs and unique `issuer + subject` identity links; prohibits automatic account merging by email/domain/name; requires an authenticated existing account and fresh A2 to link a second identity; binds the link attempt server-side to the initiating user/session and provider transaction; verifies the new identity under the approved A1 contract; enforces atomic uniqueness; audits and notifies on success; prevents linking from transferring tenant/workspace membership or privileges; and routes conflicts/recovery through D-018 rather than manual support reassignment.
+
+The Section 24 acceptance criteria are approved as design requirements. This approval does not select WorkOS or Auth0, resolve D-020, authorise implementation or change any source, schema, provider, account, environment, deployment or production system. P1-A Design 1.0 remains unapproved pending remaining open decisions and complete-design approval.
