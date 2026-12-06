@@ -33,6 +33,8 @@
 ## P1-F1 scope confirmation — 2026-12-06
 
 - [x] Confirm implementation scope against approved P1-A Design 1.0.
+- [x] Prepare file-level implementation plan and test matrix; see `P1_F1_CORE_IDENTITY_SESSION_IMPLEMENTATION_PLAN.md`.
+- [ ] Confirm free-only package versions and exact framework compatibility.
 
 **Confirmed scope:** free, self-hosted Better Auth core identity and application-session foundation; server-side principal/session resolution; independent authentication and authorization checks at every protected Route Handler and Server Action; server-only data-access patterns and minimal DTOs; session expiry, rotation and revocation foundations; preservation of existing upload, extraction, Q&A, multi-document, comparison, research, citation and generation-stop workflows.
 
@@ -42,7 +44,9 @@
 
 **Execution boundary:** this completion is a planning decision only. It does not authorise package installation, source/lockfile/schema/migration changes, database access, provider connections, environment/secret changes, deployment or production operations. The deferred PostgreSQL/SQLite migration inconsistency remains an open P0 risk requiring separately approved isolated CI/non-production validation before migration or production-facing rollout.
 
-**Next task:** prepare the file-level F1 implementation plan and test matrix. Exact package/version and framework compatibility confirmation remains a separate F1 task.
+**Completed:** file-level F1 implementation plan and test matrix prepared at `docs/product-vision/P1_F1_CORE_IDENTITY_SESSION_IMPLEMENTATION_PLAN.md`.
+
+**Next task:** confirm free-only package versions and exact Next.js 16.3.6 / Prisma 7.10.0 framework compatibility. Implementation remains NOT STARTED / NOT AUTHORISED.
 
 ---
 
