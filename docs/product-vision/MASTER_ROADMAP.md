@@ -805,10 +805,19 @@ P1 Enterprise Foundations remains IN PROGRESS. P2–P7 remain NOT STARTED. The r
 
 ### P1-F2 — Tenant and Resource Authorization
 
-**Status: NEXT — scope baseline and acceptance criteria required before implementation.**
+**Status: NEXT — bounded scope baseline drafted on 2026-12-07; pending explicit product-owner approval. Implementation has NOT STARTED.**
 
 The next milestone must establish and enforce tenant/workspace membership, role/permission evaluation, resource ownership, object-level authorization and external ShareGrant access where applicable. It must cover protected reads and mutations, prevent cross-tenant access, address authorization-sensitive caching and privilege changes, and provide negative tests proving that unauthorized requests cannot disclose or mutate data.
 
 **F2 exit gate:** protected application data is available only when identity is verified, the internal principal is active, tenant/workspace membership is valid, and the requested resource/action is authorized server-side. Remove the existing fail-closed gate only as part of an accepted F2 implementation with regression evidence.
 
 P1-F3 Assurance, Audit and Recovery; P1-F4 Optional Self-Managed Enterprise Protocols; and P1-F5 Release Acceptance retain their existing planned/deferred sequencing. The overall P1 phase is not complete.
+
+
+## P1-F2 scope baseline drafted — 2026-12-07
+
+Created [P1-F2 Tenant and Resource Authorization Implementation Plan](P1_F2_TENANT_RESOURCE_AUTHORIZATION_IMPLEMENTATION_PLAN.md) as a draft for explicit product-owner review. It translates approved P1-A Design 1.0 and RA-01–RA-07 into a bounded scope, route matrix, negative/positive acceptance matrix, implementation sequence, exit criteria and open decisions.
+
+The source baseline was checked on `feature/p1-f1-core-identity-session` at `a7373b0fdec7c0238875ecfe4e3221987b020a2f`. The current `resourceAuthorizationGate()` in `lib/auth/session.ts` deliberately returns no-store HTTP 503, and the protected handlers call it before protected processing. The current Prisma schema has the F1 authentication models and legacy document/chat/citation models, but no implemented ContractLens organisation/workspace/resource-authorization model.
+
+**Current disposition:** scope baseline DRAFT / NOT APPROVED; P1-F2 implementation NOT STARTED / NOT AUTHORISED. Keep the 503 gate. The PostgreSQL runtime/schema versus SQLite migration-history inconsistency remains an unresolved P0 risk and must not be bypassed for F2. No source, schema, dependency, migration, database, environment, provider, deployment or production changes were made by this planning checkpoint.
