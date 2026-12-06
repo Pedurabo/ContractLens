@@ -113,11 +113,15 @@ The runtime/schema configuration and migration lock/initial SQL history indicate
 
 ### P1-F1 — Core identity and session foundation
 
-**Status: IN PROGRESS — planning only; no application implementation authorised.**
+**Status: IN PROGRESS — implementation authorised and underway on `feature/p1-f1-core-identity-session`.**
 
 **Prepared plan:** [P1-F1 File-Level Implementation Plan and Test Matrix](P1_F1_CORE_IDENTITY_SESSION_IMPLEMENTATION_PLAN.md).
 
 **Package/framework compatibility:** documented compatibility confirmed for Better Auth 1.7.29 and its Prisma adapter 1.7.29 with the locked Next.js 16.3.6, React 19.2.8 and Prisma 7.10.0 stack. End-to-end Better Auth runtime smoke tests remain part of implementation acceptance.
+
+**Implementation started:** core server/client auth modules, session policy, Prisma auth/principal models, auth endpoint, sign-in/sign-up screens, session-aware home controls, and guards on all eight existing protected API route files have been committed to the feature branch. Protected data routes currently fail closed until F2 authorization is implemented. Package-lock regeneration, Prisma client generation and all runtime/lint/build checks remain outstanding.
+
+**P0/CI sequencing:** F0 remains COMPLETE/CLOSED. The deferred PostgreSQL/SQLite migration validation is a later CI/CD work item and does not block F1 code implementation. It is not represented as technically fixed; no shared/production database or migration operation is part of this branch.
 
 **Scope confirmation — 2026-12-06:** The first F1 task is complete against the approved P1-A Design 1.0. F1 covers the free, self-hosted Better Auth core identity and application-session foundation; server-side session/principal resolution; authentication enforcement at every protected Route Handler and Server Action; server-only data-access patterns and minimal DTOs; session expiry, rotation and revocation foundations; and regression preservation of existing user workflows. ContractLens remains authoritative for internal identity links, organisation/workspace membership, roles, permissions, resource ownership, sharing grants, assurance, recovery, audit and revocation policy.
 
@@ -130,7 +134,8 @@ The runtime/schema configuration and migration lock/initial SQL history indicate
 - [x] Confirm implementation scope against approved P1-A Design 1.0.
 - [x] Prepare file-level implementation plan and test matrix.
 - [x] Confirm free-only package versions and exact framework compatibility (documented peer ranges and Next.js 16 compatibility confirmed; runtime auth smoke test remains pending implementation).
-- [ ] Implement authentication/session lifecycle only after explicit implementation go-ahead.
+- [x] Obtain explicit product-owner implementation go-ahead (2026-12-06).
+- [ ] Complete authentication/session lifecycle implementation and runtime acceptance.
 - [ ] Enforce server-side authentication on every protected Route Handler and Server Action.
 - [ ] Use server-only data-access patterns and minimal DTOs.
 - [ ] Implement session revocation, expiry and recovery controls.
@@ -237,7 +242,7 @@ The runtime/schema configuration and migration lock/initial SQL history indicate
 
 **Current completed milestone:** F0 — COMPLETE / CLOSED.  
 **Current approved design:** P1-A Design 1.0 — APPROVED / CLOSED.  
-**Current active milestone:** P1-F1 — Core identity and session foundation; planning baseline complete. Next: obtain explicit F1 implementation go-ahead; schema/migration/database work remains separately gated by P0 validation and approval.  
+**Current active milestone:** P1-F1 — Core identity and session foundation; implementation underway on `feature/p1-f1-core-identity-session`. Next: regenerate the dependency lockfile, generate the Prisma client, and run focused tests/type/lint/build checks; then complete remaining session lifecycle and route acceptance.  
 **Parallel prerequisite:** prepare RISK-P0-DB-01 isolated CI/non-production validation plan.  
 **Do not touch:** existing PostgreSQL service on port 5433; customer/Preview/Production data; migration history; application dependencies/source/schema; provider connections; environment secrets; deployment. Any change to these requires separate scoped approval.
 
