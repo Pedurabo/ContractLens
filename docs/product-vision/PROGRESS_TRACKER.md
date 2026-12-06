@@ -15,7 +15,7 @@
 | Current milestone | P0 baseline evidence work; parallel P1-A identity/security architecture design (no implementation) |
 | Overall completion | Not estimated; baseline evidence is insufficient |
 | Current blocker | Dependabot alerts DISABLED; code scanning NEEDS SETUP; dependency-graph and GitHub Actions enablement states not independently verified; no GitHub Actions workflows/runs found; Vercel project vulnerability/scan inventory remains UNKNOWN; Security Review public-beta entitlement is not available on the team's verified Hobby plan; Vercel rate-limit category/reset pending account-owner reply; monitoring/retention and backup/restore evidence; isolated build/lint; CL-P0-R10 project-specific librsvg/SVG mitigation and runtime evidence plus authoritative GitHub alert inventory |
-| Next authorised activity | P1-A design only: define the resource-lineage and derived-analysis access policy for multi-document chat, comparison, research outputs and citations, reconciling the route inventory and source-resource revocation rules. P0 continues independently; no implementation or production changes authorised. |
+| Next authorised activity | P1-A design only: define legacy-record ownership, tenant/workspace mapping and migration/reconciliation principles for existing documents, chunks, chats, messages and citations. P0 continues independently; no implementation or production changes authorised. |
 | Production changes authorised by this roadmap | No |
 
 ## Completed
@@ -1810,3 +1810,20 @@ Define resource-lineage and derived-analysis access policy for multi-document ch
 ### P0 hand-off
 
 Continue the existing blocked P0 evidence work independently. Preserve unknown alert inventories and deployment-specific mitigation status; do not change dependencies, enable account settings, retry blocked deployments or modify production resources.
+
+
+## Resource lineage and derived-analysis access policy approved — 2026-12-06
+
+**Decision:** D-023 and P1-A Section 20 were explicitly approved. Derived artifacts require current authorisation to the parent context and every required source, plus permission for the requested operation. Multi-document sources are independently authorised; comparisons require access to both documents; research/tool rounds remain within authorised scope; citations revalidate on open. Source ShareGrants do not confer derived-artifact sharing rights.
+
+**Revocation:** If a required source becomes inaccessible, deny the complete dependent artifact by default. Revalidate history, caches, citations, exports and active streams, preserving D-014's five-second cache/stream checks and 30-second global denial bound. Partial redaction/recomputation requires separate approval and verification. Export links must be controlled and expire; previously downloaded copies cannot reliably be recalled.
+
+**Acceptance:** RL-01 through RL-10 are recorded in P1-A Section 20. D-006–D-014, D-016–D-018 and D-021–D-022 remain controlling. No implementation, source, schema/migration, database, storage, dependency, provider, key, environment, deployment or production change is authorised.
+
+### Next bounded P1-A task
+
+Define legacy-record ownership, tenant/workspace mapping and migration/reconciliation principles for existing documents, chunks, chats, messages and citations. Design only; do not change schemas, migrations or data.
+
+### P0 hand-off
+
+Continue existing blocked P0 evidence work independently. Preserve unknown alert inventories and deployment-specific mitigation status; do not change dependencies, enable account settings, retry blocked deployments or modify production resources.
