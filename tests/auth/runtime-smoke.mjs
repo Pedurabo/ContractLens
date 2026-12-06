@@ -59,6 +59,25 @@ function assertNoSensitiveSessionFields(value, path = "response") {
   }
 }
 
+function assertMinimalSessionDto(payload, label) {
+  assertNoSensitiveSessionFields(payload, label);
+  assert.deepEqual(
+    Object.keys(payload).sort(),
+    ["session", "user"],
+    `${label} must contain only the session and user objects.`,
+  );
+  assert.deepEqual(
+    Object.keys(payload.session).sort(),
+    ["createdAt", "expiresAt", "id", "updatedAt", "userId"],
+    `${label}.session must expose only the approved session metadata.`,
+  );
+  assert.deepEqual(
+    Object.keys(payload.user).sort(),
+    ["createdAt", "email", "emailVerified", "id", "image", "name", "updatedAt"],
+    `${label}.user must expose only the approved profile fields.`,
+  );
+}
+
 function sessionCookie(response) {
   const lines = typeof response.headers.getSetCookie === "function"
     ? response.headers.getSetCookie()
@@ -271,7 +290,18 @@ try {
   const firstSigninSessionResponse = await request("/api/auth/get-session", { cookie: firstSigninCookie });
   assert.equal(firstSigninSessionResponse.status, 200);
   const firstSigninSessionPayload = await firstSigninSessionResponse.json();
-  assertNoSensitiveSessionFields(firstSigninSessionPayload, "session introspection");
+  assertMinimalSessionDto(firstSigninSessionPayload, "primary-instance session introspection");
+  const secondarySigninSessionResponse = await requestAt(secondaryBaseUrl, "/api/auth/get-session", {
+    cookie: firstSigninCookie,
+  });
+  assert.equal(secondarySigninSessionResponse.status, 200);
+  const secondarySigninSessionPayload = await secondarySigninSessionResponse.json();
+  assertMinimalSessionDto(secondarySigninSessionPayload, "secondary-instance session introspection");
+  assert.deepEqual(
+    secondarySigninSessionPayload,
+    firstSigninSessionPayload,
+    "Both application instances must expose the same minimal session DTO.",
+  );
   assert.ok(firstSigninSessionPayload.session?.id);
   assert.ok(firstSigninSessionPayload.session?.expiresAt);
   assert.ok(firstSigninSessionPayload.user?.id);
