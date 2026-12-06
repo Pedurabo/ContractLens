@@ -15,7 +15,7 @@
 | Current milestone | P0 baseline evidence work; parallel P1-A identity/security architecture design (no implementation) |
 | Overall completion | Not estimated; baseline evidence is insufficient |
 | Current blocker | Dependabot alerts DISABLED; code scanning NEEDS SETUP; dependency-graph and GitHub Actions enablement states not independently verified; no GitHub Actions workflows/runs found; Vercel project vulnerability/scan inventory remains UNKNOWN; Security Review public-beta entitlement is not available on the team's verified Hobby plan; Vercel rate-limit category/reset pending account-owner reply; monitoring/retention and backup/restore evidence; isolated build/lint; CL-P0-R10 project-specific librsvg/SVG mitigation and runtime evidence plus authoritative GitHub alert inventory |
-| Next authorised activity | Obtain/review written provider evidence required by P1-A Section 17.10: D-021 A3/SSO assurance proof, primary/backup/DR regions and DPA, like-for-like B2B quotes, and a bounded Next.js/Vercel plus D-014 staging proof plan. D-020 remains OPEN; no provider selected. P0 continues independently; no implementation or production changes authorised. |
+| Next authorised activity | Prepare a vendor-neutral WorkOS/Auth0 comparison worksheet from P1-A Sections 17.12–17.13, with evidence owner, required artefact, pass/fail criteria and unresolved risk for MFA/SSO, residency, backup/restore, D-014, exact-stack compatibility and commercial terms. Vendor outreach or staging connections require separate authorisation. D-020 remains OPEN; no provider selected. P0 continues independently. |
 | Production changes authorised by this roadmap | No |
 
 ## Completed
@@ -1865,3 +1865,15 @@ Continue existing blocked P0 evidence work independently. Preserve unknown alert
 - [x] Added P1-A Section 17.9 gate matrix and Section 17.10 outstanding evidence requirements; roadmap and tracker synchronised.
 
 **Disposition:** D-020 remains OPEN; WorkOS remains conditional preferred candidate under D-019; Auth0 remains a credible alternative with stronger documented MFA evidence starting point. No provider selected. No account, procurement, contract, paid plan, SDK/dependency, source, schema, migration, environment, deployment or production change authorised.
+
+
+## D-020 additional regional-resilience and passkey findings — 2026-12-06
+
+- [x] Identified Auth0 public-cloud tenant sub-region cannot be manually selected; Private Cloud region selection is a separate offering.
+- [x] Identified Auth0 public-cloud backup/restore is customer-administered; provider-managed public-cloud backup/restore is not offered; Private Cloud restoration is an additional SKU.
+- [x] Confirmed Auth0 JWT access tokens remain valid until expiry; local D-014 denial remains essential.
+- [x] Recorded Auth0 Post-Login Action passkey detection as a useful but incomplete factor-specific signal; generic amr:mfa is not sufficient A3 evidence.
+- [x] Reconfirmed WorkOS passkey user-verification support while preserving the Hosted AuthKit backend session-evidence gap.
+- [x] Added vendor-neutral evidence request and staging acceptance package to P1-A Sections 17.12–17.13.
+
+**Disposition:** D-020 remains OPEN; WorkOS remains conditional preferred candidate for evaluation, Auth0 remains credible but has explicit public-cloud recovery and region-control constraints. No vendor outreach, account, procurement, contract, paid plan, staging connection, code, dependency, environment, deployment or production action performed or authorised.
