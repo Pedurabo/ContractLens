@@ -1940,3 +1940,19 @@ Continue existing blocked P0 evidence work independently. Preserve unknown alert
 - [ ] Establish document pipeline volumes, audit-event rates, storage/egress, monitoring and support/onboarding throughput.
 
 **Status:** Initial read-only inventory PARTIAL. Empty query results remain scoped to their specific reporting surfaces and are not treated as zero usage. No secret values were retrieved; no settings, deployment, plan, integration or production resource was changed.
+
+
+## Database and AI-provider inventory — 2026-12-06
+
+- [x] Identified Prisma Postgres as the connected database integration and confirmed its resource status, region and project linkage from read-only resource metadata.
+- [x] Recorded the reported Free plan allowances: 100,000 database operations/month and 500 MB total storage.
+- [x] Recorded the dated usage snapshot: 14 operations on 2026-12-05; 14 operations in the billing period through 2026-12-05. Not extrapolated.
+- [x] Inspected application source and identified direct Google Gemini integration via `@google/genai`.
+- [x] Confirmed environment-variable names and deployment targets with decryption disabled; no values retrieved.
+- [ ] Obtain Prisma Postgres storage-used, connection, query latency/throughput, peak load and recovery metrics.
+- [ ] Obtain Google Gemini API request/token/model usage, quota/rate limits and billing/cost data from an authorised provider reporting surface.
+- [ ] Repair or replace the Vercel observability query path before using request/function metrics.
+- [ ] Establish Vercel platform charges through an authoritative billing surface; current billing-charge endpoint returned `costs_not_found`.
+- [ ] Correlate provider metrics with application MAU, concurrency, document and analysis workload.
+
+**Status:** Provider identity and plan limits established; performance, demand and AI unit economics remain UNKNOWN. Empty AI Gateway results are not treated as zero direct Gemini usage. No secrets, provider configuration, plans, deployments or production resources were changed.
