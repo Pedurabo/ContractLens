@@ -420,3 +420,9 @@ Six Production queries across 2026-11-08–2026-12-06 UTC were rejected: request
 A fresh read-only seven-day runtime-error query returned one PostgreSQL `pg-connection-string` SSL-mode compatibility warning group: 23 occurrences, 5 affected users, on `/api/chat`, `/api/chat/multi` and `/api/documents`. First seen `2026-09-24T14:57:26Z`; last seen `2026-12-05T22:37:13Z`. It warns about future major-version semantics for `prefer`, `require` and `verify-ca`; it does not establish failed database requests.
 
 Production and Preview 30-minute runtime-log queries returned no rows. These bounded log results are not request totals and do not prove zero traffic or complete logging coverage. No connection-string values/settings were inspected or changed. The warning evidence does not close capacity telemetry gaps.
+
+## Production Functions dashboard evidence — 2026-12-06
+
+A user-provided Vercel Production → Functions screenshot for the Last 12 hours shows Compute Model Fluid, Active CPU P75 320 ms, average Memory Usage 242 MB / 2.05 GB, and CPU Throttle P75 5.2%. The route search filter `/api/documents` shows one matching entry. A 320 ms route-result value is visible but its column heading is not reliably preserved in the text capture, so it is not classified as duration or TTFB. The copied layout also includes `Cold Start % 100%`, whose label/value association is ambiguous and is not treated as a confirmed cold-start rate.
+
+These are route-filtered, short-window dashboard observations, not a project-wide request count or load test. They do not establish peak concurrency, all-route latency, external API activity or sustainable customer capacity. Observability Plus upgrade notice remains visible; no plan or settings change was made.
