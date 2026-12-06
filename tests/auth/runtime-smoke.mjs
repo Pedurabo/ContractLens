@@ -60,7 +60,7 @@ async function latestVerificationUrl(email) {
   );
   assert.equal(response.status, 200, "Resend mock must contain a message for the test account.");
   const message = await response.json();
-  const link = message.text.split(/\\r?\\n/).find((line) => line.startsWith("http"));
+  const link = message.text.split(String.fromCharCode(10)).find((line) => line.startsWith("http"));
   assert.ok(link, "Verification email must contain a verification URL.");
   return link.trim();
 }
