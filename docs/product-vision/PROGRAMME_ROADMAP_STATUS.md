@@ -69,7 +69,7 @@ Completion is evidence-based. A design approval is not an implementation approva
 
 ### 3.3 F0 — Compatibility and Repository Preflight
 
-<badge color="success">COMPLETE / CLOSED — 2026-12-06</badge>
+**COMPLETE / CLOSED — 2026-12-06**
 
 - [x] ContractLens locked Prisma 7.10.0, Prisma Client 7.10.0, `@prisma/adapter-pg` 7.10.0 and `pg` 8.23.0 identified.
 - [x] Better Auth v1.7.29 Prisma adapter packaging/import convention resolved.
