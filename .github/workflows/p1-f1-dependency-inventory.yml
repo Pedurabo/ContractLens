@@ -1,0 +1,106 @@
+name: P1-F1 dependency advisory inventory
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/p1-f1-core-identity-session
+
+permissions:
+  contents: read
+
+concurrency:
+  group: p1-f1-dependency-inventory-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  inventory:
+    name: npm and OSV dependency advisory inventory
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.17.0
+          cache: npm
+
+      # Match the lockfile regeneration performed by P1-F1 validation.
+      # The committed package-lock.json is currently stale relative to package.json.
+      - name: Regenerate lockfile from the committed manifest
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+
+      - name: npm advisory inventory — all dependency classes
+        id: npm_audit_all
+        shell: bash
+        run: |
+          set +e
+          npm audit --json > npm-audit-all.json
+          status=$?
+          printf '%s\n' "$status" > npm-audit-all.exit-code
+          echo "npm audit (all dependencies) exit code: $status"
+          # Preserve the complete report for triage. Findings must not be
+          # auto-fixed or silently converted into a CI acceptance failure here.
+          exit 0
+
+      - name: npm advisory inventory — production dependency tree
+        id: npm_audit_production
+        shell: bash
+        run: |
+          set +e
+          npm audit --omit=dev --json > npm-audit-production.json
+          status=$?
+          printf '%s\n' "$status" > npm-audit-production.exit-code
+          echo "npm audit (production dependencies) exit code: $status"
+          exit 0
+
+      - name: OSV advisory inventory — resolved npm lockfile
+        id: osv_scan
+        uses: google/osv-scanner-action/osv-scanner-action@0e457b42d0120153c352875e9b758b1e5c58c7e5 # v2.7.1
+        with:
+          scan-args: |
+            scan
+            -L
+            package-lock.json
+            --format
+            json
+            --output-file
+            osv-results-all.json
+        continue-on-error: true
+
+      - name: Record inventory provenance and scanner status
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "repository=${GITHUB_REPOSITORY}"
+            echo "commit=${GITHUB_SHA}"
+            echo "branch=${GITHUB_REF_NAME}"
+            echo "node=$(node --version)"
+            echo "npm=$(npm --version)"
+            echo "osv_scanner_step_outcome=${{ steps.osv_scan.outcome }}"
+            echo "npm_audit_all_exit_code=$(cat npm-audit-all.exit-code 2>/dev/null || echo unavailable)"
+            echo "npm_audit_production_exit_code=$(cat npm-audit-production.exit-code 2>/dev/null || echo unavailable)"
+            sha256sum package.json package-lock.json
+          } > dependency-inventory-provenance.txt
+
+      - name: Upload complete dependency advisory inventory
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p1-f1-dependency-advisory-inventory
+          path: |
+            package.json
+            package-lock.json
+            npm-audit-all.json
+            npm-audit-all.exit-code
+            npm-audit-production.json
+            npm-audit-production.exit-code
+            osv-results-all.json
+            dependency-inventory-provenance.txt
+          if-no-files-found: warn
+          retention-days: 14
