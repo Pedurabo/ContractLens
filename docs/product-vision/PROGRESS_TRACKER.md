@@ -2242,9 +2242,7 @@ Architecture Section 17.21 and worksheet Section 10 now record the source eviden
 
 Completed a design traceability review of D-025 against tenancy, resource ownership, internal/external sharing, D-016 audit, D-017 privileged support, D-018 recovery and D-023 derived lineage. Detailed findings and acceptance cases are recorded in architecture Section 17.22 and provider worksheet Section 11.
 
-**Direct wording conflict:** D-025 permits Admin to manage internal membership, while D-015 explicitly says membership creation is not implied. Conservative default: Admin membership creation/invitation and privilege elevation are not authorised unless a separately approved capability is defined. Other open clarifications: RA-02 default-workspace membership; RA-03 workspace baseline document visibility versus per-document access; RA-04 exact external document-read content envelope; RA-05 delegation lifecycle/non-transitivity; RA-06 support grant lifecycle, audit visibility and derived-artifact handling; RA-07 exceptional legal/incident support procedure.
-
-D-025 remains approved; no approved role is being silently changed. These specification gaps must be resolved before Design 1.0 approval. No source/schema/database/provider/environment/deployment changes or tests were performed. P0 remains frozen.
+**Historical review finding:** D-025's Admin membership wording and RA-02–RA-07 specification gaps were resolved by explicit product-owner approval of RA-01–RA-07. See the approved resolution record immediately below and architecture Sections 17.23–17.24. This pre-approval finding is superseded; it is not a current blocker. D-025 remains approved and unchanged. No source/schema/database/provider/environment/deployment changes or tests were performed. P0 remains frozen.
 
 ## P1-A RA-01–RA-07 resolutions — product-owner approved — 2026-12-06
 
@@ -2252,7 +2250,7 @@ The product owner explicitly approved the complete resolution package for all se
 
 - RA-01: narrow Admin membership administration; no creation/invitation or privilege elevation by implication.
 - RA-02: derive one default workspace from active organisation membership for the initial D-007 release.
-- RA-03: workspace is an eligibility boundary, not blanket document read; proposed explicit document ACL defaults.
+- RA-03: workspace is an eligibility boundary, not blanket document read; explicit document-access defaults approved.
 - RA-04: external document read is in-app rendered view only; no binary download/export or derived resources.
 - RA-05: Owner-issued exact-capability, scoped, expiring, audited, A2-protected, non-transitive delegation.
 - RA-06: separate JIT support grant with ticket, named operator, separate approver, Owner approval for content, read-only scope and 60-minute maximum.
@@ -2262,11 +2260,11 @@ The product owner explicitly approved the complete resolution package for all se
 
 ## P1-A consolidated authorization model and final consistency review — 2026-12-06
 
-Completed a design-level consolidation and cross-check of the proposed RA-01–RA-07 resolutions against D-007, D-008, D-014–D-018, D-021–D-023 and D-025. Architecture Section 17.24 and worksheet Section 13 record the consolidated authorization decision sequence, principal boundaries, capability separation, A2/A3 assurance, revocation and final findings.
+Completed a design-level consolidation and cross-check of the approved RA-01–RA-07 resolutions against D-007, D-008, D-014–D-018, D-021–D-023 and D-025. Architecture Section 17.24 and worksheet Section 13 record the consolidated authorization decision sequence, principal boundaries, capability separation, A2/A3 assurance, revocation and final findings.
 
-**Result:** Conditional consistency pass for the authorization architecture. No direct contradiction remains if RA-01–RA-07 are explicitly approved. D-021 A3 step-up is now explicitly required for routine and exceptional platform-support access; customer Owner approval and platform dual control remain separate requirements.
+**Result:** Final authorization-policy consistency pass after explicit product-owner approval of RA-01–RA-07. No direct policy contradiction remains. D-021 A3 step-up is now explicitly required for routine and exceptional platform-support access; customer Owner approval and platform dual control remain separate requirements.
 
-**Not complete:** RA-01–RA-07 await explicit approval; D-020 provider selection/evidence remains OPEN; final P1-A Design 1.0 consolidation and approval remain outstanding. No implementation or tests were performed. P0 remains frozen.
+**Not complete:** D-020 provider selection/evidence remains OPEN; the consolidated P1-A Design 1.0 baseline awaits complete-design approval. No implementation or tests were performed. P0 remains frozen.
 
 
 ## P1-A Design 1.0 consolidation and RA approval — 2026-12-06
