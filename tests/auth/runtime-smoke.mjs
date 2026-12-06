@@ -1,5 +1,9 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
 import { Client } from "pg";
+
+const verificationSecrets = [];
 
 const baseUrl = process.env.CONTRACTLENS_BASE_URL ?? "http://127.0.0.1:3000";
 const secondaryBaseUrl = process.env.CONTRACTLENS_SECONDARY_BASE_URL ?? "http://127.0.0.1:3001";
@@ -62,7 +66,9 @@ async function latestVerificationUrl(email) {
   const message = await response.json();
   const link = message.text.split(String.fromCharCode(10)).find((line) => line.startsWith("http"));
   assert.ok(link, "Verification email must contain a verification URL.");
-  return link.trim();
+  const verificationUrl = link.trim();
+  verificationSecrets.push(verificationUrl, new URL(verificationUrl).searchParams.get("token"));
+  return verificationUrl;
 }
 
 async function followVerificationUrl(url, cookie) {
@@ -163,8 +169,22 @@ try {
   assert.equal(principalResult.rowCount, 1, "New auth user must receive one ContractLens principal.");
   assert.equal(principalResult.rows[0].status, "PENDING_EMAIL_VERIFICATION");
   const tokenRecordId = `contractlens-email-verification:${userId}`;
-  const tokenRecord = await db.query('SELECT "id" FROM "verification" WHERE "id" = $1', [tokenRecordId]);
-  assert.equal(tokenRecord.rowCount, 1, "Sign-up must persist a hash-only verification token record.");
+  const firstVerificationUrl = await latestVerificationUrl(email);
+  const firstToken = new URL(firstVerificationUrl).searchParams.get("token");
+  assert.ok(firstToken, "Verification URL must contain a token.");
+  const tokenRecord = await db.query(
+    'SELECT "id", "identifier", "value" FROM "verification" WHERE "id" = $1',
+    [tokenRecordId],
+  );
+  assert.equal(tokenRecord.rowCount, 1, "Sign-up must persist one custom verification token record.");
+  const expectedTokenHash = createHash("sha256").update(firstToken).digest("hex");
+  assert.equal(tokenRecord.rows[0].value, expectedTokenHash, "Persisted custom token must equal SHA-256(token).");
+  assert.notEqual(tokenRecord.rows[0].value, firstToken, "Persisted custom token must not contain the bearer token.");
+  const rawTokenRecords = await db.query(
+    'SELECT "id" FROM "verification" WHERE "id" = $1 OR "identifier" = $1 OR "value" = $1',
+    [firstToken],
+  );
+  assert.equal(rawTokenRecords.rowCount, 0, "No Better Auth/custom verification row may store the raw token in its key fields.");
 
   // The account cannot sign in before verification, and sign-up sends a real
   // Better Auth verification URL through the mocked Resend HTTP boundary.
@@ -177,7 +197,6 @@ try {
     ? blockedSignin.headers.getSetCookie()
     : [blockedSignin.headers.get("set-cookie") ?? ""];
   assert.equal(blockedSigninCookies.some((value) => /session_token=/i.test(value)), false);
-  const firstVerificationUrl = await latestVerificationUrl(email);
   const firstVerification = await followVerificationUrl(firstVerificationUrl);
   assert.ok(firstVerification.status < 400, `Verification failed with HTTP ${firstVerification.status}.`);
   const verifiedUser = await db.query(
@@ -614,6 +633,19 @@ try {
   assert.equal(expiredPrincipalState.rows[0].status, "PENDING_EMAIL_VERIFICATION");
   console.log("PASS expired verification token cannot activate an account");
 
+  const logFiles = (process.env.CONTRACTLENS_LOG_FILES ?? "").split(":").filter(Boolean);
+  for (const logFile of logFiles) {
+    const logContent = await readFile(logFile, "utf8");
+    for (const secret of verificationSecrets.filter(Boolean)) {
+      assert.equal(
+        logContent.includes(secret),
+        false,
+        `Application log ${logFile} must not contain a verification token or URL.`,
+      );
+    }
+  }
+  assert.ok(logFiles.length >= 2, "Runtime acceptance must inspect both application-instance log files.");
+  console.log("PASS verification tokens and full verification URLs are absent from both application logs");
   console.log("F1 runtime authentication/session acceptance: PASS");
 } finally {
   await db.end();
