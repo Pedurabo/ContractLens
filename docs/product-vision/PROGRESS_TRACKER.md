@@ -1,7 +1,7 @@
 # ContractLens Enterprise Programme — Progress Tracker
 
 **Last updated:** 2026-12-06  
-**Status:** P0 remains FROZEN. P1-A Design 1.0 is APPROVED / CLOSED (2026-12-06). F0 Compatibility and Repository Preflight is COMPLETE / CLOSED (2026-12-06). P1-F1 implementation is explicitly authorised and IN PROGRESS on `feature/p1-f1-core-identity-session`; CI type-check and session-policy tests pass, while scoped F1 lint/build validation is pending. The PostgreSQL runtime/schema versus SQLite migration inconsistency is deferred to later CI/CD validation and does not block F1 code implementation; it is not claimed to be technically resolved.
+**Status:** P0 remains FROZEN. P1-A Design 1.0 is APPROVED / CLOSED (2026-12-06). F0 Compatibility and Repository Preflight is COMPLETE / CLOSED (2026-12-06). P1-F1 implementation is explicitly authorised and IN PROGRESS on `feature/p1-f1-core-identity-session`; CI run #25 passed dependency installation, Prisma generation, session-policy tests, Next.js type generation, TypeScript, F1-owned lint and production build. Runtime acceptance remains outstanding. The PostgreSQL runtime/schema versus SQLite migration inconsistency is deferred to later CI/CD validation and does not block F1 code implementation; it is not claimed to be technically resolved.
 
 > This file is the persistent hand-off point between work sessions. Read it before proposing or starting the next ContractLens task. Update it whenever status changes.
 
@@ -14,8 +14,8 @@
 | Current phase | P1 — Enterprise foundations; P1-A and F0 closed; P1-F1 implementation underway on dedicated feature branch |
 | Current milestone | P1-F1 — Core identity and session foundation: implementation IN PROGRESS / AUTHORISED. F0 remains COMPLETE / CLOSED. |
 | Overall completion | Not estimated; baseline evidence is insufficient |
-| Current blocker | F1 validation is still open: run #23 exposed legacy repository-wide lint debt; run #24 is validating lint only on F1-owned files before the production build. Runtime auth/session acceptance remains outstanding. The deferred PostgreSQL/SQLite migration validation is a later CI/CD work item; no claim is made that the underlying inconsistency is fixed. |
-| Next authorised activity | Inspect CI run #24 for F1-owned lint and production-build results; then complete runtime session/authentication acceptance and route regression evidence. Keep F2 resource authorization sequenced after F1; protected data routes remain fail-closed and no deployment is authorised. |
+| Current blocker | F1 validation is still open: run #23 exposed legacy repository-wide lint debt; run #25 passed F1-owned lint and production build. Runtime auth/session and protected-route denial acceptance remain outstanding. The deferred PostgreSQL/SQLite migration validation is a later CI/CD work item; no claim is made that the underlying inconsistency is fixed. |
+| Next authorised activity | Complete runtime Better Auth/session lifecycle and protected-route denial acceptance; then complete runtime session/authentication acceptance and route regression evidence. Keep F2 resource authorization sequenced after F1; protected data routes remain fail-closed and no deployment is authorised. |
 | Production changes authorised by this roadmap | No |
 
 ## Current controlling milestone position — 2026-12-06
@@ -2687,7 +2687,7 @@ P1-A Design 1.0 remains APPROVED / CLOSED. Overall P1 Enterprise Foundations rem
 - [x] CI TypeScript type-check passed on run #23.
 - [x] Repository-wide lint findings identified: 35 errors and 5 warnings across existing API, UI and extraction files. These are treated as legacy baseline debt, not silently fixed as unrelated F1 work.
 - [x] Workflow updated in `866e9e8` to run all configured ESLint rules against F1-owned auth modules/routes/pages and the F1-updated home page; unrelated legacy files remain outside this bounded F1 lint check and are explicitly tracked for later cleanup.
-- [ ] Run #24 F1-owned lint and production build acceptance.
+- [x] Run #25 F1-owned lint and production build acceptance.
 - [ ] Runtime Better Auth sign-up/sign-in/session/logout and expiry/revocation acceptance.
 - [ ] Record protected-route denial and no-data-disclosure regression evidence.
 
@@ -2699,3 +2699,15 @@ P1-A Design 1.0 remains APPROVED / CLOSED. Overall P1 Enterprise Foundations rem
 Run #24 ([GitHub Actions](https://github.com/Pedurabo/ContractLens/actions/runs/47669673476)) passed dependency installation, Prisma generation, session-policy tests, Next.js type generation, TypeScript and F1-owned ESLint. The production build then failed during module collection for `/api/chat/multi` because the pre-existing `lib/gemini.ts` requires `GEMINI_API_KEY` at import time. No provider request was made. Workflow commit `22e2453` adds a non-secret, inert build-only placeholder to the CI job environment; it is not a usable credential and CI does not invoke Gemini. Run #25 ([GitHub Actions](https://github.com/Pedurabo/ContractLens/actions/runs/47669849147)) is validating that correction.
 
 **Disposition:** F1 remains IN PROGRESS. Do not report build acceptance until run #25 succeeds. Runtime Better Auth/session and protected-route acceptance remain outstanding. The existing 35 repository-wide ESLint errors and 5 warnings remain visible as legacy quality debt; run #24's F1-owned lint check passed without relaxing ESLint rules.
+
+
+## F1 CI production-build acceptance — 2026-12-06
+
+Run [#25](https://github.com/Pedurabo/ContractLens/actions/runs/47669849147) completed successfully for commit `22e2453114c2532bcf08a7927d3289e5cefabe57`. The single job concluded `success` with one warning. Dependency installation, Prisma Client generation, session-policy tests, Next.js type generation, TypeScript, F1-owned ESLint and the Next.js production build all passed. The build used only the inert CI-only Gemini environment placeholder; no real credential or provider request was involved.
+
+- [x] CI dependency/install, Prisma generation, unit-test, type-generation, TypeScript, scoped lint and production-build checks passed.
+- [ ] Runtime Better Auth sign-up/sign-in, session resolution, logout, cookie attributes, inactivity/absolute expiry, rotation and revocation acceptance.
+- [ ] Protected-route unauthenticated denial and no-data-disclosure regression evidence.
+- [ ] Verify protected data remains fail-closed until F2 tenant/resource authorization is implemented.
+
+**Current disposition:** F1 remains IN PROGRESS. Run #25 does not constitute runtime authentication/session acceptance, repository-wide lint cleanliness, migration validation, F2 authorization or production acceptance. The legacy repository-wide lint findings remain tracked separately. No migration, shared/production database, provider connection, secret or deployment was touched. Next action: execute bounded runtime auth/session and route-denial acceptance; do not start F2 until F1 is accepted.
