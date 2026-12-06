@@ -15,7 +15,7 @@
 | Current milestone | P0 baseline evidence work; parallel P1-A identity/security architecture design (no implementation) |
 | Overall completion | Not estimated; baseline evidence is insufficient |
 | Current blocker | Dependabot alerts DISABLED; code scanning NEEDS SETUP; dependency-graph and GitHub Actions enablement states not independently verified; no GitHub Actions workflows/runs found; Vercel project vulnerability/scan inventory remains UNKNOWN; Security Review public-beta entitlement is not available on the team's verified Hobby plan; Vercel rate-limit category/reset pending account-owner reply; monitoring/retention and backup/restore evidence; isolated build/lint; CL-P0-R10 project-specific librsvg/SVG mitigation and runtime evidence plus authoritative GitHub alert inventory |
-| Next authorised activity | Obtain authoritative non-secret Prisma Postgres storage/performance/connection and Google Gemini usage/quota/cost evidence; resolve the unavailable Vercel request/function metrics path without enabling paid features. Then correlate provider measurements with application workload. Numeric targets remain blocked; any provider connection, plan change or load test requires separate explicit authorisation. D-020 remains OPEN. |
+| Next authorised activity | Review existing standard Vercel Observability aggregate Function/External API/CDN evidence through already-authorised read-only access; reconcile it with the now-recorded Prisma and Gemini provider snapshots. Keep peak capacity and numeric customer targets blocked until representative workload, quotas, cost and operational support evidence exist. No telemetry implementation, paid feature, provider connection, quota change or load test without separate explicit approval. D-020 remains OPEN. |
 | Production changes authorised by this roadmap | No |
 
 ## Completed
@@ -1996,3 +1996,23 @@ Continue existing blocked P0 evidence work independently. Preserve unknown alert
 - [ ] Obtain Google AI Studio usage, rate-limit and billing views for the project/key used by ContractLens, without disclosing API keys.
 - [ ] Review the standard Vercel project Observability dashboard for available function, external API and CDN aggregate metrics; retain the plan/access limitation for advanced latency/path analysis.
 
+
+## Gemini usage and application resilience evidence — 2026-12-06
+
+### Completed in this evidence pass
+- [x] Recorded the supplied 28-day Gemini API dashboard snapshot: Free tier; 15 requests; 9,842 input tokens; 4,595 output tokens; Gemini 3.5 Flash Lite in the model panels. The API Errors panel displayed “No data available”; this is not a zero-error result.
+- [x] Completed a read-only scan of 22 tracked TypeScript/JavaScript source files and targeted inspection of Gemini configuration and chat, multi-chat, comparison and research handlers.
+- [x] Confirmed no application token accounting or structured request-duration/latency telemetry in the inspected source. The Date.now() match is a 15-second duplicate-generation guard.
+- [x] Classified the different fallback/timeout behaviours and identified a multi-chat stream-error path that can return before updating the pre-created assistant message.
+- [x] Recorded the dashboard/source findings in the capacity worksheet, roadmap and P0 risk register. No application code or local checkout was changed.
+
+### Verified / not verified
+- **Verified:** aggregate Gemini API consumption for the supplied 28-day window; direct Google GenAI SDK integration; inspected route-level fallback and timeout behaviour.
+- **Not verified:** peak RPM/TPM/RPD and limits, API error rate, latency percentiles, deployed Production model value, provider cost, per-feature token use, and sustainable customer capacity.
+- **Disposition:** Gemini usage evidence is PARTIAL; Gemini capacity remains UNVERIFIED. Do not extrapolate the 15-request observation into a forecast or capacity ceiling.
+
+### Next authorised task
+Review already-available standard Vercel Observability aggregate Function, External API and CDN evidence using read-only access. Correlate only measured provider and application observations; preserve UNKNOWN where metrics are unavailable.
+
+### Do not touch
+No application source, local working copy, instrumentation, dependencies, schema/migrations, secrets, provider connections, billing/plan changes, quotas, load tests, deployments or production settings.
