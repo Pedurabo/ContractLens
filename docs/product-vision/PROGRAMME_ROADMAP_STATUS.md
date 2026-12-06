@@ -118,11 +118,11 @@ P1-F3, P1-F4 and P1-F5 retain their existing planned/deferred status. Overall P1
 
 ### RISK-P0-DB-01 — PostgreSQL runtime/schema versus SQLite migration inconsistency
 
-**Status: DEFERRED / OPEN RISK. Not an F0 blocker. Not technically resolved.**
+**Status: FROZEN HISTORICAL RISK — P0 ADMINISTRATIVELY COMPLETE / INDEFINITELY FROZEN under D-028. Not technically resolved; no action is authorised until explicit product-owner unfreeze.**
 
-The runtime/schema configuration and migration lock/initial SQL history indicate a PostgreSQL-versus-SQLite inconsistency. F0's transaction test proves Prisma's interactive transaction capability against a disposable PostgreSQL database; it does not validate the application's full migration history.
+The runtime/schema configuration and migration lock/initial SQL history indicate a PostgreSQL-versus-SQLite inconsistency. F0's transaction test proves Prisma's interactive transaction capability against a disposable PostgreSQL database; it does not validate the application's full migration history. P1-F2 has proceeded with its own schema validation using disposable CI PostgreSQL and no migrations; this does not change or resolve the frozen P0 history.
 
-**Required future validation before any migration or deployment depending on this database path:**
+**Historical validation checklist — retained for reference only; not an active task list while P0 is frozen:**
 
 - [ ] Obtain separate product-owner approval for a bounded P0 migration/provider reconciliation.
 - [ ] Define the intended database provider and migration authority.
