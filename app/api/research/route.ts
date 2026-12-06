@@ -1,4 +1,4 @@
-import { getAuthenticatedPrincipal, unauthenticatedResponse } from "@/lib/auth/session";
+import { getAuthenticatedPrincipal, resourceAuthorizationPendingResponse, unauthenticatedResponse } from "@/lib/auth/session";
 import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { gemini, GEMINI_MODEL } from "@/lib/gemini";
@@ -829,6 +829,7 @@ export async function POST(
 ) {
   try {
     if (!(await getAuthenticatedPrincipal(request))) return unauthenticatedResponse();
+    return resourceAuthorizationPendingResponse();
     const body = await request.json();
 
     const documentId =
