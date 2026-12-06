@@ -1,7 +1,7 @@
 # ContractLens Enterprise Programme — Progress Tracker
 
 **Last updated:** 2026-12-06  
-**Status:** P0 remains FROZEN. P1-A Design 1.0 is APPROVED / CLOSED (2026-12-06). F0 Compatibility and Repository Preflight is COMPLETE / CLOSED (2026-12-06). P1-F1 scope has been confirmed against P1-A Design 1.0; F1 is IN PROGRESS for planning only. The PostgreSQL runtime/schema versus SQLite migration inconsistency remains a deferred P0 risk for isolated CI/non-production validation, not an open F0 milestone. Application implementation still requires a separate explicit go-ahead.
+**Status:** P0 remains FROZEN. P1-A Design 1.0 is APPROVED / CLOSED (2026-12-06). F0 Compatibility and Repository Preflight is COMPLETE / CLOSED (2026-12-06). P1-F1 implementation is explicitly authorised and IN PROGRESS on `feature/p1-f1-core-identity-session`. The PostgreSQL runtime/schema versus SQLite migration inconsistency is deferred to later CI/CD validation and does not block F1 code implementation; it is not claimed to be technically resolved.
 
 > This file is the persistent hand-off point between work sessions. Read it before proposing or starting the next ContractLens task. Update it whenever status changes.
 
@@ -11,11 +11,11 @@
 |---|---|
 | Programme | ContractLens Enterprise Platform |
 | Strategic decision | Expand into a full enterprise platform |
-| Current phase | P1 — Enterprise foundations; P1-A and F0 closed; P1-F1 scope, file-level plan/test matrix and documented package/framework compatibility review complete; implementation gate pending |
-| Current milestone | P1-F1 — Core identity and session foundation: planning baseline COMPLETE; implementation NOT STARTED / NOT AUTHORISED. F0 remains COMPLETE / CLOSED. |
+| Current phase | P1 — Enterprise foundations; P1-A and F0 closed; P1-F1 implementation underway on dedicated feature branch |
+| Current milestone | P1-F1 — Core identity and session foundation: implementation IN PROGRESS / AUTHORISED. F0 remains COMPLETE / CLOSED. |
 | Overall completion | Not estimated; baseline evidence is insufficient |
-| Current blocker | Deferred P0 technical risk: PostgreSQL runtime/schema versus SQLite migration lock/initial SQL inconsistency. Carry into a separately scoped isolated CI/non-production migration-validation workstream before migration or production rollout. F0 is closed; no claim is made that the inconsistency is fixed. |
-| Next authorised activity | Obtain explicit product-owner implementation go-ahead for F1. Until that approval, do not install packages, modify application source/schema/migrations, access shared databases, connect providers, enable SCIM, change secrets/environments or deploy. P0 database/migration work remains separately gated by isolated CI/non-production validation and approval. |
+| Current blocker | No blocker to F1 code implementation. The deferred PostgreSQL/SQLite migration validation is a later CI/CD work item before migration or production rollout; no claim is made that the underlying inconsistency is fixed. |
+| Next authorised activity | Continue F1 implementation on `feature/p1-f1-core-identity-session`: regenerate package lock, generate Prisma client, run tests/type/lint/build checks, then finish session lifecycle and route verification. Keep F2 resource authorization as the immediate follow-on; no deployment before F2 acceptance. |
 | Production changes authorised by this roadmap | No |
 
 ## Current controlling milestone position — 2026-12-06
@@ -46,7 +46,11 @@
 
 **Completed:** file-level F1 implementation plan and test matrix prepared at `docs/product-vision/P1_F1_CORE_IDENTITY_SESSION_IMPLEMENTATION_PLAN.md`. The free-only package/version and documented framework compatibility review is also complete; exact runtime auth smoke tests remain pending implementation.
 
-**Next task:** obtain explicit product-owner implementation go-ahead for F1. No source, package, schema, migration, database, provider, secret, deployment or production changes are authorised yet.
+**Implementation authorised:** 2026-12-06. Dedicated branch `feature/p1-f1-core-identity-session` created from `main`.
+
+**Code started:** Better Auth server/client modules, Prisma auth and internal-principal models, server-side session/absolute-lifetime policy, auth endpoint, sign-in/sign-up UI, session-aware home controls, and authentication guards on all eight protected API route files. Those data routes fail closed until F2 tenant/resource authorization is implemented.
+
+**Next:** regenerate package-lock, generate Prisma Client, run focused tests, type-check, lint and build; then finish session lifecycle acceptance. The deferred provider/migration validation is a later CI/CD work item, not a blocker to F1 coding. No production deployment or shared database action is authorised by this record.
 
 ---
 
