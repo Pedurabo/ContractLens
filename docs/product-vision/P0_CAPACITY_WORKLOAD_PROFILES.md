@@ -231,7 +231,7 @@ Arithmetic totals for that 10-organisation portfolio:
 | Portfolio measure | Typical scenario | Peak scenario |
 |---|---:|---:|
 | Provisioned users | 10,280 | 26,550 |
-| Active users/day | 2,641 | 6,890 |
+| Active users/day | 2,641 | 6,905 |
 | Peak concurrent interactive users (sum of per-tenant scenario inputs) | 491 | 1,212 |
 | Documents uploaded/month | 41,120 | 135,300 |
 | AI feature operations/day | 10,560 | 34,680 |
