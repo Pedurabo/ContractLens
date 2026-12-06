@@ -495,3 +495,10 @@ The approved I0–I3 telemetry implementation scope has entered read-only prefli
 Local evidence now confirms Node.js `v22.17.0` and installed Next.js `16.3.6`, consistent with the source lockfile. The matching installed Next.js instrumentation and Route Handler guides required by root `AGENTS.md` have been inspected. This closes the local runtime and documentation discovery/review items. Instrumentation must use runtime-aware registration, await async error reporting, narrow unknown errors and apply strict metadata allowlisting.
 
 I0 remains blocked on the dedicated non-production environment/data boundary, provider/resource budget and named operator, and final implementation-specific compatibility/rollback record. No implementation or tests have started. The supplied multi-document stream excerpt highlights an early-close path requiring full lifecycle review before I2; its terminal reason must be distinguished without changing persistence behaviour. No local or remote application source/configuration, dependency, database, environment or deployment changes occurred.
+
+
+## Telemetry lifecycle and rollback evidence — 2026-12-06
+
+A read-only route lifecycle review at source commit `9d1e4a5ff300920fcd28cf28b838cab795c88c8f` is recorded in the implementation proposal. It identifies distinct terminal behaviours: single-chat provider errors can be persisted as generic interrupted responses; multi-chat provider errors return before assistant-message persistence; research abort and failed stream writes share a close flag, while abort does not itself cancel an in-flight provider operation. Comparison is non-streaming; document ingestion has separately measurable synchronous stages. These observations do not authorise application behaviour changes.
+
+The proposal records implementation compatibility constraints, privacy allowlisting, no-op/failure isolation and rollback by disabling telemetry and reverting only dedicated telemetry changes. No tests or source/environment changes were made. I0 remains BLOCKED pending verified non-production isolation/data boundary, provider/resource budget and named operator. I1–I3 remain unstarted.
