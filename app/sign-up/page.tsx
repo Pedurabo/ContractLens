@@ -34,7 +34,7 @@ export default function SignUpPage() {
         return;
       }
 
-      setSuccess("Your account has been created in a pending-verification state. Application access will remain unavailable until your email address is verified. Email verification delivery is not yet enabled.");
+      setSuccess("Your account has been created and remains pending verification. Check your inbox for a verification link. Application access will remain unavailable until your email address is verified.");
       setPassword("");
     } catch {
       setError("Account creation is temporarily unavailable. Please try again.");
