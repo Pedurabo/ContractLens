@@ -2483,7 +2483,7 @@ Inspect the locally installed Next.js 16.3.6 documentation required by root `AGE
 - [x] Confirmed SCIM explicitly requires native interactive transactions and its documented Prisma configuration sets `transaction: true`.
 - [x] Inspected Prisma adapter source: when enabled, the adapter uses Prisma `$transaction(callback)` and passes a transaction-scoped adapter into the callback; default is `transaction: false`.
 - [x] Recorded the source-level result and limitations in Section 10 of `P1_A_FREE_ONLY_AUTHENTICATION_IMPLEMENTATION_PLAN.md`.
-- [ ] Resolve the exact adapter import/dependency packaging for the pinned release without adding duplicate packages.
+- [x] Resolve the exact adapter import/dependency packaging for the pinned release without adding duplicate packages (completed in the v1.7.29 source/documentation review recorded below).
 - [ ] Inspect the locally installed Next.js 16.3.6 guides required by root `AGENTS.md`.
 - [ ] Verify exact ContractLens Prisma 7.10.0 + PostgreSQL driver-adapter transaction/rollback behaviour only in an independently verified isolated non-production database; currently blocked by the unverified isolation boundary and frozen P0 database/migration restrictions.
 
