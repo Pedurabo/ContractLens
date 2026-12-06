@@ -1983,3 +1983,16 @@ Continue existing blocked P0 evidence work independently. Preserve unknown alert
 - [ ] If existing reports cannot supply workload dimensions, prepare a separate telemetry design proposal for approval before implementation.
 
 **Disposition:** Application-side measurement gaps are now evidenced. No source, dependency, logging, database pool, queue, environment, deployment or production changes were made.
+
+
+## Provider dashboard paths and plan discrepancy — 2026-12-06
+
+- [x] Cross-checked Prisma's public metrics documentation: average query duration, response size, egress, operations and cache utilisation are documented in Prisma Console.
+- [x] Recorded discrepancy: live linked Vercel resource metadata reports 100,000 monthly operations; current general Prisma Postgres docs describe 200,000 on Free. Keep the live resource-specific figure provisional pending confirmation in the linked resource billing view.
+- [x] Identified Google AI Studio Dashboard > Usage as the direct Gemini usage evidence path; actual ContractLens project usage remains unverified.
+- [x] Corrected Vercel distinction: basic Observability is available on all plans; Observability Plus adds advanced metrics/query engine and longer retention. Team Plus configuration is not enabled.
+- [x] Read-only runtime-log grouping over the latest 30 minutes returned no application log events for Production or Preview. This is not request traffic telemetry and must not be interpreted as zero requests.
+- [ ] Obtain Prisma Console database metrics and linked-resource billing allowance confirmation.
+- [ ] Obtain Google AI Studio usage, rate-limit and billing views for the project/key used by ContractLens, without disclosing API keys.
+- [ ] Review the standard Vercel project Observability dashboard for available function, external API and CDN aggregate metrics; retain the plan/access limitation for advanced latency/path analysis.
+
