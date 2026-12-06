@@ -562,4 +562,26 @@ The CI PostgreSQL 17 service was disposable and removed at job completion. Schem
 **P1-F1 is NOT ACCEPTED / remains IN PROGRESS.** The core authentication/session foundation and the tested fail-closed security boundary have strong passing evidence, but the open criteria in Section 19.2 prevent a defensible F1 exit decision. In particular, privilege-change rotation, administrative/all-session revocation, session concurrency/active-stream handling, DTO disclosure tests, the email-verification policy, and an approved disposition for functional workflow regression remain unresolved or unevidenced.
 
 **P1-F2 remains BLOCKED.** Do not begin tenant/resource authorization implementation until the F1 exit criteria are closed or the product owner explicitly approves a documented scope/dependency change. Keep all authenticated protected data routes at the deliberate no-store HTTP 503 gate. No migration, shared/production database, customer data, provider account, real secret or deployment was used or authorized by this review.
+ 
+## 20. Email verification policy decision — 2026-12-06
+
+**Decision adopted:** ContractLens requires verification of an email address before the account can authenticate into application functionality or become an active application principal. An unverified registration must not receive a usable authenticated application session and must not pass the protected-resource boundary.
+
+**Current state:** This policy is approved as the intended product/security rule, but is NOT YET IMPLEMENTED. Current sign-up creates a ContractLens principal with status `ACTIVE` while Better Auth's `emailVerified` is false. This is a known mismatch to be corrected before real user onboarding is enabled.
+
+**Implementation dependency:** The repository currently has no established email-delivery integration. Better Auth's `emailAndPassword.requireEmailVerification` requires a functioning `emailVerification.sendVerificationEmail` callback; sign-up/sign-in delivery behaviour must be explicitly configured and tested. Do not enable the sign-in requirement without a functioning delivery path, because that would block legitimate users without giving them a verification route. Provider selection, credentials, sender/domain configuration, delivery environment and operational ownership require separate explicit approval. Do not introduce provider accounts, secrets or deployment configuration as part of this documentation decision.
+
+**Required implementation acceptance:**
+- [ ] Choose and approve an email-delivery provider and operational ownership.
+- [ ] Implement verification email delivery using the Better Auth-generated URL/token; never log or expose raw tokens.
+- [ ] Enable required email verification for password sign-in and send on sign-up; define safe resend behaviour and rate limits.
+- [ ] Keep registration non-enumerating and avoid auto-sign-in before verification.
+- [ ] Ensure unverified users cannot receive an authenticated session, resolve an active ContractLens principal, or access protected routes.
+- [ ] Decide whether principal status is `PENDING_VERIFICATION` until successful verification; if so, activate it only after Better Auth has committed `emailVerified=true`, with idempotent and failure-safe handling.
+- [ ] Verify the successful email-verification callback transitions the principal safely and does not create a session unless the approved policy explicitly allows it.
+- [ ] Test valid, expired, reused, malformed and cross-account verification tokens; rejected Origin; resend throttling; duplicate registration; and post-verification sign-in.
+- [ ] Add user-facing pending-verification and resend states without disclosing whether an address belongs to an existing account.
+- [ ] Keep the protected data routes fail-closed with HTTP 503 pending F2, independently of email verification.
+
+**Gate:** This decision resolves the product policy only. It does not close F1 implementation acceptance, authorize a provider, authorize secrets/deployment changes, or unblock F2. P1-F1 remains NOT ACCEPTED / IN PROGRESS.
 
