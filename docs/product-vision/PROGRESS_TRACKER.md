@@ -2764,3 +2764,20 @@ GitHub Actions run [#36](https://github.com/Pedurabo/ContractLens/actions/runs/4
 **Still open:** privilege-change session rotation/re-authentication at the future F2 mutation boundary; existing-workflow compatibility regression within the fail-closed boundary; final F1 security and acceptance review. Full D-014 authorization-cache and in-flight stream/download revalidation remains a cross-milestone obligation.
 
 **Disposition:** P1-F1 remains IN PROGRESS; P1-F2 remains blocked. The PostgreSQL runtime/schema versus SQLite migration-history inconsistency remains unresolved and deferred. No migration, shared/production database, customer data, provider connection, secret or deployment was touched.
+
+## F1 authenticated protected-workflow fail-closed regression — Run #37 — 2026-12-06
+
+GitHub Actions run [#37](https://github.com/Pedurabo/ContractLens/actions/runs/47673475509) passed for source commit `dcca92b6b7e9d1015fa1ae52bc35a92a2d1374aa`. The complete validation workflow passed, including the two-instance runtime suite.
+
+- [x] Authenticated document detail and document chat-history requests remain fail-closed with 503.
+- [x] Authenticated chat, multi-chat, stop, compare and research requests remain fail-closed with 503.
+- [x] Each covered response carries `Cache-Control: no-store` and the resource-authorization-unavailable error.
+- [x] Document, chat, message and citation row counts remain unchanged across the protected-workflow request matrix.
+- [x] Combined with Run #36, document upload and delete methods have unauthenticated 401 and authenticated 503/no-side-effect coverage.
+- [x] Bounded protected API-boundary regression is complete without weakening the F2 authorization gate.
+
+**Scope limitation:** this is not end-to-end functional acceptance of authenticated document/chat/compare/research workflows. Those operations remain deliberately unavailable until F2 authorization is implemented. Database row-count assertions cover the named tables and do not claim to measure every possible external side effect.
+
+**Still open:** privilege-change session rotation/re-authentication at the future F2 mutation boundary and final F1 security/acceptance review. Full D-014 authorization-cache, active stream/download and broader cache-node/region acceptance remains a cross-milestone obligation.
+
+**Disposition:** P1-F1 remains IN PROGRESS; P1-F2 remains blocked. The PostgreSQL runtime/schema versus SQLite migration-history inconsistency remains unresolved and deferred. No migration, shared/production database, customer data, provider connection, secret or deployment was touched.
