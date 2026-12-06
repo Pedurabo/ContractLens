@@ -1592,3 +1592,36 @@ Resolve the invitation-to-grant relationship: should an external invitation be i
 ### Next bounded action
 
 Define the measurable revocation/invalidation bound and its acceptance tests, including active sessions, cached authorisation decisions, outstanding links and long-running streams.
+
+## P1-A revocation propagation target — proposed for approval — 2026-12-06
+
+### Proposed measurable baseline
+
+- [ ] Adopt a maximum 30-second global invalidation window, measured from successful revocation commit, across fresh requests, existing sessions, caches, outstanding links and in-flight operations.
+- [ ] Require new requests to deny on the next authoritative authorisation check.
+- [ ] Cap cached authorisation decision lifetime at 5 seconds; actively invalidate caches where available.
+- [ ] Require long-running streams and active downloads to revalidate at least every 5 seconds and terminate when revocation is detected.
+- [ ] Require all view/download links to resolve current server-side grant state; no long-lived bearer URL may bypass revocation.
+- [ ] Verify with timestamped integration/concurrency tests across all application instances/regions and access paths.
+- [ ] Treat the 30-second and 5-second values as proposed security targets, not approved SLAs or implementation authorisation.
+
+### Acceptance-test outline
+
+- [ ] Revoke an active grant and verify new requests fail on the next authoritative check.
+- [ ] Keep an authenticated recipient session open during revocation; verify session presence does not preserve grant access.
+- [ ] Exercise cached allow decisions and verify no decision remains usable beyond 5 seconds after creation; verify active invalidation where supported.
+- [ ] Reuse previously issued view/download links after revocation; verify server-side grant state denies access.
+- [ ] Revoke during an active download or stream; verify revalidation no slower than 5 seconds and termination after revocation is detected.
+- [ ] Repeat tests across application instances/regions and include delayed event delivery, cache-node failure and retry scenarios.
+- [ ] Verify expiry produces equivalent denial without manual revocation.
+- [ ] Record revocation commit time, first-denial time, last-byte/last-event time and relevant instance/region for evidence.
+
+### Status and constraints
+
+- This is a proposed security target awaiting explicit user adoption; no D-014 has been recorded.
+- P1-A remains a draft. No implementation, schema, migration, database, provider, environment, deployment or production changes are authorised.
+- P0 remains in progress; CL-P0-R10 remains OPEN / High priority, with D10 partially complete/blocked and D12 blocked.
+
+### Next bounded action
+
+Confirm whether to adopt the proposed 30-second global invalidation maximum and 5-second cache/stream revalidation limits, or revise the thresholds.
