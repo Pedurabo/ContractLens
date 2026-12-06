@@ -13,8 +13,7 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const principal = await getAuthenticatedPrincipal(request);
-    if (!principal) return unauthenticatedResponse();
+    if (!(await getAuthenticatedPrincipal(request))) return unauthenticatedResponse();
     const { id } = await params;
 
     if (!id) {
@@ -103,8 +102,7 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const principal = await getAuthenticatedPrincipal(request);
-    if (!principal) return unauthenticatedResponse();
+    if (!(await getAuthenticatedPrincipal(request))) return unauthenticatedResponse();
     const { id } = await params;
 
     if (!id) {
