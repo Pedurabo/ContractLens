@@ -6,6 +6,7 @@ import { nextCookies } from "better-auth/next-js";
 import { prisma } from "@/lib/prisma";
 import { sendResendVerificationEmail } from "@/lib/auth/resend-email.mjs";
 import {
+  consumeEmailVerificationSendAllowance,
   consumeEmailVerificationToken,
   recordEmailVerificationToken,
 } from "@/lib/auth/verification-token.mjs";
@@ -33,6 +34,7 @@ function createAuth(
     emailVerification: {
       sendVerificationEmail: async ({ user, url, token }) => {
         const expiresIn = verificationTokenLifetimeSeconds();
+        await consumeEmailVerificationSendAllowance(prisma, user.id);
         await recordEmailVerificationToken(prisma, user.id, token, expiresIn);
         await sendResendVerificationEmail({ user, url });
       },
@@ -53,9 +55,9 @@ function createAuth(
         });
       },
     },
-    // Better Auth currently uses process-local rate-limit storage here.
-    // The resend ceiling is enforced per application instance until a shared
-    // rate-limit store is provisioned through an approved database migration.
+    // Better Auth adds a per-IP process-local limit. A separate atomic
+    // per-account quota below is stored in the existing verification table,
+    // so repeated sends are also bounded across application instances.
     rateLimit: {
       customRules: {
         "/send-verification-email": { window: 60, max: 3 },
