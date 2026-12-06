@@ -2692,3 +2692,10 @@ P1-A Design 1.0 remains APPROVED / CLOSED. Overall P1 Enterprise Foundations rem
 - [ ] Record protected-route denial and no-data-disclosure regression evidence.
 
 **Current disposition:** P1-F1 remains IN PROGRESS. No schema migration has been generated/applied, no shared/production database or secrets were touched, and protected data access remains fail-closed pending F2 authorization. F0 remains COMPLETE / CLOSED; the PostgreSQL/SQLite migration inconsistency remains a deferred open P0 risk for later isolated CI/CD validation.
+
+
+## F1 build validation follow-up — 2026-12-06
+
+Run #24 ([GitHub Actions](https://github.com/Pedurabo/ContractLens/actions/runs/47669673476)) passed dependency installation, Prisma generation, session-policy tests, Next.js type generation, TypeScript and F1-owned ESLint. The production build then failed during module collection for `/api/chat/multi` because the pre-existing `lib/gemini.ts` requires `GEMINI_API_KEY` at import time. No provider request was made. Workflow commit `22e2453` adds a non-secret, inert build-only placeholder to the CI job environment; it is not a usable credential and CI does not invoke Gemini. Run #25 ([GitHub Actions](https://github.com/Pedurabo/ContractLens/actions/runs/47669849147)) is validating that correction.
+
+**Disposition:** F1 remains IN PROGRESS. Do not report build acceptance until run #25 succeeds. Runtime Better Auth/session and protected-route acceptance remain outstanding. The existing 35 repository-wide ESLint errors and 5 warnings remain visible as legacy quality debt; run #24's F1-owned lint check passed without relaxing ESLint rules.
