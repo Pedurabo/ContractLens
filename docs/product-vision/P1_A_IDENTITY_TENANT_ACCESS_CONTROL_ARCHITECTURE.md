@@ -1,6 +1,6 @@
 # P1-A Design 1.0 — Identity, Tenant and Server-Side Access-Control Architecture
 
-**Document status:** Consolidated Design 1.0 baseline — individual policy decisions including RA-01–RA-07 are approved; complete P1-A Design 1.0 approval remains pending D-020 closure or explicit acceptance of a bounded provider limitation.  
+**Document status:** Revised free-only P1-A Design 1.0 baseline — D-026 selects self-hosted Better Auth as the authentication framework direction; managed WorkOS/Auth0 are deferred/not selected. Approved policy decisions including RA-01–RA-07 remain normative. Complete-design approval is pending product-owner review of this revised baseline. F0 contains implementation-readiness blockers that remain explicitly bounded and must not reopen frozen P0.  
 **Milestone:** P1-A — Enterprise identity and tenant security foundation  
 **Prepared:** 2026-12-06  
 **Authoritative application baseline:** `Pedurabo/ContractLens`, `main`, commit `9d1e4a5ff300920fcd28cf28b838cab795c88c8f`  
@@ -131,27 +131,53 @@ The full counterparty negotiation workspace, redlining, workflow tasks, approval
 
 ## 5. Authentication and session boundary
 
-The identity-provider choice is **not decided** by this proposal. Selection must compare managed OIDC-compatible providers and any existing Vercel/Next.js integration against:
-- Verified issuer/subject handling and secure callback configuration.
-- Session revocation and logout semantics.
-- MFA and recovery options appropriate to enterprise users.
-- Organisation invitation and account-linking support.
-- Secure cookie/session handling for the Next.js App Router.
-- Audit/event export and supportability.
-- Data processing terms, region, pricing and operational ownership.
-- Local development and automated-test ergonomics.
+### 5.1 Selected framework direction
 
-Required behaviour independent of provider:
-- Validate issuer, audience, signature, expiry, nonce/state and allowed algorithms as applicable to the selected protocol.
-- Use secure, HttpOnly, SameSite cookies for browser sessions where cookie sessions are selected; set Secure in deployed environments.
-- Protect state-changing cookie-authenticated requests against CSRF using a documented strategy.
-- Rotate session identifiers after authentication and privilege changes.
-- Support server-side session invalidation and account suspension.
+Under D-026, ContractLens will use the free, self-hosted, MIT-licensed Better Auth framework for the application authentication and session foundation, subject to the bounded F0 compatibility gates in Section 30 and the implementation authorisation boundary. This selects an application authentication framework, not a managed identity provider. WorkOS/Auth0 managed plans are not selected for the current release. Better Auth Infrastructure and all paid managed add-ons are excluded.
+
+The intended package capabilities are:
+- `better-auth`: core authentication and application session lifecycle.
+- `@better-auth/sso`: optional operator-managed OIDC/SAML connections, gated to the later enterprise-protocol phase.
+- `@better-auth/scim`: optional inbound SCIM provisioning, gated to the later enterprise-protocol phase and exact native transaction acceptance.
+- Better Auth Organization plugin: optional only after its semantics are reconciled with the approved ContractLens organisation/workspace/membership model. It must not become the authority for ContractLens permissions.
+
+Exact package pinning, adapter import form, generated schema and plugin enablement remain implementation-plan decisions; no packages are installed or authorised by this design.
+
+### 5.2 ContractLens authority and identity mapping
+
+Better Auth authenticates the account and manages its application session. ContractLens remains authoritative for the internal principal, verified identity links, organisation, membership, workspace, role, permission, resource ownership, sharing grants, assurance, recovery, audit and revocation.
+
+- Bind federated identities by verified issuer plus subject. Never auto-link by email, domain or display name; Section 24 and the approved account-linking policy govern linking.
+- Derive the internal ContractLens user from the verified Better Auth session and identity-link record. Never accept user, tenant, workspace, role or permission claims from client-supplied request data.
+- SCIM provisioning, if later enabled, changes a separately governed identity/provisioning lifecycle. It does not itself create a sign-in method, organisation membership, workspace entitlement, role or resource permission.
+- Better Auth defaults, plugins, organisation roles or provider claims must not override D-007–D-025, D-026 or approved RA-01–RA-07 policy.
+
+### 5.3 Server-side session and request enforcement
+
+Every protected Route Handler, Server Action, server-side data-access operation, streaming path and background operation must independently obtain and validate the server-side principal/session and enforce tenant, workspace, resource-relationship and operation-level authorization. A shared server-only identity/session boundary and a separate ContractLens authorization/data-access layer are required.
+
+Next.js Proxy may perform coarse request interception, such as redirecting obviously unauthenticated browser navigation. Proxy is not the authoritative authorization boundary and must not be the only protection for APIs, mutations, server actions, streaming, cached data or resource access. Every Route Handler and Server Action is an untrusted entry point and must enforce authentication and authorization itself. UI visibility and Proxy gating are not security controls.
+
+The locally supplied Next.js 16.3.6 documentation confirms:
+- `cookies()` is asynchronous and must be awaited; cookie mutation belongs in a Server Action/Server Function or Route Handler.
+- `headers()` is asynchronous and read-only.
+- Server Actions can be invoked by direct POST and must authenticate, authorize and validate inputs independently. Framework CSRF and action-reference protections do not replace application authorization.
+- Server Actions must derive ownership and tenant scope from trusted server-side identity and constrain serialized return values.
+
+The remaining local Authentication, Data Security, Route Handler and Proxy guide contents have not yet been supplied/reviewed. Their exact framework-specific details remain F0 evidence gaps; the design-level security boundary above does not depend on assuming undocumented behaviour.
+
+### 5.4 Session security and assurance
+
+Required behaviour independent of framework:
+- Validate the authentication result and session using the pinned Better Auth integration's documented server-side APIs; fail closed on invalid, expired, revoked or ambiguous sessions.
+- Use secure, HttpOnly, SameSite browser cookies and Secure in deployed environments; configure trusted origins and CSRF protections according to the pinned framework and Next.js guidance.
+- Rotate session identifiers after authentication and privilege changes; never expose session tokens or provider secrets to browser-visible code.
 - Apply D-021's approved 12-hour absolute authenticated-session lifetime and one-hour inactivity timeout. A2/A3 step-up freshness is separately limited to 10/5 minutes; token refresh does not reset it.
-- Never put provider secrets or privileged tokens in browser-visible code.
-- Do not accept user ID, role, organisation ID or workspace ID from request JSON as an authenticated claim.
+- Bind assurance evidence to the internal user, session, tenant, action and freshness window. Better Auth session presence alone is not proof of A2/A3.
+- Enforce D-014 revocation across requests, caches, streams, downloads and instances within the approved bounds.
+- Do not rely on client-supplied user ID, role, organisation ID or workspace ID as authenticated claims.
 
-API handlers should call one shared server-only identity boundary (conceptually `requirePrincipal()`) and receive a typed principal containing internal user ID, verified identity issuer/subject and session metadata. A separate context resolver (conceptually `resolveTenantContext()`) selects and verifies the active organisation/workspace membership. The active context must be revalidated on each request or through a documented, bounded cache with revocation semantics.
+A typed principal and explicit tenant-context resolver are conceptual design boundaries, not implementation APIs already present in the repository. Tenant context must be derived from verified active membership and revalidated per request or through a bounded cache with the approved revocation semantics.
 
 ## 6. Authorisation policy
 
@@ -318,99 +344,29 @@ P1-A is ready for implementation planning only when the design is approved and t
 
 P1-A is not complete merely when a schema or login screen exists. Completion requires the approved design, separately authorised implementation, server-side enforcement, repeatable cross-tenant regression evidence and verified preservation of existing workflows.
 
-## 12. Remaining open decisions and external dependencies
+## 12. Remaining decisions, dependencies and bounded implementation gates
 
-The approved decisions below supersede the earlier draft questions. The remaining design decisions and dependencies are:
+D-026 supersedes the earlier D-019/D-020 managed-provider candidate path for the current release. Historical WorkOS/Auth0 research and IDP gate statuses remain preserved as historical evidence; they are not active provider-selection work and are not PASS results.
 
-1. **D-020 — final identity-provider selection:** WorkOS AuthKit remains the conditional preferred candidate for evaluation and Auth0 the fallback under D-019. Neither is selected. Final selection remains dependent on A1/A2/A3 and SSO assurance proof, exact token/session validation, residency and contractual commitments, recovery/backup obligations, exact-stack compatibility, support/SLA and like-for-like commercial evidence.
-2. **Account linking — APPROVED:** the provider-neutral policy is approved in Section 24. Never auto-link by email, domain or display name; require an authenticated existing account, fresh A2, authentication of the new identity, issuer+subject uniqueness, audit and notification. Conflicts and unavailable-identity recovery follow D-018. Exact provider integration remains a D-020 gate.
-3. **Data classification and customer-content lifecycle — APPROVED:** Section 25 is approved. Exact retention periods, processor-specific guarantees, region, export/deletion SLAs and backup-expiry details remain legal/vendor/implementation inputs, not unapproved policy.
-4. **P0-R02 production schema/history dependency:** D-024's evidence-first ownership and quarantine policy is approved. Actual legacy-record ownership mapping, relationship reconciliation and any backfill design cannot be completed until the frozen P0 database/schema/history evidence work resumes and authoritative production schema/history is established. No production database access or migration is authorised by P1-A.
+1. **D-026 — framework direction SELECTED:** self-hosted Better Auth open-source packages are the selected free-only application authentication framework direction. WorkOS/Auth0 managed plans are deferred/not selected; Better Auth Infrastructure and paid services are excluded. No managed identity provider is selected.
+2. **F0 — PARTIALLY VERIFIED / IMPLEMENTATION BLOCKED:** upstream Better Auth 1.7.29 MIT package metadata, Prisma 7 peer range, SCIM transaction requirement and adapter transaction code path are reviewed. The local Next.js 16.3.6 cookies/headers/Server Actions guidance supplied so far is reviewed. The local Authentication, Data Security, Route Handler and Proxy guides remain outstanding. Exact ContractLens Prisma 7.10.0 + PostgreSQL driver-adapter transaction/rollback acceptance is not verified. Isolated non-production database credentials are not verified. The PostgreSQL runtime/schema versus SQLite migration lock/initial SQL mismatch remains under frozen P0 controls. These are implementation-readiness blockers, not reasons to reopen the managed WorkOS/Auth0 comparison.
+3. **Better Auth adapter/package pin:** resolve the exact pinned-release adapter import/dependency packaging before implementation; do not install duplicate adapter forms speculatively.
+4. **Optional SSO/SCIM:** operator-managed SSO is a later gated capability. SCIM remains disabled until native interactive transaction support is proven on the exact runtime and provisioning/deprovisioning is mapped to ContractLens membership and session revocation. Customer self-service SSO onboarding is deferred.
+5. **P0-R02 legacy data dependency:** D-024's evidence-first ownership and quarantine policy is approved. Actual legacy-record ownership mapping, relationship reconciliation and backfill cannot be implemented until the frozen P0 database/schema/history evidence work resumes and authoritative production schema/history is established. No production database access or migration is authorised by P1-A.
+6. **Operational/legal inputs:** exact customer-content retention/deletion SLAs, processor-specific guarantees, regional commitments, backup-expiry details and any deviations from approved policy remain subject to legal/operational evidence before rollout. Approved D-022 audit retention defaults and Section 25 customer-content policy remain normative; do not reopen them absent new evidence or explicit direction.
 
-### Resolved and approved decisions
+### Resolved and approved policy set
 
-- **D-007:** one default workspace per organisation for initial release; preserve organisation-to-many-workspaces design for later.
-- **D-015–D-017:** internal-sharing, tenant audit access/export and privileged platform-support boundaries approved.
-- **D-018:** sole-Owner account recovery and ownership-continuity policy approved.
-- **D-019:** WorkOS AuthKit preferred for continued due diligence; Auth0 fallback; this is not final provider selection.
-- **D-021:** A1/A2/A3 MFA assurance policy, freshness windows, session limits, invalidation and SSO fail-closed requirements approved.
-- **D-022:** audit-event catalogue, integrity model, access boundaries and audit-retention defaults approved.
-- **D-023:** resource lineage and derived-analysis access policy approved.
-- **D-024:** legacy-record ownership, tenant/workspace mapping and reconciliation policy approved.
-- **D-025:** initial role/action matrix and route-level enforcement boundaries approved.
+- **D-007–D-018:** workspace launch model, external invitation/sharing lifecycle, revocation, internal sharing, audit access, privileged support and sole-Owner recovery.
+- **D-021–D-025:** assurance, audit integrity/retention, resource lineage, legacy ownership/reconciliation policy and initial role/action matrix.
+- **D-026:** free-only self-hosted Better Auth framework direction; managed WorkOS/Auth0 deferred/not selected; paid infrastructure and services excluded.
+- **RA-01–RA-07:** approved role, workspace, document visibility, external access, delegation, support and exceptional-access boundaries.
+- **Section 24:** approved account-linking policy.
+- **Section 25:** approved data classification and customer-content lifecycle policy.
 
-### 12.1 Initial recommended baseline — historical; superseded where later approved decisions exist
+### 12.1 Historical candidate research
 
-The original baseline below remains useful as rationale and architecture context. Where it conflicts with D-007, D-015–D-019 or D-021–D-025, the later approved decision is normative. D-020 and the two internal policy gaps above remain open.
-
-### Approved sole-Owner recovery policy — D-018
-
-- Every organisation must retain at least one active Owner. A second Owner is encouraged for continuity but is not mandatory.
-- Normal recovery follows the selected identity provider's documented account-recovery process and must restore the same verified identity. It must not create a different identity that automatically inherits ownership.
-- Exceptional recovery is available only when normal identity-provider recovery has failed or is unavailable and the claimant's organisational authority is independently verified against an authoritative organisational source. Email possession, contract contents, filenames, usage history or uncorroborated statements are insufficient alone.
-- Require a documented case and evidence record, two-person review by authorised recovery personnel, a recorded decision and an audit trail. Where available, notify previously registered organisational contact channels and allow a **48-hour notification and challenge period** before ownership transfer.
-- An emergency deviation from the 48-hour period requires a separately governed and approved procedure, documented urgency, two-person approval, notification as soon as legally and operationally permissible and mandatory post-event review. It cannot become a routine bypass.
-- Establish the recovered Owner as a new verified identity through a controlled ownership-recovery action; preserve organisation resources/history; revoke obsolete sessions and recovery credentials; and record reviewers, evidence references, outcome, timestamps and affected organisation.
-- Recovery does not grant platform support access to contract contents. D-017 remains separate: no standing support access, silent impersonation or authorisation bypass.
-- If organisational authority cannot be independently established, deny recovery and preserve the organisation's data. Never infer ownership from document contents, filenames or usage history.
-- Operational evidence standards, acceptable authoritative sources, recovery operator roles, emergency procedure and applicable legal/contractual requirements must be documented before this policy is operationalised.
-
-#### Approved initial permission boundaries
-
-| Capability | Owner | Admin | Member | Reviewer | External collaborator |
-|---|---|---|---|---|---|
-| Organisation security and ownership settings | Full | Limited; no ownership transfer or final-owner removal | None | None | None |
-| Invite/manage internal members | Full | Yes, except Owner transfer | No | No | No |
-| Create/manage workspaces | Full | Yes, within organisation policy | No | No | No |
-| Work with documents | All authorised tenant/workspace resources | All authorised tenant/workspace resources | Permitted workspace resources; may share within own workspace with already-authorised colleagues | Read/review only where granted; no sharing authority | Only specifically shared documents and granted actions; no onward sharing |
-| Q&A, comparison and research | Subject to resource scope | Subject to resource scope | Subject to resource scope | Read/review scope only; no write or broad discovery | Denied by default; separately granted only if a future explicit scope permits it |
-| Invite external counterparties | Yes | Only after an Owner explicitly grants the separate permission | No | No | No |
-| Create external document-sharing grants | Yes | Only after an Owner explicitly grants a separate external-share-creation permission | No | No | No |
-| Modify existing external document-sharing grants (permitted actions/expiry) | Yes, any grant in the organisation | Only after an Owner explicitly grants a separate external-share-modification permission; within the delegated scope | No | No | No |
-| Revoke external document-sharing grants | Yes, any grant in the organisation | Only after an Owner explicitly grants a separate external-share-revocation permission; within the delegated scope | No | No | No |
-| Read organisation audit log | Yes, all tenant audit events | Only with separate, explicit Owner delegation of `audit:read`, limited to defined event categories/time range as policy permits | No | No | No |
-| Export audit log | Yes, subject to audit-export policy and audit trail | No by default; no Admin delegation in initial release | No | No | No |
-| Platform privileged support access | No automatic support access; Owner can approve scoped support access under the support-access policy | No automatic support access; cannot approve support access on behalf of the Owner | No | No | No |
-
-### Approved internal-sharing, audit and privileged-support boundaries — 2026-12-06
-
-The following user-approved rules make the initial permission matrix operationally testable. They clarify D-009 and add the audit-access and privileged-support decisions recorded as D-015 through D-017. These are approved product/architecture requirements only; they do not authorise implementation.
-
-**Internal sharing**
-- An Owner may grant or remove internal document access for verified members of the same organisation, within the organisation's workspace policy. An Owner cannot use sharing to cross the organisation boundary.
-- An Admin may grant or remove internal document access only within the organisation and workspace scope assigned by organisation policy. Admin authority does not include membership creation unless separately permitted, ownership transfer, external sharing by implication, or policy changes beyond delegated authority.
-- A Member may share a document only with colleagues who already possess access to that document in the same workspace. This may notify or link existing authorised colleagues; it must not create a new permission, membership or workspace entitlement.
-- A Reviewer and External Collaborator cannot onward-share or grant access.
-- Every access-grant change by an Owner or Admin must be authorised, resource-scoped and audited. A recipient must independently satisfy organisation membership, workspace and resource policy; a share action cannot override those checks.
-
-**Audit-log access**
-- The Owner has organisation-wide read access to the tenant's security and administrative audit events.
-- An Admin has no audit access by default. An Owner may separately delegate `audit:read`; the delegation must define scope, be time-bounded or periodically reviewed, revocable by an Owner and audited. It cannot be self-granted or delegated onward by the Admin.
-- Members, Reviewers and External Collaborators have no audit-log access by default.
-- Audit export is a separate permission from audit reading. For the initial release, reserve audit export to the Owner; do not include it in Admin's `audit:read` delegation.
-- Audit queries and exports must themselves generate audit events. Tenant audit views must not expose other tenants' events or platform-internal secrets.
-
-**Privileged platform support**
-- Platform support is a separate platform-controlled principal and permission domain, never an organisation role or implicit extension of Owner/Admin.
-- No standing tenant access, silent impersonation, shared support accounts or unrestricted support browsing is permitted.
-- Support access must be just-in-time, tied to a verified support ticket, documented purpose, named operator, exact tenant and minimum necessary resources, with automatic expiry after at most **60 minutes**. Renewal requires fresh approval and a new audit event.
-- Default support access is limited to operational metadata and diagnostics that exclude contract contents, credentials, tokens and unnecessary personal data.
-- Access to document contents or other customer-confidential material requires explicit, recorded approval from an authorised organisation Owner for the named ticket, operator, resources and purpose. It is read-only by default and does not include download, export, modification, deletion, sharing, membership administration or policy changes.
-- Support access must be approved by a second authorised platform staff member. The support operator cannot approve their own access. The customer's Owner approval and the platform's dual-control approval are separate requirements.
-- Exceptional access without prior customer approval is prohibited except where a separately approved legal or active-security-incident procedure requires it. Such access requires two-person platform approval, a documented necessity and scope, prompt Owner notification when legally and operationally permissible, and mandatory post-event review. This exception must not become a routine support path.
-- Every request, approval, denial, access start/stop, resource touched, expiry, renewal and exceptional use must be tamper-evidently audited. Revocation or expiry must terminate support access and invalidate its sessions within the approved access-revocation control framework.
-- Support personnel must not act as the customer, change customer permissions, or use support access to bypass normal tenant authorisation. Any required customer action must be performed by an authorised customer principal.
-
-The agreed internal-sharing baseline is that Members may share documents only with colleagues who are already authorised to access them within the same workspace. A Member cannot use sharing to grant access outside that workspace, bypass the recipient's existing authorisation, or elevate the Member's own rights. Owners and Admins may manage internal sharing within organisation policy; Reviewers and External Collaborators have no onward-sharing authority by default. The agreed external document-sharing baseline is that an Owner may create a document-level external share grant, and an Admin may do so only after an Owner explicitly grants a separate external-share-creation permission. This permission is distinct from external-counterparty invitation authority and must be independently recorded, revocable by an Owner and audited. Each grant must identify a verified recipient, a specific document and explicitly permitted actions; expiry should be supported and applied according to the approved policy. A grant exposes only the specified document and actions: chats, messages, citations, other documents, downloads, exports and derived analysis remain denied unless separately authorised. Admin delegation does not permit self-elevation or unilateral expansion of an existing grant's scope. Owners retain ultimate authority to revoke external access. Owners may modify any external grant's permitted actions and expiry. An Admin may modify an existing grant's permitted actions and expiry only after an Owner explicitly grants a separate external-share-modification permission, and only within that delegation. This permission is distinct from invitation and grant-creation permissions; it must be separately represented, revocable by an Owner and audited. Every modification must preserve recipient verification, document scope and least privilege; it cannot silently broaden access to other resources or actions. Owners retain ultimate authority to revoke external access. Owners may revoke any external grant at any time. An Admin may revoke external grants only after an Owner explicitly grants a separate external-share-revocation permission, and only within that delegation. This permission is distinct from invitation, grant-creation and grant-modification permissions; it must be separately represented, revocable by an Owner and audited. Members, Reviewers and External Collaborators cannot revoke external grants by default. Revocation must invalidate access promptly, including relevant active sessions, cached access and outstanding download/view links where technically applicable; revocation outcomes must be auditable. Owners retain unconditional authority to revoke any external grant. The final matrix must distinguish read, create, update, delete, export, share, manage-membership and manage-policy permissions, and must be validated against every route and resource family before implementation. Invitation authority, grant creation, grant modification and grant revocation are separate capabilities; none implies another.
-
-#### Dependencies that prevent final closure today
-
-- Identity-provider selection requires a documented vendor comparison and confirmation of data-processing, regional and operational requirements.
-- Audit retention and owner-recovery evidence require legal/operational policy decisions; no retention period or support override is assumed here.
-- Legacy ownership cannot be finalised until P0-R02 production schema/history and actual record provenance are established.
-- The permission matrix must be reconciled with the full route/service inventory and the product's intended internal collaboration workflow.
-
-The remaining identity-provider, owner-recovery, audit-event/retention and legacy-record decisions require product/operational input before implementation details are frozen. The approved permission boundaries must still be validated against every route and resource family.
+D-019's WorkOS preference and D-020's WorkOS/Auth0 comparison are retained solely as historical due-diligence evidence. They do not select either provider for the current free-only release and must not be used to reopen paid-provider procurement without a new product-owner decision.
 
 ## 13. P0 dependencies and explicit non-goals
 
@@ -435,15 +391,22 @@ This milestone does **not** include:
 
 ## 14. Review outcome
 
-**Review status:** P1-A Design 1.0 baseline consolidated; complete-design approval remains pending D-020 provider selection/evidence closure or explicit product-owner acceptance of a documented bounded provider limitation.  
-**Approved design decisions:** D-007, D-015–D-018 and D-021–D-025 are approved product/security policies. D-019 records a conditional candidate preference only. D-020 remains OPEN.  
-**Remaining P1-A design gate:** D-020 provider selection and mandatory provider evidence. P0-R02 legacy mapping is a separate implementation dependency, not an unapproved P1-A policy.  
-**External dependency:** D-024's ownership/quarantine policy is approved, but actual legacy-record mapping/backfill depends on authoritative P0-R02 production schema/history evidence.  
-**Route/acceptance review:** ten inspected API handlers across eight route files have a route-level enforcement and negative-test mapping in D-025. The acceptance plan is specified; no implementation or test execution is claimed.  
-**Implementation status:** NOT STARTED and NOT AUTHORISED.  
-**P0 status:** temporarily FROZEN by user direction until the agreed Vercel 30-hour waiting period expires.
+**Review status:** Revised free-only P1-A Design 1.0 baseline consolidated against D-026, the approved D-007–D-018 and D-021–D-025 decisions, RA-01–RA-07, and Sections 24–25. Complete-design approval is pending explicit product-owner review and approval of this revised baseline.
 
-**Next bounded task:** continue the D-020 evidence closure sequence within existing authorisations. Vendor outreach and staging tests remain unauthorised; do not select/connect/procure a provider or implement until separately approved. Do not resume P0 while its freeze remains in effect.
+**Authentication framework direction:** self-hosted Better Auth selected for detailed design; no managed identity provider selected. WorkOS/Auth0 managed plans are deferred/not selected under D-026. Paid Better Auth Infrastructure and paid delivery/operations services are excluded.
+
+**F0 status:** PARTIALLY VERIFIED / IMPLEMENTATION BLOCKED. The supplied local Next.js 16.3.6 cookies/headers/Server Actions guidance and Better Auth upstream transaction implementation have been reviewed. Local Authentication, Data Security, Route Handler and Proxy guide contents remain outstanding. Exact Prisma 7.10.0/PostgreSQL adapter transaction/rollback acceptance and isolated non-production DB boundary are unverified. The migration provider mismatch remains within frozen P0 controls.
+
+**Approved policy decisions:** D-007–D-018, D-021–D-026, RA-01–RA-07, and Sections 24–25 remain normative. D-019/D-020 managed-provider research is historical and superseded for the current release by D-026.
+
+**Legacy-data dependency:** D-024 policy is approved; actual legacy mapping/backfill remains dependent on P0-R02 evidence and separate implementation approval.
+
+**Route/acceptance review:** the route-level enforcement and negative-test mapping is specified. The acceptance plan is not executed; no technical control is claimed as implemented or verified.
+
+**Implementation status:** NOT STARTED and NOT AUTHORISED.  
+**P0 status:** FROZEN by explicit user direction. No database, migration, application-source or deployment work is permitted by this design.
+
+**Next decision:** product-owner review and explicit approval of the revised P1-A Design 1.0 baseline. Any subsequent implementation requires separate explicit authorisation and satisfaction of its F0/P0 safety gates.
 
 ## 15. Read-only route and service permission-boundary validation — 2026-12-06
 
@@ -1827,24 +1790,26 @@ Every capability is checked at use time and is limited by principal, tenant, wor
 **Implementation boundary:** No source/schema/database changes, tests, staging connections, vendor outreach, provider/account/environment changes, deployment or production access were performed or authorised. P0 remains frozen.
 
 
-## 26. P1-A Design 1.0 consolidation and RA-01–RA-07 approval record — 2026-12-06
+## 26. Revised P1-A Design 1.0 consolidation and approval boundary — 2026-12-06
 
-**Baseline status:** Consolidated Design 1.0 baseline; complete-design approval remains pending.  
-**Product-owner approval:** RA-01 through RA-07 explicitly approved on 2026-12-06. Sections 17.23 and 17.24 are normative policy and the final authorization-policy consistency record. D-025 remains approved and unchanged; the clarifications define its resource-access and privileged-authority enforcement semantics.
+**Baseline status:** Revised free-only Design 1.0 consolidated for product-owner review; complete-design approval is pending.
 
 ### 26.1 Normative approved policy set
 
-The consolidated P1-A baseline includes D-007–D-008 and D-014–D-025, with D-019 limited to a conditional provider-candidate preference and D-020 still open; D-021 authentication assurance; D-022 audit-event catalogue, integrity and retention; D-023 resource lineage; D-024 legacy-record ownership/reconciliation; D-025 initial role/action matrix; Section 24 account linking; Section 25 data classification/customer-content lifecycle; and Sections 17.23–17.24 approved RA-01–RA-07 clarifications and consolidated authorization model.
+The revised baseline incorporates D-007–D-018 and D-021–D-026, approved account linking (Section 24), approved data classification/customer-content lifecycle (Section 25), and approved RA-01–RA-07 clarifications and consolidated authorization model (Sections 17.23–17.24). D-026 is the controlling authentication framework direction for the current release. Earlier WorkOS/Auth0 managed-provider candidate research is historical only.
 
-### 26.2 Remaining P1-A gates
+### 26.2 Revised authentication and implementation boundary
 
-D-020 remains OPEN. No provider is selected. Mandatory provider gates include exact A1 token/session validation, A2/A3 factor-specific evidence, enterprise SSO assurance, D-014 revocation behaviour, tenant-isolation evidence, exact Next.js 16.3.6/Vercel compatibility, residency, DPA/subprocessors, backup/restore/portability, support/SLA, recovery compatibility and comparable commercial evidence. Public documentation is not staging acceptance or contractual proof. Vendor outreach, provider accounts, procurement, contracts, paid plans and staging tests remain unauthorised unless separately approved.
-
-The route-level positive/negative acceptance matrix is specified but not executed. No technical control is claimed as implemented or verified. P0 remains frozen; P0-R02 is an implementation/backfill dependency and must not be reopened as part of this design-only consolidation.
+- Better Auth is selected as the free, self-hosted application authentication framework direction; no managed identity provider is selected.
+- ContractLens remains authoritative for principal mapping, tenant/workspace membership, authorization, assurance, recovery, audit, resource lineage and revocation.
+- Proxy is not the authorization boundary. Every protected Route Handler, Server Action, stream and data-access path must independently authenticate and authorize.
+- Optional SSO and SCIM remain later gated capabilities. SCIM cannot be enabled before exact native transaction acceptance.
+- F0 is partially verified but implementation-blocked by the outstanding local Next.js guides, exact-stack transaction/rollback evidence, isolated non-production DB proof and frozen P0 migration/provider mismatch.
+- No implementation or test is claimed. P0 remains frozen.
 
 ### 26.3 Complete-design approval boundary
 
-This consolidated Design 1.0 baseline is ready for product-owner review, but it is not approved as a complete P1-A design until the D-020 selection/evidence gate is resolved or the product owner explicitly accepts a documented bounded provider limitation and revised decision, and then explicitly approves the complete Design 1.0. No implementation, schema/migration, database, source, dependency, provider, account, environment, secret, deployment or production changes are authorised.
+This revised Design 1.0 baseline is presented for product-owner review and explicit approval. Approval of the design will not itself authorise package installation, source changes, schema/migration work, database access, provider connections, environment/secret changes, tests requiring a database, deployment or production operations. Those require separate implementation authorisation and satisfied safety gates.
 
 ## 27. D-020 consolidated provider-evidence closure register and decision boundary — 2026-12-06
 
@@ -1941,3 +1906,40 @@ The implementation plan is `P1_A_FREE_ONLY_AUTHENTICATION_IMPLEMENTATION_PLAN.md
 **Current implementation blocker:** the inspected `main` source has no authentication/session package or user/organisation/membership/permission models. Root `AGENTS.md` requires version-matched local Next.js documentation review before source edits. The P0 freeze, existing database/migration inconsistency, isolated non-production database requirement and explicit P1-A complete-design approval boundary remain in force. This decision authorises the free-only design/preflight path; it does not assert package installation, migration, test or source implementation has occurred.
 
 **Disposition:** free-only self-hosted Better Auth path selected for detailed implementation design; WorkOS/Auth0 managed plans NOT SELECTED; Better Auth Infrastructure NOT USED; self-service SSO deferred; P1-A revised design approval and F0 preflight remain outstanding.
+
+
+## 30. D-026 reconciliation and F0 disposition — 2026-12-06
+
+### 30.1 Controlling decision reconciliation
+
+D-026 supersedes the earlier WorkOS/Auth0 managed-provider selection path for the current release. Better Auth is the selected free, self-hosted application authentication framework direction. WorkOS/Auth0 managed plans are deferred/not selected; Better Auth Infrastructure, paid per-connection services, paid email/SMS and infrastructure upgrades are excluded. Historical D-019/D-020 vendor research and gate counts remain in the record for traceability only and are not active selection gates or PASS evidence.
+
+### 30.2 Evidence actually reviewed
+
+- Better Auth upstream 1.7.29 package manifests and MIT licensing for core, SSO, SCIM and Prisma adapter; Prisma adapter peer range includes Prisma 7.
+- Better Auth SCIM documentation requires native interactive transactions; upstream Prisma adapter source contains a `$transaction(async tx => ...)` path when `transaction: true`; the default is false and the transaction-scoped handle must be used by reconciliation callbacks.
+- ContractLens authoritative main manifest/lockfile/runtime evidence identifies Next.js 16.3.6, Prisma/Client/adapter-pg 7.10.0, PrismaPg runtime and generated client layout.
+- User-supplied local Next.js documentation excerpts confirm asynchronous `cookies()`, asynchronous read-only `headers()`, cookie mutation context and Server Actions as directly reachable untrusted POST entry points requiring per-action authentication, authorization, validation and constrained return values.
+
+### 30.3 Remaining F0 evidence and blockers
+
+| Item | Disposition | Boundary |
+|---|---|---|
+| Local Next.js Authentication guide | NOT YET REVIEWED | Exact local guide content not supplied in the reviewed excerpts |
+| Local Next.js Data Security guide | NOT YET REVIEWED | Exact local guide content not supplied in the reviewed excerpts |
+| Local Next.js Route Handler guide | NOT YET REVIEWED | Exact local guide content not supplied in the reviewed excerpts |
+| Local Next.js Proxy guide and Proxy file convention | NOT YET REVIEWED | Exact local guide content not supplied in the reviewed excerpts |
+| Cookies/headers/Server Actions guidance | PARTIALLY REVIEWED | User-supplied excerpts reviewed; no source changes |
+| Better Auth Prisma adapter packaging/pin | OPEN | Resolve one supported adapter import/dependency form at pin; do not install both speculatively |
+| SCIM transaction mechanism | UPSTREAM SUPPORT CONFIRMED | Native interactive transaction code path documented; transaction option must be enabled |
+| Exact Prisma 7.10.0 + adapter-pg + PostgreSQL commit/rollback | NOT VERIFIED | Requires isolated non-production DB and explicit test gate |
+| Isolated non-production DB and independent credentials | NOT VERIFIED / BLOCKED | No Preview/Production database use; do not infer isolation |
+| PostgreSQL runtime/schema vs SQLite migration lock/initial SQL | BLOCKED UNDER P0 FREEZE | No migration inspection/modification/application or database action under current freeze |
+
+### 30.4 F0 exit treatment
+
+F0 is **PARTIALLY VERIFIED / IMPLEMENTATION BLOCKED**, not complete. The remaining local documentation review is bounded to the four identified guide contents and can be closed by read-only review. Exact transaction/rollback acceptance and migration/database readiness cannot be claimed without a permitted isolated database boundary and P0 resolution. These blockers do not reopen D-020 managed-provider comparison and do not prevent product-owner review of the architecture baseline; they do prevent implementation and SCIM enablement.
+
+### 30.5 Explicit non-actions
+
+No package installation, lockfile/source/schema/migration change, database access, migration/test execution, provider account/connection, paid service, environment/secret change, deployment or production operation occurred or is authorised. P0 remains frozen. Complete P1-A design approval and separate implementation authorisation remain distinct decisions.
