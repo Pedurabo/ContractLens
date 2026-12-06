@@ -15,7 +15,7 @@
 | Current milestone | P0 baseline evidence work; parallel P1-A identity/security architecture design (no implementation) |
 | Overall completion | Not estimated; baseline evidence is insufficient |
 | Current blocker | Dependabot alerts DISABLED; code scanning NEEDS SETUP; dependency-graph and GitHub Actions enablement states not independently verified; no GitHub Actions workflows/runs found; Vercel project vulnerability/scan inventory remains UNKNOWN; Security Review public-beta entitlement is not available on the team's verified Hobby plan; Vercel rate-limit category/reset pending account-owner reply; monitoring/retention and backup/restore evidence; isolated build/lint; CL-P0-R10 project-specific librsvg/SVG mitigation and runtime evidence plus authoritative GitHub alert inventory |
-| Next authorised activity | P1-A design only: define legacy-record ownership, tenant/workspace mapping and migration/reconciliation principles for existing documents, chunks, chats, messages and citations. P0 continues independently; no implementation or production changes authorised. |
+| Next authorised activity | Continue P1-A design-only work on the remaining identity-provider selection gate and final architecture acceptance criteria. D-025 role/action matrix and RM-01–RM-05 are approved; D-020 provider selection remains OPEN. P0 continues independently; no implementation or production changes authorised. |
 | Production changes authorised by this roadmap | No |
 
 ## Completed
@@ -1838,3 +1838,17 @@ Continue existing blocked P0 evidence work independently. Preserve unknown alert
 - [x] Recorded D-024 in the Decision Log and P1-A Section 21; roadmap and tracker synchronised.
 
 **Status:** Design/policy approved only. No source, schema, migration, database, data, storage, dependency, provider, key, environment, deployment, production or account changes authorised. P1-A remains a draft; P0 remains in progress.
+
+
+## D-025 — Initial role/action matrix and route-level enforcement approved — 2026-12-06
+
+- [x] User approved the initial Owner, Admin, Member, Reviewer and External Collaborator role/action matrix.
+- [x] RM-01: Members may create/upload documents in their authorised workspace.
+- [x] RM-02: Members may generate Q&A, comparison and research within authorised workspace sources, subject to D-023.
+- [x] RM-03: Contract-data export is Owner-controlled; Admin export requires separate explicit, revocable and audited Owner delegation; audit export remains Owner-only under D-016.
+- [x] RM-04: Reviewers are read/review-only within assigned scope and cannot generate analysis under the initial baseline.
+- [x] RM-05: Only the initiating user may stop their own active generation by default; no Owner/Admin override.
+- [x] Approved route enforcement mapping for all ten inspected handlers/eight API route files, including tenant/workspace scope, parent-child checks, source authorisation and D-014/D-023 controls.
+- [x] Recorded D-025 in the Decision Log and P1-A Section 22; roadmap and tracker synchronised.
+
+**Status:** Design/policy approved only. No source, schema, migration, database, data, storage, dependency, provider, key, environment, deployment, production, account or implementation changes authorised. P1-A remains a draft; P0 remains in progress. D-020 identity-provider selection remains OPEN.
