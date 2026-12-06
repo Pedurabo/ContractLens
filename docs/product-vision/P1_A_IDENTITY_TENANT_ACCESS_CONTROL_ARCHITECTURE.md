@@ -1094,3 +1094,12 @@ This is a design-stage evidence package for a future authorised vendor evaluatio
 No provider is selected. WorkOS remains the conditional preferred candidate for continued evaluation under D-019. Auth0 remains a credible alternative for factor-specific passkey detection but now has an explicit public-cloud backup/restore and tenant sub-region control gap requiring customer-side mitigation or a separately priced Private Cloud proposal. Neither provider has passed the D-021, D-014, contractual residency, recovery, exact-stack compatibility or commercial gates.
 
 The next bounded activity is to turn the evidence package into a vendor-neutral comparison/decision worksheet with evidence owners and pass/fail criteria. Actual vendor outreach, account creation, procurement, contract review/acceptance, paid plans, staging connections, code/dependency changes, environment/secrets, deployment or production changes require separate explicit authorisation.
+
+
+### 17.14 Evaluation worksheet and current execution boundary
+
+The vendor-neutral evaluation worksheet is now maintained at `docs/product-vision/P1_A_IDENTITY_PROVIDER_EVALUATION_WORKSHEET.md`. It contains the mandatory eligibility gates, evidence ownership, acceptance criteria, D-021 assurance cases, D-014 revocation cases, commercial comparison inputs and decision method. Treat it as the working evidence ledger; keep it synchronised with this architecture and the Decision Log.
+
+The worksheet does not change the selection gate: no provider is selected. Current public documentation is only a baseline. Missing vendor-specific, contractual and staging evidence remains OPEN/BLOCKED. Vendor outreach, account creation, contract acceptance, procurement, paid plans and staging connections require separate explicit authorisation.
+
+The remaining internal prerequisite before a comparable commercial quote can be requested is a documented ContractLens scenario: expected monthly active users, customer organisations, enterprise SSO connections, Directory Sync/SCIM scope, MFA/passkey population, custom domains, audit/log volume, environments, support/SLA and region requirements. These values are not inferred from current application traffic or deployment metadata. They must be supplied or explicitly approved by the product owner.
