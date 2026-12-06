@@ -256,8 +256,14 @@ The read-only package-lock inspection and tag-pinned Better Auth v1.7.29 manifes
 
 No decision above may be silently resolved through a package default or plugin default.
 
-## 8. Implementation authorisation gate
+## 8. Implementation authorisation and execution record
 
-Before changing application files, the product owner must explicitly authorise the bounded F1 implementation. That approval must not be interpreted as permission to alter P0-controlled migration history, access shared/production databases, change secrets, connect a provider, enable SCIM or deploy. Those remain separate approval gates.
+**Approval received — 2026-12-06:** The product owner explicitly authorised F1 application implementation on a dedicated branch, including the two exact free package pins, source changes and tests. The product owner directed that the deferred database-provider validation not block F1 coding and be carried as a later CI/CD validation item. F0 remains COMPLETE / CLOSED. The provider/migration inconsistency is not claimed to be technically resolved; no shared or production database operation is included in this F1 work.
 
-**Current disposition:** F1 scope confirmation COMPLETE; file-level plan and test matrix PREPARED; free-only package/version and documented framework compatibility review COMPLETE; end-to-end Better Auth runtime smoke tests remain pending implementation; implementation NOT STARTED / NOT AUTHORISED.
+**Implementation branch:** `feature/p1-f1-core-identity-session`, created from `main` at `9d1e4a5ff300920fcd28cf28b838cab795c88c8f`.
+
+**Initial implementation changes committed:** exact Better Auth dependency pins in `package.json`; Better Auth server/client configuration; Prisma identity/session/principal models; server-side session and absolute-lifetime policy helpers; auth API route; sign-in/sign-up pages; session-aware home-page controls; authentication guards added to all eight existing protected API route files; protected data endpoints fail closed until F2 tenant/resource authorization is implemented; Node built-in session-policy tests and environment-variable template added.
+
+**Outstanding verification:** the repository `package-lock.json` has not yet been regenerated for the two new dependencies; Prisma Client has not yet been regenerated from the expanded schema; tests, lint, type-check and Next.js build have not yet been executed against this branch. No migration has been generated or applied. These are visible outstanding tasks, not claimed passes. The branch is not release-ready until the lockfile, generated client, runtime session tests and F2 resource authorization are complete.
+
+**Current disposition:** F1 implementation IN PROGRESS / AUTHORIZED. Scope, file-level plan/test matrix and documented package compatibility are complete. Runtime acceptance and release acceptance remain open.
