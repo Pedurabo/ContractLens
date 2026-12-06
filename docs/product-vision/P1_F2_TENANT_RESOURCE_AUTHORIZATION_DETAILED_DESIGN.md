@@ -1,9 +1,9 @@
 # P1-F2 — Tenant and Resource Authorization
 ## Detailed implementation design — draft for decision review
 
-**Document status:** DRAFT — detailed design; implementation decisions require explicit product-owner approval.  
+**Document status:** IMPLEMENTATION DESIGN BASELINE — P1-F2 ACTIVE (2026-12-07); bounded scope approved.  
 **Scope baseline:** APPROVED by the product owner on 2026-12-07.  
-**Milestone status:** P1-F2 design in progress; application implementation NOT STARTED.  
+**Milestone status:** P1-F2 IN PROGRESS; implementation proceeds in bounded slices.  
 **Prepared:** 2026-12-07  
 **Repository:** `Pedurabo/ContractLens`  
 **Planning branch:** `product/enterprise-platform-vision`  
@@ -16,7 +16,7 @@
 
 The product owner approved the bounded P1-F2 scope and acceptance baseline on 2026-12-07. This document translates that approved scope into a source-aware implementation design and presents recommendations for the ten implementation decisions identified in the scope plan.
 
-Approval of the scope baseline authorises detailed design work only. It does not authorise source changes, dependency changes, Prisma schema edits, migration generation/application, database access, environment changes, provider setup, deployment, PR merge or removal of the F1 HTTP 503 gate.
+The product owner has directed P1-F2 to proceed while P0 remains administratively complete and indefinitely frozen. This authorises F2 implementation within the approved scope. It does not authorise reopening P0, P0 remediation, Vercel retries/settings changes, production database access, deployment, PR merge or removal of the F1 HTTP 503 gate before F2 acceptance. Any step that would modify frozen P0 artefacts must be isolated and brought back for explicit owner direction.
 
 **Design objective:** every protected operation must be decided from a freshly validated F1 principal, active server-resolved organisation membership, the organisation's default workspace, exact resource relationships, approved action policy, grant/delegation state, resource lifecycle, assurance and revocation state. The database access path must carry tenant/resource predicates; route-level checks alone are insufficient.
 
@@ -291,7 +291,7 @@ The read-only inspection of the F1 source branch confirmed a concrete provider m
 
 This confirms that the checked-in schema/runtime direction and migration-lock provider do not agree. It does not establish which historical migration files are authoritative, whether the migration directory is complete, or what any shared/production database currently contains. The migration-file inventory and database state remain unverified; no inference or repair is authorised from this mismatch alone.
 
-F2 must not generate or apply migrations, edit migration history, backfill records or access shared/production databases until the owner-approved P0 resolution and isolated database/migration plan exist.
+Do not investigate or remediate the frozen P0 migration-history issue as part of this milestone. P1-F2 proceeds through bounded implementation slices that do not reopen P0. If a specific F2 change is found to require modifying a frozen P0 artefact or migration history, stop only that change and seek explicit owner direction; continue with independent F2 work.
 
 Before any F2 persistence implementation, require:
 1. read-only inventory of `prisma/schema.prisma`, all migration directories and lock files on the actual source branch;
@@ -423,9 +423,9 @@ Do not claim database-boundary enforcement from mocked policy tests alone.
 
 ## 15. Approval required before implementation
 
-Please review and explicitly approve or amend the ten recommended resolutions in Section 12. The scope baseline itself is already approved. This detailed design remains a draft until those decisions are recorded.
+Section 12 provides the working implementation recommendations for P1-F2 progression. Any material change to the approved P1-A policy or these recommendations must be raised before implementing the affected behaviour.
 
-No source, dependency, schema, migration, database, environment, provider, deployment or PR state has been changed by this design document. PR #1 must remain open/draft/unmerged. The F1 HTTP 503 resource gate remains in force.
+P1-F2 implementation may now proceed in bounded slices. P0 remains indefinitely frozen; no P0 changes are permitted until explicit unfreeze. PR #1 must remain open/draft/unmerged. The F1 HTTP 503 resource gate remains until F2 acceptance.
 
 ## 16. Controlling references
 
