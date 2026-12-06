@@ -413,3 +413,8 @@ The telemetry/non-production validation design has been approved as a design bas
 ## Telemetry implementation I0 preflight blocker — 2026-12-06
 
 The design is approved and I0–I3 are authorised in scope, conditional on I0 exit checks. I0 is partially complete from read-only GitHub source/configuration inspection. It is blocked because the exact local Next.js 16.3.6 guide under `node_modules/next/dist/docs/` (required by root `AGENTS.md`), exact installed Node runtime and non-production isolation/provider-budget/operator evidence cannot be verified through GitHub-only access. Do not begin source changes until these checks are satisfied. This is a process/compatibility gate, not a confirmed application defect. No implementation, deployment or test execution occurred.
+
+
+## Telemetry I0 preflight evidence update — 2026-12-06
+
+The local Node.js runtime (`v22.17.0`) and installed Next.js package (`16.3.6`) are now user-verified and match the source lockfile. The matching installed Next.js instrumentation and Route Handler documentation required by root `AGENTS.md` has been inspected. Local runtime/documentation checks are therefore closed. I0 remains blocked pending proof of a dedicated isolated non-production environment and data boundary, provider/resource budget, named operator, and final implementation-specific compatibility/rollback record. I1–I3 remain unstarted. No code, dependency, configuration, database, test, environment or deployment changes were made. The multi-document stream's supplied early-close branch requires full lifecycle review before I2 to classify terminal outcomes accurately.
