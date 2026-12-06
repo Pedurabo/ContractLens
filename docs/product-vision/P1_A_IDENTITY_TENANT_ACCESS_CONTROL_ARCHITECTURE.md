@@ -1892,3 +1892,52 @@ Existing P0 capacity scenarios are synthetic and unvalidated; they are not silen
 
 
 **Approval clarification:** Product-owner approval covers the qualitative workload baseline only. No numeric workload, budget, forecast, capacity or provider pricing assumptions are approved. The blank controlled numeric schedule is a documentation template, not an instruction to populate unsupported values.
+
+## 29. Product-owner free-only identity direction and revised implementation path — 2026-12-06
+
+**Product-owner direction:** Only free packages/services may be used. Do not purchase or activate a paid identity-provider plan, connection, managed infrastructure add-on or upgrade. If a required capability cannot be delivered safely without payment, defer that capability and continue development without it.
+
+### 29.1 Managed provider disposition
+
+WorkOS and Auth0 managed production plans are **NOT SELECTED**. WorkOS AuthKit user management and staging are available without charge, but production SSO and Directory Sync connections are charged per connection. Auth0 Free publishes five organisations and one Enterprise Connection; this does not cover the approved base-case forecast of seven organisations and three SSO connections. The previous WorkOS/Auth0 public-price comparison is retained as historical evidence only and is no longer an active procurement path.
+
+D-020's managed-provider selection activity is therefore **CLOSED FOR THE CURRENT RELEASE SCOPE AS DEFERRED / NO MANAGED PROVIDER SELECTED**. This is not a PASS of any WorkOS/Auth0 IDP gate and is not an acceptance of their paid terms. Reopen only if the product owner later changes the free-only direction.
+
+### 29.2 Free self-hosted framework direction
+
+Use the free, MIT-licensed Better Auth packages as the self-hosted application authentication framework, subject to compatibility and security preflight:
+
+- `better-auth` for core authentication and session lifecycle.
+- `@better-auth/sso` for self-managed OIDC and SAML 2.0 customer connections.
+- `@better-auth/scim` for inbound SCIM 2.0 provisioning.
+- The Better Auth Organization plugin may be used only after its organisation/membership semantics are reconciled with the approved ContractLens tenant/workspace model.
+
+The core and SSO/SCIM packages are MIT-licensed. This is a software-library decision, not selection of a managed identity provider. Better Auth Infrastructure is paid and expressly excluded. The open-source SSO/SCIM plugins permit operator-managed connections; customer self-service SSO onboarding is deferred because the official documentation places that capability under Better Auth Infrastructure.
+
+Official references:
+- https://github.com/better-auth/better-auth
+- https://www.npmjs.com/package/@better-auth/sso
+- https://www.npmjs.com/package/@better-auth/scim
+- https://better-auth.com/docs/adapters/prisma
+- https://better-auth.com/docs/plugins/sso
+- https://better-auth.com/docs/plugins/scim
+
+### 29.3 Required architecture constraints
+
+The free-only direction does not relax D-007–D-025 or the approved RA-01–RA-07 rules. ContractLens remains authoritative for user-to-tenant identity mapping, organisation membership, workspace membership, roles, permissions, resource lineage, audit, recovery and revocation. SSO identities must be bound by issuer plus subject; email/domain alone never merges identities or grants membership. SCIM provisioning does not create a sign-in method or application permission; provisioning lifecycle must be separately mapped to ContractLens membership and session invalidation.
+
+The SSO plugin's provider-registration path must be restricted to authorised ContractLens operators, with domain verification, tenant binding, audit, secret rotation and mutation controls. The SCIM plugin supports multiple isolated connections but requires native interactive database transactions. The exact Prisma 7.10/PostgreSQL adapter must be proven to satisfy this before SCIM is enabled. Better Auth defaults or plugin roles may not override the approved ContractLens role/action matrix.
+
+### 29.4 Cost boundary
+
+MIT licence fees are zero; total operating cost is not thereby zero. Existing hosting/database limits, transactional email, SMS, support, monitoring, backup/recovery and customer IdP licensing remain separate costs. No paid email/SMS provider, Better Auth Infrastructure, managed identity provider, audit/log drain or infrastructure upgrade may be introduced. If no safe no-cost delivery method exists for an email-dependent workflow, defer that workflow and use only a separately approved secure bootstrap/recovery design.
+
+### 29.5 Revised P1-A closure and development sequence
+
+The prior WorkOS/Auth0-specific IDP evidence matrix is historical for this release scope. Replace it with a Better Auth self-hosted acceptance matrix covering A1 token/session validation; A2/A3 factor-specific proof and freshness; OIDC/SAML connection trust; D-014 local revocation; tenant/workspace isolation; D-018 recovery; D-021 assurance; D-022 audit; D-023 lineage; SCIM deprovisioning; backup/restore and exact-stack compatibility.
+
+The implementation plan is `P1_A_FREE_ONLY_AUTHENTICATION_IMPLEMENTATION_PLAN.md`. Its sequence is read-only compatibility preflight, core authentication/session foundation, tenant/resource authorization, assurance/audit/recovery, optional operator-managed SSO/SCIM, then release acceptance.
+
+**Current implementation blocker:** the inspected `main` source has no authentication/session package or user/organisation/membership/permission models. Root `AGENTS.md` requires version-matched local Next.js documentation review before source edits. The P0 freeze, existing database/migration inconsistency, isolated non-production database requirement and explicit P1-A complete-design approval boundary remain in force. This decision authorises the free-only design/preflight path; it does not assert package installation, migration, test or source implementation has occurred.
+
+**Disposition:** free-only self-hosted Better Auth path selected for detailed implementation design; WorkOS/Auth0 managed plans NOT SELECTED; Better Auth Infrastructure NOT USED; self-service SSO deferred; P1-A revised design approval and F0 preflight remain outstanding.
