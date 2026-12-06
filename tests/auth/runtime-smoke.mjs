@@ -289,12 +289,16 @@ try {
   assert.equal(firstSigninPayload.user.id, userId);
   const firstSigninSessionResponse = await request("/api/auth/get-session", { cookie: firstSigninCookie });
   assert.equal(firstSigninSessionResponse.status, 200);
+  assert.match(firstSigninSessionResponse.headers.get("cache-control") ?? "", /no-store/i,
+    "Authenticated session introspection must not be cached.");
   const firstSigninSessionPayload = await firstSigninSessionResponse.json();
   assertMinimalSessionDto(firstSigninSessionPayload, "primary-instance session introspection");
   const secondarySigninSessionResponse = await requestAt(secondaryBaseUrl, "/api/auth/get-session", {
     cookie: firstSigninCookie,
   });
   assert.equal(secondarySigninSessionResponse.status, 200);
+  assert.match(secondarySigninSessionResponse.headers.get("cache-control") ?? "", /no-store/i,
+    "Secondary-instance session introspection must not be cached.");
   const secondarySigninSessionPayload = await secondarySigninSessionResponse.json();
   assertMinimalSessionDto(secondarySigninSessionPayload, "secondary-instance session introspection");
   assert.deepEqual(
@@ -468,6 +472,8 @@ try {
   assert.equal(rotatedSigninPayload.user.id, userId);
   const signinSessionResponse = await request("/api/auth/get-session", { cookie: signinCookie });
   assert.equal(signinSessionResponse.status, 200);
+  assert.match(signinSessionResponse.headers.get("cache-control") ?? "", /no-store/i,
+    "Rotated session introspection must not be cached.");
   const signinSessionPayload = await signinSessionResponse.json();
   const sessionId = signinSessionPayload.session.id;
   assert.ok(sessionId);
