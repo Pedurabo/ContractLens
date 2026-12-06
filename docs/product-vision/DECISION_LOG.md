@@ -428,3 +428,29 @@ The statements in D-010 that grant modification and the complete revocation matr
 **Existing decisions preserved:** D-006–D-014 sharing and revocation controls; D-016 audit access/export separation; D-017 platform support; D-018 sole-Owner recovery; D-021 MFA/step-up; D-022 audit-event catalogue, integrity and retention. Where applicable, D-014's five-second/30-second revocation bounds remain controlling.
 
 **Scope:** Design approval only. No source changes, schema/migration, database, storage, dependency, provider, key, environment, deployment, production change or implementation is authorised. P1-A remains a draft pending remaining architecture decisions and full design approval; P0 remains in progress.
+
+
+## D-024 — Legacy-record ownership, tenant/workspace mapping and reconciliation policy
+
+**Date:** 2026-12-06  
+**Status:** Approved product/security policy; implementation not authorised
+
+**Decision:** Existing ContractLens records must not become tenant-accessible until their organisation/workspace ownership and resource relationships have been established from sufficient, independently verifiable evidence. Preserve original identity and provenance; do not infer ownership from filenames, email text or possession, document contents, usage patterns or unsupported user assertions.
+
+**Evidence classification:**
+- **E1 — Verified:** authoritative, independently verified account and organisation ownership evidence; eligible for controlled mapping.
+- **E2 — Corroborated:** multiple consistent records independently reviewed against an authoritative source; eligible only after approval.
+- **E3 — Indicative:** filenames, email text, timestamps, document contents and usage patterns; investigation only, never sufficient ownership proof.
+- **E4 — Unknown/conflicting:** missing, ambiguous or contradictory evidence; quarantine and deny customer access pending resolution.
+
+**Mapping rules:** Documents map to one verified organisation and authorised ownership context. Chunks inherit only their verified parent document context. Chats inherit only verified parent-document context. Messages inherit their verified chat context. Citations require independent validation of message-to-chat, citation-to-document and authorised source-set relationships. Child records cannot independently establish or change ownership.
+
+**Quarantine:** Unowned, ambiguous, conflicting, orphaned or inconsistent records and dependent records are quarantined without destructive deletion or silent reassignment. Conflicting ownership claims require investigation and authorised review. No automatic repair of inconsistent relationships.
+
+**Reconciliation governance:** Inventory read-only; collect evidence; classify E1–E4; prepare record-to-tenant/workspace mappings with evidence references; independently review and approve mappings; perform a separately authorised dry run; and undertake any production migration only under separate explicit authorisation. Preserve original identifiers, timestamps and provenance. Require referential-integrity checks, duplicate/orphan/conflict detection, idempotency, source/destination counts and checksums, audit history, backups, recovery and rollback criteria.
+
+**Acceptance criteria:** LM-01 through LM-12 as recorded in P1-A Section 21: verified ownership for accessible documents; no weak-evidence ownership inference; correct inherited child context; validated citation lineage; quarantine of orphaned/conflicting records; preservation of identity/provenance; reviewable mapping approvals; independently verifiable reconciliation/rollback; no access before approval; and continued D-023/D-014 enforcement.
+
+**Existing decisions preserved:** D-006–D-014, D-016–D-018 and D-021–D-023. This policy does not relax resource-level authorisation, derived-artifact lineage, revocation or audit requirements.
+
+**Scope:** Design/policy approval only. No application source, schema, migration, database, data, storage, dependency, provider, key, environment, deployment, production or account changes are authorised. P1-A remains a draft pending remaining architecture decisions and full design approval; P0 remains in progress.
