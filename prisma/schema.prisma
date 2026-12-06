@@ -19,9 +19,27 @@ model Document {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
-  chunks    DocumentChunk[]
-  chats     Chat[]
-  citations Citation[]
+  // Null tenant fields intentionally quarantine pre-F2 legacy documents.
+  // New document creation must populate all three from trusted server context.
+  organizationId       String?
+  workspaceId          String?
+  createdByPrincipalId String?
+  quarantined          Boolean  @default(true)
+
+  organization Organization? @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  workspace    Workspace?    @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  creator      ContractLensPrincipal? @relation("DocumentCreator", fields: [createdByPrincipalId], references: [id], onDelete: Restrict)
+
+  chunks              DocumentChunk[]
+  chats               Chat[]
+  citations           Citation[]
+  resourceGrants      ResourceGrant[]
+  shareGrants         ShareGrant[]
+  reviewerAssignments ReviewerAssignment[]
+  analysisSources     ChatDocumentSource[]
+
+  @@index([organizationId, workspaceId, createdAt])
+  @@index([createdByPrincipalId])
 }
 
 model DocumentChunk {
@@ -75,13 +93,16 @@ model Citation {
   startChar  Int?
   endChar    Int?
   pageNumber Int?
+  sourceId   String?
   createdAt  DateTime @default(now())
 
   message  Message  @relation(fields: [messageId], references: [id], onDelete: Cascade)
   document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  source   ChatDocumentSource? @relation(fields: [sourceId], references: [id], onDelete: Restrict)
 
   @@index([messageId])
   @@index([documentId])
+  @@index([sourceId])
 }
 
 model User {
@@ -155,6 +176,206 @@ model ContractLensPrincipal {
   updatedAt  DateTime @updatedAt
   authUser   User     @relation(fields: [authUserId], references: [id], onDelete: Cascade)
 
+  createdDocuments        Document[]            @relation("DocumentCreator")
+  memberships             Membership[]
+  receivedResourceGrants  ResourceGrant[]        @relation("ResourceGrantRecipient")
+  issuedResourceGrants    ResourceGrant[]        @relation("ResourceGrantGrantor")
+  receivedShareGrants     ShareGrant[]           @relation("ShareGrantRecipient")
+  issuedShareGrants       ShareGrant[]           @relation("ShareGrantGrantor")
+  reviewAssignments       ReviewerAssignment[]  @relation("ReviewerAssignmentRecipient")
+  issuedReviewAssignments ReviewerAssignment[]  @relation("ReviewerAssignmentGrantor")
+
   @@map("contractlens_principal")
 }
+
+model Organization {
+  id                 String   @id @default(cuid())
+  name               String
+  status             String   @default("ACTIVE")
+  defaultWorkspaceId String?  @unique
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  defaultWorkspace Workspace? @relation("OrganizationDefaultWorkspace", fields: [defaultWorkspaceId], references: [id], onDelete: Restrict)
+  workspaces       Workspace[] @relation("OrganizationWorkspaces")
+  memberships      Membership[]
+  documents        Document[]
+  chats            Chat[]
+  resourceGrants   ResourceGrant[]
+  shareGrants      ShareGrant[]
+  assignments      ReviewerAssignment[]
+  analysisSources  ChatDocumentSource[]
+
+  @@index([status])
+}
+
+model Workspace {
+  id             String   @id @default(cuid())
+  organizationId String
+  name           String
+  status         String   @default("ACTIVE")
+  isDefault      Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization        Organization @relation("OrganizationWorkspaces", fields: [organizationId], references: [id], onDelete: Cascade)
+  defaultForOrganization Organization? @relation("OrganizationDefaultWorkspace")
+  documents           Document[]
+  chats               Chat[]
+  resourceGrants      ResourceGrant[]
+  shareGrants         ShareGrant[]
+  assignments         ReviewerAssignment[]
+  analysisSources     ChatDocumentSource[]
+
+  @@unique([organizationId, name])
+  @@unique([id, organizationId])
+  @@index([organizationId, status])
+}
+
+model Membership {
+  id             String   @id @default(cuid())
+  principalId    String
+  organizationId String
+  role           String
+  status         String   @default("ACTIVE")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  principal    ContractLensPrincipal @relation(fields: [principalId], references: [id], onDelete: Cascade)
+  organization Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([principalId, organizationId])
+  @@index([organizationId, status, role])
+}
+
+model ResourceGrant {
+  id                      String    @id @default(cuid())
+  organizationId          String
+  workspaceId             String
+  documentId              String
+  recipientPrincipalId    String
+  grantorPrincipalId      String
+  grantorMembershipId     String
+  grantorPolicyVersion    String
+  status                  String    @default("ACTIVE")
+  startsAt                DateTime  @default(now())
+  expiresAt               DateTime?
+  revokedAt               DateTime?
+  reason                  String?
+  createdAt               DateTime  @default(now())
+  updatedAt               DateTime  @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  workspace    Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  document     Document     @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  recipient    ContractLensPrincipal @relation("ResourceGrantRecipient", fields: [recipientPrincipalId], references: [id], onDelete: Cascade)
+  grantor      ContractLensPrincipal @relation("ResourceGrantGrantor", fields: [grantorPrincipalId], references: [id], onDelete: Restrict)
+  permissions  ResourceGrantPermission[]
+
+  @@index([organizationId, workspaceId, documentId, status])
+  @@index([recipientPrincipalId, status])
+  @@index([grantorPrincipalId])
+}
+
+model ResourceGrantPermission {
+  id        String @id @default(cuid())
+  grantId   String
+  action    String
+  grant     ResourceGrant @relation(fields: [grantId], references: [id], onDelete: Cascade)
+
+  @@unique([grantId, action])
+}
+
+model ShareGrant {
+  id                   String    @id @default(cuid())
+  organizationId       String
+  workspaceId          String
+  documentId           String
+  recipientPrincipalId String
+  grantorPrincipalId   String
+  grantorMembershipId  String
+  grantorPolicyVersion String
+  status               String    @default("ACTIVE")
+  startsAt             DateTime  @default(now())
+  expiresAt            DateTime?
+  revokedAt            DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  workspace    Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  document     Document     @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  recipient    ContractLensPrincipal @relation("ShareGrantRecipient", fields: [recipientPrincipalId], references: [id], onDelete: Cascade)
+  grantor      ContractLensPrincipal @relation("ShareGrantGrantor", fields: [grantorPrincipalId], references: [id], onDelete: Restrict)
+  permissions  ShareGrantPermission[]
+
+  @@index([organizationId, workspaceId, documentId, status])
+  @@index([recipientPrincipalId, status])
+}
+
+model ShareGrantPermission {
+  id          String @id @default(cuid())
+  shareGrantId String
+  action      String
+  shareGrant  ShareGrant @relation(fields: [shareGrantId], references: [id], onDelete: Cascade)
+
+  @@unique([shareGrantId, action])
+}
+
+model ReviewerAssignment {
+  id                    String    @id @default(cuid())
+  organizationId        String
+  workspaceId           String
+  documentId            String
+  assigneePrincipalId   String
+  assignorPrincipalId   String
+  assignorMembershipId  String
+  assignorPolicyVersion String
+  status                String    @default("ACTIVE")
+  startsAt              DateTime  @default(now())
+  expiresAt             DateTime?
+  revokedAt             DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  workspace    Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  document     Document     @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  assignee     ContractLensPrincipal @relation("ReviewerAssignmentRecipient", fields: [assigneePrincipalId], references: [id], onDelete: Cascade)
+  assignor     ContractLensPrincipal @relation("ReviewerAssignmentGrantor", fields: [assignorPrincipalId], references: [id], onDelete: Restrict)
+  permissions  ReviewerAssignmentPermission[]
+
+  @@index([organizationId, workspaceId, documentId, status])
+  @@index([assigneePrincipalId, status])
+}
+
+model ReviewerAssignmentPermission {
+  id             String @id @default(cuid())
+  assignmentId   String
+  action         String
+  assignment     ReviewerAssignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+
+  @@unique([assignmentId, action])
+}
+
+model ChatDocumentSource {
+  id             String   @id @default(cuid())
+  chatId         String
+  documentId     String
+  organizationId String
+  workspaceId    String
+  sourceOrder    Int
+  sourceKind     String   @default("PRIMARY")
+  createdAt      DateTime @default(now())
+
+  chat         Chat         @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  document     Document     @relation(fields: [documentId], references: [id], onDelete: Restrict)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  workspace    Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  citations    Citation[]
+
+  @@unique([chatId, documentId])
+  @@index([organizationId, workspaceId, documentId])
+}
+
 
