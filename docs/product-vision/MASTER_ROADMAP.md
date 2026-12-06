@@ -1,6 +1,6 @@
 # ContractLens Enterprise Platform — Master Roadmap
 
-**Programme status:** Strategic direction agreed; execution sequencing begins with baseline discovery.  
+**Programme status:** Strategic direction agreed; P0 baseline work is temporarily frozen by user direction, and P1-A design-only review is the active workstream.  
 **Planning rule:** No phase is considered complete until its exit criteria are evidenced and accepted.
 
 ## Roadmap overview
@@ -530,3 +530,27 @@ A further read-only Vercel API pass established:
 Google Gemini documentation states that rate limits are applied per project, not per API key, and vary by model and usage tier. Limits include requests per minute, input tokens per minute and requests per day. Separate API-key entries therefore do not establish isolated Preview quotas; a separately governed Google provider project is required for independent quota boundaries.
 
 **I0 remains BLOCKED.** Preview and Production database-variable targets remain shared; provider-project separation and enforceable provider budget remain UNKNOWN; the Vercel AI Gateway budget inventory is empty but inapplicable to direct Gemini calls; and named operator/stop authority remains unverified. I1-I3 have not started. No secrets were decrypted, no source/configuration/database/deployment/test changes were made, and the modified local checkout remains untouched. Vercel dashboard-navigation/export remains closed.
+
+## P1-A design review update — P0 freeze and remaining closure items — 2026-12-06
+
+P0 remains incomplete and is temporarily **FROZEN** by explicit user direction until the agreed Vercel 30-hour waiting period expires. This is a sequencing pause, not P0 completion, waiver or permission to resume P0 work early.
+
+The active workstream is P1-A design-only review. No P0 security/dependency, database/schema/history, operational/deployment or exit-acceptance tasks are to be resumed during the freeze.
+
+**P1-A work completed in this review:**
+- Revalidated current official WorkOS/Auth0 MFA and SSO documentation.
+- Recorded WorkOS Hosted AuthKit TOTP/passkey/SSO evidence limits, its server-observed authentication-method transaction signal and backend TOTP challenge path.
+- Recorded Auth0 passkey Action evidence and the first-login MFA challenge sequencing caveat; documented upstream SSO assurance limitations and per-connection claim mapping.
+- Added provider-neutral server-side assurance-record requirements and D-021 A2/A3/SSO negative acceptance cases.
+- Synchronized P1-A architecture, D-020 Decision Log addendum and provider evaluation worksheet.
+- Reconciled the Section 11 checklist to distinguish design specification from implementation/test execution.
+- Confirmed D-007, D-015–D-018 and D-021–D-025 as approved design decisions; D-019 remains a candidate preference only.
+
+**Remaining P1-A design closure items:**
+1. D-020 final provider decision and remaining A1/A2/A3, SSO, token/session, residency, contractual, support/SLA, recovery and pricing evidence.
+2. Product-owner approval of account-linking policy.
+3. Product-owner approval of data classification and customer contract/document-content lifecycle policy.
+4. Final architecture/acceptance-criteria traceability and consistency review, followed by Design 1.0 consolidation and explicit complete-design approval.
+5. Actual legacy-record mapping remains dependent on P0-R02 production schema/history evidence; D-024 policy is already approved.
+
+No provider has been selected. No vendor outreach, account, procurement, contract, paid plan, staging connection, implementation, source/schema/dependency, environment/secret, deployment or production change is authorised. Formal P1-A Design 1.0 approval has not been requested or granted.
