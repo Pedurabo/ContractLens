@@ -1,13 +1,13 @@
 # ContractLens Enterprise Platform — Consolidated Programme Roadmap and Status
 
-**Status date:** 2026-12-06  
+**Status date:** 2026-12-07  
 **Repository:** `Pedurabo/ContractLens`  
 **Documentation branch:** `product/enterprise-platform-vision`  
 **Application source branch:** `feature/p1-f1-core-identity-session`  
 **Programme direction:** Full enterprise platform  
 **Current phase:** P1 — Enterprise foundations  
-**Current closed milestone:** F0 — Compatibility and Repository Preflight  
-**Current active milestone:** P1-F1 — Core identity and session foundation (Run #46 passed; final bounded review completed with open exit criteria; P1-F1 NOT ACCEPTED and P1-F2 BLOCKED)
+**Current closed milestones:** P1-A Design 1.0; F0 Compatibility and Repository Preflight; P1-F1 Core Identity and Session Foundation (within defined scope)  
+**Current next milestone:** P1-F2 — Tenant and Resource Authorization (scope baseline and acceptance criteria required before implementation)
 
 > This is the concise, operational tracking view. The [Master Roadmap](MASTER_ROADMAP.md) remains the authoritative scope and phase-exit definition; the [Progress Tracker](PROGRESS_TRACKER.md) is the session hand-off record; the [Decision Log](DECISION_LOG.md) remains authoritative for product decisions.
 
@@ -34,8 +34,8 @@ Completion is evidence-based. A design approval is not an implementation approva
 | P1 — Enterprise foundations | **IN PROGRESS** | P1-A design and F0 preflight are closed; implementation foundations remain. |
 | P1-A — Identity, tenant and server-side access-control Design 1.0 | **APPROVED / CLOSED** | Product-owner approval recorded 2026-12-06. |
 | F0 — Compatibility and Repository Preflight | **COMPLETE / CLOSED** | All F0 acceptance items completed and recorded 2026-12-06. |
-| P1-F1 — Core identity and session foundation | **IN PROGRESS / NOT ACCEPTED** | Run #46 passed the consolidated authentication/security regression workflow. Final bounded review records unresolved privilege-change rotation, admin/all-session revocation, concurrency/stream handling, DTO disclosure, email-verification policy and functional workflow compatibility. P1-F2 remains blocked. Full D-014 cache/stream acceptance spans F1/F2/F5. |
-| P1-F2 — Tenant and resource authorization | **PLANNED** | Follows F1 and approved design; server-side enforcement and isolation tests. |
+| P1-F1 — Core identity and session foundation | **COMPLETE WITHIN DEFINED SCOPE (2026-12-07)** | CI run #103 succeeded; local authentication tests passed 13/13. Delivered verified-email gating, identity/session lifecycle, cross-instance revocation, self-service revoke-all, minimal session DTO and fail-closed protected routes. Deferred boundaries are carried forward explicitly; PR #1 remains open and draft. |
+| P1-F2 — Tenant and resource authorization | **NEXT / NOT STARTED** | Baseline scope and acceptance criteria, then implement server-side tenant/workspace membership, resource ownership, permissions and cross-tenant isolation. Protected data routes remain fail-closed until F2 acceptance. |
 | P1-F3 — Assurance, audit and recovery | **PLANNED** | MFA, audit, recovery and lifecycle controls. |
 | P1-F4 — Optional self-managed enterprise protocols | **DEFERRED / PLANNED** | OIDC/SAML/SCIM only after core foundations; SCIM disabled pending end-to-end validation. |
 | P1-F5 — Release acceptance | **PLANNED** | Security, isolation, operational and user acceptance. |
@@ -45,6 +45,27 @@ Completion is evidence-based. A design approval is not an implementation approva
 | P5 — Specialist intelligence | **NOT STARTED** | Validated specialist workflows and provenance. |
 | P6 — Integrations and commercialisation | **NOT STARTED** | Billing, entitlements, integrations and customer operations. |
 | P7 — Hardening and acceptance | **NOT STARTED** | Programme-level release and enterprise acceptance. |
+
+
+## 2A. Latest implementation checkpoint — 2026-12-07
+
+### P1-F1 — COMPLETE within defined scope
+
+- GitHub Actions [run #103](https://github.com/Pedurabo/ContractLens/actions/runs/47699620857): SUCCESS.
+- Local authentication tests: **13 passed, 0 failed**.
+- Validated workflow included lockfile reconciliation, exact dependency install, Prisma generation, disposable CI PostgreSQL schema provisioning, authentication tests, Next.js type generation, TypeScript, F1-scoped ESLint, production build and two-instance Better Auth runtime/protected-route acceptance.
+- Validated application head: `a7373b0fdec7c0238875ecfe4e3221987b020a2f` on `feature/p1-f1-core-identity-session`.
+- PR #1 remains OPEN / DRAFT / NOT MERGED. No deployment or merge is authorized.
+
+**Delivered:** verified-email gating, Better Auth/Prisma identity integration, verification-token lifecycle and delivery integration, session expiry/rotation/revocation, cross-instance revocation, self-service revoke-all, minimal browser-facing session DTO, and protected-route fail-closed enforcement.
+
+**Deferred boundaries:** F2 tenant/resource authorization; administrator-driven revocation of another user's sessions; in-flight stream/download expiry/revocation semantics; live production email-provider/account validation; and the separate unresolved PostgreSQL/SQLite migration-history risk. F1 completion does not enable protected application data access.
+
+### P1-F2 — NEXT
+
+The next controlled activity is to baseline and approve F2 scope and acceptance criteria. Implementation must cover tenant/workspace membership, role/permission evaluation, resource ownership, object-level authorization, cross-tenant isolation, protected reads and mutations, and negative/no-side-effect tests. The existing authenticated protected-route HTTP 503 gate must remain until F2 is implemented, verified and accepted.
+
+P1-F3, P1-F4 and P1-F5 retain their existing planned/deferred status. Overall P1 remains IN PROGRESS.
 
 ## 3. Closed milestones and evidence
 
