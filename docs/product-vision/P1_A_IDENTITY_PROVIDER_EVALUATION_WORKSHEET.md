@@ -802,3 +802,62 @@ This register separates evidence that must come from the provider from evidence 
 ContractLens must independently prove token validation; assurance-record binding and freshness; tenant/workspace authorization; local revocation and stream/cache denial; D-018 separation; identity-link uniqueness; audit integrity; exact-stack behaviour; restore/export procedures; and operational readiness. A provider statement that a feature exists is not proof that ContractLens uses it safely.
 
 **Outreach boundary:** No vendor outreach is authorised by this register. It is a prepared question set only. Do not send questionnaires, emails, support tickets, sales requests or procurement enquiries without explicit user authorization. No staging tests or provider/account changes are authorised. D-020 remains OPEN.
+
+
+## 10. IDP-06 source traceability and tenant-isolation acceptance matrix
+
+### Current source baseline
+
+Read-only inspection of `Pedurabo/ContractLens` `main`, baseline commit `9d1e4a5ff300920fcd28cf28b838cab795c88c8f`, found that `prisma/schema.prisma` contains only Document, DocumentChunk, Chat, Message and Citation. There is no identity, organisation, workspace, membership, role/permission, ShareGrant, audit or service-principal model in that schema. The eight route handlers below contain no visible principal/session/membership/tenant/permission enforcement calls. This is source evidence only, not a deployed exposure finding or penetration test.
+
+| Route / schema | Current source evidence | Required target control | Test evidence required |
+|---|---|---|---|
+| Prisma `Document` | No tenant/workspace/creator association | Persist authoritative tenant, applicable workspace and creator provenance | Cross-tenant create/read/update/delete and relationship constraint tests |
+| Prisma `Chat` / `Message` | Chat belongs to one document; message belongs to chat; no tenant key or verified request context | Enforce chat/document scope and derive message scope through authorized parent | Mismatched document/chat and cross-tenant message tests |
+| Prisma `Citation` | Independent message/document foreign keys; no composite source-context invariant | Citation source must be an authorized source in the same analysis context | Cross-document citation substitution, unrelated-source and cross-tenant tests |
+| `GET/POST /api/documents` | Unscoped list and upload; new document has no owner/tenant fields | Require principal/context; list only authorized scope; stamp tenant/workspace/creator server-side | Unauthenticated, no-membership, cross-tenant list and upload tests |
+| `GET/DELETE /api/documents/[id]` | Lookup/delete by ID only | Scope lookup/mutation by authorized tenant and permission | Guessed/foreign ID read/delete and revoked membership tests |
+| `GET /api/documents/[id]/chats` | Document and chat history resolved by ID/document ID | Authorize document and every returned chat/message/citation | Foreign document ID and parent-child substitution tests |
+| `POST /api/chat` | Document and optional chat fetched independently; supplied chat is not explicitly checked against document | Verify same authorized document, tenant and workspace before retrieval/write/stream | Chat A + Document B substitution; foreign chat; membership revocation during stream |
+| `POST /api/chat/multi` | Fetches all IDs and checks existence/status, then loads content | Authorize all documents before content access/provider call; require common scope | Mixed-tenant/workspace, one unauthorized ID among valid IDs, duplicates and stale membership |
+| `POST /api/chat/stop` | Message fetched and updated by message ID; client content accepted | Authorize message→chat→document→tenant chain; define server-authoritative stop/persistence semantics | Foreign message ID, wrong tenant, already completed stream, tampered content and revocation tests |
+| `POST /api/compare` | Two documents fetched independently by ID | Authorize both in common permitted scope before comparison | Cross-tenant pair, cross-workspace pair, one inaccessible document and existence-leakage tests |
+| `POST /api/research` | Document and chunks fetched by document ID | Authorize before retrieval; every research tool and output remains inside the same scope | Foreign document, stale membership, tool-scope escape and stream-revocation tests |
+
+### Mandatory acceptance matrix
+
+| Case | Expected result |
+|---|---|
+| No authenticated principal | Deny every private tenant resource and mutation |
+| Authenticated principal with no active membership | Deny; do not infer membership from provider organisation claims |
+| Tenant A principal substitutes a valid Tenant B document/chat/message/citation ID | Deny without revealing protected metadata |
+| User selects an organisation they do not belong to or whose membership is suspended/revoked | Deny before protected lookup |
+| User selects a workspace outside their effective workspace scope | Deny; no implicit organisation-wide inheritance unless expressly approved and represented in policy |
+| User changes tenant/workspace ID in body, query, path or header | Treat as selector only; independently verify membership and resource scope |
+| User requests list, search, count, export or analytics | Return only authorized tenant/workspace scope; no cross-tenant aggregate leakage |
+| Chat references a different document from the selected authorized document | Deny before content retrieval or message write |
+| Citation message and cited document do not belong to the same authorized analysis/source context | Reject creation and deny read |
+| Multi-document request contains one inaccessible or differently scoped document | Reject the entire request before any content is loaded or provider is called |
+| Comparison contains documents outside one permitted common scope | Deny before comparison content is loaded |
+| Research tool attempts another document, tenant or workspace | Deny; preserve original authorized scope for every tool call |
+| Stop request references another user's/tenant's message | Deny without modifying message content or stop state |
+| External collaborator has a grant for one document only | Permit only the exact grant actions; deny library listing, unrelated chat, search, citations and other resources unless separately granted |
+| Provider token contains an organisation, role or permission claim that conflicts with internal membership | Internal ContractLens membership/policy wins; deny conflicting or stale context |
+| Provider session is valid but ContractLens membership is revoked/suspended | Deny under D-014 within the approved propagation bound |
+| Background job has missing/invalid tenant context | Fail closed; no global fallback |
+| Ordinary tenant request uses an elevated/global database role | Reject architecture/test; cross-tenant access is not permitted |
+| Tenant-scoped cache/object/signed URL is reused by another tenant | Deny; authorization precedes cache/object access and URL issuance |
+| Tenant context is reused on a pooled database connection | Prove transaction-local context or reliable reset and cross-request isolation; otherwise fail the test |
+| Platform support access lacks approved ticket, purpose, operator, tenant/resource scope or expiry | Deny and audit |
+
+### Required implementation evidence before PASS
+
+- A route-by-route positive and negative integration suite covering all current and future protected endpoints.
+- Database integrity evidence for tenant ownership and parent-child consistency, including citation source-context constraints.
+- Multi-instance tests for membership suspension/revocation and stale sessions/cache/streams.
+- Cache, storage, search, exports, signed URLs and any background processing isolation evidence.
+- Evidence that provider organisation/role claims cannot override ContractLens's authoritative membership and permission model.
+- Explicit workspace membership/inheritance decision and a verified active-workspace selection contract.
+- A review of ordinary and privileged database roles, any RLS configuration and connection-pool context reset behaviour.
+
+**Status:** IDP-06 remains OPEN for WorkOS and Auth0. These are ContractLens-owned controls and tests; public provider documentation cannot pass them. No tests have been run and no implementation is authorised. Source evidence and exact file blob SHAs are recorded in architecture Section 17.21.
