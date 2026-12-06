@@ -1970,3 +1970,16 @@ Continue existing blocked P0 evidence work independently. Preserve unknown alert
 - [ ] Correlate measured traffic, database and AI consumption with segment workload profiles.
 
 **Status:** Provider identities and contractual plan allowances are known; actual performance and direct Gemini usage remain UNKNOWN. No paid feature was enabled, no provider was connected, no secrets were read, and no production resource was changed.
+
+
+## Application-side capacity telemetry inspection — 2026-12-06
+
+- [x] Inspected Prisma client/adapter setup, Gemini client, upload and AI API routes, and package scripts at the recorded `main` baseline.
+- [x] Confirmed no explicit Prisma pool sizing/timeouts in `lib/prisma.ts`; effective defaults and runtime connections remain UNKNOWN.
+- [x] Confirmed no structured request/database timing, concurrency, workload-size or Gemini token-usage aggregation in the inspected routes.
+- [x] Confirmed document extraction/chunking/persistence is synchronous in the upload request path; no durable queue/worker evidenced there.
+- [ ] Obtain owner-supplied/authorised non-secret Prisma and Gemini usage exports.
+- [ ] Obtain any existing Vercel request/function aggregate report available without enabling Observability Plus.
+- [ ] If existing reports cannot supply workload dimensions, prepare a separate telemetry design proposal for approval before implementation.
+
+**Disposition:** Application-side measurement gaps are now evidenced. No source, dependency, logging, database pool, queue, environment, deployment or production changes were made.
