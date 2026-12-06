@@ -1,10 +1,13 @@
+import { getAuthenticatedPrincipal, unauthenticatedResponse } from "@/lib/auth/session";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "../../../lib/prisma";
 import { extractDocument } from "../../../lib/extract";
 import { chunkText } from "../../../lib/chunking";
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
+    const principal = await getAuthenticatedPrincipal(request);
+    if (!principal) return unauthenticatedResponse();
     const documents = await prisma.document.findMany({
       select: {
         id: true,
@@ -36,6 +39,8 @@ export async function POST(request: NextRequest) {
   let createdDocumentId: string | null = null;
 
   try {
+    const principal = await getAuthenticatedPrincipal(request);
+    if (!principal) return unauthenticatedResponse();
     const formData = await request.formData();
     const file = formData.get("file") as File | null;
 
