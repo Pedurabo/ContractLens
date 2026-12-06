@@ -1,7 +1,7 @@
 # ContractLens Enterprise Programme — Progress Tracker
 
 **Last updated:** 2026-12-07  
-**Status:** P0 remains FROZEN. P1-A Design 1.0 is APPROVED / CLOSED (2026-12-06). F0 Compatibility and Repository Preflight is COMPLETE / CLOSED (2026-12-06). P1-F1 Core Identity and Session Foundation is COMPLETE within its defined scope (2026-12-07), supported by CI run #103 and 13/13 local authentication tests. P1-F2 Tenant and Resource Authorization is NEXT; its scope baseline and acceptance criteria must be recorded before implementation. The PostgreSQL runtime/schema versus SQLite migration inconsistency remains unresolved and deferred to separately approved isolated CI/non-production validation.
+**Status:** P0 remains FROZEN. P1-A Design 1.0 is APPROVED / CLOSED (2026-12-06). F0 Compatibility and Repository Preflight is COMPLETE / CLOSED (2026-12-06). P1-F1 Core Identity and Session Foundation is COMPLETE within its defined scope (2026-12-07), supported by CI run #103 and 13/13 local authentication tests. P1-F2 Tenant and Resource Authorization is NEXT; its bounded scope/acceptance baseline is drafted (2026-12-07) and awaits explicit product-owner approval before implementation. The PostgreSQL runtime/schema versus SQLite migration inconsistency remains unresolved and deferred to separately approved isolated CI/non-production validation.
 
 > This file is the persistent hand-off point between work sessions. Read it before proposing or starting the next ContractLens task. Update it whenever status changes.
 
@@ -12,10 +12,10 @@
 | Programme | ContractLens Enterprise Platform |
 | Strategic decision | Expand into a full enterprise platform |
 | Current phase | P1 — Enterprise foundations; P1-A, F0 and P1-F1 closed; P1-F2 next |
-| Current milestone | P1-F2 — Tenant and Resource Authorization: scope baseline and acceptance criteria. Implementation has not started. |
+| Current milestone | P1-F2 — Tenant and Resource Authorization: draft scope baseline prepared; pending explicit approval. Implementation has not started. |
 | Overall completion | Not estimated; baseline evidence is insufficient |
-| Current blocker | P1-F2 scope and acceptance criteria have not yet been baselined. Tenant/resource authorization is not implemented; protected application data routes must remain fail-closed (HTTP 503 for authenticated callers) until F2 is implemented, regression-tested and accepted. Administrator-driven revocation of another user's sessions and in-flight stream/download revocation semantics remain tracked boundaries. The PostgreSQL/SQLite migration-history inconsistency remains a separate unresolved deferred P0 risk. |
-| Next authorised activity | Baseline P1-F2 tenant/resource authorization scope, dependencies, threat cases, test matrix and exit criteria. Do not begin F2 implementation until that bounded specification is approved. Keep protected data routes fail-closed. |
+| Current blocker | P1-F2 scope baseline is drafted but not approved; implementation decisions remain open. Tenant/resource authorization is not implemented; protected application data routes must remain fail-closed (HTTP 503 for authenticated callers) until F2 is implemented, regression-tested and accepted. Administrator-driven revocation of another user's sessions and in-flight stream/download revocation semantics remain tracked boundaries. The PostgreSQL/SQLite migration-history inconsistency remains a separate unresolved deferred P0 risk. |
+| Next authorised activity | Review/approve the P1-F2 bounded scope baseline and resolve Section 10 implementation decisions. Do not begin F2 implementation until explicitly approved. Keep protected data routes fail-closed. |
 | Production changes authorised by this roadmap | No |
 
 
@@ -2978,3 +2978,23 @@ Inspection of the Run #88 lint output identified the actual unused variable at `
 Non-blocking Node/dependency/module deprecation warnings and the GitHub Actions Node 20 runtime deprecation warning remain tracked. No broad upgrade was made. Run #91 validates source commit `6ea1c7f6047f7a637716621c0f07e6b497a9ba35`; Run #89's failed cleanup is not counted as a pass.
 
 **Disposition:** F1 remains IN PROGRESS / NOT ACCEPTED; F2 remains BLOCKED. Keep the HTTP 503 protected-resource gate and draft PR #1 unchanged.
+
+
+## Latest session checkpoint — 2026-12-07 — P1-F2 planning baseline
+
+### Completed: draft scope and acceptance baseline prepared
+
+- Created `P1_F2_TENANT_RESOURCE_AUTHORIZATION_IMPLEMENTATION_PLAN.md` on `product/enterprise-platform-vision`.
+- Translated approved P1-A Sections 17.23–17.24 into an implementation boundary, including RA-01–RA-07 role, workspace, document-visibility, ShareGrant and delegation rules.
+- Recorded the F1/F2 source boundary: `resourceAuthorizationGate()` returns no-store HTTP 503; protected handlers call it before protected processing.
+- Recorded the minimum API route matrix, tenant-scoped data-access requirements, parent/child lineage checks, cross-tenant IDOR tests, D-014 cache/stream/revocation acceptance, and F2 exit criteria.
+- Recorded open decisions for tenant bootstrap, default-workspace persistence, isolation/RLS, resource-grant semantics, ShareGrant lifecycle staging, A2/A3 integration, audit integration, privilege-change session handling, legacy records and supported stream topology.
+- Appended the final F1 bounded acceptance disposition to `P1_F1_CORE_IDENTITY_SESSION_IMPLEMENTATION_PLAN.md`, explicitly superseding earlier historical "not accepted" snapshots with CI run #103 and 13/13 local test evidence.
+
+### Current disposition
+
+**P1-F2: DRAFT FOR REVIEW — NOT APPROVED. Implementation NOT STARTED / NOT AUTHORISED.** Keep the no-store HTTP 503 gate in place. The P0 PostgreSQL/SQLite migration-history inconsistency remains unresolved and must not be bypassed. PR #1 remains open/draft/not merged. No application source, schema, dependencies, migrations, database, environment, provider, deployment or production configuration was changed.
+
+### Next gate
+
+Obtain explicit approval of the P1-F2 bounded scope and resolve the implementation decisions in Section 10 of the F2 plan. Only then prepare/execute the separately authorised implementation work.
