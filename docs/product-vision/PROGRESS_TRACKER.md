@@ -1,7 +1,7 @@
 # ContractLens Enterprise Programme — Progress Tracker
 
 **Last updated:** 2026-12-07  
-**Status:** P0 is ADMINISTRATIVELY COMPLETE and INDEFINITELY FROZEN by product-owner instruction (2026-12-07); no P0 work may resume without explicit unfreeze. This is administrative closure, not a claim that every recorded P0 technical issue was remediated. P1-A Design 1.0 is APPROVED / CLOSED (2026-12-06). F0 Compatibility and Repository Preflight is COMPLETE / CLOSED (2026-12-06). P1-F1 Core Identity and Session Foundation is COMPLETE within its defined scope (2026-12-07), supported by CI run #103 and 13/13 local authentication tests. P1-F2 Tenant and Resource Authorization bounded scope/acceptance baseline is APPROVED (2026-12-07); detailed design is in progress and implementation has NOT STARTED. Read-only F1 source inspection confirms `prisma/schema.prisma` and `lib/prisma.ts` target PostgreSQL while `prisma/migrations/migration_lock.toml` declares SQLite; migration-file completeness and any database state remain unverified. This P0 mismatch requires separately approved isolated CI/non-production validation before persistence/migration work.
+**Status:** P0 is ADMINISTRATIVELY COMPLETE and INDEFINITELY FROZEN by product-owner instruction (2026-12-07); no P0 work may resume without explicit unfreeze. This is administrative closure, not a claim that every recorded P0 technical issue was remediated. P1-A Design 1.0 is APPROVED / CLOSED (2026-12-06). F0 Compatibility and Repository Preflight is COMPLETE / CLOSED (2026-12-06). P1-F1 Core Identity and Session Foundation is COMPLETE within its defined scope (2026-12-07), supported by CI run #103 and 13/13 local authentication tests. P1-F2 Tenant and Resource Authorization is ACTIVE / IN PROGRESS (2026-12-07). First pure policy-engine slice is implemented on `feature/p1-f2-tenant-resource-authorization`; CI run #2 passed 48/48 tests and F2-scoped ESLint. P0 is administratively complete and indefinitely frozen; its historical provider mismatch is not active work.
 
 > This file is the persistent hand-off point between work sessions. Read it before proposing or starting the next ContractLens task. Update it whenever status changes.
 
@@ -12,14 +12,24 @@
 | Programme | ContractLens Enterprise Platform |
 | Strategic decision | Expand into a full enterprise platform |
 | Current phase | P1 — Enterprise foundations; P1-A, F0 and P1-F1 closed; P1-F2 active |
-| Current milestone | P1-F2 — Tenant and Resource Authorization: ACTIVE (2026-12-07); bounded scope approved; source-aware detailed design prepared; implementation work proceeds under the owner-directed P0 freeze. |
+| Current milestone | P1-F2 — Tenant and Resource Authorization: ACTIVE / IN PROGRESS; source inventory completed, fail-closed document policy engine implemented, CI run #2 passed 48/48 tests; route integration and persistence remain outstanding. |
 | Overall completion | Not estimated; baseline evidence is insufficient |
-| Current blocker | F2 detailed-design decision closure and full source-path inventory. P0 is not an active workstream or a reason to pause P1-F2. P0-related migration-history issues remain frozen and untouched; any implementation step that would require changing P0 artefacts must be isolated and brought back for explicit direction rather than silently reopening P0. Protected data routes remain fail-closed until F2 acceptance. |
-| Next authorised activity | Continue P1-F2 implementation preparation: complete the source-path inventory, close the detailed-design decisions, then implement and test in bounded slices. Do not reopen P0. Keep protected data routes fail-closed until F2 acceptance. |
+| Current blocker | Protected route integration, tenant persistence, source-lineage enforcement and route/runtime acceptance remain outstanding. P0 is not an active workstream or a reason to pause independent P1-F2 work. Do not change frozen P0 artefacts. Protected data routes remain fail-closed until F2 acceptance. |
+| Next authorised activity | Continue P1-F2: implement trusted tenant context and persistence design, then integrate protected routes in bounded slices with adversarial tests. Do not reopen P0. Keep protected data routes fail-closed until F2 acceptance. |
 | Production changes authorised by this roadmap | No |
 
 
 ## Latest session checkpoint — 2026-12-07
+
+### P1-F2 first implementation slice — 2026-12-07
+
+- Created source branch `feature/p1-f2-tenant-resource-authorization` from accepted F1 head `a7373b0fdec7c0238875ecfe4e3221987b020a2f`.
+- Completed read-only tracked-source inventory (79 files) and recorded all protected data entry points in `P1_F2_PROTECTED_DATA_ACCESS_SOURCE_INVENTORY.md`.
+- Implemented pure fail-closed policy engine `lib/authz/document-policy.mjs`: Owner/creator read, exact Admin/Member grant, exact Reviewer assignment, exact external ShareGrant read, tenant/workspace checks, resource lifecycle, expiry/revocation, assurance and deny-by-default action handling.
+- Added `tests/authz/document-policy.test.mjs` and F2 CI workflow. GitHub Actions run #2 **SUCCESS**: 48/48 tests passed; F2 ESLint passed.
+- This is policy-engine unit evidence only. It does not prove Prisma/repository/route/database isolation; all protected API routes remain behind the F1 HTTP 503 gate.
+- P0 remains administratively complete and indefinitely frozen. No P0 work or changes were performed.
+
 
 ### P0 administrative closure and P1-F2 activation — 2026-12-07
 
@@ -34,7 +44,9 @@
 - Approval authorises detailed design only; application implementation has NOT started.
 - Source-aware design: `P1_F2_TENANT_RESOURCE_AUTHORIZATION_DETAILED_DESIGN.md`, based on inspection of the F1 Prisma schema, principal/session boundary and protected API handlers.
 - Concrete findings: tenant/workspace/creator fields and membership/grant models are absent; Chat has only a single Document parent; Citation does not prove source-set membership; route handlers must enforce authorization before content reads, provider calls, writes or streams.
-- The ten detailed-design recommendations are the working decision baseline for P1-F2 progression; record any needed policy clarification before implementing the affected behaviour.
+- Ten detailed-design recommendations are the working implementation baseline; material deviations from approved P1-A policy require product-owner review.
+- Read-only source inventory completed: 79 tracked files; eight protected API route files covering ten protected method/path entry points; no additional tracked API route, Server Action, job or queue worker found at the inspected F1 commit. See `P1_F2_PROTECTED_DATA_ACCESS_SOURCE_INVENTORY.md`.
+- First implementation slice: pure fail-closed document policy engine in `lib/authz/document-policy.mjs`, with 48 passing tests (including existing F1 pure tests) and successful F2-scoped ESLint in [CI run #2](https://github.com/Pedurabo/ContractLens/actions/runs/47705462593).
 - F1 HTTP 503 resource gate remains mandatory until F2 acceptance. P0 is frozen and is not to be investigated or modified.
 
 
@@ -77,9 +89,9 @@
 | P1-A consolidated Design 1.0 | **APPROVED / CLOSED** | Explicit product-owner approval recorded 2026-12-06 in the architecture document. |
 | F0 — Compatibility and Repository Preflight | **COMPLETE / CLOSED** | Product-owner closure 2026-12-06. Includes Next.js docs 5/5, Better Auth adapter packaging resolution, isolated disposable PostgreSQL, and exact Prisma 7.10.0 interactive commit/rollback acceptance. Deferred PostgreSQL/SQLite migration inconsistency is tracked as a P0 risk for later CI/non-production validation. |
 | P1-F1 — Core identity and session foundation | **COMPLETE WITHIN DEFINED SCOPE (2026-12-07)** | CI run #103 succeeded; local authentication tests 13/13 passed. PR #1 remains open/draft and unmerged. See latest checkpoint below. |
-| P1-F2 — Tenant and Resource Authorization | **SCOPE APPROVED / DESIGN IN PROGRESS** | Scope/acceptance baseline approved 2026-12-07; source-aware detailed design and ten decision recommendations prepared. Implementation not started; protected data routes remain fail-closed. |
+| P1-F2 — Tenant and Resource Authorization | **IN PROGRESS / ACTIVE** | Source inventory completed; fail-closed policy engine implemented and CI run #2 passed 48/48 tests. Tenant persistence, route integration and full acceptance remain outstanding. |
 | P1 — Enterprise Foundations | **IN PROGRESS** | F1 is complete within scope; F2–F5 and phase-level exit criteria remain. |
-| P0 | **FROZEN** | No migration/database/production work. |
+| P0 | **ADMINISTRATIVELY COMPLETE / INDEFINITELY FROZEN** | No P0 work until explicit owner unfreeze; historical findings remain unresolved, not remediated. |
 
 ## P1-F1 scope confirmation — 2026-12-06
 
