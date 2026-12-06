@@ -525,3 +525,26 @@ The provider documentation and public commercial pages were rechecked against cu
 - Auth0 Next.js session synchronisation: https://support.auth0.com/center/s/article/Sync-session-with-Auth0-when-using-Next-js
 - Auth0 pricing: https://auth0.com/pricing
 
+
+
+### D-020 material Auth0 regional-resilience and MFA-factor findings — 2026-12-06
+
+A further review of current official Auth0 support documentation identifies two material qualifications that must be included in the provider comparison:
+
+1. **Public-cloud tenant locality:** Auth0 states that a public-cloud tenant's sub-region is assigned by its architecture and cannot be manually selected. Private Cloud allows a region to be selected from its supported list. A general regional endpoint or a high-availability statement is not proof of a customer-selectable primary, backup or disaster-recovery geography.
+2. **Public-cloud backup/restore:** Auth0 states that it does not provide backup and restore services for public-cloud tenants. Tenant owners/administrators are responsible for backing up user data and tenant configuration using the available export/import and configuration tooling. Private Cloud restoration is a separate SKU. This is a material operational-resilience and customer-data recovery consideration; it must be assessed against ContractLens P1-I and customer obligations, not treated as an automatic provider backup guarantee.
+3. **Access-token revocation:** Auth0 states that JWT access tokens cannot be revoked and remain valid until expiry; refresh-token revocation and logout do not automatically invalidate copies of already issued access tokens. Enterprise OIDC back-channel logout can trigger application session-clearing procedures, but its exact plan entitlement and ContractLens integration remain unverified. D-014 therefore requires ContractLens-owned local session/authorisation denial, short cache lifetime and active-stream revalidation regardless of provider.
+4. **Passkey evidence:** Auth0 documents passkey detection in a Post-Login Action through the event.authentication.methods array with a method name of passkey. This is a more specific signal than a generic amr: mfa value, but still requires proof that the event is correctly bound to the validated user, tenant, session and transaction; the credential's user-verification and authenticator properties; the token's intended audience/type; and the D-021 freshness window. The presence of amr: mfa alone does not prove phishing-resistant A3.
+5. **WorkOS passkey evidence:** AuthKit states that user-verified passkeys satisfy its MFA requirement and describes WebAuthn user verification. However, Hosted AuthKit still does not expose a built-in session-bound MFA-completion/factor claim. Its passkey acceptance guarantee therefore does not by itself provide the backend's required A3 evidence record.
+
+**Revised comparative assessment:** Auth0's passkey detection is a useful potential advantage for factor-specific evidence, but its public-cloud tenant locality and absence of provider-managed public-cloud backup/restore are newly confirmed disadvantages for residency and resilience. WorkOS retains the conditional preference only for continued evaluation, not selection. A final comparison must score recovery ownership, regional control, data portability and local-session revocation alongside MFA, SSO, integration, price and support. D-020 remains OPEN.
+
+**Official evidence reviewed**
+- Auth0 public-cloud sub-region selection: https://support.auth0.com/center/s/article/Tenant-Creation-in-a-Specific-Sub-region
+- Auth0 public-cloud backup/restore: https://support.auth0.com/center/s/article/backup-and-restore-features-provided-by-auth0-for-tenants
+- Auth0 disaster recovery: https://support.auth0.com/center/s/article/Disaster-Recovery-Plan-for-Auth0-CIC-CICPU
+- Auth0 access-token invalidation: https://support.auth0.com/center/s/article/Invalidate-the-API-token-after-user-logout
+- Auth0 passkey detection in Actions: https://support.auth0.com/center/s/article/detecting-passkey-usage-in-auth0-post-login-actions
+- WorkOS AuthKit passkeys: https://workos.com/docs/authkit/passkeys
+- WorkOS MFA backend evidence: https://workos.com/docs/authkit/mfa
+
