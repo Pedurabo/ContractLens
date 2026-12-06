@@ -2494,6 +2494,25 @@ The prior execution loop repeatedly requested local documentation output and upd
 - [x] Reconciled the architecture's open decisions, review outcome and Design 1.0 approval boundary to D-026.
 - [x] Recorded actual F0 evidence: local cookies/headers/Server Actions excerpts partially reviewed; four local guides outstanding; upstream Better Auth Prisma interactive transaction path confirmed; exact-stack acceptance and isolated DB remain unverified; P0 migration mismatch remains frozen.
 - [x] Updated the free-only implementation plan to align its F0 disposition with the evidence actually supplied.
-- [ ] Product-owner review and explicit approval of revised P1-A Design 1.0.
+- [x] Product-owner approval of revised P1-A Design 1.0 recorded 2026-12-06; P1-A architecture/design milestone CLOSED.
 
 **Current disposition:** P1-A Design 1.0 is consolidated for review; F0 is PARTIALLY VERIFIED / IMPLEMENTATION BLOCKED. The remaining F0 items block implementation/SCIM enablement, not review of the design. No implementation, tests, database/migration activity, package installation, provider connection, environment or deployment changes are authorised. P0 remains frozen.
+
+
+## P1-A Design 1.0 approval and milestone closure — 2026-12-06
+
+**Product-owner decision:** APPROVED. The consolidated revised free-only P1-A Identity, Tenant and Server-Side Access-Control Architecture Design 1.0 is approved.
+
+- [x] Record explicit product-owner approval in the architecture document, front matter, review outcome and approval record (Section 31).
+- [x] Close the P1-A architecture/design approval milestone.
+- [x] Preserve D-026 as the controlling free-only authentication framework decision: self-hosted Better Auth; WorkOS/Auth0 managed plans deferred/not selected.
+- [x] Preserve all previously approved D-007–D-026 decisions, RA-01–RA-07, account-linking policy and data-classification/customer-content lifecycle policy.
+- [x] Keep implementation authorisation separate from design approval.
+
+**Milestone result:** P1-A DESIGN 1.0 APPROVED / CLOSED. This closes the design and approval milestone only; it does not claim implementation or technical acceptance.
+
+**Remaining implementation gates:** F0 remains PARTIALLY VERIFIED / IMPLEMENTATION BLOCKED. The four remaining local Next.js guides, exact Prisma 7.10.0/PostgreSQL transaction commit/rollback acceptance, isolated non-production database proof, adapter pin resolution and P0 migration/provider mismatch remain outstanding or blocked. SCIM remains disabled until exact transaction acceptance. These do not reopen the approved design milestone.
+
+**Authorisation boundary:** no package installation, application source changes, schema/migration changes, database access, provider connections, secret/environment changes, tests requiring a database, deployment or production operations are authorised by this approval. Separate explicit implementation authorisation is still required. P0 remains FROZEN.
+
+**Next programme status:** proceed to the next roadmap milestone only under its own documented scope and approval gates; do not treat P1-A design closure as implementation clearance.
