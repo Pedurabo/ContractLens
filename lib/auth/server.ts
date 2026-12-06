@@ -3,6 +3,7 @@ import "server-only";
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
+import { customSession } from "better-auth/plugins";
 import { prisma } from "@/lib/prisma";
 import { sendResendVerificationEmail } from "@/lib/auth/resend-email.mjs";
 import {
@@ -24,11 +25,11 @@ function createAuth(
   baseURL: string,
   trustedOrigins: string[] | undefined,
 ) {
-  return betterAuth({
+  const options = {
     appName: "ContractLens",
     baseURL,
     secret,
-    database: prismaAdapter(prisma, { provider: "postgresql" }),
+    database: prismaAdapter(prisma, { provider: "postgresql" as const }),
     trustedOrigins,
     emailAndPassword: {
       enabled: true,
@@ -80,7 +81,7 @@ function createAuth(
       useSecureCookies: process.env.NODE_ENV === "production",
       defaultCookieAttributes: {
         httpOnly: true,
-        sameSite: "lax",
+        sameSite: "lax" as const,
         secure: process.env.NODE_ENV === "production",
       },
     },
@@ -116,7 +117,34 @@ function createAuth(
         },
       },
     },
-    plugins: [nextCookies()],
+  };
+
+  return betterAuth({
+    ...options,
+    // Never serialize Better Auth's bearer session token or device/network
+    // metadata through the browser-facing session-introspection endpoint.
+    // Internal server-side session validation continues to use Better Auth.
+    plugins: [
+      customSession(async ({ user, session }) => ({
+        session: {
+          id: session.id,
+          userId: session.userId,
+          expiresAt: session.expiresAt,
+          createdAt: session.createdAt,
+          updatedAt: session.updatedAt,
+        },
+        user: {
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          emailVerified: user.emailVerified,
+          image: user.image,
+          createdAt: user.createdAt,
+          updatedAt: user.updatedAt,
+        },
+      }), options),
+      nextCookies(),
+    ],
   });
 }
 
