@@ -2281,7 +2281,7 @@ Completed a design-level consolidation and cross-check of the approved RA-01–R
 
 ## P1-A D-020 consolidated provider-evidence closure register — 2026-12-06
 
-- [x] Reconciled all 13 IDP gates into one controlling provider worksheet Section 11 register, including evidence already reviewed, provider-written commitments, ContractLens-owned acceptance, decision owners and exit conditions.
+- [x] Reconciled all 13 IDP gates into one controlling provider worksheet Section 15 register, including evidence already reviewed, provider-written commitments, ContractLens-owned acceptance, decision owners and exit conditions.
 - [x] Reconciled provider-specific statuses: WorkOS 0 PASS / 6 PARTIAL / 7 OPEN; Auth0 0 PASS / 6 PARTIAL / 7 OPEN.
 - [x] Distinguished public documentation from contractual commitments and ContractLens integration/test evidence; public evidence alone does not pass a gate.
 - [x] Recorded D-020 closure sequence and explicit authorisation dependencies for vendor outreach, staging/provider connections and implementation.
