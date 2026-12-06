@@ -585,3 +585,17 @@ The CI PostgreSQL 17 service was disposable and removed at job completion. Schem
 
 **Gate:** This decision resolves the product policy only. It does not close F1 implementation acceptance, authorize a provider, authorize secrets/deployment changes, or unblock F2. P1-F1 remains NOT ACCEPTED / IN PROGRESS.
 
+
+### Run #51 — pending email-verification enforcement — 2026-12-06
+
+- Workflow: https://github.com/Pedurabo/ContractLens/actions/runs/47676755086
+- Job ID: 146168232255; run #51 completed successfully in approximately 1m 30s.
+- Passed dependency install, Prisma Client generation, disposable PostgreSQL 17 schema provisioning, session-policy tests, Next.js type generation, TypeScript, F1-owned ESLint, production build, and isolated Better Auth runtime/protected-route acceptance across two app instances.
+- New implementation creates unverified principals as `PENDING_EMAIL_VERIFICATION`; the principal resolver independently requires Better Auth `emailVerified=true` and principal `ACTIVE`.
+- Runtime test confirms an unverified identity is denied protected application API access (401) before the isolated test fixture simulates successful verification for subsequent session tests.
+- Registration UI explicitly tells users the account is pending and verification delivery is not yet enabled.
+- This run validates the pending-principal and application-access gate. The test fixture directly updates the disposable CI database to simulate verified state; it does **not** validate a real verification email, token delivery, token lifecycle, or Better Auth's required-verification sign-in enforcement.
+- Disposable PostgreSQL service and network were stopped and removed. No migrations were generated/applied; no shared/production DB was used.
+
+**Disposition:** Email-verification policy implementation has advanced and the previously documented ACTIVE-on-unverified mismatch is corrected in the tested branch. Actual email delivery, resend controls, verification-token lifecycle and end-to-end post-verification flow remain open. Do not enable required-verification sign-in until delivery is functional. F1 remains IN PROGRESS / NOT ACCEPTED; F2 remains BLOCKED.
+
