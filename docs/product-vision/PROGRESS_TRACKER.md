@@ -15,7 +15,7 @@
 | Current milestone | P0 baseline evidence work; parallel P1-A identity/security architecture design (no implementation) |
 | Overall completion | Not estimated; baseline evidence is insufficient |
 | Current blocker | Dependabot alerts DISABLED; code scanning NEEDS SETUP; dependency-graph and GitHub Actions enablement states not independently verified; no GitHub Actions workflows/runs found; Vercel project vulnerability/scan inventory remains UNKNOWN; Security Review public-beta entitlement is not available on the team's verified Hobby plan; Vercel rate-limit category/reset pending account-owner reply; monitoring/retention and backup/restore evidence; isolated build/lint; CL-P0-R10 project-specific librsvg/SVG mitigation and runtime evidence plus authoritative GitHub alert inventory |
-| Next authorised activity | Obtain user review/approval or amendments to D-022 and P1-A Section 19, especially event coverage, integrity controls, failure behaviour and provisional retention schedule. P0 continues independently; no production changes authorised. |
+| Next authorised activity | P1-A design only: define the resource-lineage and derived-analysis access policy for multi-document chat, comparison, research outputs and citations, reconciling the route inventory and source-resource revocation rules. P0 continues independently; no implementation or production changes authorised. |
 | Production changes authorised by this roadmap | No |
 
 ## Completed
@@ -1795,17 +1795,17 @@ Define the audit-event catalogue, required fields, integrity/access controls and
 
 Continue the existing blocked P0 evidence work independently. Preserve unknown alert inventories and deployment-specific mitigation status; do not change dependencies, enable account settings, retry blocked deployments or modify production resources.
 
-## Audit-event catalogue and retention proposal — 2026-12-06
+## Approved audit-event catalogue and retention policy — 2026-12-06
 
-**Completed as draft:** P1-A Section 19 and D-022 define the proposed audit-event catalogue, required event envelope, append-only/tamper-evident integrity model, role-separated access, audit-query/export self-auditing, write-ordering/fail-closed behaviour and data minimisation.
+**Approved:** The user explicitly approved D-022 and P1-A Section 19. The event catalogue, required event envelope, append-only/tamper-evident integrity model, role-separated access, audit-query/export self-auditing, durable capture/fail-closed behaviour and data-minimisation requirements are now approved product/security policy.
 
-**Not approved yet:** the proposed retention periods (7 years for tenant administrative/access-control/sharing/resource-governance and audit access/export; 2 years for authentication/MFA/session/security decisions; 7 years for platform-support and ownership recovery; 90 days for operational telemetry) are provisional recommendations only. Legal, privacy, customer-contract and data-residency review remains required. No retention period is adopted by D-022.
+**Approved default retention:** 7 years for tenant administrative/access-control/sharing/resource-governance and audit access/export events; 2 years for authentication/MFA/session/security decisions; 7 years for platform-support and ownership recovery; 90 days for operational telemetry outside the authoritative audit ledger. These are ContractLens defaults, not statutory claims. Legal/privacy/customer-contract review before implementation and customer rollout must identify overriding obligations; deviations require documented approval and audit.
 
 **Existing decisions preserved:** D-016 remains authoritative for tenant audit read/export; D-017 for platform support; D-018 for sole-Owner recovery; D-021 for MFA and step-up audit events. No source, schema, migration, database, storage, dependency, key, environment, provider, deployment or production change is authorised.
 
 ### Next bounded P1-A task
 
-Obtain the user's explicit review/approval or amendments to D-022 and P1-A Section 19, especially the proposed event coverage, integrity controls, failure behaviour and provisional retention schedule. Do not implement audit storage or change schemas.
+Define resource-lineage and derived-analysis access policy for multi-document chat, comparison, research outputs and citations, reconciling the route inventory and source-resource revocation rules. Design only; no implementation or schema changes.
 
 ### P0 hand-off
 
