@@ -154,3 +154,14 @@ The product owner explicitly approved this blank numeric input schedule as the c
 **Next gate:** numeric entries may be proposed only from an identified, authorised evidence source or values explicitly supplied by the product owner. Each entry must include its definition, unit/window, provenance, limitations and calculation, then receive separate explicit product-owner approval before it is treated as an approved commercial assumption. No customer data extraction, P0 work, provider outreach or quote request is authorised by this approval.
 
 **Disposition:** schedule structure APPROVED; numeric values NOT APPROVED; IDP-12 and D-020 remain OPEN.
+
+
+## 13. Product-owner approval of evidence-intake and validation framework — 2026-12-06
+
+The product owner approved the evidence-intake and numeric-assumption validation framework. Approval covers the source-acceptability categories, required definitions/units/measurement windows, provenance and date, calculation method, limitations/confidence, named ownership, reconciliation of conflicting evidence, and separate approval of each proposed numeric entry.
+
+This is approval of the intake process only. It does not supply or approve customer counts, tenant counts, user populations, MAU, authentication activity, SSO/SCIM connections, event volumes, support quantities, budgets, prices, forecasts or capacity ceilings. All such values remain TBD unless supported and separately approved. Missing values are not zero. P0 synthetic capacity scenarios remain excluded and P0 remains frozen.
+
+No customer-data extraction, provider outreach, quote request, provider connection, staging test, procurement, implementation or production activity is authorised.
+
+**Disposition:** evidence-intake framework APPROVED; numeric values NOT APPROVED; IDP-12 and D-020 remain OPEN.
