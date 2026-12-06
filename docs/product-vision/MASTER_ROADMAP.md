@@ -458,3 +458,11 @@ The current evidence supports only a partial baseline, not a capacity certificat
 - **Workload and operations:** representative low/typical/peak profiles for small firms, mid-sized organisations and large enterprises, onboarding/support effort, audit/storage growth, recovery performance, service commitments, provider limits/costs and mixed-segment bottlenecks are not established.
 
 **Capacity decision:** technical, operationally supportable and financially supportable ceilings cannot yet be calculated. Do not set a numeric 12-month customer target or customer/MAU ceiling. Preserve the objective of maximising sustainably supportable customers; derive a numeric target only after representative workload evidence, verified quotas, measured bottlenecks, explicitly approved headroom, service commitments and unit economics exist. No load test, production change, paid upgrade or instrumentation is authorised.
+
+## Representative customer workload profiles — 2026-12-06
+
+Created `docs/product-vision/P0_CAPACITY_WORKLOAD_PROFILES.md` as the next capacity-planning artefact. It defines qualitative workload hypotheses for small law firms (secondary), mid-sized organisations (primary) and large enterprises (primary), a common measurement contract, low/routine, typical/sustained and peak/burst scenario definitions, mixed-segment correlation requirements, and a staged evidence/validation sequence.
+
+No user counts, document volumes, concurrency, request rates, token budgets, service levels, support ratios, financial values or segment-mix percentages have been invented. All segment characteristics remain hypotheses pending customer discovery and product-owner approval. The supplied Gemini, Prisma and route-limited Vercel evidence is insufficient to calibrate peak enterprise demand. The Vercel dashboard-navigation/export pursuit remains closed.
+
+**Next step:** collect and classify customer workflow assumptions for each segment, then submit the three qualitative profiles and proposed mixed-segment workload for product-owner approval before any numeric workload assumptions are used. Any new telemetry design or isolated load test requires separate explicit approval. Numeric technical, operational and financial ceilings and the 12-month acquisition target remain NOT SET.
