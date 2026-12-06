@@ -580,3 +580,81 @@ For either provider, the ContractLens server-side identity boundary must:
 - Auth0 OIDC and ID-token validation overview: https://auth0.com/intro-to-iam/what-is-openid-connect-oidc
 - RFC 9068 JWT Profile for OAuth 2.0 Access Tokens: https://www.rfc-editor.org/rfc/rfc9068.pdf
 
+
+
+## W. Public pricing, DPA, support and residency revalidation — 2026-12-06
+
+This revalidation uses the current public vendor pricing and Trust & Compliance materials. It supersedes older headline-price assumptions where they conflict. It does not substitute for a written quote, executed DPA, selected deployment configuration or legal review.
+
+### W.1 WorkOS AuthKit — current public commercial and contractual evidence
+
+**Public pricing**
+- AuthKit is listed at $0 up to 1 million monthly active users; each additional 1 million monthly active users is listed at $2,500/month.
+- Enterprise SSO is listed at $125 per connection for connections 1–15, with published volume discounts for higher bands.
+- Directory Sync is separately listed at $125 per connection for connections 1–15, with published volume discounts.
+- Custom domain is listed at $99/month.
+- Audit Logs are listed at no monthly charge on the page; log streaming is listed at $125/month per SIEM connection and event retention at $99/month per million events stored.
+- Pay-as-you-go includes email and in-dashboard support. Scale describes video calls, private Slack, technical onboarding and guaranteed response SLAs. Enterprise describes a dedicated support account manager and 24x7x365 response SLAs. The annual-credit offer advertises a 99.99% uptime SLA and guaranteed support SLA.
+
+**DPA and data handling**
+- The publicly linked WorkOS DPA is dated 27 June 2023. It authorises subprocessors and provides a 14-calendar-day objection period following notice under the DPA's stated process.
+- The DPA permits certain internal service-optimisation processing where permitted by applicable data-protection law. This clause is not, by itself, a sufficiently precise answer about the use of AuthKit data for model training or product-improvement purposes; obtain written clarification for the exact service and data categories.
+- At termination, WorkOS states it will delete Subscriber Personal Data, excluding backup/archive copies that are deleted under its retention schedule, subject to legal retention.
+- The current WorkOS security review identifies AuthKit data categories including user records, sessions (including IP address and user agent) and MFA factors. It describes US East (us-east-1) customer-data storage and US West (us-west-2) replicated backups. The review states SSO profiles and directory records persist while the corresponding connection/directory exists and are deleted when that connection/directory is deleted; backup/archive copies follow the retention schedule.
+- The public DPA is not executed for ContractLens, and the exact current service-specific security, deletion, residency, subprocessor and support commitments remain unconfirmed contractually.
+
+### W.2 Auth0 — current public commercial and contractual evidence
+
+**Public pricing**
+- The current Auth0 public pricing page presents a B2B/B2C use-case selector. Its visible pricing view lists Free at $0 up to 25,000 monthly active users, Essentials at $35/month up to 500 monthly active users, Professional at $240/month up to 500 monthly active users, and Enterprise as contact-sales/custom.
+- The visible Free tier lists five Organizations, one Enterprise Connection, Community Support and other features. The feature comparison lists Account Linking as not included on Free and included on Essentials, Professional and Enterprise.
+- Essentials lists Pro MFA, organisation RBAC, ten Organizations and Standard Support. Professional adds Enterprise MFA and enhanced attack protection. Enterprise lists custom user/SSO tiers, 99.99% SLA, enterprise rate limits and enterprise administration/support; Private Deployment is an add-on.
+- The public comparison lists log retention of one day (Free), five days (Essentials), ten days (Professional) and thirty days (Enterprise).
+- The public page states that paid Essentials/Professional customers must upgrade to B2B to continue using Enterprise Connections, Self-Service SSO and SCIM. Therefore, the headline B2C/self-service amounts are not a like-for-like B2B ContractLens quote. The B2B calculator view and written offer must be obtained before cost comparison.
+- ContractLens should retain its own `issuer + subject` identity-link mapping and not depend on Auth0's native Account Linking feature as its authoritative identity model.
+
+**DPA and data handling**
+- Auth0's support guidance directs administrators to Okta Trust & Compliance documentation for the DPA and confirms that the Okta DPA applies to Auth0 Customer Identity Cloud.
+- The current public Okta DPA is revision 011426 (14 January 2026). It is pre-signed by Okta but becomes binding only after the correct Customer entity completes and submits it under the stated process and has an applicable Agreement/Order Form.
+- The DPA defines Okta as processor (unless the customer is itself a processor), limits processing to the Agreement, Order Form and documented instructions, authorises subprocessors under written protections, provides a subscription mechanism for subprocessor notices and a 30-business-day objection period after notice, sets security/incident obligations, and addresses return/deletion at termination by reference to the applicable Trust & Compliance procedures. Deletion certification under the SCCs is available upon written request.
+- The current Okta subprocessor page is effective May 2026. It lists Auth0 public-cloud deployment regions as USA, Canada, United Kingdom, European Union, Japan and Australia. It also lists certain cross-region processing/failover components and a global CDN; the page says CDNs may process data in any country. These details mean a selected tenant region is not automatically proof that every support, security, CDN or subprocessor operation stays within that region.
+- Auth0 public-cloud sub-regions are architecture-assigned rather than manually selectable. Private Cloud supports a broader customer-selected region set and is a separate deployment model/add-on.
+- Auth0 does not provide backup/restore services for public-cloud tenants. Tenant owners/admins are responsible for exporting/backing up user data and tenant configuration; password-hash export has separate limitations. Private Cloud restoration is an additional SKU.
+- No Auth0 DPA has been executed for ContractLens; no tenant region or Private Cloud option has been selected; no customer-specific support, residency, backup or contractual commitment has been obtained.
+
+### W.3 Updated commercial and evidence comparison
+
+| Area | WorkOS AuthKit | Auth0 |
+|---|---|---|
+| Core MAU headline | 1M monthly active users free; $2,500/month per additional million | Visible page: Free up to 25,000 MAU; paid tier prices are not a B2B quote |
+| Enterprise SSO | $125/connection for first 15; volume discounts | B2B plan/connection terms require a B2B-specific quote; paid tier footnote requires B2B upgrade for continued SSO/SCIM/enterprise connections |
+| Directory Sync / SCIM | Directory Sync separately $125/connection for first 15 | SCIM listed in feature matrix; plan/B2B entitlement and quote required |
+| Account linking | ContractLens should own authoritative issuer+subject links | Native Account Linking is not listed on Free; listed on paid tiers, but ContractLens should still own authoritative links |
+| Support | Included email/in-dashboard; Scale guaranteed response SLA; Enterprise dedicated manager and 24x7x365 response SLA | Community (Free), Standard (Essentials/Professional), Enterprise administration/support and 99.99% SLA |
+| Public residency | AuthKit customer data US East; replicated backups US West | Public-cloud region selection across listed regions; sub-region assigned; global CDN and other subprocessor/support processing need review |
+| Backup/restore | Public security review/DPA describes backup and archive retention; exact RPO/RTO and restore commitment still require written confirmation | No provider-managed public-cloud backup/restore; customer-managed export/backup; Private Cloud restoration add-on |
+| DPA | Public DPA dated 2023; service-specific terms and written clarification required | Current Okta DPA Rev 011426 applies to Auth0; must be completed/executed for ContractLens |
+| Quote status | No ContractLens quote | No ContractLens B2B quote |
+
+### W.4 Decision implications
+
+1. WorkOS remains more transparent on published B2B connection pricing and has a high free MAU allowance, but its published AuthKit data/backup geography is US-only in the reviewed security material. Its DPA is older and needs service-specific clarification, including service-optimisation use, deletion and backup/restore commitments.
+2. Auth0 now has a broader public-cloud region-selection choice than the earlier summary implied: the customer selects a broad region, while the public-cloud sub-region is architecture-assigned. The global CDN and other cross-region subprocessor/support paths mean that regional selection is not equivalent to single-region processing. Public-cloud backup/restore remains customer-managed.
+3. Auth0's current public B2C/self-service prices cannot be treated as ContractLens B2B prices. B2B plan entitlements, Enterprise Connections, SSO, SCIM, MFA, account-linking and support assumptions must be priced together.
+4. Auth0's current DPA is available publicly through Okta Trust & Compliance, but it is not binding for ContractLens until correctly executed with the applicable agreement. WorkOS's published DPA also has not been accepted.
+5. Neither provider's public materials close the contractual gate. Obtain written, service-specific answers and comparable 12-/36-month B2B quotes only after product-owner approval of the sizing assumptions and separate authorisation for vendor outreach.
+
+**Updated dispositions:** IDP-07 residency remains PARTIAL for WorkOS and PARTIAL for Auth0 (Auth0 has selectable broad public-cloud regions, but sub-region, CDN and cross-region processing constraints remain). IDP-08 DPA/subprocessors remains PARTIAL for both (public terms available; neither ContractLens DPA is executed and service-specific review is incomplete). IDP-11 support/availability remains PARTIAL for both (public tier descriptions only; no applicable contractual SLA/response commitments). IDP-12 commercial fit remains OPEN for both (no comparable ContractLens B2B quotes). IDP-09 backup/restore remains OPEN for both pending written responsibility/RPO/RTO and restore evidence.
+
+**Official evidence reviewed:**
+- WorkOS pricing: https://workos.com/pricing
+- WorkOS DPA: https://workos.com/legal/data-processing-addendum
+- WorkOS security review: https://workos.com/blog/workos-security-review
+- Auth0 pricing and feature matrix: https://auth0.com/pricing
+- Auth0 instructions for obtaining the DPA: https://support.auth0.com/center/s/article/how-to-obtain-a-copy-of-the-auth0-data-processing-addendum-dpa
+- Okta Trust & Compliance / DPA: https://www.okta.com/trustandcompliance/
+- Okta DPA (Rev 011426): https://www.okta.com/content/dam/okta---digital/en_us/legal/data-processing-addendum-2026-01.pdf
+- Okta subprocessor information (effective May 2026): https://www.okta.com/legal/trustandcompliance/subprocessors/
+- Auth0 public-cloud sub-region policy: https://support.auth0.com/center/s/article/Tenant-Creation-in-a-Specific-Sub-region
+- Auth0 public-cloud backup/restore policy: https://support.auth0.com/center/s/article/backup-and-restore-features-provided-by-auth0-for-tenants
+
