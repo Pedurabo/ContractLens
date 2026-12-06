@@ -7,7 +7,7 @@
 **Programme direction:** Full enterprise platform  
 **Current phase:** P1 — Enterprise foundations  
 **Current closed milestones:** P1-A Design 1.0; F0 Compatibility and Repository Preflight; P1-F1 Core Identity and Session Foundation (within defined scope)  
-**Current next milestone:** P1-F2 — Tenant and Resource Authorization (scope baseline drafted; pending explicit approval; implementation not started)
+**Current next milestone:** P1-F2 — Tenant and Resource Authorization (scope/acceptance baseline APPROVED 2026-12-07; detailed design in progress; implementation not started)
 
 > This is the concise, operational tracking view. The [Master Roadmap](MASTER_ROADMAP.md) remains the authoritative scope and phase-exit definition; the [Progress Tracker](PROGRESS_TRACKER.md) is the session hand-off record; the [Decision Log](DECISION_LOG.md) remains authoritative for product decisions.
 
@@ -35,7 +35,7 @@ Completion is evidence-based. A design approval is not an implementation approva
 | P1-A — Identity, tenant and server-side access-control Design 1.0 | **APPROVED / CLOSED** | Product-owner approval recorded 2026-12-06. |
 | F0 — Compatibility and Repository Preflight | **COMPLETE / CLOSED** | All F0 acceptance items completed and recorded 2026-12-06. |
 | P1-F1 — Core identity and session foundation | **COMPLETE WITHIN DEFINED SCOPE (2026-12-07)** | CI run #103 succeeded; local authentication tests passed 13/13. Delivered verified-email gating, identity/session lifecycle, cross-instance revocation, self-service revoke-all, minimal session DTO and fail-closed protected routes. Deferred boundaries are carried forward explicitly; PR #1 remains open and draft. |
-| P1-F2 — Tenant and resource authorization | **NEXT / NOT STARTED** | Baseline scope and acceptance criteria, then implement server-side tenant/workspace membership, resource ownership, permissions and cross-tenant isolation. Protected data routes remain fail-closed until F2 acceptance. |
+| P1-F2 — Tenant and resource authorization | **SCOPE APPROVED / DESIGN IN PROGRESS** | Bounded scope and acceptance baseline approved 2026-12-07. Source-aware detailed design and ten implementation-decision recommendations prepared; explicit decision closure and P0 migration prerequisite remain before implementation. Protected data routes remain fail-closed. |
 | P1-F3 — Assurance, audit and recovery | **PLANNED** | MFA, audit, recovery and lifecycle controls. |
 | P1-F4 — Optional self-managed enterprise protocols | **DEFERRED / PLANNED** | OIDC/SAML/SCIM only after core foundations; SCIM disabled pending end-to-end validation. |
 | P1-F5 — Release acceptance | **PLANNED** | Security, isolation, operational and user acceptance. |
@@ -48,6 +48,11 @@ Completion is evidence-based. A design approval is not an implementation approva
 
 
 ## 2A. Latest implementation checkpoint — 2026-12-07
+
+### P1-F2 scope approval and design checkpoint
+
+The product owner approved the P1-F2 bounded scope/acceptance baseline on 2026-12-07. The source-aware detailed design is recorded in `P1_F2_TENANT_RESOURCE_AUTHORIZATION_DETAILED_DESIGN.md`. Application implementation has not started. Ten implementation choices remain for explicit review, and the PostgreSQL/SQLite migration-history inconsistency remains a separate P0 prerequisite. The F1 HTTP 503 protected-resource gate remains in force. No source, schema, migration, database, environment, provider, deployment or PR state was changed.
+
 
 ### P1-F1 — COMPLETE within defined scope
 
