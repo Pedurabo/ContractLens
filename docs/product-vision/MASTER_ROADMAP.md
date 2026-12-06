@@ -554,3 +554,15 @@ The active workstream is P1-A design-only review. No P0 security/dependency, dat
 5. Actual legacy-record mapping remains dependent on P0-R02 production schema/history evidence; D-024 policy is already approved.
 
 No provider has been selected. No vendor outreach, account, procurement, contract, paid plan, staging connection, implementation, source/schema/dependency, environment/secret, deployment or production change is authorised. Formal P1-A Design 1.0 approval has not been requested or granted.
+
+
+## P1-A provider commercial and contractual evidence update — 2026-12-06
+
+The provider evaluation worksheet Section W now records current public pricing, support tiers, DPA and residency evidence. This supersedes older headline-price assumptions where inconsistent.
+
+- WorkOS AuthKit: public pricing lists up to 1 million MAU free; SSO and Directory Sync each start at $125 per connection for the first 15, with volume discounts; separate charges apply for custom domain, log streaming and event retention. Its public DPA is dated 27 June 2023; its security review identifies AuthKit user/session/MFA data, US East customer data and US West replicated backups. Current service-specific terms, processing/use clarification, DPA execution and RPO/RTO remain outstanding.
+- Auth0: the current pricing page shows a B2B/B2C selector; visible Free/Essentials/Professional/Enterprise headline prices are not a ContractLens B2B quote. The feature matrix shows account linking is not included on Free, while paid tiers include it; ContractLens must still own its authoritative identity-link model. B2B SSO/SCIM/Enterprise Connection entitlements require a B2B-specific quote.
+- Auth0's current Okta DPA is Rev 011426 (14 January 2026), applies to Auth0 Customer Identity Cloud and must be correctly executed by the applicable customer entity. The May 2026 subprocessor list identifies selectable Public Cloud regions USA, Canada, UK, EU, Japan and Australia; sub-regions remain architecture-assigned, and CDN/support/subprocessor processing can extend beyond the selected region.
+- Auth0 public-cloud backup/restore is customer-managed; Private Cloud restoration is a separate SKU. WorkOS service-specific backup/restore RPO/RTO also needs written confirmation.
+
+Current D-020 gate states: IDP-01 OPEN; IDP-02/03/04 PARTIAL for both; IDP-07 PARTIAL for both; IDP-08 PARTIAL for both; IDP-09 OPEN for both; IDP-11 PARTIAL for both; IDP-12 OPEN for both. No provider is selected, no ContractLens DPA is executed and no comparable B2B quote exists. Vendor outreach remains unauthorised.
