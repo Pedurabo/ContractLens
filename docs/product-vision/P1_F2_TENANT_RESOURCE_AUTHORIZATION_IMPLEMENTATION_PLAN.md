@@ -2,7 +2,7 @@
 ## Bounded scope baseline and acceptance plan
 
 **Document status:** APPROVED BOUNDED SCOPE AND ACCEPTANCE BASELINE — 2026-12-07.  
-**Milestone status:** P1-F2 is NEXT; implementation has NOT STARTED and is NOT AUTHORISED by this document.  
+**Milestone status:** P1-F2 detailed design in progress; application implementation has NOT STARTED. Scope approval authorises design progression only; implementation remains gated by detailed-design decisions and the P0 database/migration prerequisite.  
 **Prepared:** 2026-12-07  
 **Repository:** `Pedurabo/ContractLens`  
 **Planning branch:** `product/enterprise-platform-vision`  
