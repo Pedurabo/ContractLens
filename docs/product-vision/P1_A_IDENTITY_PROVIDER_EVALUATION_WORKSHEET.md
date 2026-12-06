@@ -91,6 +91,52 @@ Run with multiple application instances and all relevant cache/stream paths:
 6. Verify retries, delayed/duplicated/out-of-order events and temporary provider outages do not create an access restoration or indefinite stale session.
 7. Preserve audit evidence without logging credentials, tokens, full prompts or contract contents.
 
+## 7. Target-market segmentation and sizing framework
+
+### 7.1 Approved market positioning
+
+The approved target market is a combination of:
+1. Small law firms.
+2. Mid-sized organisations.
+3. Large enterprises.
+
+**Commercial and planning emphasis:** Mid-sized organisations and large enterprises are the primary emphasis. Small law firms remain an in-scope segment, but they are secondary in commercial prioritisation.
+
+This is a market-priority decision, not a forecast, customer-count commitment, or approval to exclude smaller firms. It does not authorise separate product forks or weaken the common tenant-isolation, identity, audit, privacy, retention, recovery and security baseline.
+
+### 7.2 Segment profiles for evaluation
+
+| Segment | Positioning | Evaluation focus | Commercial/operational questions still open |
+|---|---|---|---|
+| Small law firms | Supported entry segment | Straightforward onboarding, secure document handling, core contract analysis, predictable cost and manageable administration | Typical firm size, number of workspaces, monthly active users, document/analysis volume, need for SSO/SCIM, support expectations and acceptable price point |
+| Mid-sized organisations | **Primary target emphasis** | Multi-team/workspace governance, role separation, internal collaboration, external counterparty sharing, SSO, lifecycle management, auditability, reporting, support and dependable recovery | Organisation/user bands, number of identity connections, SCIM requirement, domain model, audit volume, support/SLA, residency and procurement requirements |
+| Large enterprises | **Primary target emphasis** | Complex identity federation, multiple business units, delegated administration, stringent audit/evidence, advanced security governance, contractual residency, resilience, integration, support and service commitments | Enterprise tenant and subsidiary model, connection count, identity architecture, regional constraints, data volumes, RPO/RTO, security review, support model and contractual requirements |
+
+### 7.3 Do not collapse unlike customer populations
+
+For commercial comparison, record the following independently for each segment:
+- Number of customer organisations and expected organisation growth.
+- Monthly active human users and peak/concurrent usage where relevant.
+- Enterprise SSO connections, identity providers and connection-per-organisation assumptions.
+- Directory Sync/SCIM adoption and managed-user lifecycle volume.
+- MFA and passkey enrolment/use assumptions.
+- Custom domains, environments and tenant-specific configuration requirements.
+- Document ingestion, storage, analysis and AI usage assumptions (these affect platform economics even where not directly priced by the identity provider).
+- Audit/security event volume, searchable retention and export frequency.
+- Support tier, incident response expectations, SLA and implementation/onboarding assistance.
+- Required primary, replica, backup and disaster-recovery regions; data-transfer restrictions.
+- Recovery objectives, export/restore expectations and identity portability requirements.
+
+Do not assume every customer in a segment buys every enterprise feature. Record a base case and an optional adoption case only when the product owner approves the adoption assumptions. Keep the common security floor mandatory across all segments.
+
+### 7.4 Commercial weighting rule
+
+The evaluation should be designed primarily around mid-sized and large-enterprise needs. Small-law-firm fit is a secondary comparison dimension, not a reason to compromise mandatory enterprise controls.
+
+Do not calculate weighted provider scores until mandatory eligibility gates IDP-01 through IDP-13 are passed or formally dispositioned. A lower-cost provider cannot compensate for failure of D-021 A3, D-014 revocation, tenant isolation, contractual data handling or required recovery obligations.
+
+**Sizing status:** Segment priorities are approved; numeric customer counts, MAU bands, growth rates, connection counts, event volumes, support levels and region requirements remain TBD pending product-owner approval. No market sizing or revenue forecast is implied.
+
 ## 7. Like-for-like commercial assumptions
 
 No values are assumed or quoted here. The eventual request must use the same scenario for both vendors and record each value supplied by the authorised product owner.
