@@ -195,3 +195,28 @@ Upstream source reviewed: `packages/better-auth/package.json`, `packages/prisma-
 | Isolated non-production database and independent credentials | NOT VERIFIED |
 
 **F0 remains PARTIAL / BLOCKED.** Public upstream code evidence is not a substitute for local Next.js guidance, exact-stack transaction acceptance, isolated database evidence or migration reconciliation. P0 remains frozen. No package installation, test execution, source/schema/migration change, database access, provider connection, environment/secret change, deployment or production operation has occurred or is authorised.
+
+
+## 11. Local Next.js 16.3.6 security and request API guidance — 2026-12-06
+
+Reviewed the locally installed documentation supplied from `D:\\2026 projects\\ContractLens-Current\\node_modules\\next\\dist\\docs\\01-app`. The repository package inventory identifies Next.js 16.3.6. This is local-version guidance, not an implementation change.
+
+### 11.1 Cookies and request headers
+
+- `cookies()` is asynchronous and must be awaited. Cookie mutation (set/delete/expiry) belongs in a Server Function/Action or Route Handler; the supplied cookie documentation examples use `await cookies()`.
+- `headers()` is asynchronous and read-only. It exposes incoming request headers; it is not an API for changing outgoing response headers. Reading request headers is request-time/dynamic and has rendering implications.
+- Any future session-cookie implementation must follow the async API and set appropriate cookie attributes based on the approved security design. This review does not select cookie names, lifetimes, domains, or deployment settings.
+
+### 11.2 Server Actions are public mutation entry points
+
+The local Server Actions guide states that an action can be invoked by a direct POST and must be treated as an untrusted entry point. Framework protections include Origin-versus-Host/X-Forwarded-Host checks, a default 1 MB request body limit, encrypted action references and closure-variable encryption. These do not replace application controls.
+
+Every action that reads or mutates protected data must independently authenticate and authorize the caller, validate untrusted input, and constrain serialized return values. Ownership and tenant scope must be derived from trusted server-side identity and enforced in the data lookup/mutation; a client-provided object or ID is not proof of ownership. Destructive operations may require stronger session checks or re-authentication. Client-side Promise.all must not be relied upon to parallelize Server Actions because the client dispatcher serializes them.
+
+### 11.3 F0 implications and remaining local review
+
+These findings support the P1-A design requirement for server-side session verification and centralized authorization at every protected data-access/mutation boundary. Proxy/middleware-style request interception may provide early routing convenience, but it cannot be the authoritative authorization boundary; Route Handlers and Server Actions must enforce access independently.
+
+The supplied output also identifies the local Route Handler, Proxy, Authentication and Data Security guides, but their substantive contents have not yet been reviewed in the evidence supplied for this update. Those remain open F0 preflight items. Do not infer their detailed contracts from filenames.
+
+**Status:** local Next.js guidance is PARTIALLY REVIEWED. F0 remains PARTIAL / BLOCKED. No application source, dependencies, database, schema, migrations, environment, provider configuration or deployment were changed. P0 restrictions remain in force.
