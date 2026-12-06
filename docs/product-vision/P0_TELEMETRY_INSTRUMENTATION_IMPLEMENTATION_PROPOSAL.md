@@ -230,3 +230,10 @@ This proposal does not authorise:
 - Any change to model selection, retries, fallback, timeouts or user-visible behaviour.
 
 **Current decision requested:** approve or revise this implementation proposal. If approved, a separate implementation authorisation must specify the exact stage(s), branch, environment and permitted changes. The recommended first implementation scope is I1–I3 only, with I4 held until SDK usage-metadata semantics are verified and separately accepted.
+
+
+## I0 preflight execution — 2026-12-06
+
+**Disposition: PARTIALLY COMPLETE; BLOCKED before implementation.** Read-only GitHub review reconfirmed the source baseline and inspected root `AGENTS.md`, `package.json`, `package-lock.json`, `tsconfig.json`, `next.config.ts`, the five proposed API route files, `lib/gemini.ts`, `lib/prisma.ts`, `lib/extract.ts`, `lib/chunking.ts` and `eslint.config.mjs` on `main`. Current source commit remains `9d1e4a5ff300920fcd28cf28b838cab795c88c8f` at time of review. `next` is pinned to 16.3.6; lockfile records `@types/node` 20.19.43 and Next engine requirement `>=20.9.0`; TypeScript is 5.9.3. `tsconfig` is strict with bundler module resolution. No root `instrumentation.ts`, `middleware.ts`, `proxy.ts`, `vercel.json`, Dockerfile, or existing `lib/observability` path was found at the inspected locations. The GitHub-only review cannot inspect the actual local installed `node_modules/next/dist/docs/` required by root `AGENTS.md`, cannot establish the exact installed Node runtime in the user's environment, and cannot verify the dedicated non-production environment/provider budget/operator. Public Next.js documentation was consulted as supplemental context but does not satisfy the repository's local-doc requirement.
+
+**Stop condition:** do not write code, create an implementation branch, install dependencies, modify configuration or run tests until the version-matched local Next.js guide and runtime/environment preconditions are verified. I1–I3 remain approved in scope but have not started. Existing modified local checkout remains untouched. No production or non-production changes occurred.
