@@ -1,6 +1,6 @@
 # ContractLens — Free-Only Authentication and Tenant Identity Implementation Plan
 
-**Status:** P1-A Design 1.0 APPROVED / CLOSED on 2026-12-06. This plan remains an implementation-preflight and sequencing document; implementation is NOT AUTHORISED. No packages installed and no application implementation performed.  
+**Status:** P1-A Design 1.0 APPROVED / CLOSED on 2026-12-06. F0 compatibility preflight is COMPLETE / CLOSED by explicit product-owner direction on 2026-12-06, with the PostgreSQL/SQLite migration inconsistency recorded as a deferred P0 risk for later isolated CI/non-production validation. This plan remains an implementation-sequencing document; application implementation is NOT YET AUTHORISED. No packages installed and no application implementation performed.  
 **Source of truth:** `Pedurabo/ContractLens`; application source remains on `main`; this plan is maintained on `product/enterprise-platform-vision`.
 
 ## 1. Product-owner direction
@@ -335,8 +335,45 @@ Acceptance evidence is preserved in `docs/product-vision/evidence/F0_PRISMA_7_10
 
 The local Next.js 16.3.6 documentation preflight remains COMPLETE (5/5), and Better Auth v1.7.29 Prisma adapter packaging/import convention remains RESOLVED. The isolated disposable PostgreSQL boundary and exact Prisma interactive transaction commit/rollback are now VERIFIED.
 
-**F0 overall remains PARTIALLY VERIFIED / IMPLEMENTATION BLOCKED** because the PostgreSQL runtime/schema versus SQLite migration lock/initial SQL inconsistency remains unresolved under frozen P0 controls. This is now the sole recorded technical F0/P0 blocker; the exact-stack transaction and isolated-database gates are no longer outstanding.
+**F0 is COMPLETE / CLOSED as the bounded compatibility-preflight milestone by explicit product-owner direction (2026-12-06).** All F0 acceptance items are complete: local Next.js documentation review (5/5), Better Auth adapter packaging/import resolution, independently isolated disposable PostgreSQL setup, and exact Prisma 7.10.0 + PostgreSQL adapter interactive transaction commit/rollback acceptance. The PostgreSQL runtime/schema versus SQLite migration lock/initial SQL inconsistency is retained as a **deferred P0 technical risk**, not an open F0 acceptance item. It must be validated and resolved through a separately scoped, isolated CI/non-production migration workstream before any migration, deployment or production change.
 
 SCIM remains disabled and authentication implementation remains NOT AUTHORISED until the migration/provider inconsistency is safely resolved under P0 governance and separate explicit implementation authorisation is granted. Do not access customer records or the existing PostgreSQL service, inspect or modify migration history, run migrations, install packages, change source/schema, alter environments/secrets, connect providers, deploy or touch production resources as part of this acceptance.
 
 P1-A Design 1.0 remains APPROVED / CLOSED. Overall P1 Enterprise Foundations remains IN PROGRESS. This section closes the F0 exact-stack transaction-compatibility milestone only; it does not close F0 implementation readiness or grant implementation permission.
+
+
+## 19. Formal F0 milestone closure — product-owner direction — 2026-12-06
+
+**F0 — Compatibility and repository preflight: COMPLETE / CLOSED.**
+
+The product owner explicitly authorised formal closure of the entire F0 milestone on 2026-12-06 after reviewing the successful owner-executed exact-stack transaction acceptance. The closure includes:
+
+- [x] ContractLens locked Prisma 7.10.0, Prisma Client 7.10.0 and `@prisma/adapter-pg` 7.10.0 identified and verified.
+- [x] Better Auth v1.7.29 Prisma adapter packaging and import convention resolved.
+- [x] Local Next.js 16.3.6 security/request documentation reviewed completely (5/5), with durable evidence.
+- [x] Separate disposable PostgreSQL 17 cluster established, loopback-only at `127.0.0.1:55432`, with independent synthetic database and credentials.
+- [x] Actual generated Prisma client and PrismaPg adapter connected to the disposable database.
+- [x] Interactive transaction commit passed.
+- [x] Interactive transaction rollback passed.
+- [x] Follow-up database query verified the committed row remained and rolled-back row was absent.
+- [x] Probe table cleanup passed and process exited with code 0.
+- [x] Detailed acceptance evidence committed at `docs/product-vision/evidence/F0_PRISMA_7_10_0_POSTGRESQL_INTERACTIVE_TRANSACTION_ACCEPTANCE_2026-12-06.md`.
+
+### 19.1 Deferred P0 risk — not an F0 closure condition
+
+The known PostgreSQL runtime/schema versus SQLite migration lock/initial SQL inconsistency remains a real technical risk. The product owner has directed that this be carried forward for later CI/non-production validation. It is not represented as fixed or tested by the F0 transaction test.
+
+Before any migration, schema rollout or deployment depending on this database path:
+- establish a dedicated isolated CI/non-production database and disposable test data;
+- verify the intended provider, schema and complete migration sequence from a clean database;
+- exercise migration, rollback/recovery and application compatibility in CI;
+- record the approved database-provider/migration strategy and evidence;
+- obtain the required separate approval before changing P0-controlled migration history or any shared/production database.
+
+The existing PostgreSQL service, customer data, Preview/Production databases and migration history remain outside the F0 test scope. P0 remains frozen until separately authorised.
+
+### 19.2 Closure boundary and next sequence
+
+F0 is formally COMPLETE / CLOSED. This closure does not claim the deferred migration inconsistency is resolved, does not enable SCIM, and does not itself authorise package installation or application-source changes.
+
+P1-A Design 1.0 remains APPROVED / CLOSED. The next planned implementation milestone is **F1 — Core identity and session foundation**, subject to a separately explicit implementation go-ahead and the deferred P0/CI database compatibility gate being addressed before any database migration or production-facing rollout.
