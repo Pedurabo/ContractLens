@@ -675,3 +675,20 @@ This verifies the tested session-introspection response headers. It does not pro
 Run #89 failed type-check because an attempted cleanup removed `router` from `app/page.tsx`, where it is still used by three navigation paths. The failure was a test-detected regression; the runtime stage did not run. The router import/declaration was restored in commit `8be4bad45e2e337714b3e79e0baaeff3097e6f78`.
 
 Inspection of the Run #88 lint output identified the actual unused variable at `app/sign-up/page.tsx`, not `app/page.tsx`. The unused sign-up router import/declaration was removed in commit `6ea1c7f6047f7a637716621c0f07e6b497a9ba35`. Run #90 was cancelled by the subsequent push; Run #91 is the active validation for the corrected source. Do not mark the lint warning resolved until Run #91 passes the F1-owned lint stage.
+
+
+## 23. P1-F1 Run #91 corrected-source validation — 2026-12-06
+
+[Run #91](https://github.com/Pedurabo/ContractLens/actions/runs/47681589944) — SUCCESS; job `146183666265`; 1m 56s; validated source head `6ea1c7f6047f7a637716621c0f07e6b497a9ba35`.
+
+- [x] Exact locked dependency installation and Prisma Client generation.
+- [x] Disposable PostgreSQL 17 schema provisioning; no migrations; service/network removed after the job.
+- [x] Session policy tests: 13 passed, 0 failed.
+- [x] Next.js type generation and TypeScript type-check.
+- [x] F1-owned lint passed; the unused `router` warning from `app/sign-up/page.tsx` is no longer present in the run log.
+- [x] Production build.
+- [x] Two-instance Better Auth runtime and protected-route acceptance, including verification lifecycle, expiry, cross-instance/session revocation, revoke-all, no-store and fail-closed/no-side-effect cases.
+
+The earlier Run #89 type-check regression is corrected: `app/page.tsx` retains its required router; only the genuinely unused sign-up router was removed. Run #91 is the validation evidence for both source corrections. The remaining Node/dependency/module deprecation warnings and GitHub Actions Node 20 runtime deprecation warning are non-blocking and remain tracked; no broad dependency or action upgrade is included in this change.
+
+**Disposition unchanged:** P1-F1 remains IN PROGRESS / NOT ACCEPTED; P1-F2 remains BLOCKED. This run closes the corrected-source CI validation only. Dependency advisory and GitHub security-alert inventories, comprehensive SAST/DAST/security-finding disposition, live Resend delivery, deferred F2 authorization-boundary integrations, D-014 stream/download and topology acceptance, and the separate PostgreSQL/SQLite migration-history risk remain open. Keep the 503 gate and draft PR #1 unchanged; no merge, provider setup, migration, shared/production data use or deployment is authorized.
