@@ -2069,16 +2069,17 @@ No application source, local working copy, instrumentation, dependencies, schema
 - [ ] Keep technical, operational and financial capacity ceilings, numeric 12-month customer target, peak concurrency, provider quotas/costs and representative segment workload profiles UNVERIFIED until supported by evidence.
 - [x] No production load test, paid upgrade, provider/account change, instrumentation, application source or deployment change made.
 
-## Representative customer workload profiles — 2026-12-06
+## Representative customer workload profiles and synthetic scenarios — 2026-12-06
 
-- [x] Created `docs/product-vision/P0_CAPACITY_WORKLOAD_PROFILES.md` with qualitative workload hypotheses for small law firms (secondary), mid-sized organisations (primary) and large enterprises (primary).
-- [x] Defined common workload dimensions across organisation/identity, documents, AI, search, runtime, database, processing, storage/network, audit, operations, resilience/security and economics.
-- [x] Defined low/routine, typical/sustained and peak/burst scenarios without inventing volumes, rates, concurrency, token budgets, service targets, support ratios, costs or segment-mix percentages.
-- [x] Defined mixed-segment correlation and bottleneck analysis; technical, operational and financial ceilings remain separate from the proposed 12-month acquisition target.
-- [ ] Validate segment workflow hypotheses through customer discovery or owner-supplied evidence; record source, period, confidence and observed-versus-estimated status.
-- [ ] Obtain product-owner approval of the qualitative segment profiles and proposed mixed-segment scenario before assigning numeric workload assumptions.
-- [ ] If existing evidence cannot supply required measures, prepare a separate telemetry design proposal for explicit approval. Do not implement instrumentation under this task.
-- [ ] Define isolated non-production load-test scope only after separate explicit approval. No production load test is authorised.
-- [ ] Keep numeric technical, operational and financial ceilings and the 12-month acquisition target NOT SET until measured evidence, verified quotas/costs, approved headroom, service commitments and unit economics support a decision.
+- [x] Created `docs/product-vision/P0_CAPACITY_WORKLOAD_PROFILES.md` with qualitative workload profiles for small law firms (secondary), mid-sized organisations (primary) and large enterprises (primary).
+- [x] Generated explicitly synthetic low/typical/peak per-organisation assumptions for provisioned and active users, concurrency, monthly document uploads, pages/file sizes, AI feature operations, token budgets, source-payload growth, onboarding effort and support-ticket demand.
+- [x] Added the machine-readable model `docs/product-vision/P0_CAPACITY_WORKLOAD_SCENARIOS.json`.
+- [x] Added an illustrative 2-small / 5-mid-sized / 3-enterprise mixed portfolio, including derived user, concurrency, document, AI-token and gross source-payload totals.
+- [x] Marked all generated values SYNTHETIC and UNVALIDATED—not customer evidence, market benchmarks, forecasts, approved service levels, load-test approval or capacity certification.
+- [ ] Run sensitivity analysis to identify which assumptions dominate technical, operational and financial capacity.
+- [ ] Obtain product-owner approval before using the scenarios as formal non-production load-test inputs; any load test requires separate explicit approval.
+- [ ] Replace synthetic assumptions with measured or customer-supplied evidence when available, preserving source, period, owner and confidence.
+- [ ] Prepare a separate telemetry design proposal if existing evidence cannot measure required workload and performance dimensions. Do not implement instrumentation under this task.
+- [ ] Keep technical, operational and financial ceilings and the 12-month acquisition target NOT SET until measured evidence, verified quotas/costs, approved headroom, service commitments and unit economics support a decision.
 
-**Boundaries:** Do not reopen Vercel dashboard navigation/export. No application source, local checkout, instrumentation, dependency, schema/migration, provider connection, secret, quota, billing/plan, procurement, production setting, deployment or load-test changes are authorised.
+**Boundaries:** Vercel dashboard navigation/export remains closed. No application source, local checkout, instrumentation, dependency, schema/migration, provider connection, secret, quota, billing/plan, procurement, production setting, deployment or load-test changes are authorised.
