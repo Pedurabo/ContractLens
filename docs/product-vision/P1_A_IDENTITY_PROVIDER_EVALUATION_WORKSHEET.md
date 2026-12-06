@@ -161,6 +161,51 @@ For each segment, calculate a base and peak-load profile, identify the binding b
 
 **Current numeric target:** NOT SET — capacity evidence and cost envelope are not yet established. This does not block continued design work, but it blocks a defensible numerical 12-month forecast and like-for-like vendor quote scenario.
 
+
+## 7.6 Capacity measurement model and evidence plan
+
+### A. Segment workload profiles
+
+Maintain separate profiles for (1) small law firms, (2) mid-sized organisations and (3) large enterprises. For each, define low/typical/peak patterns using measured or explicitly approved assumptions. Record organisation count, active and provisioned users, peak concurrent users, authentication events, SSO/SCIM connections and sync volume, document uploads/pages/size, extraction and analysis jobs, AI tokens/cost, search/query load, storage growth, audit events, exports, support tickets and onboarding effort. Do not assume every organisation uses every optional enterprise capability.
+
+### B. Capacity dimensions and required evidence
+
+| Capacity dimension | Measurements required | Evidence required before a numeric ceiling |
+|---|---|---|
+| Application/API | Throughput, p50/p95/p99 latency, error rate, CPU/memory, queue depth, saturation and per-tenant fairness | Repeatable load test with realistic mixed tenant traffic and documented test environment |
+| Database | Connections, query latency, transaction throughput, locks, storage growth, connection-pool saturation and tenant-heavy query behaviour | Database metrics and load test; documented plan limits and recovery constraints |
+| Document pipeline | Upload rate/size/pages, OCR/extraction duration, failure/retry rate, queue age, worker concurrency and backlog drain time | Representative corpus test, including large/scanned files and failure/retry cases |
+| AI/provider capacity | Requests/minute, token throughput, rate limits, latency, error/retry behaviour, concurrency, per-tenant quotas and cost | Provider-confirmed quotas plus measured workload and budget model; do not assume quota increases |
+| Identity | MAU, peak authentication rate, SSO connections, SCIM sync throughput, directory size, factor enrolment and provider limits | Written plan/contract limits and representative federation/provisioning tests |
+| Storage and data transfer | Documents, derived artifacts, audit ledger, backups, egress and monthly growth | Measured growth rates, retention policy and documented service quotas/costs |
+| Audit | Events/second, daily volume, query/export load, integrity verification and retention footprint | D-022-compliant volume test and retention/storage calculation |
+| Onboarding | Staff hours per tenant, identity/domain setup, import/migration, training, acceptance and time-to-live | Time-and-motion evidence from representative onboarding exercises; no assumed staffing throughput |
+| Support/operations | Ticket arrival rate, severity mix, resolution time, on-call coverage, incident load and SLA response | Approved support model, staffing coverage and written service commitments |
+| Resilience/security | Availability, backup completion, restore duration, RPO/RTO, isolation tests, revocation latency and incident recovery | Verified recovery exercises and security acceptance; capacity cannot override mandatory controls |
+| Economics | Fixed platform costs, variable cost per org/MAU/document/analysis, support/onboarding cost, overages and gross-margin sensitivity | Approved budget and cost model based on actual quotes and observed consumption |
+
+### C. Ceiling calculation
+
+For each critical resource or operational constraint, calculate the maximum number of segment-profile organisations supportable at the agreed peak workload while meeting approved service and security objectives. Convert unlike units (for example, database connections, support hours and AI tokens) into an explicit constraint on the same workload profile; document every conversion and assumption.
+
+The sustainable total is constrained by the **tightest binding bottleneck**, not by adding independent resource maxima. Apply an explicit operating-headroom reserve for peaks, failures, maintenance and growth; the reserve percentage must be approved from evidence and is deliberately not guessed here. Validate the resulting mixed-segment portfolio with a combined load profile because customer workloads and shared resources interact.
+
+Report separately: (1) tested technical ceiling, (2) operationally supportable ceiling, (3) financially supportable ceiling and (4) proposed 12-month acquisition target. The proposed target must not exceed the lowest defensible ceiling and must preserve headroom. A ceiling is valid only for the tested architecture, provider plans, regions, service commitments and workload mix.
+
+### D. Measurement sequence and exit criteria
+
+1. Inventory current architecture, quotas, plan limits, observability and cost inputs using read-only evidence; mark unavailable values UNKNOWN.
+2. Define representative synthetic workload profiles for each segment; obtain product-owner approval for assumptions that cannot yet be measured.
+3. Establish baseline performance and per-tenant isolation/fairness under low, typical and peak loads.
+4. Increase load in controlled increments in an isolated, authorised test environment; capture saturation, latency, errors, queue recovery and cost. Do not load-test production without separate explicit approval.
+5. Exercise dependency failures, retries, throttling, tenant noisy-neighbour conditions and recovery behaviour in the authorised test environment.
+6. Validate identity/SSO/SCIM limits, D-014 revocation, D-021 assurance, D-022 audit durability and P1-I backup/restore constraints; none may be relaxed to raise capacity.
+7. Measure onboarding and support throughput with representative scenarios; derive the human-operational ceiling.
+8. Reconcile observed consumption with written provider quotas and a fully loaded 12-/36-month cost model.
+9. Produce a bottleneck report, sensitivity analysis and recommended target for explicit product-owner approval.
+
+**Current status:** This is a design and evidence plan. No numeric capacity, headroom percentage, budget, staffing level, SLA or load-test threshold is approved. No production load test, plan upgrade, quota increase, vendor outreach, procurement or infrastructure change is authorised.
+
 ## 7. Like-for-like commercial assumptions
 
 No values are assumed or quoted here. The eventual request must use the same scenario for both vendors and record each value supplied by the authorised product owner.
