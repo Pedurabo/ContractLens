@@ -438,3 +438,12 @@ These observations remain limited to `/api/documents` and a 12-hour window. They
 A user-provided Vercel Observability → CDN Requests screenshot (Production, Last 12 hours) shows `No data in this time range` in the main chart area, but the Routes/Paths table contains rows. Visible entries include `/favicon.ico` (`1`, `0%`), `/api/documents` (`1`, `0%`), and multiple Next.js static font/chunk/stylesheet paths (`1`, `100%`). The table is page 1 of 2. Column headings are not preserved in the text capture; do not assign meaning to the numeric columns or treat these partial rows as total request counts. Keep the chart/table discrepancy explicit.
 
 This is CDN Requests, not the unfiltered Functions view; it does not establish Function invocations, application API traffic, peak concurrency, latency or external API usage. Observability Plus upgrade notice remains visible; no plan or settings change was made.
+
+
+## Vercel dashboard-navigation closure — 2026-12-06
+
+The dashboard-navigation attempt is closed. Repeated return attempts did not produce an unfiltered Functions overview, and the user confirmed the page remained filtered with no visible clear control. Do not spend further time navigating this dashboard or pursuing another export as part of this evidence task.
+
+Retained `/api/documents` Production route-detail readings (Last 12 hours): Active CPU P75 320 ms; average memory 242 MB / 2.05 GB; CPU Throttle P75 5.2%; Cold Start 100% displayed; TTFB P75 heading with no visible numeric value; External APIs panel has no results for the selected route/window. The 320 ms value is Active CPU P75, not request duration or TTFB. Cold-start sample size/interpretation is unavailable. No External APIs results does not establish zero external API calls.
+
+**Disposition:** this is route-filtered evidence only. Project-wide Function request volume, peak concurrency, overall latency/TTFB, `/api/chat` and `/api/chat/multi` performance, external API activity and sustainable customer capacity remain UNKNOWN / UNVERIFIED. Do not infer zero traffic. No application, deployment, plan, billing or account-setting changes were made.
