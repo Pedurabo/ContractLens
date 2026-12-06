@@ -2558,3 +2558,18 @@ The prior execution loop repeatedly requested local documentation output and upd
 **Updated disposition:** the pinned-release adapter import/dependency convention is RESOLVED from official v1.7.29 evidence. F0 remains PARTIAL / BLOCKED by the outstanding local Next.js guide review, exact-stack transaction acceptance/isolation boundary, and frozen migration/provider inconsistency. P0 remains FROZEN. No packages, source, lockfiles, schema, migrations, database, provider, secrets, environment, deployment or production operations were changed.
 
 **Next bounded task:** review the four outstanding local Next.js 16.3.6 guides read-only. Do not infer their contents from filenames, and do not begin implementation.
+
+
+## Local Next.js 16.3.6 Proxy guidance — supplied excerpt reviewed 2026-12-06
+
+- [x] Reviewed the supplied Proxy excerpt on matcher behavior, including the documented `/_next/data` invocation safeguard.
+- [x] Recorded `NextFetchEvent.waitUntil()` as a Proxy lifetime/background-work facility, not an authorization control.
+- [x] Recorded that Proxy testing utilities under `next/experimental/testing/server` are experimental.
+- [x] Recorded Next.js guidance to avoid relying on Proxy/Middleware unless other APIs cannot satisfy the requirement.
+- [x] Reaffirmed that Proxy is not the authoritative authentication, tenant-isolation or resource-authorization boundary; Route Handlers and Server Actions must enforce controls independently.
+- [ ] Complete review of the full local Proxy guide; the supplied excerpt begins mid-section.
+- [ ] Review the local Authentication, Data Security and Route Handler guides.
+
+**Disposition:** Proxy guidance is PARTIALLY REVIEWED from the supplied excerpt. F0 remains PARTIAL / BLOCKED. Exact-stack Prisma/PostgreSQL transaction acceptance and isolated non-production database proof remain unverified; migration/provider reconciliation remains blocked under P0 freeze. No implementation or database activity is authorised. P0 remains FROZEN.
+
+**Next bounded task:** continue the remaining local Next.js 16.3.6 documentation review, read-only.
