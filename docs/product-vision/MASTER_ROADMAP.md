@@ -1,6 +1,6 @@
 # ContractLens Enterprise Platform — Master Roadmap
 
-**Programme status:** P0 remains FROZEN. P1-A Identity, Tenant and Server-Side Access-Control **Design 1.0 is APPROVED / CLOSED** (2026-12-06). F0 implementation-readiness remains PARTIALLY VERIFIED / BLOCKED; no implementation is authorised. The wider P1 Enterprise Foundations phase remains IN PROGRESS.  
+**Programme status:** P0 remains FROZEN. P1-A Identity, Tenant and Server-Side Access-Control **Design 1.0 is APPROVED / CLOSED** (2026-12-06). F0 exact Prisma/PostgreSQL interactive-transaction compatibility is COMPLETE / PASS; F0 implementation-readiness remains PARTIALLY VERIFIED / BLOCKED solely by the PostgreSQL runtime/schema versus SQLite migration inconsistency under P0 controls. No implementation is authorised. The wider P1 Enterprise Foundations phase remains IN PROGRESS.  
 **Planning rule:** No phase is considered complete until its exit criteria are evidenced and accepted.
 
 ## Roadmap overview
@@ -62,8 +62,8 @@ Phases may overlap only where dependencies and risk are understood. The roadmap 
 | D-026 free-only identity direction and provider-path reconciliation | **COMPLETE** | Self-hosted Better Auth selected for detailed design; managed WorkOS/Auth0 deferred/not selected. Historical D-020 provider evaluation is not the active selection path. |
 | Approved policy and authorization baseline reconciliation | **COMPLETE** | D-007–D-026 decisions applicable to the design, RA-01–RA-07, account-linking policy and data-classification/customer-content lifecycle policy retained. |
 | P1-A consolidated Identity, Tenant and Server-Side Access-Control Design 1.0 | **APPROVED / COMPLETE** | Explicit product-owner approval recorded 2026-12-06 in the architecture document, Section 31. |
-| F0 implementation compatibility preflight | **PARTIALLY VERIFIED / BLOCKED** | Local Next.js 16.3.6 documentation preflight COMPLETE (5/5), with durable evidence record committed. Better Auth v1.7.29 Prisma adapter packaging/import convention RESOLVED. Exact Prisma 7.10.0/PostgreSQL adapter interactive transaction commit/rollback and an independently verified isolated non-production DB remain unverified; PostgreSQL/SQLite migration inconsistency remains blocked under frozen P0. |
-| Authentication implementation and SCIM enablement | **NOT STARTED / NOT AUTHORISED** | Requires separate explicit implementation authorisation and satisfied F0/P0 gates. SCIM remains disabled pending exact transaction acceptance. |
+| F0 exact-stack transaction compatibility | **COMPLETE / PASS** | Exact Prisma 7.10.0 + @prisma/adapter-pg 7.10.0 interactive commit/rollback passed against isolated disposable PostgreSQL 17; exit code 0; durable evidence committed. Local Next.js docs (5/5) and Better Auth v1.7.29 adapter packaging are complete/resolved. |
+| Authentication implementation and SCIM enablement | **NOT STARTED / NOT AUTHORISED** | Requires separate explicit implementation authorisation and safe resolution of the PostgreSQL/SQLite migration inconsistency under P0 controls. SCIM remains disabled; transaction compatibility is now verified. |
 
 **Milestone closure:** P1-A Design 1.0 approval is closed. This does not close the overall P1 Enterprise Foundations phase or authorise implementation. P0 remains frozen; the SQLite/PostgreSQL migration inconsistency remains under P0 controls. No package, source, schema, migration, database, provider, environment, deployment or production changes are authorised by design approval.
 
@@ -737,3 +737,17 @@ The complete local documentation collection has now been supplied and reviewed. 
 **Current controlling status:** P1-A Design 1.0 APPROVED / CLOSED. Local Next.js documentation preflight COMPLETE (5/5). Better Auth v1.7.29 adapter packaging RESOLVED. F0 remains PARTIALLY VERIFIED / IMPLEMENTATION BLOCKED by exact Prisma 7.10.0 + PostgreSQL adapter interactive transaction commit/rollback acceptance, unestablished isolated non-production DB/credentials, and PostgreSQL runtime/schema versus SQLite migration lock/initial SQL inconsistency under frozen P0 controls. SCIM remains disabled pending exact-stack transaction acceptance.
 
 This entry supersedes earlier roadmap wording that the four local guides remained outstanding or Proxy review was incomplete. Historical entries remain as history. No implementation, tests, package/lockfile, schema/migration, database, provider, environment/secret, deployment or production activity was performed or authorised. P0 remains FROZEN; design approval is not implementation authorisation.
+
+## Controlling F0 update — exact Prisma/PostgreSQL transaction compatibility accepted — 2026-12-06
+
+The owner executed and verified the exact ContractLens-installed Prisma 7.10.0 + `@prisma/adapter-pg` 7.10.0 stack against a separately isolated disposable PostgreSQL 17 database using the generated Prisma client.
+
+**Exact-stack acceptance: COMPLETE / PASS.** The test established a database connection, successfully committed an interactive transaction, deliberately raised an error inside a second interactive transaction and verified rollback, queried the resulting table to confirm only the committed row remained, removed the probe table, and exited with code 0. The disposable cluster listened only on `127.0.0.1:55432`; the pre-existing PostgreSQL service on port 5433 was not used or modified. No customer, Preview or Production database was accessed.
+
+Detailed provenance and acceptance results are committed in `docs/product-vision/evidence/F0_PRISMA_7_10_0_POSTGRESQL_INTERACTIVE_TRANSACTION_ACCEPTANCE_2026-12-06.md`. The F0 implementation plan Section 18 and Progress Tracker contain the corresponding closure record.
+
+**Updated F0 disposition:** local Next.js 16.3.6 documentation preflight COMPLETE (5/5); Better Auth v1.7.29 adapter packaging RESOLVED; independent disposable PostgreSQL isolation VERIFIED; exact Prisma interactive transaction commit/rollback COMPLETE / PASS. The sole remaining F0/P0 technical blocker is the PostgreSQL runtime/schema versus SQLite migration lock/initial SQL inconsistency under the existing P0 freeze. Therefore F0 overall remains PARTIALLY VERIFIED / IMPLEMENTATION BLOCKED; it is not represented as fully closed.
+
+SCIM remains disabled and authentication implementation remains NOT AUTHORISED until the migration inconsistency is safely resolved under P0 governance and separate explicit implementation authorisation is granted. This transaction acceptance does not constitute an end-to-end Better Auth/SCIM test and does not authorise package installation, source/schema/migration changes, access to existing databases, provider connections, environment/secret changes, deployment or production operations.
+
+P1-A Design 1.0 remains APPROVED / CLOSED. Overall P1 Enterprise Foundations remains IN PROGRESS. P0 remains FROZEN.
