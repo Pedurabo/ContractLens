@@ -2749,3 +2749,18 @@ The workflow used a fresh disposable PostgreSQL 17 service. Prisma schema provis
 **D-014 scope note:** the 8 ms result proves session-level denial across two application processes sharing the disposable database. It does not prove five-second authorization-cache lifetime, five-second in-flight stream/download revalidation, multi-region/cache-node invalidation, or the complete cross-resource D-014 acceptance. Those remain F1/F2/F5 integration and release obligations.
 
 **Disposition:** P1-F1 remains IN PROGRESS; P1-F2 remains blocked. Authenticated protected data routes continue returning fail-closed HTTP 503 until F2 authorization is implemented. The PostgreSQL runtime/schema versus SQLite migration-history inconsistency remains unresolved and deferred to its separate CI/CD validation. No migration, shared/production database, customer data, provider connection, production secret or deployment was used.
+
+## F1 upload/delete route-method acceptance — 2026-12-06
+
+GitHub Actions run [#36](https://github.com/Pedurabo/ContractLens/actions/runs/47673042309) passed for source commit `06b5106b56dee9431b234237ce661609e9c228a8`. The complete workflow passed, including disposable PostgreSQL 17 provisioning, session-policy tests, TypeScript, F1-owned lint, production build and two-instance runtime acceptance.
+
+- [x] Unauthenticated document upload (`POST /api/documents`) returns 401.
+- [x] Unauthenticated document deletion (`DELETE /api/documents/{id}`) returns 401.
+- [x] Authenticated upload remains blocked with 503 pending F2 authorization.
+- [x] Authenticated deletion remains blocked with 503 pending F2 authorization.
+- [x] Synthetic fixture assertions verify blocked upload creates no document and blocked deletion leaves the fixture intact.
+- [x] Upload/delete route-method acceptance is complete; no protected data path was opened.
+
+**Still open:** privilege-change session rotation/re-authentication at the future F2 mutation boundary; existing-workflow compatibility regression within the fail-closed boundary; final F1 security and acceptance review. Full D-014 authorization-cache and in-flight stream/download revalidation remains a cross-milestone obligation.
+
+**Disposition:** P1-F1 remains IN PROGRESS; P1-F2 remains blocked. The PostgreSQL runtime/schema versus SQLite migration-history inconsistency remains unresolved and deferred. No migration, shared/production database, customer data, provider connection, secret or deployment was touched.
