@@ -12,8 +12,7 @@ export type AuthenticatedPrincipal = {
 
 /**
  * Resolve identity only from a freshly validated Better Auth database session.
- * Cookie caching is disabled in the auth configuration and bypassed here too,
- * so a revoked database session cannot remain valid through a stale cookie.
+ * A principal must also have a verified email and an active ContractLens status.
  */
 export async function getAuthenticatedPrincipal(
   request: Request,
@@ -24,8 +23,8 @@ export async function getAuthenticatedPrincipal(
   });
 
   if (!sessionResult) return null;
-
   if (!isSessionWithinPolicy(sessionResult.session)) return null;
+  if (!sessionResult.user.emailVerified) return null;
 
   const principal = await prisma.contractLensPrincipal.findUnique({
     where: { authUserId: sessionResult.user.id },
@@ -60,9 +59,6 @@ export function resourceAuthorizationGate(): {
   response: Response;
 } {
   return {
-    // Deliberately fail closed until F2 implements the actual tenant/resource
-    // authorization policy. The boolean type keeps protected handler bodies
-    // type-checkable while this gate is active.
     allowed: false,
     response: Response.json(
       { error: "Resource access is not enabled until tenant and resource authorization is complete." },
