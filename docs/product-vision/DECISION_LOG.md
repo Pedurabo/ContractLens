@@ -373,10 +373,10 @@ The statements in D-010 that grant modification and the complete revocation matr
 
 **Reference basis:** NIST SP 800-63B-4 was used as a design reference for phishing resistance, multi-factor authentication and reauthentication concepts. The ContractLens A1/A2/A3 tiers and their freshness windows are application policy choices, not NIST assurance-level claims.
 
-## D-022 — Audit-event catalogue, integrity and retention proposal
+## D-022 — Approved audit-event catalogue, integrity and retention policy
 
 **Date:** 2026-12-06  
-**Status:** Draft for user approval; no retention decision adopted
+**Status:** Approved product/security policy; implementation not authorised
 
 **Purpose:** Define a provider-neutral audit architecture consistent with D-016 (tenant audit access/export), D-017 (privileged platform support), D-018 (sole-Owner recovery), D-021 (MFA/step-up) and the P1-A route/resource authorisation model.
 
@@ -395,12 +395,10 @@ The statements in D-010 that grant modification and the complete revocation matr
 - Operational diagnostics and application telemetry that are not part of the authoritative audit ledger: proposed 90 days.
 - Legal hold suspends scheduled deletion for the scoped records. Deletion must be authorised, recorded and verifiable; expired records must not remain indefinitely in replicas or searchable indexes beyond the approved backup-expiry process.
 
-These are provisional product defaults only. They require legal/privacy review, customer-contract review, data-residency assessment and confirmation of applicable limitation, regulatory and sector-specific obligations before adoption. Retention must be configurable by approved policy where contractual or legal requirements differ; no customer or operator may silently shorten a mandatory period or extend it without a recorded lawful purpose. The final policy must specify backup expiry, export-artifact expiry, tenant termination, legal holds, deletion verification and exceptions.
+**Approval:** The user explicitly approved this catalogue, integrity model, access boundaries and the four retention periods on 2026-12-06. The periods are adopted as ContractLens default product policy, not represented as statutory minima or maxima. Before implementation and customer rollout, legal/privacy and customer-contract review must identify any applicable requirement that supersedes a default; any deviation must be documented, scoped, approved and auditable. Retention must be configurable by approved policy where lawful contractual or sector requirements differ; no customer or operator may silently shorten a mandatory period or extend it without an approved purpose. Backup expiry, export-artifact expiry, tenant termination, legal holds, deletion verification and exceptions must be specified in the implementation design.
 
 **Operational rules:** security-critical state changes (role/delegation changes, ShareGrant changes, factor resets, recovery decisions, support approvals/access and retention/legal-hold changes) must not be reported successful until their required audit event is durably committed with the state change or through a proven transactional-outbox equivalent. If the required audit write cannot be secured, fail closed for the protected change. Audit-read/export actions must record actor, scope, filters/time range, outcome, record count and export artifact reference without copying event payloads or secrets into general logs. Integrity failures, gaps, chain mismatches and unexpected deletion attempts must alert the security/operations owners.
 
 **Privacy and minimisation:** never record passwords, OTPs, authenticator seeds, private keys, access/refresh tokens, session cookies, document contents, full prompts/responses or unnecessary personal data. Store stable resource references and allow-listed metadata instead. IP address and user-agent collection must be purpose-limited, access-restricted and covered by the retention/privacy review.
 
-**Scope:** This is a design proposal only. D-016 remains controlling for access rights. No audit retention period is approved by this draft. No database/schema/storage selection, source change, dependency, migration, environment, vendor, deployment or production change is authorised.
-
-**Approval required:** confirm the event coverage, required event envelope, append-only/tamper-evident integrity model, access boundaries and provisional retention schedule, or request amendments. Until approved, retention remains OPEN.
+**Scope:** This is an approved product/security design policy only. D-016 remains controlling for access rights. Approval does not select database/schema/storage technology or authorise source changes, dependencies, migrations, key provisioning, environments, vendor services, deployment, production changes or implementation. P1-A remains a draft pending its remaining design decisions and full design approval.
