@@ -12,7 +12,7 @@
 | Programme | ContractLens Enterprise Platform |
 | Strategic decision | Expand into a full enterprise platform |
 | Current phase | P1 — Enterprise foundations; P1-A, F0 and P1-F1 closed; P1-F2 next |
-| Current milestone | P1-F2 — Tenant and Resource Authorization: draft scope baseline prepared; pending explicit approval. Implementation has not started. |
+| Current milestone | P1-F2 — Tenant and Resource Authorization: bounded scope/acceptance baseline APPROVED (2026-12-07); detailed design/decision review in progress. Implementation has not started. |
 | Overall completion | Not estimated; baseline evidence is insufficient |
 | Current blocker | P1-F2 scope baseline is drafted but not approved; implementation decisions remain open. Tenant/resource authorization is not implemented; protected application data routes must remain fail-closed (HTTP 503 for authenticated callers) until F2 is implemented, regression-tested and accepted. Administrator-driven revocation of another user's sessions and in-flight stream/download revocation semantics remain tracked boundaries. The PostgreSQL/SQLite migration-history inconsistency remains a separate unresolved deferred P0 risk. |
 | Next authorised activity | Review/approve the P1-F2 bounded scope baseline and resolve Section 10 implementation decisions. Do not begin F2 implementation until explicitly approved. Keep protected data routes fail-closed. |
