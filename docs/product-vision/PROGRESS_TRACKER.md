@@ -2012,7 +2012,7 @@ Continue existing blocked P0 evidence work independently. Preserve unknown alert
 - **Disposition:** Gemini usage evidence is PARTIAL; Gemini capacity remains UNVERIFIED. Do not extrapolate the 15-request observation into a forecast or capacity ceiling.
 
 ### Next authorised task
-Review already-available standard Vercel Observability aggregate Function, External API and CDN evidence using read-only access. Correlate only measured provider and application observations; preserve UNKNOWN where metrics are unavailable.
+Consolidate the already supplied Gemini, Prisma and Vercel evidence into a capacity-evidence gap assessment. Do not reopen Vercel dashboard navigation or pursue further exports under this task. Preserve UNKNOWN where metrics are unavailable; no numeric customer ceiling or acquisition target can be set from the current evidence.
 
 ### Do not touch
 No application source, local working copy, instrumentation, dependencies, schema/migrations, secrets, provider connections, billing/plan changes, quotas, load tests, deployments or production settings.
@@ -2021,7 +2021,7 @@ No application source, local working copy, instrumentation, dependencies, schema
 - [x] Queried existing Production runtime-error clusters for the latest 24 hours: one PostgreSQL SSL-mode alias warning group, 12 occurrences across 4 users, route /api/documents. Classified as compatibility warning, not confirmed application failure.
 - [x] Queried Production and Preview runtime-log groupings for the latest 30 minutes: no rows returned. These are log events, not request totals; do not infer zero traffic.
 - [x] Attempted a read-only project request-count Observability query: HTTP 400, no metrics returned; cause unresolved.
-- [ ] Obtain an authorised aggregate export from standard Vercel Observability for request volume, Function duration/TTFB and External API activity. Keep all unavailable values UNKNOWN.
+- [x] Close the standard Vercel dashboard/export pursuit for this evidence task; keep request volume, Function duration/TTFB and External API activity UNKNOWN.
 
 ### Vercel Observability entitlement confirmation — 2026-12-06
 - [x] Corrected the initial project-scope shape and retried using `{ type: "project", ownerId: teamId, projectIds: [projectId] }`.
