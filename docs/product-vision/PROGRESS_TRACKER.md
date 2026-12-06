@@ -1,7 +1,7 @@
 # ContractLens Enterprise Programme — Progress Tracker
 
 **Last updated:** 2026-12-06  
-**Status:** P0 baseline temporarily FROZEN by user direction until the agreed Vercel 30-hour waiting period expires; P1-A design-only work is the active workstream.
+**Status:** P0 remains FROZEN by explicit user direction. P1-A free-only Better Auth design and F0 read-only compatibility preflight are the active workstream; no implementation is authorised.
 
 > This file is the persistent hand-off point between work sessions. Read it before proposing or starting the next ContractLens task. Update it whenever status changes.
 
@@ -12,10 +12,10 @@
 | Programme | ContractLens Enterprise Platform |
 | Strategic decision | Expand into a full enterprise platform |
 | Current phase | P1-A — Identity, tenant and server-side access-control architecture (design only; P0 frozen) |
-| Current milestone | P1-A outstanding: D-020 provider decision/evidence gates, remaining architecture and acceptance review, Design 1.0 consolidation, and explicit complete-design approval |
+| Current milestone | P1-A: complete F0 read-only compatibility preflight, consolidate revised free-only Better Auth Design 1.0, then request explicit complete-design approval |
 | Overall completion | Not estimated; baseline evidence is insufficient |
-| Current blocker | D-020 remains OPEN: IDP-01 token validation OPEN; IDP-02 A2 PARTIAL/PARTIAL; IDP-03 A3 PARTIAL/PARTIAL; IDP-04 SSO PARTIAL/PARTIAL; IDP-05 D-014 revocation OPEN/OPEN; IDP-06 tenant/workspace isolation OPEN/OPEN pending negative tests; IDP-07 residency PARTIAL/PARTIAL; IDP-08 DPA/subprocessors PARTIAL/PARTIAL; IDP-09 backup/restore OPEN/OPEN; IDP-10 exact-stack compatibility OPEN/OPEN; IDP-11 support/SLA PARTIAL/PARTIAL; IDP-12 commercial fit OPEN/OPEN; IDP-13 D-018 recovery compatibility OPEN/OPEN. Account-linking policy Section 24 APPROVED and data-classification/customer-content lifecycle policy Section 25 APPROVED by product owner on 2026-12-06. Exact retention periods, processor-specific terms, region, export/deletion SLAs and backup-expiry remain open inputs. Written vendor evidence/quotes require separate outreach authorisation. D-024 actual legacy mapping depends on frozen P0-R02 production schema/history evidence |
-| Next authorised activity | Both P1-A policy decisions are now approved: Sections 24 and 25. Continue D-020 only through public evidence unless vendor outreach is separately authorised; close remaining provider evidence gates, then complete final architecture/acceptance traceability, consolidate Design 1.0 and request explicit approval. P0 remains frozen until the agreed Vercel 30-hour waiting period expires. No vendor outreach, account, procurement, contract, provider connection, SDK/source/schema, secret/environment, deployment or production change without separate explicit approval. |
+| Current blocker | D-026 closes the managed WorkOS/Auth0 path for the current release as DEFERRED / NO MANAGED PROVIDER SELECTED; historical D-020 vendor gates are not PASS and are no longer the active selection path. F0 is PARTIAL / BLOCKED: exact locally installed Next.js 16.3.6 guidance not inspected; native SCIM interactive-transaction support on the exact Prisma 7.10.0/PostgreSQL adapter not verified; isolated non-production database/credentials not verified; SQLite migration lock/initial SQL conflicts with PostgreSQL runtime/schema and remains under frozen P0 controls. Revised P1-A Design 1.0 approval remains pending. |
+| Next authorised activity | Continue only the D-026-authorised read-only F0 preflight: inspect the locally installed version-matched Next.js guidance; establish exact-adapter native transaction support without changing the database; and keep database isolation/migration reconciliation parked under P0 freeze. Then consolidate revised free-only P1-A Design 1.0 and present it for explicit approval. No package installation, source/schema/migration change, test requiring a database, provider connection, paid service, environment/secret change, deployment or production operation. |
 | Production changes authorised by this roadmap | No |
 
 ## Completed
@@ -53,7 +53,7 @@
 | P6 — Integrations and commercialisation | Not started | Verified integrations, entitlements and customer operations |
 | P7 — Hardening and acceptance | Not started | Security, reliability, performance and user acceptance evidence |
 
-## Current milestone detail — P0.1
+## Historical milestone detail — P0.1 (FROZEN; do not resume during the P0 freeze)
 
 **Goal:** establish the exact code and architecture that this programme will evolve.
 
@@ -2415,3 +2415,48 @@ Completed a design-level consolidation and cross-check of the approved RA-01–R
 - [ ] Verify isolated database credentials and resource boundaries before any auth integration test.
 
 **F0 status:** PARTIAL / BLOCKED. No package installation, source/schema/migration change or test execution. P0 remains frozen. Revised P1-A design approval remains outstanding.
+
+
+## Superseding execution status — D-026 and F0 reconciliation — 2026-12-06
+
+This section supersedes earlier tracker wording that treated the D-020 WorkOS/Auth0 managed-provider comparison as the active provider-selection path. The historical D-020 research and gate statuses remain part of the decision record, but they do not override the later product-owner decision D-026.
+
+### Controlling direction
+
+- [x] D-026 free-only requirement recorded: no paid identity-provider plans, paid per-connection services, paid managed infrastructure add-ons, paid email/SMS services or infrastructure upgrades.
+- [x] WorkOS and Auth0 managed plans marked NOT SELECTED for the current release; D-020 managed-provider selection CLOSED FOR CURRENT RELEASE SCOPE AS DEFERRED / NO MANAGED PROVIDER SELECTED. This is not a PASS of historical vendor gates.
+- [x] Self-hosted, open-source Better Auth path selected for detailed design and read-only preflight: `better-auth`, `@better-auth/sso`, `@better-auth/scim`; paid Better Auth Infrastructure excluded; customer self-service SSO onboarding deferred.
+- [x] ContractLens remains authoritative for principal, tenant, membership, workspace, role, permission, audit, recovery and resource-access decisions.
+
+### F0 read-only preflight — current evidence
+
+- [x] Main manifest confirms Next.js 16.3.6.
+- [x] Main lockfile confirms Prisma, Prisma Client and PostgreSQL adapter 7.10.0.
+- [x] Main runtime uses `PrismaPg` with the generated Prisma client; Prisma CLI config points to `prisma/migrations`.
+- [x] Better Auth core/SSO/SCIM packages are not present in the main package manifest; no packages installed.
+- [x] Migration inconsistency confirmed: runtime/schema are PostgreSQL while `prisma/migrations/migration_lock.toml` declares SQLite and the initial migration is SQLite-style.
+- [ ] Inspect locally installed Next.js 16.3.6 authentication, route-handler and proxy guidance required by root `AGENTS.md`; GitHub source inspection is not a substitute.
+- [ ] Verify native interactive-transaction behaviour for SCIM on the exact Prisma 7.10.0/PostgreSQL adapter without touching production or the frozen database.
+- [ ] Verify a genuinely isolated non-production database, independent credentials and resource boundary before any database-backed test.
+- [ ] Reconcile migration history only through the separately governed P0 process; no migration, schema generation/application or database operation during the freeze.
+
+**F0 disposition: PARTIAL / BLOCKED.** Existing PostgreSQL adapter shape is consistent with the documented integration pattern, but this does not prove exact-adapter SCIM transaction behaviour or migration readiness. No package installation, test execution, source/schema/migration change, provider connection, environment/secret change or deployment has occurred or is authorised.
+
+### Revised P1-A Design 1.0 approval path
+
+- [x] Approved policy decisions D-007–D-025 and RA-01–RA-07 remain controlling; approved Sections 24–25 remain approved.
+- [x] Consolidated free-only Better Auth F0–F5 implementation sequence recorded in `P1_A_FREE_ONLY_AUTHENTICATION_IMPLEMENTATION_PLAN.md`.
+- [ ] Reconcile the full P1-A architecture and acceptance traceability to D-026 and F0, preserving all previously approved policies and explicit deferrals.
+- [ ] Present the revised consolidated P1-A Design 1.0 for explicit product-owner approval.
+- [ ] Consider implementation only after explicit design approval and separate implementation authorisation, and only when the database, migration, local Next.js guidance and isolated non-production gates are satisfied.
+
+### Scope and freeze controls
+
+- P0 remains FROZEN. The PostgreSQL/SQLite migration inconsistency and all production database/recovery evidence remain under existing P0 restrictions; this tracker update does not reopen P0.
+- Use the GitHub repository as source of truth: application source on `main`; programme documents on `product/enterprise-platform-vision`.
+- Inspect only the main ContractLens repository. Do not inspect or modify the separate Anna project.
+- No application implementation, package/lockfile changes, schema/migration changes, database access or writes, secret/environment changes, provider connections, paid services, deployment retries or production operations are authorised by this status reconciliation.
+
+### Next bounded task
+
+Inspect the locally installed Next.js 16.3.6 documentation required by root `AGENTS.md`, read-only, and record only the compatibility guidance relevant to Better Auth integration. Do not install packages or change application files.
