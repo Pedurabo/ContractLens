@@ -153,6 +153,53 @@ try {
   console.log("PASS authenticated upload and delete methods fail closed without database side effects");
   console.log("PASS authenticated request remains fail-closed pending F2 resource authorization");
 
+  // Until F2 implements tenant/resource authorization, exercise every remaining
+  // protected workflow entry point with a valid session and prove the gate runs
+  // before protected database work or external/model execution.
+  const protectedWorkflowMethods = [
+    ["GET", `/api/documents/${guardedDocumentId}`],
+    ["GET", `/api/documents/${guardedDocumentId}/chats`],
+    ["POST", "/api/chat"],
+    ["POST", "/api/chat/multi"],
+    ["POST", "/api/chat/stop"],
+    ["POST", "/api/compare"],
+    ["POST", "/api/research"],
+  ];
+  const protectedTableCounts = async () => {
+    const result = await db.query(`
+      SELECT
+        (SELECT COUNT(*)::int FROM "Document") AS documents,
+        (SELECT COUNT(*)::int FROM "Chat") AS chats,
+        (SELECT COUNT(*)::int FROM "Message") AS messages,
+        (SELECT COUNT(*)::int FROM "Citation") AS citations
+    `);
+    return result.rows[0];
+  };
+  const countsBeforeProtectedWorkflowChecks = await protectedTableCounts();
+  for (const [method, path] of protectedWorkflowMethods) {
+    const response = await request(path, {
+      method,
+      cookie: signupCookie,
+      body: method === "GET" ? undefined : {},
+    });
+    assert.equal(
+      response.status,
+      503,
+      `Authenticated ${method} ${path} must remain blocked until F2 authorization exists.`,
+    );
+    assert.equal(response.headers.get("cache-control"), "no-store");
+    const payload = await response.json();
+    assert.match(payload.error, /resource authorization/i);
+    console.log(`PASS authenticated fail-closed gate: ${method} ${path}`);
+  }
+  const countsAfterProtectedWorkflowChecks = await protectedTableCounts();
+  assert.deepEqual(
+    countsAfterProtectedWorkflowChecks,
+    countsBeforeProtectedWorkflowChecks,
+    "Blocked authenticated workflow requests must not create or mutate protected database records.",
+  );
+  console.log("PASS authenticated protected-route matrix remains fail-closed without database side effects");
+
   const signin = await request("/api/auth/sign-in/email", {
     method: "POST",
     cookie: signupCookie,
