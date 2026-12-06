@@ -1,6 +1,6 @@
 # ContractLens — Representative Customer Workload Profiles
 
-**Status:** Planning framework; profile assumptions and numeric values are NOT SET  
+**Status:** Synthetic baseline scenarios generated for preliminary planning; not measured or customer-validated  
 **Date:** 2026-12-06  
 **Scope:** Capacity planning for small law firms, mid-sized organisations and large enterprises  
 **Authority:** Product-planning evidence only. This document does not authorise instrumentation, load testing, infrastructure changes, provider changes, procurement or production activity.
@@ -14,7 +14,7 @@ The product-owner's qualitative priority is:
 2. Large enterprises — primary.
 3. Small law firms — secondary, but retained in scope.
 
-These are planning segments, not verified customer behaviour. Every characteristic below is a hypothesis to validate through customer discovery, product evidence or an explicitly approved representative scenario. No customer counts, user counts, document volumes, request rates, concurrency levels, storage amounts, token budgets, response-time targets, support ratios or financial values are assumed.
+These are planning segments, not verified customer behaviour. Section 4A now supplies deliberately synthetic numeric scenarios because no customer/pilot data was available. Those values are model inputs only: they are not customer facts, market benchmarks, forecasts, capacity claims, approved service levels or load-test authorisation. Replace or recalibrate them when measured or customer-supplied evidence becomes available.
 
 The supplied Gemini, Prisma and Vercel readings remain low-volume or route-limited observations and cannot calibrate enterprise peak demand. The Vercel dashboard-navigation/export pursuit remains closed. No numeric customer target or capacity promise is approved.
 
@@ -132,9 +132,128 @@ Do not substitute arbitrary percentages or fixed multipliers for evidence. Each 
 
 For each scenario, capture both per-tenant workload and the aggregate mixed-tenant workload. Identify correlation: several customers may peak at the same time. Do not assume independent or evenly distributed demand without evidence.
 
+## 4A. Synthetic quantitative baseline scenarios — generated 2026-12-06
+
+### 4A.1 Interpretation and confidence
+
+The following values are generated planning assumptions, not supplied by customers, measured in production, derived from market research or validated against provider quotas. They exist to make early architecture and capacity discussions concrete. Confidence in their real-world representativeness is **UNVALIDATED**.
+
+Each row gives a per-organisation scenario. "Low" is a light-use planning case; "Typical" is a sustained planning case; "Peak" is a deliberately demanding burst case. The three columns are not a statistical confidence interval. Peak values are scenario inputs, not a claim that every customer will reach them.
+
+The initial product release has one default workspace per organisation (per D-007); department/business-unit activity in these profiles does not imply multiple workspaces are already available. Enterprise regional/legal-entity complexity is a workload dimension, not proof that current deployment supports regional isolation or data residency.
+
+### 4A.2 Per-organisation workload assumptions
+
+| Segment and measure | Low | Typical | Peak |
+|---|---:|---:|---:|
+| **Small law firm — provisioned users** | 8 | 15 | 25 |
+| Active users/day | 3 | 8 | 15 |
+| Peak concurrent interactive users | 1 | 3 | 6 |
+| Documents uploaded/month | 20 | 60 | 150 |
+| Average pages/document | 20 | 35 | 50 |
+| Average source file size | 2 MB | 3 MB | 5 MB |
+| AI feature operations/day | 5 | 30 | 90 |
+| **Mid-sized organisation — provisioned users** | 100 | 250 | 500 |
+| Active users/day | 25 | 75 | 175 |
+| Peak concurrent interactive users | 8 | 25 | 60 |
+| Documents uploaded/month | 300 | 1,000 | 3,000 |
+| Average pages/document | 30 | 45 | 60 |
+| Average source file size | 3 MB | 5 MB | 8 MB |
+| AI feature operations/day | 50 | 300 | 900 |
+| **Large enterprise — provisioned users** | 1,000 | 3,000 | 8,000 |
+| Active users/day | 200 | 750 | 2,000 |
+| Peak concurrent interactive users | 50 | 120 | 300 |
+| Documents uploaded/month | 3,000 | 12,000 | 40,000 |
+| Average pages/document | 40 | 60 | 80 |
+| Average source file size | 5 MB | 8 MB | 12 MB |
+| AI feature operations/day | 400 | 3,000 | 10,000 |
+
+"AI feature operation" means one user-initiated completed Q&A, multi-document Q&A, comparison or research run. It does not mean one model API call: multi-round research, retries, fallback and tool interactions may produce multiple provider calls. The current application does not expose enough telemetry to map these units to provider calls.
+
+### 4A.3 Synthetic AI feature mix and token budgets
+
+Use this initial mix for all three segments until feature-specific evidence exists:
+
+| Feature | Share of AI feature operations | Planning input tokens/operation | Planning output tokens/operation |
+|---|---:|---:|---:|
+| Single-document Q&A | 70% | 4,000 | 1,000 |
+| Multi-document Q&A | 15% | 12,000 | 2,000 |
+| Document comparison | 10% | 8,000 | 2,000 |
+| Research workflow | 5% | 20,000 | 4,000 |
+| **Weighted planning average** | **100%** | **6,400** | **1,400** |
+
+These are budget envelopes per feature operation, not measured Gemini token counts. They exclude any additional model calls caused by research rounds, retries, fallback, prompt overhead not represented in the simplified envelope, and provider-specific tokenisation differences. Do not use them to claim Gemini quota sufficiency or forecast spend.
+
+Implied per-organisation daily token planning volumes at the Typical and Peak operation counts:
+
+| Segment | Typical input/day | Typical output/day | Peak input/day | Peak output/day |
+|---|---:|---:|---:|---:|
+| Small law firm | 192,000 | 42,000 | 576,000 | 126,000 |
+| Mid-sized organisation | 1,920,000 | 420,000 | 5,760,000 | 1,260,000 |
+| Large enterprise | 19,200,000 | 4,200,000 | 64,000,000 | 14,000,000 |
+
+### 4A.4 Implied source-document growth
+
+For a simple first-pass source-payload estimate, multiply monthly uploads by average source file size. This excludes database rows, extracted text, chunks, embeddings if introduced, indexes, replicas, backups, derived artefacts, exports, logs and egress. It is not a billable-storage estimate.
+
+| Segment | Low source payload/month | Typical source payload/month | Peak source payload/month |
+|---|---:|---:|---:|
+| Small law firm | 40 MB | 180 MB | 750 MB |
+| Mid-sized organisation | 0.9 GB | 5 GB | 24 GB |
+| Large enterprise | 15 GB | 96 GB | 480 GB |
+
+At Typical usage, gross source-payload additions over 12 months, before deletion, retention expiry, compression or deduplication, would be approximately 2.16 GB per small firm, 60 GB per mid-sized organisation and 1.152 TB per large enterprise. These are arithmetic consequences of the synthetic inputs, not measured growth or a storage architecture recommendation.
+
+### 4A.5 Synthetic operating workload assumptions
+
+These operational values are intentionally provisional and must not be presented as staffing standards or service commitments.
+
+| Segment | Onboarding/migration effort per organisation | Support tickets/month at Typical | Support tickets/month at Peak |
+|---|---:|---:|---:|
+| Small law firm | 8 staff-hours | 3 | 8 |
+| Mid-sized organisation | 40 staff-hours | 20 | 50 |
+| Large enterprise | 160 staff-hours | 80 | 200 |
+
+Ticket counts do not specify severity, handling time, response target, resolution target, on-call coverage or support staffing. Those require a separately approved service and operating model. No availability, latency, RPO/RTO or contractual SLA values are assumed here.
+
+### 4A.6 Illustrative mixed-segment portfolio
+
+For a repeatable combined-workload model, use this **synthetic portfolio composition**:
+
+- 2 small law firms.
+- 5 mid-sized organisations.
+- 3 large enterprises.
+
+This is a deliberately chosen modelling mix that gives the two primary segments 8 of 10 organisations. It is not a sales forecast, market-share estimate, customer acquisition target or assertion about the likely customer distribution. Re-run the model with alternative mixes before any capacity decision.
+
+Arithmetic totals for that 10-organisation portfolio:
+
+| Portfolio measure | Typical scenario | Peak scenario |
+|---|---:|---:|
+| Provisioned users | 10,280 | 26,550 |
+| Active users/day | 2,641 | 6,890 |
+| Peak concurrent interactive users (sum of per-tenant scenario inputs) | 491 | 1,212 |
+| Documents uploaded/month | 41,120 | 135,300 |
+| AI feature operations/day | 10,560 | 34,680 |
+| AI input tokens/day at weighted budget | 67,584,000 | 221,952,000 |
+| AI output tokens/day at weighted budget | 14,784,000 | 48,552,000 |
+| Gross source payload/month | 313.36 GB | 1,561.5 GB |
+
+The concurrency sum is a conservative simultaneous-overlap scenario for modelling, not a measured concurrency distribution. The token totals are arithmetic envelopes from the assumed feature mix and token budgets; they are not provider quota or cost estimates. The model intentionally exposes that the synthetic enterprise-heavy portfolio is materially beyond the supplied low-volume Gemini/Prisma observations. It must not be treated as deployable on the current Hobby/Free provider configuration.
+
+### 4A.7 How to use and revise these assumptions
+
+1. Use the tables to identify likely bottlenecks and to design measurement requirements—not to certify current capacity.
+2. Keep each input tagged `SYNTHETIC`, with this document as its source and 2026-12-06 as its creation date.
+3. Change a value only by recording the reason, owner, source, date, old value, new value and whether the replacement is measured, customer-provided, or still synthetic.
+4. Run sensitivity analysis on the mixed-segment portfolio (especially enterprise concurrency, document ingestion, AI operations and feature mix) rather than assuming this single composition is definitive.
+5. Do not convert token budgets into spend until actual model, price, caching, retries, fallback and usage accounting are verified.
+6. Do not use the synthetic portfolio to set customer commitments, acquisition targets, provider quota requests or production sizing.
+7. Non-production load testing still requires a separate explicit approval, a test design, stop conditions and safe test data. No load test is authorised by this planning model.
+
 ## 5. Cross-segment mixed workload
 
-The capacity model must combine all three segments using an explicitly documented adoption mix and workload correlation. The mix is not yet numerically approved. The product emphasis on mid-sized organisations and large enterprises must inform customer discovery and scenario design, but must not be translated into invented proportions.
+The capacity model must combine all three segments using an explicitly documented adoption mix and workload correlation. The 2/5/3 portfolio in Section 4A is a synthetic modelling mix only; it is not an approved adoption forecast. The product emphasis on mid-sized organisations and large enterprises informs this illustrative mix, but actual adoption proportions remain unknown.
 
 Evaluate:
 - Shared runtime and database contention.
@@ -174,7 +293,7 @@ The fourth is a commercial decision constrained by the first three; it is not au
 - Application source review found no structured token, request-duration, concurrency or workload-size telemetry in the inspected source. Upload extraction/chunking/persistence is synchronous in the inspected handler; no durable queue/worker was evidenced there.
 - Onboarding/support throughput, service commitments, resilience performance and fully loaded unit economics are not established.
 
-**Disposition:** Workload profiles are now defined as qualitative hypotheses and a common evidence framework. They are not yet representative, approved numeric workloads. Technical, operational and financial ceilings and the numeric 12-month acquisition target remain NOT SET.
+**Disposition:** Qualitative segment profiles and explicitly synthetic low/typical/peak numeric scenarios are now documented. The numeric inputs are usable for preliminary sensitivity analysis and workload-design discussion only; they are not measured or customer-validated workloads, not load-test approval and not a capacity certification. Technical, operational and financial ceilings and the numeric 12-month acquisition target remain NOT SET.
 
 ## 8. Explicit non-authorisations
 
