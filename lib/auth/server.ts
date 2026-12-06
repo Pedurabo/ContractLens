@@ -4,6 +4,7 @@ import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
 import { prisma } from "@/lib/prisma";
+import { sendResendVerificationEmail } from "@/lib/auth/resend-email.mjs";
 
 function createAuth(
   secret: string,
@@ -20,9 +21,35 @@ function createAuth(
       enabled: true,
       disableSignUp: false,
       autoSignIn: false,
+      requireEmailVerification: true,
       minPasswordLength: 12,
       maxPasswordLength: 128,
       revokeSessionsOnPasswordReset: true,
+    },
+    emailVerification: {
+      sendVerificationEmail: async ({ user, url }) => {
+        await sendResendVerificationEmail({ user, url });
+      },
+      sendOnSignUp: true,
+      autoSignInAfterVerification: false,
+      expiresIn: Number(process.env.EMAIL_VERIFICATION_EXPIRES_IN_SECONDS ?? 3600),
+      afterEmailVerification: async (user) => {
+        await prisma.contractLensPrincipal.updateMany({
+          where: {
+            authUserId: user.id,
+            status: "PENDING_EMAIL_VERIFICATION",
+          },
+          data: { status: "ACTIVE" },
+        });
+      },
+    },
+    // Better Auth currently uses process-local rate-limit storage here.
+    // The resend ceiling is enforced per application instance until a shared
+    // rate-limit store is provisioned through an approved database migration.
+    rateLimit: {
+      customRules: {
+        "/send-verification-email": { window: 60, max: 3 },
+      },
     },
     session: {
       expiresIn: 60 * 60,
