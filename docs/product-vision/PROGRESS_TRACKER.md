@@ -1458,3 +1458,24 @@ Review the candidate Owner/Admin/Member/Reviewer and External Collaborator permi
 ### Next bounded action
 
 Review the complete role/action matrix, starting with internal sharing and resource-level external-share creation, modification and revocation. Preserve the distinction between permission to invite a counterparty and authority over the scope of an existing share.
+
+## P1-A Member internal-sharing decision — 2026-12-06
+
+### Agreed product decision
+
+- [x] Confirmed Members may share documents with colleagues already authorised within the same workspace.
+- [x] Confirmed this does not permit Members to grant new access, cross workspace boundaries, bypass resource authorisation or elevate their own rights.
+- [x] Confirmed Owners and Admins may manage internal sharing within organisation policy; Reviewers and External Collaborators have no onward-sharing authority by default.
+- [x] Recorded the decision as D-009 and updated the P1-A candidate permission matrix and safeguards.
+
+### Status and constraints
+
+- Member internal sharing does not confer external-counterparty invitation or external-share creation authority.
+- Detailed resource-level grant, modification and revocation authority remains under review.
+- P1-A remains a draft pending remaining decisions and explicit design approval. P1 implementation remains not started and unauthorised.
+- P0 remains in progress; CL-P0-R10 remains OPEN / High priority, with D10 partially complete/blocked and D12 blocked.
+- No application source, dependencies, manifests, schema, migrations, database, identity provider, environment, GitHub/Vercel settings, deployment or production resources were changed.
+
+### Next bounded action
+
+Resolve external-share grant lifecycle authority: who may create a document-level external grant, who may modify its scope or expiry, and who may revoke it. Keep counterparty invitation permission distinct from share administration.
