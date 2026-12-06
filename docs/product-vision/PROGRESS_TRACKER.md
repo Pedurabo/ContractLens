@@ -2901,3 +2901,21 @@ Latest complete CI: [Run #87](https://github.com/Pedurabo/ContractLens/actions/r
 - PostgreSQL runtime/schema versus SQLite migration-history inconsistency remains deferred to isolated P0 CI/CD validation.
 
 **Disposition:** P1-F1 remains IN PROGRESS / NOT ACCEPTED. P1-F2 remains BLOCKED. Keep protected data routes fail-closed with HTTP 503; do not merge/ready PR #1, configure provider secrets, migrate, touch shared/production data or deploy without separate authorization.
+
+
+## F1 acceptance update — Run #88 and bounded security review — 2026-12-06
+
+- [x] Run #88 passed complete CI in 1m 51s: dependency install, Prisma generation, disposable PostgreSQL schema provisioning, session policy tests, Next type generation, TypeScript, F1 lint, production build and two-instance runtime acceptance.
+- [x] Runtime suite confirms session introspection carries `Cache-Control: no-store` on both instances and after session rotation.
+- [x] Full runtime suite retained passing verification lifecycle, expiry, cross-instance revocation, self-service revoke-all and protected-route fail-closed checks.
+- [x] Bounded source review confirms cookie cache disabled, explicit `disableCookieCache: true`, server-side emailVerified + ACTIVE principal check, explicit browser DTO projection, and no positive application authorization-decision cache in F1.
+- [ ] Comprehensive SAST/DAST/penetration-test and security-finding disposition.
+- [ ] Current npm/OSV/Dependabot advisory inventory; GitHub security-alert state remains UNKNOWN because the alert endpoints were not accessible through the current inspection interface. Do not infer zero findings.
+- [ ] Live Resend delivery and verified sender-domain/account setup remain owner-operated prerequisites.
+- [ ] D-014 active stream/download revalidation (≤5 seconds) and global cache-node/region denial (≤30 seconds) remain integration acceptance for F2/F5.
+- [ ] Privilege-change rotation and administrator revocation await F2's authoritative membership/role authorization boundary.
+- [ ] PostgreSQL runtime/schema versus SQLite migration-history inconsistency remains a separate open P0 risk.
+
+Run #88 produced non-blocking Node action-runtime/dependency/module warnings and one unused-variable lint warning. The unused `router` variable was removed in source commit `9ad42e62316d8b0495c782eee3d0d19daca415df`; Run #89 is pending validation. Remaining warnings are recorded for later dependency/toolchain review.
+
+**Disposition:** F1 remains IN PROGRESS / NOT ACCEPTED; F2 remains BLOCKED. Keep HTTP 503 protected-resource gate, draft PR #1 and operational boundaries unchanged.
