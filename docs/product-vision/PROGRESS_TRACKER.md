@@ -2029,3 +2029,9 @@ No application source, local working copy, instrumentation, dependencies, schema
 - [x] Attempted six read-only Production metrics for 2026-11-08–2026-12-06 UTC: request count, function invocation count by route, function duration p95, TTFB p95, external API request count and external API duration p95. All were blocked; no metric values returned.
 - [ ] If available without changing plan/settings, obtain an existing standard-dashboard aggregate export from an already-authorised administrator. Otherwise leave these values UNKNOWN.
 - [ ] Do not upgrade, purchase, alter settings, create drains/monitors, install CLI tools, or add instrumentation as part of this task.
+
+### Seven-day Vercel runtime-warning scope follow-up — 2026-12-06
+- [x] Recheck latest seven-day runtime-error groups: one PostgreSQL SSL-mode compatibility warning group, 23 occurrences, 5 affected users, routes `/api/chat`, `/api/chat/multi` and `/api/documents`; last seen 2026-12-05T22:37:13Z.
+- [x] Recheck latest 30-minute Production and Preview runtime logs: no rows returned. Do not interpret bounded log absence as zero traffic or complete logging coverage.
+- [ ] Keep request volume, latency, concurrency and database saturation UNKNOWN pending authorised aggregate evidence.
+- [ ] Do not change database connection settings or inspect connection-string secrets as part of this task.
