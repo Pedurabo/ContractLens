@@ -1356,3 +1356,24 @@ The provider evaluation worksheet Section X records the current official-documen
 **ContractLens design consequence:** D-014 remains provider-neutral and mandatory. Provider session events/logout, short token lifetime and refresh-token revocation cannot replace the local deny/session-version mechanism, maximum five-second authorisation-cache lifetime, at-least-every-five-second active stream/download revalidation or 30-second global denial bound. Delayed, duplicate, out-of-order and missing provider events must fail safely.
 
 **Gate status:** IDP-05 remains OPEN for both providers pending ContractLens multi-instance/cache/stream acceptance tests and applicable provider commitments. IDP-10 remains OPEN for both pending exact Next.js 16.3.6 and Vercel topology tests covering route handlers, Server Actions, cookies/headers, streaming, preview domains, caching and failure paths. IDP-13 remains OPEN pending complete recovery/factor-reset evidence and D-018 bypass tests. No provider selected; no implementation or provider change authorised.
+
+
+## 17.19 Provider account recovery, factor reset and D-018 separation
+
+The D-020 public-evidence review confirms that provider account recovery and ContractLens organisational ownership recovery are separate trust domains.
+
+WorkOS documents password-reset-driven revocation of all active WorkOS sessions, AuthKit TOTP MFA, a Widgets API operation to remove all TOTP factors using an elevated access token, permanent factor deletion through the MFA API, and administrator-side passkey deletion. The reviewed public documentation does not establish a complete built-in lost-factor recovery-code journey or the exact assurance, notification, audit and invalidation semantics for a ContractLens recovery process. AuthKit's documented passkey management currently lacks an end-user self-service management screen.
+
+Auth0 documents recovery-code login when enabled, Management API recovery-code regeneration and full MFA reset operations, and a support-mediated reset path where all authenticators and the recovery code are unavailable. Auth0's support documentation states that recovery-code login does not automatically trigger MFA re-enrollment. Password reset expires the provider-side session, but the application session may remain active unless the application clears it. Auth0 Dashboard administrator identities and application end-user identities are distinct.
+
+**Architectural rule:** No provider recovery code, password reset, MFA reset, passkey deletion, provider support action, email change or provider administrator action may grant or imply ContractLens tenant ownership, membership, legal authority or billing authority. D-018 remains the sole independent ContractLens organisational ownership-recovery authority. Provider account recovery cannot satisfy or bypass D-018.
+
+**Proposed acceptance controls (not implementation authorization):**
+- Require ContractLens's independently approved re-verification before a ContractLens-initiated factor reset or identity-recovery action.
+- Invalidate all affected ContractLens A2/A3 assurance records after recovery or factor reset; require fresh authentication and factor verification before protected actions.
+- Notify the affected user through an independently established channel and create a tamper-evident audit record without storing credentials, factor secrets or recovery codes.
+- Keep provider support recovery separate from ContractLens support/admin authority; no support override of D-018.
+- Verify that provider recovery cannot transfer identity links, tenant memberships, owner status or privileges.
+- Test recovery, reset, stale local sessions, outstanding tokens, replay, event delay/duplication and cross-tenant substitution in isolated staging before provider acceptance.
+
+The WorkOS and Auth0 public references, comparative findings and outstanding questions are recorded in the D-020 evaluation worksheet Section 8. IDP-02 and IDP-03 remain PARTIAL for both providers; IDP-05 and IDP-13 remain OPEN for both. No new provider choice or implementation approval is made by this section.
