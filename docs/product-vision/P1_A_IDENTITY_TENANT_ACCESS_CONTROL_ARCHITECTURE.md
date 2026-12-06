@@ -427,3 +427,73 @@ This milestone does **not** include:
 **P0 status:** Remains in progress; CL-P0-R10 remains OPEN / High priority.
 
 **Next bounded task:** reconcile the approved role/action boundaries against the route/service inventory, then resolve the remaining identity-provider, owner-recovery, audit-event/retention and legacy-record decisions before requesting full P1-A Design 1.0 approval. The initial workspace launch model is agreed: one default workspace per organisation, with multi-workspace support retained for a later release. Only after design approval and separate implementation authorisation should an implementation plan be prepared.
+
+
+## 15. Read-only route and service permission-boundary validation — 2026-12-06
+
+### Evidence scope
+
+This review inspected the complete Git tree at authoritative application `main` commit `9d1e4a5ff300920fcd28cf28b838cab795c88c8f` (52 tracked files; recursive tree response not truncated), including all eight `app/api` route files, the Prisma schema and initial migration, Prisma client setup, relevant client pages and `package.json`. The route inventory below is source evidence at that commit, not a live-production penetration test. Hosting-side controls and any controls outside the inspected repository remain unknown.
+
+### Route inventory and required P1 enforcement
+
+| API handler | Current source behaviour | Required P1 principal/resource enforcement |
+|---|---|---|
+| `GET /api/documents` | Lists all document metadata with no request-derived principal or tenant predicate visible | Authenticate; derive tenant and membership server-side; list only documents in authorised tenant/workspace scope |
+| `POST /api/documents` | Uploads and creates a Document record without an owner/tenant binding | Authenticate and authorise document creation before processing; bind immutable tenant/workspace/creator provenance at creation; audit upload and outcome |
+| `GET /api/documents/[id]` | Reads a document and all chunks by caller-supplied ID; returns extracted text | Authorise document read before returning text/chunks; enforce tenant/workspace and any external grant scope in the data query |
+| `DELETE /api/documents/[id]` | Finds and deletes a document by ID; cascade removes related records | Require explicit document-delete permission; verify tenant/workspace and legal-hold/retention constraints; audit actor, target and outcome |
+| `GET /api/documents/[id]/chats` | Reads the latest chat, its messages and verified citations for a document ID | Authorise the document and every returned chat/message/citation; do not infer access to chats or derived analysis from document-only external grant |
+| `POST /api/chat` | Reads document by `documentId`; if supplied, reads `chatId` independently and does not visibly verify that the chat belongs to that document | Require document Q&A permission; verify supplied chat belongs to the same authorised tenant/document context; enforce message creation and citation-source permissions |
+| `POST /api/chat/multi` | Reads all supplied document IDs; creates a chat anchored to the first document; generated citations may refer to each selected source document | Require compare/research permission on every input document; represent all input-document relationships for the derived analysis; re-evaluate access to every source when reading the analysis or citations |
+| `POST /api/chat/stop` | Reads and updates an assistant message using caller-supplied `messageId`, including client-supplied accumulated content | Authenticate; verify authority over the parent chat and its tenant/resource; permit stopping only the caller's authorised active generation; do not accept an untrusted replacement as authoritative final content |
+| `POST /api/compare` | Reads two documents by independent IDs and returns verified comparison quotations | Require comparison permission on both documents in the same authorised tenant context; prevent cross-tenant comparison; treat result as derived content subject to both source policies |
+| `POST /api/research` | Reads a document and chunks by `documentId`; streams research output and verified quotation offsets | Require research/read permission on the source document; apply stream-time revocation checks; treat answer and citations as derived content subject to source policy |
+
+The inventory contains ten API handlers across eight route files. No authentication/session resolution, verified principal, tenant/workspace context, role/permission check, share-grant lookup or audit-event write is visible in these handlers. The inspected repository tree contains no `middleware` or `proxy` file, and `package.json` declares no authentication SDK. This is a confirmed source-level absence in the inspected commit; it does **not** establish whether an external hosting layer applies additional controls in production.
+
+### Data-model and relationship findings
+
+- The Prisma schema defines only `Document`, `DocumentChunk`, `Chat`, `Message` and `Citation`. It has no `User`, `Organization`, `Workspace`, `Membership`, `Role`, `Permission`, `ShareGrant` or `AuditEvent` model.
+- No tenant, workspace, owner, creator or membership foreign key is present on the document/chat/message records. Current primary-key lookups therefore have no repository-level tenant scope to apply.
+- `Chat` belongs to one `Document`, while `Citation` independently references both a `Message` and a `Document`. Multi-document chat deliberately anchors the chat to its first document while storing citations against other selected documents. P1 must model the complete source-document set for a multi-document analysis and enforce access to every source; a single `Chat.documentId` is insufficient as the only provenance/authorisation boundary.
+- The single-document chat route accepts `documentId` and `chatId` separately and does not visibly validate their relationship. The stop route accepts a message ID and does not visibly resolve/authorise its parent chat. Both require explicit parent-child relationship checks in the service/data-access layer.
+- Document detail returns extracted contract text and chunks; chat history returns messages and verified citations. These are protected content reads, not harmless metadata.
+- The research route returns citations in its stream response; unlike the chat routes, the inspected research route does not persist those citations through `prisma.citation.create`. P1 must nevertheless govern the resulting answer and source references as derived content.
+- No audit-log API or audit-event persistence model is present in the inspected schema/routes. No platform-support principal or support-access workflow is present either; D-016 and D-017 are target requirements, not existing functionality.
+
+### Permission implications for the approved role boundaries
+
+1. **Owner/Admin/Member/Reviewer:** apply organisation membership and workspace membership checks to every document, chat, message, citation and derived-analysis operation. Admin authority remains bounded by delegated policy; it does not bypass tenant isolation.
+2. **Member internal sharing (D-015):** sharing may notify/link only a colleague already authorised for that exact document in that workspace. It must not create a grant or cause any API to resolve a resource for a newly unauthorised recipient.
+3. **Reviewer:** read/review only where explicitly authorised; no upload, delete, message generation, share-grant change, audit access or onward sharing unless a separately approved capability says otherwise.
+4. **External Collaborator (D-006, D-010–D-014):** resolve the exact active grant on every protected request. A document-only grant must not expose chat history, messages, citations, comparison, multi-document analysis, research outputs, downloads or exports by implication. Those derived-resource actions require separately authorised scope. The grant's recipient identity, document, permitted action and expiry must be checked server-side.
+5. **Audit (D-016):** audit reads and exports require their distinct permissions; every query/export is itself audited. No current route provides this capability.
+6. **Platform support (D-017):** support principal and ticket-bound approval must be independent of customer roles. No current route provides this capability. The approved 60-minute maximum, dual approval, Owner approval for confidential content, read-only default and revocation controls must be enforced by a separate privileged-access service.
+
+### Revocation and streaming implications
+
+The chat, multi-chat and research handlers stream output. The chat routes poll a message's `stopped` flag during generation, but this is a user stop mechanism, not a check of identity, membership or share-grant revocation. The inspected research stream has no visible request-time or stream-time grant revalidation. No handler visibly enforces D-014's maximum 5-second authorisation-decision lifetime, 5-second in-flight stream revalidation or 30-second global revocation bound. These are implementation gaps to close and test before external sharing is released; this review does not claim a deployed breach or authorise implementation.
+
+### Route-specific acceptance tests required before implementation approval
+
+- Unauthenticated requests to every protected handler fail closed.
+- A principal from tenant A cannot list, read, upload into, delete, chat about, stop generation for, compare, research or retrieve citations for tenant B resources by substituting IDs.
+- Workspace boundary checks hold for every route, including Member share-to-already-authorised-colleague and Admin delegated scope.
+- A supplied `chatId` must belong to the requested document and same authorised tenant/workspace; a supplied `messageId` must resolve to a message in a chat the principal may control.
+- Multi-document analysis requires access to every source document; stored and streamed derived content records every source relationship; revoking access to any source applies the approved derived-content policy.
+- External document-only grants cannot retrieve chat history, messages, citations or derived analysis; separately granted actions are tested independently.
+- Expired/revoked grants deny new requests and terminate streams/downloads within D-014 limits across existing sessions and instances.
+- Owner/Admin audit visibility and export are tested independently; Member/Reviewer/External Collaborator denials are tested.
+- Support access cannot be obtained through customer routes; ticket, operator, tenant, resource, dual approval, Owner approval, 60-minute expiry and audit trail are independently tested.
+- Existing upload, extraction, chat, citation, multi-document, compare and research workflows continue to pass regression tests under authenticated tenant scope.
+
+### Review disposition
+
+- **Route inventory:** completed for all eight API route files / ten handlers at the stated `main` commit.
+- **Source-level identity/tenant enforcement:** not evidenced in the inspected route handlers or schema; hosting-side enforcement remains unknown.
+- **Approved role boundaries:** translated into route-specific enforcement and test requirements; implementation does not exist and is not authorised.
+- **P1-A:** remains a draft; this review is evidence input, not design completion or approval.
+- **P0:** remains in progress. CL-P0-R01 and CL-P0-R02 remain open; CL-P0-R10 remains OPEN / High priority.
+- **Change boundary:** read-only source inspection only. No application source, dependencies, schema, migrations, database, environment, deployment or production settings were changed.
+
