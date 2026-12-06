@@ -372,3 +372,35 @@ The statements in D-010 that grant modification and the complete revocation matr
 **Provider-selection implication:** WorkOS remains the preferred candidate for further evaluation and Auth0 remains the fallback, subject to proving acceptable SSO assurance and the approved session-bound MFA policy. If WorkOS cannot satisfy those requirements, reassess Auth0 or another provider. Provider selection remains OPEN.
 
 **Reference basis:** NIST SP 800-63B-4 was used as a design reference for phishing resistance, multi-factor authentication and reauthentication concepts. The ContractLens A1/A2/A3 tiers and their freshness windows are application policy choices, not NIST assurance-level claims.
+
+## D-022 — Audit-event catalogue, integrity and retention proposal
+
+**Date:** 2026-12-06  
+**Status:** Draft for user approval; no retention decision adopted
+
+**Purpose:** Define a provider-neutral audit architecture consistent with D-016 (tenant audit access/export), D-017 (privileged platform support), D-018 (sole-Owner recovery), D-021 (MFA/step-up) and the P1-A route/resource authorisation model.
+
+**Proposed event coverage:** identity and authentication; MFA and step-up; session lifecycle; SSO assurance; authorisation and access denials; organisation/workspace membership and role/delegation changes; document and derived-workflow lifecycle; internal and external sharing; audit queries/exports; platform-support access; ownership/account recovery; security-policy and retention/legal-hold changes; audit integrity and key-management events.
+
+**Required event envelope:** immutable event identifier; event schema version; occurred-at and recorded-at UTC timestamps; tenant and optional workspace; actor principal type and stable internal identifier; effective actor only where a separately governed delegation exists; action and outcome; target resource type and stable identifier; reason/result code; request/correlation identifiers; application session reference; authentication assurance tier/method where relevant; approval and support-ticket references; minimal client context; redacted, allow-listed change summary; integrity sequence and cryptographic integrity metadata.
+
+**Integrity proposal:** append-only audit ledger; no in-place edits or deletion; corrections through linked compensating events; separately controlled writer, reader and exporter; tenant-scoped sequence and hash chaining over canonical event serialization; periodically signed integrity checkpoints; independent verification and alerting; key rotation with retained verification history. Exact storage technology and transaction/outbox mechanics remain open pending architecture and implementation authorisation.
+
+**Access proposal:** Owner may read all tenant security/administrative events. Admin requires separately delegated, scoped, reviewable and revocable audit:read; it does not include export. Export remains Owner-only for the initial release. Members, Reviewers and External Collaborators have no default audit access. Audit query, view and export actions must themselves be recorded. Platform support remains a separate principal domain and must not gain tenant audit access by implication.
+
+**Retention proposal for review (not adopted):**
+- Tenant administrative, access-control, sharing, resource-governance and audit-access/export events: proposed seven years from event time.
+- Authentication, MFA, session and security-decision events: proposed two years from event time.
+- Platform-support and ownership-recovery events: proposed seven years from case closure or event time, whichever is later.
+- Operational diagnostics and application telemetry that are not part of the authoritative audit ledger: proposed 90 days.
+- Legal hold suspends scheduled deletion for the scoped records. Deletion must be authorised, recorded and verifiable; expired records must not remain indefinitely in replicas or searchable indexes beyond the approved backup-expiry process.
+
+These are provisional product defaults only. They require legal/privacy review, customer-contract review, data-residency assessment and confirmation of applicable limitation, regulatory and sector-specific obligations before adoption. Retention must be configurable by approved policy where contractual or legal requirements differ; no customer or operator may silently shorten a mandatory period or extend it without a recorded lawful purpose. The final policy must specify backup expiry, export-artifact expiry, tenant termination, legal holds, deletion verification and exceptions.
+
+**Operational rules:** security-critical state changes (role/delegation changes, ShareGrant changes, factor resets, recovery decisions, support approvals/access and retention/legal-hold changes) must not be reported successful until their required audit event is durably committed with the state change or through a proven transactional-outbox equivalent. If the required audit write cannot be secured, fail closed for the protected change. Audit-read/export actions must record actor, scope, filters/time range, outcome, record count and export artifact reference without copying event payloads or secrets into general logs. Integrity failures, gaps, chain mismatches and unexpected deletion attempts must alert the security/operations owners.
+
+**Privacy and minimisation:** never record passwords, OTPs, authenticator seeds, private keys, access/refresh tokens, session cookies, document contents, full prompts/responses or unnecessary personal data. Store stable resource references and allow-listed metadata instead. IP address and user-agent collection must be purpose-limited, access-restricted and covered by the retention/privacy review.
+
+**Scope:** This is a design proposal only. D-016 remains controlling for access rights. No audit retention period is approved by this draft. No database/schema/storage selection, source change, dependency, migration, environment, vendor, deployment or production change is authorised.
+
+**Approval required:** confirm the event coverage, required event envelope, append-only/tamper-evident integrity model, access boundaries and provisional retention schedule, or request amendments. Until approved, retention remains OPEN.
