@@ -2400,3 +2400,18 @@ Completed a design-level consolidation and cross-check of the approved RA-01–R
 - [ ] Add operator-managed SSO and SCIM only after core authorization, assurance, revocation, recovery and audit acceptance passes.
 
 **Current status:** free-only self-hosted Better Auth direction selected for design/preflight. WorkOS/Auth0 managed plans NOT SELECTED; Better Auth Infrastructure excluded; no package installed, source/schema/migration changed or test executed. Main source currently has no auth/session or tenant/membership models. P0 remains frozen; the existing migration/database inconsistency and local Next.js documentation requirement remain blockers to source changes. P1-A revised complete-design approval remains outstanding.
+
+
+## P1-A free-only Better Auth F0 preflight — 2026-12-06
+
+- [x] Confirmed main uses Next.js 16.3.6.
+- [x] Confirmed lockfile versions: Prisma 7.10.0, Prisma Client 7.10.0 and PostgreSQL adapter 7.10.0.
+- [x] Confirmed `lib/prisma.ts` uses `PrismaPg` with the generated Prisma client and `prisma7.config.ts` points at `prisma/migrations`.
+- [x] Confirmed Better Auth packages are not yet present in the main package manifest; no dependency change made.
+- [x] Identified a blocking migration inconsistency: `prisma/migrations/migration_lock.toml` declares SQLite while the current runtime/schema uses PostgreSQL.
+- [ ] Reconcile migration history under the separately governed P0 process; do not modify migrations during the freeze.
+- [ ] Inspect the locally installed Next.js 16.3.6 auth/route-handler/proxy documentation required by root `AGENTS.md`.
+- [ ] Verify SCIM native interactive transaction behaviour on the exact Prisma 7.10.0/PostgreSQL adapter in a dedicated non-production database.
+- [ ] Verify isolated database credentials and resource boundaries before any auth integration test.
+
+**F0 status:** PARTIAL / BLOCKED. No package installation, source/schema/migration change or test execution. P0 remains frozen. Revised P1-A design approval remains outstanding.
