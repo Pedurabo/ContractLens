@@ -2141,3 +2141,12 @@ The user supplied read-only local evidence confirming Node.js `v22.17.0` and ins
 The multi-document stream excerpt identifies an early controller-close/return branch before later persistence code; full lifecycle inspection is required before I2 so cancellation, provider failure and normal completion are distinguished without changing persistence behaviour. Other supplied compare/research excerpts are partial windows only.
 
 **Current telemetry status:** I0 local compatibility/documentation checks verified; I0 overall remains BLOCKED pending evidence of a dedicated isolated non-production environment, data boundary, provider/resource budget and named operator, plus final implementation-specific compatibility/rollback record. I1–I3 have not started. No source, dependency, configuration, database, test, environment or deployment changes were made. Local checkout remains untouched.
+
+
+## Telemetry source lifecycle review — 2026-12-06
+
+Read-only review of the complete relevant route lifecycle sections at source commit `9d1e4a5ff300920fcd28cf28b838cab795c88c8f` is recorded in the implementation proposal. Single-chat provider errors can be represented as stopped/interrupted; multi-chat provider errors close before assistant-message persistence and may leave a blank pre-created assistant record; research request aborts and failed writes share a close flag, and abort does not itself cancel an in-flight provider operation. Comparison is non-streaming. Upload has distinct synchronous validation, buffering, extraction, chunking and transaction stages.
+
+These are observations, not fixes. Instrumentation must distinguish terminal causes without changing message persistence, stream payloads, upload status transitions, provider fallback or request behaviour. The proposal now records runtime compatibility, privacy allowlists, failure isolation and rollback controls. No tests or application changes were made.
+
+**I0 status:** local Node/Next/docs and source lifecycle/compatibility/rollback reviews complete. I0 remains BLOCKED pending a verified isolated non-production environment/data boundary, provider/resource budget and named operator. I1–I3 remain unstarted.
