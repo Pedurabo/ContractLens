@@ -15,9 +15,13 @@ function base(overrides = {}) {
     id: "membership-1",
     principalId: principal.id,
     organizationId: "org-1",
-    defaultWorkspaceId: "workspace-1",
     role: "MEMBER",
     status: "ACTIVE",
+  };
+  const organization = {
+    id: "org-1",
+    status: "ACTIVE",
+    defaultWorkspaceId: "workspace-1",
   };
   const workspace = {
     id: "workspace-1",
@@ -36,6 +40,7 @@ function base(overrides = {}) {
   return {
     principal,
     membership,
+    organization,
     workspace,
     resource,
     action: "document:read",
@@ -152,7 +157,7 @@ test("cross-tenant and cross-workspace resources are denied", async (t) => {
   const cases = [
     ["tenant mismatch", { resource: { ...base().resource, organizationId: "org-other" } }],
     ["workspace mismatch", { resource: { ...base().resource, workspaceId: "workspace-other" } }],
-    ["workspace not default", { workspace: { ...base().workspace, isDefault: false } }],
+    ["workspace not default", { organization: { ...base().organization, defaultWorkspaceId: "workspace-other" } }],
     ["inactive membership", { membership: { ...base().membership, status: "REVOKED" } }],
   ];
   for (const [name, overrides] of cases) {
