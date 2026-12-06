@@ -2460,3 +2460,17 @@ This section supersedes earlier tracker wording that treated the D-020 WorkOS/Au
 ### Next bounded task
 
 Inspect the locally installed Next.js 16.3.6 documentation required by root `AGENTS.md`, read-only, and record only the compatibility guidance relevant to Better Auth integration. Do not install packages or change application files.
+
+
+## F0 upstream adapter-source review — 2026-12-06
+
+- [x] Reviewed current upstream Better Auth package manifests: `better-auth`, `@better-auth/sso`, `@better-auth/scim` and `@better-auth/prisma-adapter` are version 1.7.29 and MIT-licensed in the inspected upstream source.
+- [x] Confirmed the Prisma adapter's declared optional peer range includes Prisma 7.
+- [x] Confirmed SCIM explicitly requires native interactive transactions and its documented Prisma configuration sets `transaction: true`.
+- [x] Inspected Prisma adapter source: when enabled, the adapter uses Prisma `$transaction(callback)` and passes a transaction-scoped adapter into the callback; default is `transaction: false`.
+- [x] Recorded the source-level result and limitations in Section 10 of `P1_A_FREE_ONLY_AUTHENTICATION_IMPLEMENTATION_PLAN.md`.
+- [ ] Resolve the exact adapter import/dependency packaging for the pinned release without adding duplicate packages.
+- [ ] Inspect the locally installed Next.js 16.3.6 guides required by root `AGENTS.md`.
+- [ ] Verify exact ContractLens Prisma 7.10.0 + PostgreSQL driver-adapter transaction/rollback behaviour only in an independently verified isolated non-production database; currently blocked by the unverified isolation boundary and frozen P0 database/migration restrictions.
+
+**Updated F0 disposition:** upstream source support for Prisma interactive transactions is CONFIRMED; exact ContractLens runtime acceptance remains NOT VERIFIED. F0 remains PARTIAL / BLOCKED. No package installation, test execution, source/schema/migration change, database access, provider connection, environment/secret change, deployment or production operation. P0 remains FROZEN.
