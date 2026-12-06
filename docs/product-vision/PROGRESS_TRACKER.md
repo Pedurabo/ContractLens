@@ -2383,3 +2383,20 @@ Completed a design-level consolidation and cross-check of the approved RA-01–R
 - [ ] Obtain separate explicit authorisation before vendor outreach or quote requests to resolve remaining commercial terms and billing definitions.
 
 **Current status:** read-only public list-price baseline prepared. WorkOS $625/month and Auth0 $150/month are non-equivalent indicative references only, not a provider recommendation or comparable total cost. IDP-12 / D-020 remain OPEN; no provider selected; quote fields NOT REQUESTED; TCO NOT CALCULATED. No vendor outreach, provider connection, staging test, procurement, implementation or production activity authorised. P0 remains frozen.
+
+
+## P1-A free-only authentication direction — 2026-12-06
+
+- [x] Applied the product owner's instruction: only free packages/services; no paid identity provider, per-connection fee, managed infrastructure add-on or upgrade.
+- [x] Determined WorkOS managed production SSO/Directory Sync is not free; its staging environment is free but is not a production solution.
+- [x] Determined Auth0 Free does not cover the approved base case of 7 organisations and 3 SSO connections (published limits: 5 organisations and 1 Enterprise Connection).
+- [x] Selected the self-hosted Better Auth open-source package path for detailed design/preflight: `better-auth`, `@better-auth/sso`, `@better-auth/scim` (MIT licences).
+- [x] Explicitly excluded paid Better Auth Infrastructure; self-service SSO onboarding is deferred; customer SSO connections would be operator-managed only.
+- [x] Recorded SCIM native-interactive-transaction prerequisite, application-owned tenant/role mapping, deprovisioning/session invalidation and unchanged D-007–D-025 security controls.
+- [x] Created `P1_A_FREE_ONLY_AUTHENTICATION_IMPLEMENTATION_PLAN.md` with F0–F5 sequence and acceptance gates.
+- [ ] Complete F0 read-only compatibility preflight: exact package versions/licences, local Next.js 16.3.6 guide, Prisma 7.10 adapter, native transaction support, database isolation and migration reconciliation.
+- [ ] Reconcile Better Auth's generated schema with the approved ContractLens tenant/workspace model and obtain explicit revised P1-A Design 1.0 approval.
+- [ ] Implement core authentication/session and tenant/resource authorization only after the revised design and safe isolated database/environment gates are satisfied.
+- [ ] Add operator-managed SSO and SCIM only after core authorization, assurance, revocation, recovery and audit acceptance passes.
+
+**Current status:** free-only self-hosted Better Auth direction selected for design/preflight. WorkOS/Auth0 managed plans NOT SELECTED; Better Auth Infrastructure excluded; no package installed, source/schema/migration changed or test executed. Main source currently has no auth/session or tenant/membership models. P0 remains frozen; the existing migration/database inconsistency and local Next.js documentation requirement remain blockers to source changes. P1-A revised complete-design approval remains outstanding.
