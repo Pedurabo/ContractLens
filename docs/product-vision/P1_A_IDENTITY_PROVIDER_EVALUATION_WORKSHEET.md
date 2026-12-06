@@ -977,9 +977,9 @@ The product owner explicitly approved all seven authorization clarifications. Se
 
 **Design status:** Consolidated Design 1.0 baseline ready for complete-design review. Complete P1-A approval remains pending D-020 provider selection/evidence closure or explicit acceptance of a documented bounded provider limitation and revised provider decision. No provider is selected. No vendor outreach, staging tests, implementation or production changes are authorised.
 
-## 11. D-020 consolidated provider-evidence closure register — 2026-12-06
+## 15. D-020 consolidated provider-evidence closure register — 2026-12-06
 
-### 11.1 Purpose, evidence classes and decision rule
+### 15.1 Purpose, evidence classes and decision rule
 
 This is the controlling gate-by-gate D-020 closure register. It reconciles the original IDP-01–IDP-13 eligibility matrix, provider-specific public-documentation reviews in Sections S–X, the recovery review in Section 8, the vendor-versus-ContractLens ownership register in Section 9, and the IDP-06 source review in Section 10.
 
@@ -991,7 +991,7 @@ This is the controlling gate-by-gate D-020 closure register. It reconciles the o
 - **INTERNAL:** ContractLens-owned architecture, source, configuration, integration, operational procedure or acceptance evidence. Some require source changes, provider connections or tests; none are authorised by this register.
 - **OWNER:** explicit product-owner decision or acceptance of residual risk/assumptions.
 
-### 11.2 Controlling 13-gate register
+### 15.2 Controlling 13-gate register
 
 | Gate | WorkOS | Auth0 | Evidence already established | Missing exit evidence / closure condition | Evidence owner | Current permissible next step |
 |---|---|---|---|---|---|---|
@@ -1009,7 +1009,7 @@ This is the controlling gate-by-gate D-020 closure register. It reconciles the o
 | IDP-12 Commercial fit | OPEN | OPEN | PUB: WorkOS public AuthKit/SSO/Directory Sync/custom-domain/logging prices; Auth0 public headline tiers and feature/plan boundaries. These are not comparable B2B quotes. | OWNER: approved workload/segment assumptions and comparable cost model. WRITTEN: like-for-like 12/36-month B2B quote with MAU, SSO/SCIM connections, MFA, logs/retention, regions, support, add-ons, overages, implementation and renewal assumptions. | Product owner/finance for assumptions; provider for quote. | Define no invented forecast. Quote collection requires separate outreach authorisation. |
 | IDP-13 D-018 recovery compatibility | OPEN | OPEN | PUB: WorkOS password-reset session revocation, MFA factor removal and passkey admin limits; Auth0 recovery codes, MFA reset and support-mediated recovery behaviours. | WRITTEN: identity proofing, factor reset/deletion authority, recovery-code regeneration, support escalation, events, notifications, audit and plan limits. INTERNAL: negative tests proving provider recovery cannot bypass ContractLens D-018, transfer Owner authority, link an identity to another user or cross tenant; invalidate A2/A3 and notify. | Provider + ContractLens security. | Keep ContractLens D-018 independent; no recovery or support reset operation. |
 
-### 11.3 Consolidated status and evidence ownership
+### 15.3 Consolidated status and evidence ownership
 
 | Status | WorkOS | Auth0 | Meaning |
 |---|---:|---:|---|
@@ -1019,7 +1019,7 @@ This is the controlling gate-by-gate D-020 closure register. It reconciles the o
 
 **Provider comparison is not a selection:** WorkOS retains the conditional D-019 evaluation preference and Auth0 remains the fallback comparison candidate. Neither is selected, and no weighted score may be calculated while mandatory gates are OPEN/PARTIAL.
 
-### 11.4 Closure sequence and authorisation dependencies
+### 15.4 Closure sequence and authorisation dependencies
 
 1. **Public-evidence reconciliation (permitted, read-only):** maintain exact source URLs, document dates, service/plan/region applicability, and contradictions in Sections S–X and this register. Public documentation cannot close WRITTEN or INTERNAL requirements.
 2. **Internal design closure (permitted, no-write to product systems):** maintain provider-neutral token, assurance, tenant-isolation, revocation, recovery, residency, data-processing, backup and operational contracts. Define the representative workload assumptions needed for a comparable quote; do not invent customer volumes or budgets.
@@ -1028,7 +1028,7 @@ This is the controlling gate-by-gate D-020 closure register. It reconciles the o
 5. **Implementation authorisation required separately:** source/schema/dependency/secret/environment/deployment changes and production use require explicit approval after the design/provider decision.
 6. **Final D-020 decision:** after all mandatory evidence is available, record each gate PASS, FAIL or explicitly accepted bounded exception with owner, rationale, expiry/review date and compensating control. A weighted score cannot override a failed mandatory security, privacy, recovery or tenant-isolation requirement. Product owner then makes an explicit provider decision and approves or revises D-019/D-020.
 
-### 11.5 Current closure disposition
+### 15.5 Current closure disposition
 
 **D-020 remains OPEN. No provider is selected.** The public-documentation review is substantially consolidated, but none of the 13 gates is PASS for either provider. IDP-06 source findings are limited to the inspected baseline and routes; they are not a penetration test or proof of live production exposure.
 
