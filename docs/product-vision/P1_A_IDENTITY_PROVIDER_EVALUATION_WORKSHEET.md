@@ -239,6 +239,29 @@ No values are assumed or quoted here. The eventual request must use the same sce
 
 **Disposition:** Initial read-only inventory is PARTIAL. Do not infer zero usage or zero capacity from empty integration/AI Gateway results. The next evidence task is to identify the actual data/AI providers and obtain authorised, non-secret usage/quota/cost metadata from their supported read-only surfaces, plus existing application observability and database metrics. Do not retrieve secret values. No settings, deployments, plans, integrations or production resources were changed.
 
+
+### F. Database and AI-provider inventory — 2026-12-06
+
+**Application source evidence (main branch):**
+- `lib/prisma.ts` constructs Prisma Client with `@prisma/adapter-pg` and reads `DATABASE_URL`; there is no explicit pool-size or connection-limit setting in this file.
+- `prisma/schema.prisma` declares PostgreSQL. The inspected schema contains Document, DocumentChunk, Chat, Message and Citation; it does not establish tenant-scale data volumes.
+- `lib/gemini.ts` instantiates `GoogleGenAI` from `@google/genai`, reads `GEMINI_API_KEY`, and uses `GEMINI_MODEL` with a source fallback of `gemini-2.5-flash`.
+- Vercel environment-variable metadata (decryption disabled) confirms `DATABASE_URL`, `POSTGRES_URL` and `PRISMA_DATABASE_URL` are configured for Preview and Production; `GEMINI_API_KEY` is configured for Preview and Production; `GEMINI_MODEL` is configured for Production. No variable values were retrieved. The configured Production model value was not inspected.
+
+**Prisma Postgres resource evidence:**
+- The Vercel storage-resource metadata resolves the connected resource as Prisma Postgres, status available, billing state active, region `iad1`, linked to the ContractLens project in Preview and Production.
+- Reported billing plan: Free. Included allowances shown by the resource are 100,000 database operations/month and 500 MB total database storage.
+- Usage snapshot timestamp: 2026-12-06 01:09:33 UTC, with end-of-day data through 2026-12-05. Reported operation usage: 14 operations on 2026-12-05 and 14 operations for the current billing period (2026-12-01 through 2026-12-05). Reported billing total: 0 for that snapshot; quota-exceeded flag: false.
+- These figures are provider-reported snapshot values, not a live database performance test. No storage-used amount, connection count, query latency, throughput, lock/wait profile, peak concurrency, retention growth or restore time was returned. The 14-operation sample must not be extrapolated into monthly demand or a customer ceiling.
+
+**Google Gemini usage evidence and limitations:**
+- Source and environment metadata establish direct Google Gemini integration, not Vercel AI Gateway as the application integration path.
+- The Vercel AI Gateway project query returned no rows for 2026-11-06 through 2026-12-07 UTC; this is not evidence of zero Gemini usage because the application source uses the Google GenAI SDK directly.
+- No Google AI Studio/Cloud billing, quota, token, request, rate-limit or model-usage telemetry was available through the connected read-only tools. These remain UNKNOWN.
+- Vercel project observability queries for request and function metrics returned HTTP 400 using the available query interface; therefore no request, invocation, duration or memory figures are claimed. Vercel team billing-charge lookup returned `costs_not_found`; Vercel platform charges remain UNKNOWN from that endpoint.
+
+**Capacity disposition:** Database provider and plan are now identified, but current database usage is only a small dated snapshot. Google Gemini demand/cost and application traffic remain unmeasured. The current Free database allowance is a known plan constraint, not a declaration that it is the only or binding bottleneck. No sustainable organisation/MAU ceiling or 12-month target can yet be calculated. Next evidence requires authoritative Prisma Postgres storage/connection/performance metrics, Google AI usage/quota/cost reports, and working application observability. No secrets were read; no production or provider configuration was changed.
+
 ## 8. Decision method
 
 1. Complete all mandatory gates with authoritative evidence.
