@@ -2543,3 +2543,18 @@ The prior execution loop repeatedly requested local documentation output and upd
 **Authorisation:** design approval is not implementation authorisation. No package installation, source changes, schema/migration changes, database access, provider connections, environment/secret changes, database-backed tests, deployment or production operations are authorised. P0 remains FROZEN. Overall P1 Enterprise Foundations remains IN PROGRESS.
 
 **Next bounded task:** finish the remaining read-only F0 documentation and source-evidence checks without reopening P0 or repeating the D-020 managed-provider comparison.
+
+
+## F0 pinned-release Prisma adapter packaging resolution — 2026-12-06
+
+- [x] Inspected official Better Auth v1.7.29 core package manifest, Prisma adapter package manifest, adapter re-export source and version-pinned Prisma/SCIM documentation.
+- [x] Confirmed the documented installation convention is `@better-auth/prisma-adapter` pinned to the same release as `better-auth` (1.7.29), with application imports through the exported `better-auth/adapters/prisma` subpath.
+- [x] Confirmed the core package exports that subpath and re-exports the standalone adapter; the standalone package's optional Prisma/Prisma Client peer range includes Prisma 7.
+- [x] Resolved the prior upstream packaging question at source/documentation level. No package installation or application change was made.
+- [ ] Review the substantive contents of the four outstanding locally installed Next.js 16.3.6 guides: Authentication, Data Security, Route Handler and Proxy.
+- [ ] Verify exact ContractLens Prisma 7.10.0 + `@prisma/adapter-pg` PostgreSQL transaction commit/rollback only after an independently verified isolated non-production database and credentials are established and P0 controls permit it.
+- [ ] Keep migration/provider reconciliation blocked under P0 freeze; do not inspect customer records or run migration/database commands.
+
+**Updated disposition:** the pinned-release adapter import/dependency convention is RESOLVED from official v1.7.29 evidence. F0 remains PARTIAL / BLOCKED by the outstanding local Next.js guide review, exact-stack transaction acceptance/isolation boundary, and frozen migration/provider inconsistency. P0 remains FROZEN. No packages, source, lockfiles, schema, migrations, database, provider, secrets, environment, deployment or production operations were changed.
+
+**Next bounded task:** review the four outstanding local Next.js 16.3.6 guides read-only. Do not infer their contents from filenames, and do not begin implementation.
