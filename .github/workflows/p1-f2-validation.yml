@@ -1,0 +1,45 @@
+name: P1-F2 authorization policy validation
+
+on:
+  push:
+    branches:
+      - feature/p1-f2-tenant-resource-authorization
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "lib/authz/**"
+      - "tests/authz/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/p1-f2-validation.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: p1-f2-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  policy:
+    name: Authorization policy regression and lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.17.0
+          cache: npm
+
+      - name: Install exact locked dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Run authorization and existing pure unit tests
+        run: npm test
+
+      - name: Lint P1-F2 authorization policy
+        run: npx eslint lib/authz tests/authz
