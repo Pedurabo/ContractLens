@@ -1,0 +1,202 @@
+{
+  "schema_version": "1.0",
+  "project": "ContractLens",
+  "created_at": "2026-12-06",
+  "model_classification": "SYNTHETIC_PLANNING_ASSUMPTIONS",
+  "validation_status": "UNVALIDATED_NOT_CUSTOMER_EVIDENCE",
+  "purpose": "Preliminary capacity sensitivity analysis and workload-design discussion only.",
+  "constraints": [
+    "Not measured production usage, customer interviews, pilot results, market benchmarks, forecasts, service commitments, capacity certification or load-test approval.",
+    "Do not infer current deployability or provider quota sufficiency from these scenarios.",
+    "Do not use this model to set customer acquisition targets, pricing, contractual SLAs or production capacity.",
+    "Any non-production load test requires separate explicit approval."
+  ],
+  "scenario_definitions": {
+    "low": "Light-use planning case.",
+    "typical": "Sustained planning case.",
+    "peak": "Deliberately demanding burst planning case; not a statistical upper confidence bound."
+  },
+  "ai_feature_mix": [
+    {
+      "feature": "single_document_qa",
+      "share": 0.7,
+      "input_tokens_per_operation": 4000,
+      "output_tokens_per_operation": 1000
+    },
+    {
+      "feature": "multi_document_qa",
+      "share": 0.15,
+      "input_tokens_per_operation": 12000,
+      "output_tokens_per_operation": 2000
+    },
+    {
+      "feature": "document_comparison",
+      "share": 0.1,
+      "input_tokens_per_operation": 8000,
+      "output_tokens_per_operation": 2000
+    },
+    {
+      "feature": "research_workflow",
+      "share": 0.05,
+      "input_tokens_per_operation": 20000,
+      "output_tokens_per_operation": 4000
+    }
+  ],
+  "weighted_token_budget_per_operation": {
+    "input": 6400,
+    "output": 1400
+  },
+  "segments": {
+    "small_law_firm": {
+      "priority": "secondary",
+      "scenarios": {
+        "low": {
+          "provisioned_users": 8,
+          "active_users_per_day": 3,
+          "peak_concurrent_interactive_users": 1,
+          "documents_per_month": 20,
+          "average_pages_per_document": 20,
+          "average_source_file_size_mb": 2,
+          "ai_feature_operations_per_day": 5,
+          "onboarding_staff_hours": 8,
+          "support_tickets_per_month": 1
+        },
+        "typical": {
+          "provisioned_users": 15,
+          "active_users_per_day": 8,
+          "peak_concurrent_interactive_users": 3,
+          "documents_per_month": 60,
+          "average_pages_per_document": 35,
+          "average_source_file_size_mb": 3,
+          "ai_feature_operations_per_day": 30,
+          "onboarding_staff_hours": 8,
+          "support_tickets_per_month": 3
+        },
+        "peak": {
+          "provisioned_users": 25,
+          "active_users_per_day": 15,
+          "peak_concurrent_interactive_users": 6,
+          "documents_per_month": 150,
+          "average_pages_per_document": 50,
+          "average_source_file_size_mb": 5,
+          "ai_feature_operations_per_day": 90,
+          "onboarding_staff_hours": 16,
+          "support_tickets_per_month": 8
+        }
+      }
+    },
+    "mid_sized_organisation": {
+      "priority": "primary",
+      "scenarios": {
+        "low": {
+          "provisioned_users": 100,
+          "active_users_per_day": 25,
+          "peak_concurrent_interactive_users": 8,
+          "documents_per_month": 300,
+          "average_pages_per_document": 30,
+          "average_source_file_size_mb": 3,
+          "ai_feature_operations_per_day": 50,
+          "onboarding_staff_hours": 24,
+          "support_tickets_per_month": 8
+        },
+        "typical": {
+          "provisioned_users": 250,
+          "active_users_per_day": 75,
+          "peak_concurrent_interactive_users": 25,
+          "documents_per_month": 1000,
+          "average_pages_per_document": 45,
+          "average_source_file_size_mb": 5,
+          "ai_feature_operations_per_day": 300,
+          "onboarding_staff_hours": 40,
+          "support_tickets_per_month": 20
+        },
+        "peak": {
+          "provisioned_users": 500,
+          "active_users_per_day": 175,
+          "peak_concurrent_interactive_users": 60,
+          "documents_per_month": 3000,
+          "average_pages_per_document": 60,
+          "average_source_file_size_mb": 8,
+          "ai_feature_operations_per_day": 900,
+          "onboarding_staff_hours": 80,
+          "support_tickets_per_month": 50
+        }
+      }
+    },
+    "large_enterprise": {
+      "priority": "primary",
+      "scenarios": {
+        "low": {
+          "provisioned_users": 1000,
+          "active_users_per_day": 200,
+          "peak_concurrent_interactive_users": 50,
+          "documents_per_month": 3000,
+          "average_pages_per_document": 40,
+          "average_source_file_size_mb": 5,
+          "ai_feature_operations_per_day": 400,
+          "onboarding_staff_hours": 80,
+          "support_tickets_per_month": 30
+        },
+        "typical": {
+          "provisioned_users": 3000,
+          "active_users_per_day": 750,
+          "peak_concurrent_interactive_users": 120,
+          "documents_per_month": 12000,
+          "average_pages_per_document": 60,
+          "average_source_file_size_mb": 8,
+          "ai_feature_operations_per_day": 3000,
+          "onboarding_staff_hours": 160,
+          "support_tickets_per_month": 80
+        },
+        "peak": {
+          "provisioned_users": 8000,
+          "active_users_per_day": 2000,
+          "peak_concurrent_interactive_users": 300,
+          "documents_per_month": 40000,
+          "average_pages_per_document": 80,
+          "average_source_file_size_mb": 12,
+          "ai_feature_operations_per_day": 10000,
+          "onboarding_staff_hours": 320,
+          "support_tickets_per_month": 200
+        }
+      }
+    }
+  },
+  "illustrative_portfolio": {
+    "classification": "SYNTHETIC_MODELLING_MIX_NOT_SALES_FORECAST",
+    "organisations": {
+      "small_law_firms": 2,
+      "mid_sized_organisations": 5,
+      "large_enterprises": 3
+    },
+    "typical": {
+      "provisioned_users": 10280,
+      "active_users_per_day": 2641,
+      "summed_peak_concurrent_interactive_users": 491,
+      "documents_per_month": 41120,
+      "ai_feature_operations_per_day": 10560,
+      "input_tokens_per_day": 67584000,
+      "output_tokens_per_day": 14784000,
+      "gross_source_payload_gb_per_month": 313.36
+    },
+    "peak": {
+      "provisioned_users": 26550,
+      "active_users_per_day": 6905,
+      "summed_peak_concurrent_interactive_users": 1212,
+      "documents_per_month": 135300,
+      "ai_feature_operations_per_day": 34680,
+      "input_tokens_per_day": 221952000,
+      "output_tokens_per_day": 48552000,
+      "gross_source_payload_gb_per_month": 1561.5
+    }
+  },
+  "assumptions_and_exclusions": [
+    "One AI feature operation is one user-initiated completed feature run, not necessarily one provider API call; research rounds, retries and fallback can multiply calls.",
+    "Source payload excludes database rows, extracted text, chunks, indexes, replicas, backups, derived artefacts and egress.",
+    "No retention, deletion, compression or deduplication is modelled.",
+    "Support ticket counts do not define handling time, severity, response/resolution objectives or staffing.",
+    "No availability, latency, RPO/RTO, service-level or financial assumptions are approved.",
+    "One default workspace per organisation is consistent with the initial-release decision; multiple workspaces are not implied.",
+    "The sum of per-tenant concurrency assumes simultaneous overlap for a stress case and is not a measured concurrency distribution."
+  ]
+}
