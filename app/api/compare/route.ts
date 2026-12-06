@@ -358,7 +358,8 @@ export async function POST(
 ) {
   try {
     if (!(await getAuthenticatedPrincipal(request))) return unauthenticatedResponse();
-    return resourceAuthorizationPendingResponse();
+    const authorizationGate = resourceAuthorizationGate();
+    if (!authorizationGate.allowed) return authorizationGate.response;
     const body = await request.json();
 
     const {
