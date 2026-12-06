@@ -1,0 +1,241 @@
+# P1-F1 — Core Identity and Session Foundation: File-Level Implementation Plan and Test Matrix
+
+**Document status:** PLANNING BASELINE — 2026-12-06  
+**Milestone:** P1-F1 — Core identity and session foundation  
+**Planning branch:** `product/enterprise-platform-vision`  
+**Application source branch:** `main`  
+**Read-only source baseline:** `9d1e4a5ff300920fcd28cf28b838cab795c88c8f`  
+**Governing design:** Approved P1-A Identity, Tenant and Server-Side Access-Control Architecture Design 1.0  
+**Implementation status:** NOT STARTED — no implementation go-ahead has been issued by this plan.
+
+---
+
+## 1. Purpose and status
+
+This document converts the approved P1-A design into a bounded, file-level plan for F1. It is a planning artifact only. It does not authorise package installation, application-source edits, lockfile changes, schema or migration changes, database access, provider connections, environment/secret changes, deployment or production operations.
+
+The first F1 checklist item, confirming scope against P1-A Design 1.0, is complete. This document addresses the second item: a proposed file-level implementation plan and test matrix.
+
+## 2. F1 objective and boundaries
+
+F1 establishes the free, self-hosted Better Auth core identity and ContractLens application-session foundation. It must provide a verified server-side principal/session boundary, safe session lifecycle controls, and reusable server-only authentication helpers. It must prepare every protected Route Handler and any future Server Action to enforce authentication independently.
+
+ContractLens—not Better Auth—remains authoritative for:
+- Stable internal user identity and verified external identity links.
+- Organisation and workspace membership and active context.
+- Roles, permissions, resource ownership and object-level authorization.
+- External ShareGrants and derived-resource lineage.
+- Assurance, audit, recovery and revocation policy.
+
+### 2.1 In-scope F1 capabilities
+
+1. Core Better Auth server configuration using the approved free, self-hosted framework direction.
+2. Application account identity resolution and mapping to a stable internal ContractLens principal.
+3. Server-managed application sessions and trusted server-side session lookup.
+4. Secure cookie configuration and trusted-origin/CSRF configuration consistent with the pinned framework and Next.js 16.3.6.
+5. Session expiry, rotation and revocation foundations.
+6. A shared server-only authentication boundary usable by Route Handlers and future Server Actions.
+7. Server-only data-access conventions and minimal DTOs for any identity/session data returned to the UI.
+8. Authentication checks at every protected Route Handler and Server Action; no reliance on Proxy, layouts or client-side UI as the security boundary.
+9. Regression coverage proving that existing workflows remain technically compatible with authenticated request handling.
+10. A test and CI acceptance path, subject to confirming the repository's actual DevOps workflow before changing it.
+
+### 2.2 Normative session and identity controls
+
+- Use the approved 12-hour absolute authenticated-session lifetime and one-hour inactivity timeout.
+- Rotate session identifiers after authentication and privilege changes.
+- Use Secure, HttpOnly and SameSite cookie settings appropriate to local development and deployed HTTPS environments.
+- Never expose session tokens, provider secrets or server-only authentication configuration to browser code.
+- Resolve the internal principal from the validated server-side Better Auth session and verified identity-link record.
+- Federated identity links, when introduced later, must use verified issuer + subject. Never auto-link by email, domain or display name.
+- Never trust client-supplied user ID, tenant ID, workspace ID, role or permission as authenticated authority.
+- Fail closed for missing, malformed, expired, revoked or ambiguous sessions.
+- Implement ContractLens-local session denial/revocation. Provider logout or provider-side token revocation is supplemental, not authoritative.
+- Preserve D-014: authorisation-decision caches must not exceed five seconds; active streams/downloads must revalidate at least every five seconds; global denial must occur within 30 seconds after a successful revocation commit. The full cross-resource and multi-instance acceptance spans F1, F2 and F5; F1 must provide the session-level primitives and evidence needed by those later tests.
+
+### 2.3 Explicit exclusions and sequencing
+
+| Area | Owning milestone | F1 treatment |
+|---|---|---|
+| Organisation/workspace membership resolution, active workspace selection, resource ownership and object-level authorization | F2 | Define integration seam only; do not claim F2 controls are implemented |
+| External invitations, ShareGrants, recipient binding and resource-scoped external access | F2 | Out of F1 implementation |
+| MFA A1/A2/A3, factor enrollment/reset and protected-operation assurance | F3 | Preserve policy boundaries; do not claim assurance implementation |
+| Authoritative security audit ledger, administrative history and audit export | F3 | Do not substitute ordinary application logs |
+| Full account/factor recovery and D-018 sole-Owner organisational ownership recovery | F3 | F1 covers session expiry, logout, revocation and safe re-authentication only |
+| Operator-managed OIDC/SAML | F4 | Disabled/deferred until F4 approval |
+| SCIM provisioning | F4 | Remains disabled; no provisioning plugin activation |
+| Programme-wide security, tenant-isolation and release acceptance | F5 | F1 supplies evidence; does not close F5 |
+| PostgreSQL runtime/schema versus SQLite migration inconsistency | Separate P0/CI workstream | Open risk; no migration or database operation under this plan |
+
+**Critical sequencing rule:** authentication alone does not authorise access to a document, chat, message, citation or derived artifact. No F1 intermediate state may expose protected content merely because a session is valid. Protected routes must remain deny-by-default until the required F2 resource and tenant authorization checks are present. F1 is not a production-release milestone by itself.
+
+## 3. Source baseline reviewed
+
+The authoritative `main` tree is commit `9d1e4a5ff300920fcd28cf28b838cab795c88c8f` (52 tracked tree entries; GitHub tree response was not truncated). Read-only inspection reconfirmed:
+
+- Next.js `16.3.6`; React and React DOM `19.2.8`.
+- Prisma, Prisma Client and `@prisma/adapter-pg` dependency ranges are `^7.10.0`; generated Prisma client is under `src/generated/prisma`.
+- Existing Prisma client singleton and PostgreSQL adapter are in `lib/prisma.ts`.
+- `prisma/schema.prisma` currently contains only Document, DocumentChunk, Chat, Message and Citation; no identity/session/tenant models.
+- No Better Auth package is declared in the current `package.json`.
+- `AGENTS.md` requires version-matched local Next.js documentation to be reviewed before source changes. The five-file Next.js 16.3.6 security/request documentation review is recorded as complete in F0 evidence.
+- The current tree contains no `.github/workflows`, test directory or visible test configuration. `package.json` exposes `dev`, `build`, `start` and `lint` scripts only. This is a source-tree observation, not a claim about external CI.
+- No root `proxy.ts` or `middleware.ts` appears in the inspected tree.
+- No Server Action module was identified in the inspected application tree; all current protected entry points listed below are Route Handlers.
+
+The source review is not a live-production penetration test. Hosting-side controls remain unknown.
+
+## 4. Proposed file-level change map
+
+The following are proposed implementation targets, not files already created or approved for editing. Final names and exact APIs must be checked against the pinned Better Auth and Next.js documentation during the compatibility task.
+
+### 4.1 New authentication modules and route
+
+| Proposed path | Responsibility | F1 controls |
+|---|---|---|
+| `lib/auth/server.ts` | Server-only Better Auth configuration and Prisma adapter wiring | Keep secrets server-side; configure approved cookie/session/origin policy; expose no provider secrets to clients |
+| `lib/auth/client.ts` | Minimal browser client for sign-in/sign-up UI interactions, only if required by the selected Better Auth flow | No database access, secrets or privileged session operations |
+| `lib/auth/session.ts` | Server-only validated session lookup, internal-principal resolution and typed session result | Fail closed; no client claims; no unscoped database access |
+| `lib/auth/require-session.ts` | Shared Route Handler / Server Action authentication guard | Return a consistent unauthenticated response; never rely on Proxy or layout checks |
+| `app/api/auth/[...all]/route.ts` | Better Auth request handler endpoint | Export only supported HTTP methods; enforce trusted origin and framework security configuration |
+| `app/(auth)/sign-in/page.tsx` | Sign-in experience | No secret/token exposure; generic failure messages; accessible form behaviour |
+| `app/(auth)/sign-up/page.tsx` | Account creation experience, if the approved credential and verification flow supports it | No automatic tenant membership or role assignment |
+| `app/(auth)/layout.tsx` | Optional shared unauthenticated-page shell | Presentation only; not an authorization boundary |
+
+The exact sign-in method, email-verification behaviour and secure account-bootstrap path are not assumed by P1-A. They must be explicitly resolved before implementation. No paid email/SMS service may be introduced. If a secure free delivery path is unavailable for a required workflow, defer that workflow rather than weakening verification.
+
+### 4.2 Existing files expected to change
+
+| Existing path | Planned F1 change | Boundary |
+|---|---|---|
+| `lib/prisma.ts` | Reuse the existing Prisma singleton/adapter; change only if the pinned adapter integration proves it necessary | No database connection to shared/production resources |
+| `prisma/schema.prisma` | Add only the Better Auth-required identity/session models and approved internal identity-link structure, after schema review | Schema edits and migration generation remain gated by separate P0/CI approval |
+| `app/api/documents/route.ts` | Add independent authentication guard to GET and POST | F2 must add tenant/resource authorization before any protected content is released |
+| `app/api/documents/[id]/route.ts` | Add independent authentication guard to GET and DELETE | F2 owns tenant-scoped lookup, ownership and delete permission |
+| `app/api/documents/[id]/chats/route.ts` | Add independent authentication guard to GET | F2 owns document/chat/message/citation scope |
+| `app/api/chat/route.ts` | Add independent authentication guard to POST before protected reads, writes or model calls | F2 owns document/chat relationship and source authorization |
+| `app/api/chat/multi/route.ts` | Add independent authentication guard to POST before loading any selected source or calling the model | F2 owns authorization of every selected document and common scope |
+| `app/api/chat/stop/route.ts` | Add independent authentication guard to POST | F2 owns message → chat → document ownership and stop permission |
+| `app/api/compare/route.ts` | Add independent authentication guard to POST before loading either document | F2 owns authorization of both documents and common scope |
+| `app/api/research/route.ts` | Add independent authentication guard to POST before retrieval, tool execution or stream creation | F2 owns source authorization and resource-scope revalidation |
+| `app/page.tsx` | Add only the required signed-in/signed-out navigation and session UX | Client state is informational only |
+| `app/documents/[id]/page.tsx` | Handle unauthenticated/session-expired responses without losing the user's safe navigation context | No client-side authorization decisions |
+| `app/chat/multi/page.tsx` | Handle authentication state and denial responses | No client-side tenant claims |
+| `app/compare/page.tsx` | Handle authentication state and denial responses | No client-side tenant claims |
+| `app/research/page.tsx` | Handle authentication state and denial responses | No client-side tenant claims |
+| `app/layout.tsx` | Only if a minimal session-aware UI provider is proven necessary | Root layout is not a security boundary |
+| `package.json` / `package-lock.json` | Add only approved, exactly pinned free packages after compatibility approval | No install or lockfile edit during planning |
+
+### 4.3 Proxy decision
+
+Do not introduce `proxy.ts` merely to make authentication appear complete. P1-A permits Proxy only for coarse navigation redirects or other justified optimistic handling. Every Route Handler and Server Action must independently enforce its own server-side checks. If a Proxy is later justified, its matcher and bypass behaviour require dedicated tests and it must not become the sole control.
+
+## 5. Test strategy and matrix
+
+No test framework or CI workflow is currently evidenced in the inspected `main` tree. The test-runner choice and any dependency addition remain part of the version/compatibility review. Tests must run against isolated synthetic data and a disposable non-production database only. Do not use the existing PostgreSQL service, Preview/Production databases or customer data.
+
+### 5.1 Authentication and entry-point tests
+
+| ID | Scenario | Expected result | Scope |
+|---|---|---|---|
+| F1-AUTH-01 | No session calls every protected Route Handler method | Consistent unauthenticated denial; no protected record read/write | F1 |
+| F1-AUTH-02 | Malformed, expired, revoked or unknown session cookie | Fail closed; no fallback to anonymous/global access | F1 |
+| F1-AUTH-03 | Direct HTTP request bypasses page navigation or any Proxy | Route Handler independently denies unauthenticated request | F1 |
+| F1-AUTH-04 | Direct POST to any Server Action introduced later | Action independently authenticates, authorizes, validates input and constrains output | F1 / ongoing |
+| F1-AUTH-05 | Authentication check occurs before protected database reads, writes, model calls or stream creation | No protected side effect before authentication succeeds | F1 |
+| F1-AUTH-06 | Client submits userId, tenantId, workspaceId, role or permission fields | Server ignores them as authority; principal comes from validated session | F1/F2 |
+| F1-AUTH-07 | Better Auth or session store is unavailable | Fail closed; no unverified cached identity | F1 |
+| F1-AUTH-08 | Authentication route receives untrusted origin/CSRF attempt | Rejected according to pinned framework's trusted-origin/CSRF controls | F1 |
+| F1-AUTH-09 | Sign-in error for unknown account versus incorrect credential | No account enumeration through distinguishable responses | F1 |
+| F1-AUTH-10 | Server-only auth module is imported from a client component | Build/type boundary rejects the import; no secret enters client bundle | F1 |
+
+### 5.2 Session lifecycle tests
+
+| ID | Scenario | Expected result | Scope |
+|---|---|---|---|
+| F1-SESSION-01 | Successful authentication | Server issues a new opaque/session credential with approved cookie attributes | F1 |
+| F1-SESSION-02 | Absolute session lifetime reaches 12 hours | Session is rejected and re-authentication required | F1 |
+| F1-SESSION-03 | Inactivity reaches one hour | Session is rejected and re-authentication required | F1 |
+| F1-SESSION-04 | Authentication or privilege change | Session identifier is rotated; old identifier no longer authenticates | F1 |
+| F1-SESSION-05 | User signs out | Current application session is invalidated server-side | F1 |
+| F1-SESSION-06 | Administrative/user-triggered session revocation | Revoked session is denied on the next protected request | F1 |
+| F1-SESSION-07 | All-session revocation after account-security event | All affected ContractLens sessions are denied; stale provider tokens do not restore access | F1/F3 |
+| F1-SESSION-08 | Browser refresh, multiple tabs and concurrent requests | Session state remains consistent; no accidental privilege expansion | F1 |
+| F1-SESSION-09 | Session expiry during a long-running stream | Stream checks session/authorization state and terminates within the approved bound | F1/F2/F5 |
+| F1-SESSION-10 | Multi-instance session revocation | Global denial occurs within 30 seconds of committed revocation | F1/F2/F5 |
+
+### 5.3 Identity-linking tests
+
+| ID | Scenario | Expected result | Scope |
+|---|---|---|---|
+| F1-LINK-01 | Same verified issuer + subject is seen again | Resolves to the same stable internal user | F1 |
+| F1-LINK-02 | Same email appears under a different issuer/subject | No automatic account merge | F1 |
+| F1-LINK-03 | Unverified email, display name or domain matches an existing user | No automatic account link | F1 |
+| F1-LINK-04 | Duplicate issuer + subject identity link | Uniqueness constraint rejects duplicate mapping | F1 |
+| F1-LINK-05 | Provider subject changes or issuer is untrusted | Fail closed; no silent identity reassignment | F1 |
+
+### 5.4 Data-access and DTO tests
+
+| ID | Scenario | Expected result | Scope |
+|---|---|---|---|
+| F1-DAL-01 | Route Handler calls a protected data-access function without a verified principal | Denied by server-only boundary | F1 |
+| F1-DAL-02 | DTO returned to a client component | Contains only explicitly permitted profile/session display fields | F1 |
+| F1-DAL-03 | Session token, cookie, password hash or provider secret appears in serialized output | Test fails; sensitive field is never serialized | F1 |
+| F1-DAL-04 | Auth configuration or database module enters browser bundle | Build/import boundary rejects it | F1 |
+| F1-DAL-05 | Protected endpoint is invoked with a valid session but no F2 resource authorization | Protected content remains denied; no authentication-only data disclosure | F1/F2 boundary |
+
+### 5.5 Existing workflow regression matrix
+
+Run with synthetic fixtures and an authenticated test principal. Until F2 resource authorization is complete, the test harness must not turn authentication alone into production data access.
+
+| ID | Existing workflow | Regression expectation |
+|---|---|---|
+| F1-REG-01 | Document list and upload | Existing request/response contract and upload/extraction behaviour remain compatible |
+| F1-REG-02 | Document detail and deletion | Existing response and lifecycle behaviour remain compatible; access is denied until F2 scope is enforced |
+| F1-REG-03 | Document chat history and citations | History/citation response shape remains compatible; no access bypass |
+| F1-REG-04 | Single-document Q&A and streaming | Message generation, citation persistence and stream lifecycle remain compatible |
+| F1-REG-05 | Multi-document Q&A | Every source remains represented; no mixed-scope access before F2 |
+| F1-REG-06 | Stop generation | Only an authorised generation can be stopped; no client-controlled final content becomes trusted |
+| F1-REG-07 | Two-document comparison | Comparison response shape and evidence remain compatible; both resources require F2 authorization |
+| F1-REG-08 | Research workflow | Tool execution, streaming and citations remain compatible within authorised source scope |
+| F1-REG-09 | Session expiry while using a workflow | UI handles re-authentication without treating stale client state as authority |
+| F1-REG-10 | Existing navigation and error states | No regressions in routing, loading, error or empty states |
+
+### 5.6 F1 exit evidence and cross-milestone tests
+
+F1 cannot close until:
+- Every protected Route Handler independently authenticates and no protected data is exposed without the F2 authorization boundary.
+- Session lifetime, inactivity, rotation, logout and revocation tests pass.
+- Server-only modules and minimal DTO controls are verified.
+- The regression suite proves existing workflows remain compatible.
+- The exact free-only dependency/framework compatibility record is complete.
+- CI execution evidence is recorded if CI is part of the approved delivery path.
+- No unresolved high-severity F1 security finding remains without explicit risk acceptance.
+
+D-014's five-second cache/stream and 30-second global revocation criteria must be tested across the complete F1/F2/F5 implementation before release acceptance. F1 unit tests alone cannot be reported as proof of the full multi-instance revocation requirement.
+
+## 6. Dependency, schema and environment gates
+
+1. Better Auth core and the Prisma adapter are expected to use the F0-reviewed v1.7.29 release line and documented import convention. The exact package pins and Next.js 16.3.6 compatibility must be confirmed as the next separate F1 task before any install.
+2. ContractLens currently uses Prisma/Client/`@prisma/adapter-pg` 7.10.0 and a generated client in `src/generated/prisma`. F0's disposable PostgreSQL 17 test proved interactive transaction commit/rollback on the exact Prisma adapter stack; it did not test Better Auth schema migration or end-to-end auth.
+3. The PostgreSQL runtime/schema versus SQLite migration lock/initial SQL inconsistency remains an open P0 technical risk. No migration, schema rollout, shared database or production action is permitted until the separately approved isolated CI/non-production validation resolves the intended provider and migration sequence.
+4. No provider account/connection, paid plan, Better Auth Infrastructure, paid email/SMS, secrets or deployment configuration may be introduced by this plan.
+5. SCIM remains disabled. Do not activate `@better-auth/scim` in F1.
+6. Better Auth Organization plugin is not the authority for ContractLens membership or permissions. Do not enable it unless a later approved implementation design proves exact semantic compatibility.
+
+## 7. Open decisions to close before implementation approval
+
+- Confirm the primary sign-in method and account-bootstrap model; P1-A selects the framework but does not silently decide every credential UX detail.
+- Confirm whether account email verification is required at initial launch and identify a secure free delivery method. If none is available, defer email-dependent workflows rather than weakening verification.
+- Confirm whether F1 will create the Better Auth-required schema in the same release as the session code or keep the migration as a separately gated change after P0/CI validation.
+- Confirm the minimal sign-in/sign-up UI and signed-in navigation changes.
+- Confirm test runner and CI integration approach against the actual DevOps configuration; the inspected `main` tree contains no workflow file.
+- Define the session-revocation operation ownership and administrative entry point without prematurely implementing F3's full audit/admin controls.
+
+No decision above may be silently resolved through a package default or plugin default.
+
+## 8. Implementation authorisation gate
+
+Before changing application files, the product owner must explicitly authorise the bounded F1 implementation. That approval must not be interpreted as permission to alter P0-controlled migration history, access shared/production databases, change secrets, connect a provider, enable SCIM or deploy. Those remain separate approval gates.
+
+**Current disposition:** F1 scope confirmation COMPLETE; file-level plan and test matrix PREPARED; package/framework compatibility confirmation NOT YET COMPLETE; implementation NOT STARTED / NOT AUTHORISED.
