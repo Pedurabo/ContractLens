@@ -376,3 +376,15 @@ Read-only source review against `Pedurabo/ContractLens` `main` (source commit `9
 **Next evidence:** Obtain authorised aggregate rate-limit and billing/cost evidence for the same project and reporting period, reconcile the deployed model configuration without retrieving secret values, and inspect existing standard Vercel Observability aggregates. If those existing surfaces cannot provide representative application workload and latency data, prepare a separate telemetry proposal for explicit approval.
 
 **Boundary:** Read-only evidence consolidation only. No source or local checkout changes, instrumentation, dependencies, provider connections, settings, quotas, billing plans, load tests or deployments were changed or authorised.
+
+### K. Existing Vercel observability evidence follow-up — 2026-12-06
+
+The connected read-only Vercel observability query attempt for project request count returned HTTP 400 and supplied no metric results. The request used the project ID, metric vercel.request.count and a 28-day UTC window; the endpoint response did not establish whether the cause was query-schema/scope validation or entitlement. Do not interpret this as zero requests or as proof that standard Observability is unavailable.
+
+A separate Production runtime-error query for the latest 24 hours returned one warning group: PostgreSQL pg-connection-string SSL-mode alias semantics, 12 occurrences across 4 users, routes /api/documents, first seen 2026-09-24T14:57:26Z and last seen 2026-12-05T22:37:13Z. The warning explains that prefer, require and verify-ca are currently treated as aliases for verify-full and that future major versions will change semantics. This is a compatibility/configuration warning, not a confirmed application failure. No connection-string values were inspected or changed.
+
+Production and Preview runtime-log groupings for the latest 30 minutes returned no rows. These are bounded application-log results, not request counts, and do not establish zero traffic or complete logging coverage.
+
+Vercel public documentation distinguishes standard Observability (available on all plans) from Observability Plus / Query capabilities, which provide additional query and metrics functionality. The available connected query attempt returned no usable result; no plan or entitlement change is authorised. [Vercel Observability](https://vercel.com/docs/observability) [Vercel Query](https://vercel.com/docs/query).
+
+**Disposition:** Vercel application traffic, function duration/TTFB, external API duration and peak concurrency remain UNKNOWN from this evidence pass. Do not infer absent traffic from empty runtime-log results. No source, configuration, plan, account or deployment changes were made.
