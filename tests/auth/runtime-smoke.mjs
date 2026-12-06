@@ -118,9 +118,10 @@ try {
     method: "POST",
     body: { email, password },
   });
-  assert.equal(signin.status, 200, `Sign-in failed: ${await signin.text()}`);
+  const signinText = await signin.text();
+  assert.equal(signin.status, 200, `Sign-in failed: ${signinText}`);
   const signinCookie = sessionCookie(signin);
-  const signinPayload = await signin.json();
+  const signinPayload = JSON.parse(signinText);
   assert.equal(signinPayload.user.id, userId);
   console.log("PASS sign-in issues a new secure session cookie");
 
@@ -155,7 +156,8 @@ try {
     cookie: signinCookie,
     body: {},
   });
-  assert.equal(signout.status, 200, `Sign-out failed: ${await signout.text()}`);
+  const signoutText = await signout.text();
+  assert.equal(signout.status, 200, `Sign-out failed: ${signoutText}`);
   const remainingSession = await db.query(
     'SELECT "id" FROM "session" WHERE "id" = $1',
     [sessionId],
