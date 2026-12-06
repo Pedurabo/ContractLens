@@ -51,7 +51,7 @@ Completion is evidence-based. A design approval is not an implementation approva
 
 ### P1-F2 implementation checkpoint — 2026-12-07
 
-P0 is administratively complete and indefinitely frozen until explicit owner unfreeze; historical P0 findings remain unresolved and untouched. P1-F2 is ACTIVE. The source inventory covers 79 tracked files and eight protected API route files. The first pure policy-engine slice is implemented; CI run #2 passed 48/48 tests and F2-scoped ESLint. This is not yet repository/database/route isolation evidence. Keep the F1 HTTP 503 gate until full F2 acceptance.
+P0 is administratively complete and indefinitely frozen until explicit owner unfreeze; historical P0 findings remain unresolved and untouched. P1-F2 is ACTIVE. The source inventory covers 79 tracked files and eight protected API route files. The pure document-policy and trusted tenant-context slices are implemented; CI run #7 passed 63/63 tests and F2-scoped ESLint. This is not yet repository/database/route isolation evidence. Keep the F1 HTTP 503 gate until full F2 acceptance.
 
 
 ### P1-F1 — COMPLETE within defined scope
