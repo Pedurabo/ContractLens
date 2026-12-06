@@ -39,5 +39,10 @@
     "prisma": "^7.10.0",
     "tailwindcss": "^4",
     "typescript": "^5"
+  },
+  "overrides": {
+    "zod": "^4.6.6",
+    "ws": "^8.23.0",
+    "source-map-js": "^1.2.2"
   }
 }
