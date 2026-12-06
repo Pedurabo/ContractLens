@@ -267,3 +267,32 @@ No decision above may be silently resolved through a package default or plugin d
 **Outstanding verification:** the repository `package-lock.json` has not yet been regenerated for the two new dependencies; Prisma Client has not yet been regenerated from the expanded schema; tests, lint, type-check and Next.js build have not yet been executed against this branch. No migration has been generated or applied. These are visible outstanding tasks, not claimed passes. The branch is not release-ready until the lockfile, generated client, runtime session tests and F2 resource authorization are complete.
 
 **Current disposition:** F1 implementation IN PROGRESS / AUTHORIZED. Scope, file-level plan/test matrix and documented package compatibility are complete. Runtime acceptance and release acceptance remain open.
+
+
+## 9. Initial CI evidence and corrective work — 2026-12-06
+
+GitHub Actions validation run [#3](https://github.com/Pedurabo/ContractLens/actions/runs/47668406011) executed on the initial implementation revision.
+
+**Passed steps:**
+- [x] Lockfile resolution completed successfully in the CI workspace for Better Auth 1.7.29 and @better-auth/prisma-adapter 1.7.29.
+- [x] Clean `npm ci` installation succeeded.
+- [x] Prisma Client generation from the expanded schema succeeded.
+- [x] Session-policy unit tests passed.
+- [x] Generated lockfile artifact was preserved (artifact ID `15996165300`, name `p1-f1-generated-package-lock`).
+
+**Type-check result:** FAILED on the initial revision. The failure exposed:
+- An overly broad explicit Better Auth return type that erased the concrete inferred options type.
+- An unconditional early return in the temporary F2 fail-closed gate that caused TypeScript to treat the existing route bodies as unreachable and lose normal null narrowing.
+- The workflow invoked TypeScript before generating Next.js 16 route/layout global types.
+
+**Corrective commits on the feature branch:**
+- `bed7a1d`: model the F2 fail-closed authorization gate with an explicitly boolean decision result.
+- `86e34e9` through `9e08bdc`: update all eight protected API route handlers to use the typed gate.
+- `4dac176`: preserve the concrete inferred Better Auth instance type through a factory return type.
+- `4905d4b`: generate Next.js types before running TypeScript.
+
+These corrections are committed, but a successful rerun against the corrected branch head has not yet been observed. Do not mark type-check, lint or build complete based on the initial run. The initial run skipped lint/build after the type-check failure.
+
+**Lockfile state:** CI generated a valid lockfile v3 with both exact root pins and package integrity metadata. The artifact has not yet been committed to the repository branch. The branch's tracked `package-lock.json` therefore remains stale until the generated lockfile is committed.
+
+**Current verification disposition:** dependency resolution PASS; clean install PASS; Prisma generation PASS; session policy tests PASS; type-check FAILED on initial revision with corrective code committed but rerun pending; lint/build NOT RUN.
