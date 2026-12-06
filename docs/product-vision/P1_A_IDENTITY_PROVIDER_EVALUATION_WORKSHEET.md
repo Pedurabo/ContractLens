@@ -709,3 +709,58 @@ Current official Auth0 support/documentation establishes:
 - Auth0 back-channel logout and refresh-token behaviour (updated 10 September 2025): https://support.auth0.com/center/s/article/Refresh-token-with-token-flow-oauth-token-still-works-after-Back-channel-logout-invalidates-session
 - Auth0 refresh-token revocation: https://tus.auth0.com/docs/secure/tokens/refresh-tokens/revoke-refresh-tokens
 - Auth0 Next.js 16 SDK v4 guidance (31 July 2026): https://auth0.com/blog/handling-auth-nextjs16-with-server-actions-middleware/
+
+
+## 8. D-020 provider account and factor recovery evidence — 2026-12-06
+
+### WorkOS AuthKit
+
+- The AuthKit password-reset API creates a one-time reset token. WorkOS states that resetting a user's password revokes all of that user's active sessions. This is useful provider-side containment, but does not establish ContractLens application-session, access-token, active-stream or local authorization revocation latency; D-014 remains independently mandatory.
+- Hosted AuthKit MFA documentation describes TOTP enrollment and verification. The public material reviewed does not establish a complete built-in end-user lost-factor recovery-code journey or recovery assurance equivalent to D-018. Absence of a documented recovery-code flow is not proof that no support or product-specific process exists; written clarification remains necessary.
+- The Widgets API documents an authenticated-user `removeMfaFactor` operation that deletes all TOTP factors and requires an elevated access token. The standalone MFA API also exposes permanent factor deletion. The reviewed public references do not settle the elevated-token issuance, freshness, user-presence, recovery identity-proofing, notification, audit, or lockout semantics needed for ContractLens acceptance.
+- Hosted AuthKit currently has no self-service screen to list, rename, add another, or remove passkeys after enrollment. WorkOS documents dashboard-side passkey deletion by an administrator; the user must then use another authentication method. This creates an operational recovery dependency that needs a documented, independently verified support/admin procedure.
+- WorkOS password reset and factor/passkey administration are identity-provider account controls only. They must never grant, transfer, restore or infer ContractLens tenant ownership or membership.
+
+### Auth0
+
+- Auth0 supports MFA recovery codes when enabled. The reviewed support guidance states that a user who has lost the enrolled device can authenticate with the recovery code. Recovery-code availability is configuration-dependent; public guidance indicates recovery codes are not enabled by default in the described Universal Login flow.
+- Auth0 documents regeneration of an MFA recovery code through the Management API. The API operation replaces the existing recovery code and returns a new one. The Management API must remain server-side and tightly privileged; no Management API credential or reset capability may be exposed to the browser.
+- Auth0 support guidance says that when a tenant member has lost access to all authenticators and the recovery code, an MFA reset request is required; support verifies the requesting tenant administrator's identity before handling the reset. The support process differs by account tier. This is provider-account support recovery, not ContractLens organisation-ownership recovery.
+- Auth0 documents Management API operations to delete all authentication methods/authenticators for a user as a full MFA reset. A recovery-code login does not automatically trigger MFA re-enrollment; Auth0 support says that automatic re-enrollment flow is not supported. ContractLens must not assume that a successful recovery-code login restores the intended factor posture.
+- Auth0 password reset expires the Auth0 server-side session, but Auth0 support documentation warns that the application session can remain active unless the application clears it. Existing JWT access tokens and refresh-token behaviour must be treated under the separate D-014 evidence already recorded; provider password reset alone is not proof of immediate ContractLens revocation.
+- Auth0 distinguishes Dashboard tenant-member accounts from application end-user accounts. Resetting the end-user account does not reset a Dashboard administrator's credentials or MFA. ContractLens must not conflate provider administrative identities with ContractLens customer identities.
+
+### Provider-neutral ContractLens implications (proposed acceptance controls)
+
+1. Keep provider credential recovery, provider MFA reset and ContractLens organisational ownership recovery as separate workflows and authorization domains.
+2. A provider recovery event, password reset, recovery-code login, factor deletion, passkey deletion, support intervention or email-address change must not itself change ContractLens tenant membership, owner status, billing authority, legal authority or identity-link ownership.
+3. Before any ContractLens-initiated factor reset or identity recovery action, require the independently approved ContractLens re-verification path, record the actor, subject, tenant, reason, evidence class and outcome, notify the affected user through an independently established channel, and preserve an audit trail without recording secrets or recovery codes. These are proposed controls for review, not implementation authorization or a new D-018 approval.
+4. After a factor/identity recovery event, invalidate ContractLens A2/A3 assurance records and require fresh authentication and factor enrollment/verification before protected actions. Do not silently treat a recovery code or provider support ticket as phishing-resistant A3 evidence.
+5. Test lost-factor, lost-recovery-code, recovery-code replay, administrator reset, stale local session, outstanding JWT, outstanding refresh token, duplicate/out-of-order recovery events, identity-link conflict and cross-tenant ownership substitution cases in an isolated staging environment before accepting either provider.
+6. Obtain written provider answers for recovery identity proofing, factor-reset authorization, recovery-code lifecycle, event/webhook coverage, session/token invalidation, administrator auditability, notification, support escalation and service-tier restrictions.
+
+### Gate disposition
+
+| Gate | WorkOS | Auth0 | Reason |
+|---|---|---|---|
+| IDP-02 A2 assurance | PARTIAL | PARTIAL | Recovery and reset lifecycle is not yet proven against ContractLens session-bound freshness/invalidation requirements |
+| IDP-03 A3 assurance | PARTIAL | PARTIAL | Passkey/recovery paths and factor reset require factor-specific, session-bound staging evidence; recovery code is not A3 proof |
+| IDP-05 D-014 revocation | OPEN | OPEN | Provider password/session behaviour does not prove ContractLens local denial, cache, active-stream or 30-second global revocation acceptance |
+| IDP-13 D-018 recovery compatibility | OPEN | OPEN | Public provider flows are documented, but no ContractLens bypass tests or written provider recovery assurances exist |
+
+**Disposition:** This review improves public-documentation coverage but does not pass or close any mandatory gate. D-020 remains OPEN; neither provider is selected. Vendor outreach, provider connection, implementation, account/contract changes and staging tests remain unauthorised.
+
+### Public evidence reviewed
+
+- WorkOS Password Reset API: https://workos.com/docs/reference/authkit/password-reset
+- WorkOS AuthKit MFA: https://workos.com/docs/authkit/mfa
+- WorkOS Passkeys: https://workos.com/docs/authkit/passkeys
+- WorkOS MFA Factor API: https://workos.com/docs/reference/mfa/factor
+- WorkOS Widgets Authentication API: https://workos.com/docs/widgets-api/authentication
+- Auth0 MFA recovery troubleshooting: https://support.auth0.com/center/s/article/troubleshoot-auth0-multi-factor-authentication-issues
+- Auth0 MFA reset request process: https://support.auth0.com/center/s/article/Account-Locked-MFA-Resets-Requests
+- Auth0 recovery-code regeneration API: https://auth0.com/docs/api/management/v2/users/post-recovery-code-regeneration
+- Auth0 recovery-code removal guidance: https://support.auth0.com/center/s/article/How-to-remove-a-user-s-recovery-code
+- Auth0 recovery-code re-enrollment limitation: https://support.auth0.com/center/s/article/Automatic-MFA-Re-Enrollment-if-User-Logs-in-with-Recovery-Code
+- Auth0 password-reset/local-session behaviour: https://support.auth0.com/center/s/article/Users-Do-Not-Appear-to-be-Logged-Out-After-Password-Reset
+- Auth0 dashboard administrator versus application end-user distinction: https://support.auth0.com/center/s/article/unable-to-log-in-to-the-auth0-dashboard-despite-changing-password
