@@ -354,3 +354,9 @@ Evidence is limited to this filtered route and 12-hour window. It does not estab
 A clearer user-provided Vercel Production route-detail screenshot (Last 12 hours) resolves the 320 ms reading as Active CPU P75, not request duration or TTFB. The view displays average memory 242 MB / 2.05 GB, CPU Throttle P75 5.2%, Cold Start 100%, and a Time to First Byte P75 label without a visible numeric value. External APIs reports no data/results for this selected route/window; do not interpret that as proof of zero external API calls. Cold-start sample size and precise interpretation are not visible. An isolated `9m` string has no reliably associated label and is not classified.
 
 Route-specific, short-window evidence only; no request volume, peak concurrency, overall latency distribution or sustainable ceiling can be inferred.
+
+## Production CDN Requests dashboard evidence — 2026-12-06
+
+A user-provided Production → CDN Requests screenshot for Last 12 hours displays `No data in this time range` in the chart area, while the Routes/Paths table lists `/favicon.ico` (`1`, `0%`), `/api/documents` (`1`, `0%`) and multiple Next.js static assets (`1`, `100%`). The table is page 1 of 2. The copied text does not preserve column headings, so the numeric columns are not classified and must not be interpreted as total requests, cache rates or bot percentages. Preserve the chart/table discrepancy.
+
+CDN route rows do not establish Function invocations, application API request volume, peak concurrency, latency, external API activity or sustainable capacity. No plan/settings change was made.
