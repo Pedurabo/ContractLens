@@ -1,7 +1,7 @@
 # ContractLens Enterprise Programme — Progress Tracker
 
 **Last updated:** 2026-12-07  
-**Status:** P0 is ADMINISTRATIVELY COMPLETE and INDEFINITELY FROZEN by product-owner instruction (2026-12-07); no P0 work may resume without explicit unfreeze. This is administrative closure, not a claim that every recorded P0 technical issue was remediated. P1-A Design 1.0 is APPROVED / CLOSED (2026-12-06). F0 Compatibility and Repository Preflight is COMPLETE / CLOSED (2026-12-06). P1-F1 Core Identity and Session Foundation is COMPLETE within its defined scope (2026-12-07), supported by CI run #103 and 13/13 local authentication tests. P1-F2 Tenant and Resource Authorization is ACTIVE / IN PROGRESS (2026-12-07). Pure document-policy and trusted tenant-context modules are implemented on `feature/p1-f2-tenant-resource-authorization`; CI run #7 passed 63/63 tests and F2-scoped ESLint. P0 is administratively complete and indefinitely frozen; its historical provider mismatch is not active work.
+**Status:** P0 is ADMINISTRATIVELY COMPLETE and INDEFINITELY FROZEN by product-owner instruction (2026-12-07); no P0 work may resume without explicit unfreeze. This is administrative closure, not a claim that every recorded P0 technical issue was remediated. P1-A Design 1.0 is APPROVED / CLOSED (2026-12-06). F0 Compatibility and Repository Preflight is COMPLETE / CLOSED (2026-12-06). P1-F1 Core Identity and Session Foundation is COMPLETE within its defined scope (2026-12-07), supported by CI run #103 and 13/13 local authentication tests. P1-F2 Tenant and Resource Authorization is ACTIVE / IN PROGRESS (2026-12-07). Pure document-policy and trusted tenant-context modules are implemented on `feature/p1-f2-tenant-resource-authorization`; CI run #10 passed Prisma Client generation, disposable PostgreSQL schema provisioning, 63/63 tests and F2-scoped ESLint. P0 is administratively complete and indefinitely frozen; its historical provider mismatch is not active work.
 
 > This file is the persistent hand-off point between work sessions. Read it before proposing or starting the next ContractLens task. Update it whenever status changes.
 
@@ -12,9 +12,9 @@
 | Programme | ContractLens Enterprise Platform |
 | Strategic decision | Expand into a full enterprise platform |
 | Current phase | P1 — Enterprise foundations; P1-A, F0 and P1-F1 closed; P1-F2 active |
-| Current milestone | P1-F2 — Tenant and Resource Authorization: ACTIVE / IN PROGRESS; source inventory completed; fail-closed document policy and trusted tenant-context resolvers implemented; CI run #7 passed 63/63 tests; persistence and route integration remain outstanding. |
+| Current milestone | P1-F2 — Tenant and Resource Authorization: ACTIVE / IN PROGRESS; source inventory completed; fail-closed document policy and trusted tenant-context resolvers implemented; CI run #7 passed 63/63 tests; schema/domain persistence models are added and validated in disposable CI PostgreSQL; repository enforcement and route integration remain outstanding. |
 | Overall completion | Not estimated; baseline evidence is insufficient |
-| Current blocker | Protected route integration, tenant persistence, source-lineage enforcement and route/runtime acceptance remain outstanding. P0 is not an active workstream or a reason to pause independent P1-F2 work. Do not change frozen P0 artefacts. Protected data routes remain fail-closed until F2 acceptance. |
+| Current blocker | Repository/context loading, tenant-scoped query enforcement, source-lineage service integration, protected-route integration and route/runtime acceptance remain outstanding. P0 is not an active workstream or a reason to pause independent P1-F2 work. Do not change frozen P0 artefacts. Protected data routes remain fail-closed until F2 acceptance. |
 | Next authorised activity | Continue P1-F2: implement trusted tenant context and persistence design, then integrate protected routes in bounded slices with adversarial tests. Do not reopen P0. Keep protected data routes fail-closed until F2 acceptance. |
 | Production changes authorised by this roadmap | No |
 
