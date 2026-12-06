@@ -362,3 +362,12 @@ Federated identity-linking tests remain deferred to the separately gated F4 fede
 
 ContractLens will require email verification before a new account can authenticate into application functionality or become an active application principal. The policy is decided; implementation is **BLOCKED pending explicit email-delivery provider approval and integration**. No email-delivery integration currently exists in the inspected source. Do not enable Better Auth's required-verification sign-in gate until the verification sender is functional and tested. The current ACTIVE-principal-on-unverified-sign-up behaviour is a known mismatch to correct before real user onboarding. Detailed acceptance tests and provider gate are recorded in the F1 implementation plan, Section 20. F1 remains NOT ACCEPTED / IN PROGRESS; F2 remains BLOCKED.
 
+
+### Run #51 — pending email-verification enforcement — 2026-12-06
+
+Run #51 succeeded: https://github.com/Pedurabo/ContractLens/actions/runs/47676755086 (job 146168232255). The tested branch now creates unverified principals as `PENDING_EMAIL_VERIFICATION`; server-side principal resolution additionally requires Better Auth `emailVerified=true` and principal `ACTIVE`. Runtime acceptance confirms an unverified identity receives 401 at the protected application API. The registration UI discloses that verification delivery is not yet enabled.
+
+This closes the previously recorded ACTIVE-on-unverified-principal mismatch in the tested branch. It does **not** implement or prove real email delivery, verification-token lifecycle, resend throttling, or required-verification sign-in enforcement: the runtime test simulates successful verification by directly updating the disposable CI database. The PostgreSQL 17 service and network were removed after the successful run.
+
+F1 remains IN PROGRESS / NOT ACCEPTED; F2 remains BLOCKED. Provider approval and end-to-end verification delivery remain open. Other F1 acceptance gaps and the separate PostgreSQL/SQLite migration-history gate remain unresolved.
+
