@@ -1699,3 +1699,30 @@ Validate the approved permission boundaries against the complete route/service i
 ### Next bounded task
 
 Resolve the remaining P1-A owner recovery and identity-provider/session decisions, while keeping audit event catalogue/retention and legacy record ownership open until the required legal/operational and P0-R02 evidence is available. Do not begin implementation without full P1-A approval and separate implementation authorisation.
+
+## P1-A sole-Owner recovery policy — approved — 2026-12-06
+
+### Approved decision — D-018
+
+- [x] Confirmed every organisation must retain at least one active Owner; a second Owner is encouraged but not mandatory.
+- [x] Required normal recovery to use the identity provider's documented process and restore the same verified identity; no different identity may automatically inherit ownership.
+- [x] Required exceptional recovery to be used only when normal recovery has failed or is unavailable, with independently verified organisational authority from an authoritative source.
+- [x] Required a documented case/evidence record, two-person review by authorised recovery personnel, recorded decision and audit trail.
+- [x] Approved notification through previously registered organisational contact channels where available and a **48-hour notification/challenge period** before ownership transfer.
+- [x] Required any emergency deviation to use a separately approved procedure, documented urgency, two-person approval, prompt notification when permissible and post-event review.
+- [x] Required preservation of organisation resources/history and revocation of obsolete sessions and recovery credentials.
+- [x] Kept recovery separate from D-017 platform support access; recovery does not grant access to contract contents or permit silent impersonation.
+- [x] Required denial when organisational authority cannot be independently established; ownership must never be inferred from document contents, filenames or usage history.
+- [x] Recorded D-018 in the Decision Log and incorporated the approved policy into P1-A.
+
+### Status and constraints
+
+- User approved D-018 on 2026-12-06. Decision Log and P1-A architecture have been updated.
+- Operational evidence standards, acceptable authoritative sources, recovery operator roles, emergency procedure and applicable legal/contractual requirements must be documented before the policy is operationalised.
+- Identity-provider selection, audit event catalogue/retention and legacy record ownership remain open. Legacy ownership remains dependent on P0-R02 production schema/history evidence.
+- P1-A remains a draft pending remaining decisions and explicit full design approval. P1 implementation remains unauthorised.
+- P0 remains in progress; CL-P0-R10 remains OPEN / High priority. No application source, dependencies, schema, migrations, database, identity provider, environment, deployment or production settings were changed.
+
+### Next bounded task
+
+Evaluate identity-provider and server-side session architecture options against the approved requirements, without selecting or connecting a provider. Keep audit retention and legacy ownership separate until their required legal/operational and P0-R02 evidence is available.
