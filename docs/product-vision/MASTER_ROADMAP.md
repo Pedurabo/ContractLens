@@ -612,3 +612,12 @@ A read-only source traceability review against `main` confirmed that the current
 The route-by-route evidence, target invariants and IDP-06 negative acceptance matrix are recorded in architecture Section 17.21 and provider worksheet Section 10. These are source-level findings, not a penetration test or proof of live production exposure; hosting-side controls remain unknown. IDP-06 remains OPEN for both providers. No tests or implementation changes were made.
 
 An unresolved design point is the initial-release workspace access model: explicit WorkspaceMembership versus a documented organisation-membership inheritance rule. Resolve this before implementation; do not infer implicit access. P0 remains frozen.
+
+
+## P1-A role/action matrix and resource-access consistency review — 2026-12-06
+
+The D-025 consistency review is recorded in architecture Section 17.22 and provider worksheet Section 11. The role principles remain consistent with deny-by-default tenant/resource authorization, D-023 derived-source lineage and D-017's separate privileged-support domain, but several details are not yet implementation-ready.
+
+The direct Admin wording conflict is that D-025 says Admin manages internal membership while D-015 excludes implied membership creation. Until resolved, do not infer membership creation/invitation or privilege elevation from generic Admin authority. Remaining open clarifications: RA-02 default-workspace membership; RA-03 workspace versus document-level default visibility; RA-04 external document:read content envelope; RA-05 delegated-capability lifecycle/non-transitivity; RA-06 support access grant, audit visibility and derived-artifact handling; RA-07 exceptional legal/incident support procedure.
+
+D-025 remains approved policy; these RA clarifications remain OPEN and block final Design 1.0 approval. No implementation, tests, provider/account changes or production changes are authorised. P0 remains frozen.
