@@ -2,26 +2,27 @@ import assert from "node:assert/strict";
 import { Client } from "pg";
 
 const baseUrl = process.env.CONTRACTLENS_BASE_URL ?? "http://127.0.0.1:3000";
+const secondaryBaseUrl = process.env.CONTRACTLENS_SECONDARY_BASE_URL ?? "http://127.0.0.1:3001";
 const databaseUrl = process.env.DATABASE_URL;
 assert.ok(databaseUrl, "DATABASE_URL must point to the disposable CI PostgreSQL service.");
 
 const db = new Client({ connectionString: databaseUrl });
 await db.connect();
 
-async function waitForApplication() {
+async function waitForApplication(url) {
   const deadline = Date.now() + 60_000;
   let lastError;
   while (Date.now() < deadline) {
     try {
-      const response = await fetch(`${baseUrl}/api/auth/get-session`);
+      const response = await fetch(`${url}/api/auth/get-session`);
       if (response.ok) return;
-      lastError = new Error(`Readiness returned HTTP ${response.status}`);
+      lastError = new Error(`Readiness returned HTTP ${response.status} from ${url}`);
     } catch (error) {
       lastError = error;
     }
     await new Promise((resolve) => setTimeout(resolve, 1_000));
   }
-  throw new Error(`ContractLens did not become ready: ${String(lastError)}`);
+  throw new Error(`ContractLens did not become ready at ${url}: ${String(lastError)}`);
 }
 
 function sessionCookie(response) {
@@ -37,16 +38,20 @@ function sessionCookie(response) {
   return pair;
 }
 
-async function request(path, { method = "GET", cookie, body } = {}) {
+async function requestAt(url, path, { method = "GET", cookie, body } = {}) {
   const headers = { origin: baseUrl };
   if (cookie) headers.cookie = cookie;
   if (body !== undefined) headers["content-type"] = "application/json";
-  return fetch(`${baseUrl}${path}`, {
+  return fetch(`${url}${path}`, {
     method,
     headers,
     body: body === undefined ? undefined : JSON.stringify(body),
     redirect: "manual",
   });
+}
+
+async function request(path, options) {
+  return requestAt(baseUrl, path, options);
 }
 
 async function assertUnauthenticatedRoute(method, path) {
@@ -61,7 +66,7 @@ async function assertUnauthenticatedRoute(method, path) {
 }
 
 try {
-  await waitForApplication();
+  await Promise.all([waitForApplication(baseUrl), waitForApplication(secondaryBaseUrl)]);
 
   // Each existing protected API route is independently checked before login.
   const protectedRoutes = [
@@ -158,8 +163,25 @@ try {
   assert.equal(firstDevicePayload.session.id, sessionId);
   const secondDeviceSession = await request("/api/auth/get-session", { cookie: secondDeviceCookie });
   assert.equal(secondDeviceSession.status, 200);
-  assert.notEqual((await secondDeviceSession.json()).session.id, sessionId);
+  const secondDevicePayload = await secondDeviceSession.json();
+  const secondDeviceSessionId = secondDevicePayload.session.id;
+  assert.ok(secondDeviceSessionId);
+  assert.notEqual(secondDeviceSessionId, sessionId);
   console.log("PASS independent device sign-in preserves the first device's active session");
+
+  // A separately running application instance sharing only the same database
+  // must resolve the same opaque session before revocation.
+  const secondaryBeforeRevocation = await requestAt(
+    secondaryBaseUrl,
+    "/api/documents",
+    { cookie: secondDeviceCookie },
+  );
+  assert.equal(
+    secondaryBeforeRevocation.status,
+    503,
+    "The secondary instance must authenticate the shared session before revocation.",
+  );
+  console.log("PASS independent application instance resolves the shared active session");
 
   // Better Auth inactivity expiry is enforced by the persisted expiresAt boundary.
   await db.query(
@@ -195,6 +217,44 @@ try {
   const afterSignout = await request("/api/documents", { cookie: signinCookie });
   assert.equal(afterSignout.status, 401, "Signed-out session must no longer authenticate.");
   console.log("PASS sign-out revokes the database session and subsequent protected requests return 401");
+
+  // Revoke a different, still-active device session on instance A, then prove
+  // instance B rejects that exact cookie immediately after the commit response.
+  const secondarySessionSignout = await request("/api/auth/sign-out", {
+    method: "POST",
+    cookie: secondDeviceCookie,
+    body: {},
+  });
+  const secondarySessionSignoutText = await secondarySessionSignout.text();
+  assert.equal(
+    secondarySessionSignout.status,
+    200,
+    `Cross-instance sign-out failed: ${secondarySessionSignoutText}`,
+  );
+  const revocationCommittedAt = Date.now();
+  const crossInstanceDenied = await requestAt(
+    secondaryBaseUrl,
+    "/api/documents",
+    { cookie: secondDeviceCookie },
+  );
+  const crossInstanceDenialMs = Date.now() - revocationCommittedAt;
+  assert.equal(
+    crossInstanceDenied.status,
+    401,
+    "The secondary application instance must deny the revoked session on its next protected request.",
+  );
+  assert.ok(
+    crossInstanceDenialMs <= 30_000,
+    `D-014 session denial exceeded 30 seconds: ${crossInstanceDenialMs}ms`,
+  );
+  const revokedSessionRow = await db.query(
+    'SELECT "id" FROM "session" WHERE "id" = $1',
+    [secondDeviceSessionId],
+  );
+  assert.equal(revokedSessionRow.rowCount, 0);
+  console.log(
+    `PASS D-014 cross-instance session revocation: second instance denied within ${crossInstanceDenialMs}ms after committed sign-out`,
+  );
 
   console.log("F1 runtime authentication/session acceptance: PASS");
 } finally {
