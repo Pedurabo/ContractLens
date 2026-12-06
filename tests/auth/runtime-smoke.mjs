@@ -688,6 +688,60 @@ try {
     `PASS multi-tab and cross-instance revocation: all concurrent tabs denied within ${crossInstanceDenialMs}ms after committed sign-out`,
   );
 
+  // Core self-service all-session revocation must invalidate every device.
+  // This is distinct from administrator revocation of another user's sessions,
+  // which remains unavailable until F2 supplies an authorization boundary.
+  const allSessionsSigninA = await request("/api/auth/sign-in/email", {
+    method: "POST",
+    body: { email, password },
+  });
+  assert.equal(allSessionsSigninA.status, 200, "First all-session test sign-in must succeed.");
+  const allSessionsCookieA = sessionCookie(allSessionsSigninA);
+  const allSessionsSigninB = await request("/api/auth/sign-in/email", {
+    method: "POST",
+    body: { email, password },
+  });
+  assert.equal(allSessionsSigninB.status, 200, "Second all-session test sign-in must succeed.");
+  const allSessionsCookieB = sessionCookie(allSessionsSigninB);
+  const allSessionsBefore = await db.query(
+    'SELECT "id" FROM "session" WHERE "userId" = $1 AND "expiresAt" > NOW()',
+    [userId],
+  );
+  assert.ok(allSessionsBefore.rowCount >= 2, "The user must have multiple live sessions before revoke-all.");
+
+  const revokeAllResponse = await request("/api/auth/revoke-sessions", {
+    method: "POST",
+    cookie: allSessionsCookieA,
+    body: {},
+  });
+  const revokeAllText = await revokeAllResponse.text();
+  assert.equal(revokeAllResponse.status, 200, `Revoke-all-sessions failed: ${revokeAllText}`);
+  assert.equal(JSON.parse(revokeAllText).status, true, "Better Auth must confirm all-session revocation.");
+  const allSessionsAfter = await db.query(
+    'SELECT "id" FROM "session" WHERE "userId" = $1',
+    [userId],
+  );
+  assert.equal(allSessionsAfter.rowCount, 0, "Revoke-all must remove every persisted session for the user.");
+
+  for (const [label, target, cookie] of [
+    ["device A on primary instance", baseUrl, allSessionsCookieA],
+    ["device B on secondary instance", secondaryBaseUrl, allSessionsCookieB],
+  ]) {
+    const introspection = await requestAt(target, "/api/auth/get-session", { cookie });
+    assert.equal(introspection.status, 200, `${label} introspection must return an unauthenticated response.`);
+    assert.equal(await introspection.json(), null, `${label} must observe the revoked session.`);
+    const protectedResponse = await requestAt(target, "/api/documents", { cookie });
+    assert.equal(protectedResponse.status, 401, `${label} must no longer authenticate protected requests.`);
+  }
+  const clearedCookies = typeof revokeAllResponse.headers.getSetCookie === "function"
+    ? revokeAllResponse.headers.getSetCookie()
+    : [revokeAllResponse.headers.get("set-cookie") ?? ""];
+  assert.ok(
+    clearedCookies.some((value) => /session_token=/i.test(value) && /(max-age=0|expires=)/i.test(value)),
+    "Revoke-all must clear the initiating browser's session cookie.",
+  );
+  console.log("PASS self-service revoke-all invalidates every device across both app instances and clears the initiating cookie");
+
   // Force the persisted one-hour token record past expiry in the disposable
   // CI database. Better Auth's signed token is still syntactically valid, so
   // this proves the application-side expiry boundary is independently enforced.
