@@ -2047,3 +2047,9 @@ No application source, local working copy, instrumentation, dependencies, schema
 - [x] Record External APIs panel: no results for this route/window; this is not proof of zero external API calls.
 - [ ] Keep cold-start sample size/interpretation and isolated `9m` string unclassified; no reliable context is visible.
 - [ ] Keep route request volume, peak concurrency, project-wide latency and sustainable ceiling unverified.
+
+### Production CDN Requests dashboard evidence — 2026-12-06
+- [x] Capture Production → CDN Requests, Last 12 hours: chart says `No data in this time range`; Routes/Paths table nevertheless has entries.
+- [x] Record visible rows: `/favicon.ico` (`1`, `0%`), `/api/documents` (`1`, `0%`), multiple Next.js static assets (`1`, `100%`); table page 1 of 2.
+- [ ] Do not interpret numeric columns because their headings are absent from the text capture; do not treat partial rows as total request counts. Preserve chart/table discrepancy.
+- [ ] Still obtain unfiltered Functions overview and `/api/chat`, `/api/chat/multi` route details; CDN view does not establish Function invocations, concurrency or latency.
