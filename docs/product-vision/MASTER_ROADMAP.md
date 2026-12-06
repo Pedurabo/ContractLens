@@ -281,3 +281,11 @@ The user approved the ContractLens MFA assurance policy recorded as D-021 and P1
 These are ContractLens policy requirements, not NIST AAL claims. D-014, D-016, D-017 and D-018 remain independently controlling.
 
 The approval resolves the MFA-policy design gate for provider evaluation. It does **not** select an identity provider or authorise provider connection, procurement, implementation, dependencies, schemas/migrations, environment/secrets, deployment or production changes. WorkOS remains preferred for further evaluation, Auth0 fallback, provider selection OPEN. P1-A remains a draft pending remaining architecture decisions and full design approval; P0 remains in progress.
+
+## Audit-event catalogue and retention proposal — 2026-12-06
+
+P1-A Section 19 and D-022 record a provider-neutral draft audit design for user review. It defines the minimum event families, event envelope, append-only/tamper-evident integrity approach, separation of writer/reader/exporter/verifier permissions, D-016 tenant read/export boundaries, audit-query/export self-auditing, failure behaviour and data minimisation.
+
+The retention schedule is explicitly **provisional and not adopted**: proposed seven years for tenant administrative/access-control/sharing/resource-governance and audit-access/export events; two years for authentication/MFA/session/security-decision events; seven years for platform-support and ownership-recovery records; and 90 days for operational telemetry outside the authoritative ledger. Legal/privacy/customer-contract and residency review is required before any retention period is approved.
+
+D-016 remains controlling. D-017, D-018 and D-021 remain unchanged. This is design work only; no storage technology, schema, migration, source change, dependency, key-management service, environment, provider, deployment or production change is authorised. P1-A remains a draft and P0 remains in progress.
