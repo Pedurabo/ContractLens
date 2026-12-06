@@ -266,7 +266,7 @@ For upload, chat creation, multi-document analysis and comparison:
 
 For stop-generation, resolve the persisted Message → Chat → authorized source set. Do not accept client-supplied accumulated message text as authoritative. If client text is retained for UI recovery, it must be treated as untrusted input and must not overwrite server-generated content without a separately designed integrity rule.
 
-## 7. Database isolation strategy and migration prerequisite
+## 7. Database isolation strategy and frozen P0 migration boundary
 
 ### 7.1 Recommended initial strategy
 
@@ -280,7 +280,7 @@ Additional safeguards:
 - test the repository boundary with cross-tenant fixtures and direct negative query cases;
 - keep migrations and runtime database provisioning separate from policy implementation.
 
-### 7.2 P0 gate and read-only preflight finding
+### 7.2 Frozen P0 historical finding — no action in P1-F2
 
 The read-only inspection of the F1 source branch confirmed a concrete provider mismatch:
 
@@ -382,7 +382,7 @@ These are recommendations for product-owner review, not silently adopted decisio
 |---|---|---|---|
 | 1 | First organisation and Owner bootstrap | A one-time, explicit, out-of-band bootstrap operation in a controlled non-production environment creates the first Organization, default Workspace and Owner Membership atomically. No public self-registration-to-Owner path. Disable the bootstrap capability after successful use. Sole-Owner recovery remains F3/D-018. | Requires approval |
 | 2 | Default workspace persistence | Persist one default Workspace per Organization with an explicit unique/validated relationship. Resolve it from the server-side Organization record after active membership lookup; never trust client selection. No WorkspaceMembership table in the single-default-workspace release. | Requires approval |
-| 3 | Database isolation | Tenant-scoped repository/service queries plus composite relational constraints; do not enable RLS in F2 absent a separate pooled-connection/non-bypass proof. P0 migration-history gate remains mandatory. | Requires approval |
+| 3 | Database isolation | Tenant-scoped repository/service queries plus composite relational constraints; do not enable RLS in F2 absent a separate pooled-connection/non-bypass proof. P0 migration-history artefacts remain frozen and must not be changed by P1-F2. | Requires approval |
 | 4 | Resource-grant schema/precedence | Normalized ResourceGrant + ResourceGrantPermission rows; exact principal/document/action, grantor authority, effective interval and revocation state. Apply the deny-first policy order in Section 5; no role-only Admin/Member access. | Requires approval |
 | 5 | ShareGrant staging | F2 implements exact read-time ShareGrant authorization; lifecycle issuance/changes requiring A2/A3 remain disabled until F3. Test with synthetic fixtures only until the assurance gate is met. | Requires approval |
 | 6 | Assurance contract | Define a typed fail-closed assurance interface now; F2 permits only operations whose required assurance is satisfied by F1/F2 evidence. Any A2/A3-required action denies until F3. | Requires approval |
@@ -414,7 +414,7 @@ Do not claim database-boundary enforcement from mocked policy tests alone.
 
 1. **F2-0 Read-only preflight:** inspect the complete application source tree on the exact F1 branch head; enumerate all protected data-access paths, schema/migration history, jobs, caches, storage and runtime stream behaviour. No writes.
 2. **F2-1 Design decision closure:** approve/reject the ten recommendations; produce final logical schema, action matrix, relation constraints, bootstrap flow and route contracts. No DDL.
-3. **P0 migration gate:** separately resolve PostgreSQL/SQLite migration-history inconsistency and approve an isolated disposable PostgreSQL migration plan. This is a prerequisite to persistence/schema work.
+3. **F2-only schema validation:** validate P1-F2-owned schema changes and tenant queries against a disposable CI PostgreSQL database using isolated schema provisioning (for example, CI-only Prisma schema push). Do not edit the legacy P0 migration lock/history, run shared/production migrations or claim that the P0 mismatch is resolved. If an F2 step cannot proceed without changing a frozen P0 artefact, pause only that step and obtain explicit owner direction.
 4. **F2-2 Persistence/context:** only after explicit migration approval, implement tenant domain and trusted context in a dedicated F2 branch; seed synthetic fixtures only.
 5. **F2-3 Policy/repositories:** implement central deny-by-default policy and tenant-scoped data-access boundary; keep route gate closed.
 6. **F2-4 Route integration:** integrate and test coherent route groups, including all side-effect ordering and provider-call assertions.
