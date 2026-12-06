@@ -15,7 +15,7 @@
 | Current milestone | P1-F1 — Core identity and session foundation: planning baseline COMPLETE; implementation NOT STARTED / NOT AUTHORISED. F0 remains COMPLETE / CLOSED. |
 | Overall completion | Not estimated; baseline evidence is insufficient |
 | Current blocker | Deferred P0 technical risk: PostgreSQL runtime/schema versus SQLite migration lock/initial SQL inconsistency. Carry into a separately scoped isolated CI/non-production migration-validation workstream before migration or production rollout. F0 is closed; no claim is made that the inconsistency is fixed. |
-| Next authorised activity | Prepare the F1 file-level implementation plan and test matrix, then complete the free-only package/version and exact framework compatibility review. Planning only: do not install packages, modify application source/schema/migrations, access shared databases, enable SCIM or deploy until separate implementation and P0 approvals are explicit. |
+| Next authorised activity | Obtain explicit product-owner implementation go-ahead for F1. Until that approval, do not install packages, modify application source/schema/migrations, access shared databases, connect providers, enable SCIM, change secrets/environments or deploy. P0 database/migration work remains separately gated by isolated CI/non-production validation and approval. |
 | Production changes authorised by this roadmap | No |
 
 ## Current controlling milestone position — 2026-12-06
