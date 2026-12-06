@@ -323,3 +323,15 @@ This is design/policy approval only. No source, schema, migration, database, dat
 Current official documentation was rechecked for WorkOS AuthKit and Auth0. WorkOS remains the conditional preferred candidate under D-019, but Hosted AuthKit's lack of built-in session-bound MFA evidence and its SSO MFA caveat remain material D-021 gates. Auth0's post-MFA ID-token amr and Actions provide a stronger starting point for verifiable MFA evidence, but factor-level A3 proof, token/session binding and refresh/SSO behaviour remain untested. Both vendors document Next.js 16 proxy.ts; exact ContractLens 16.3.6/Vercel compatibility is untested. WorkOS publishes US East primary and US West backup regions; Auth0's exact proposed tenant and backup/DR regions remain unverified. Neither vendor has supplied the applicable written quote and accepted contractual terms.
 
 **Disposition:** No provider selected. The P1-A architecture now contains a gate-by-gate evidence matrix and required evidence list. D-020 remains OPEN; D-021 and D-014 remain controlling. No account, procurement, contract, paid plan, SDK/dependency, source, schema, migration, environment, deployment or production change is authorised.
+
+
+## Additional D-020 findings: Auth0 regional control, backup/restore and passkey evidence — 2026-12-06
+
+A further official-documentation review identified material qualifications:
+- Auth0 public-cloud tenant sub-regions are architecture-assigned and cannot be manually selected; Private Cloud permits region selection from its supported list.
+- Auth0 states it does not provide backup/restore services for public-cloud tenants; tenant owners/administrators must back up user data and configuration. Private Cloud restoration is an additional SKU.
+- Auth0 JWT access tokens cannot be revoked before expiry; ContractLens local session denial and D-014 checks remain mandatory. Enterprise OIDC back-channel logout is a possible application-session signal, subject to plan entitlement and testing.
+- Auth0 Post-Login Actions can detect passkey use through event.authentication.methods, but this is not yet sufficient D-021 A3 proof.
+- WorkOS documents user-verified passkeys but Hosted AuthKit still lacks built-in session-bound MFA-completion/factor evidence.
+
+P1-A now records a vendor-neutral evidence request and staging acceptance package. This is a planning artefact only; no vendor outreach or account/procurement action has occurred. No provider selected; D-020 remains OPEN.
