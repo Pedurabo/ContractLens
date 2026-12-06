@@ -2061,3 +2061,10 @@ No application source, local working copy, instrumentation, dependencies, schema
 - [x] Classified 320 ms as Active CPU P75, not request duration/TTFB. Cold-start sample size/interpretation remains unknown; no External APIs results does not prove zero external API calls.
 - [ ] Keep project-wide Function request volume, peak concurrency, overall latency/TTFB, `/api/chat` and `/api/chat/multi` route performance, external API activity and sustainable customer capacity UNKNOWN / UNVERIFIED. Do not infer zero traffic.
 - [x] No application/source, instrumentation, deployment, plan, billing or account-setting changes made.
+
+### Capacity evidence synthesis and blocking gaps — 2026-12-06
+- [x] Consolidated the supplied Gemini 28-day usage snapshot, Prisma Console/project readings, Vercel `/api/documents` route detail and CDN screenshot into one evidence-limited capacity assessment.
+- [x] Preserved key qualifications: Gemini `No data available` is not zero errors; Prisma 0 ms/0.00 ms dashboard values are not proof of zero latency/load; Prisma operation allowances conflict (100,000 vs 200,000); Vercel 320 ms is Active CPU P75, not request duration; empty External APIs results do not prove zero calls.
+- [x] Closed Vercel dashboard-navigation/export pursuit under this task.
+- [ ] Keep technical, operational and financial capacity ceilings, numeric 12-month customer target, peak concurrency, provider quotas/costs and representative segment workload profiles UNVERIFIED until supported by evidence.
+- [x] No production load test, paid upgrade, provider/account change, instrumentation, application source or deployment change made.
