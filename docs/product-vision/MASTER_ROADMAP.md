@@ -342,3 +342,12 @@ P1-A now records a vendor-neutral evidence request and staging acceptance packag
 Created `docs/product-vision/P1_A_IDENTITY_PROVIDER_EVALUATION_WORKSHEET.md` as the vendor-neutral working evidence ledger for WorkOS/Auth0. It defines mandatory eligibility gates, evidence owners and reviewers, acceptance criteria, D-021 assurance cases, D-014 revocation tests, like-for-like quote assumptions and the final decision method. Missing evidence remains OPEN/BLOCKED; marketing statements and quickstarts are not acceptance proof.
 
 The next internal prerequisite is an approved ContractLens sizing and service scenario for comparable quotes. User/tenant/SSO/SCIM/MFA/log-volume/region/support assumptions must not be guessed from current usage or deployment metadata. Vendor outreach and staging connections remain separately unauthorised. D-020 remains OPEN; no provider selected.
+
+
+## Commercial target-market priority clarified — 2026-12-06
+
+The product owner confirmed a combined target market: small law firms, mid-sized organisations and large enterprises, with commercial and planning emphasis on mid-sized organisations and large enterprises. Small law firms remain a supported secondary segment.
+
+The identity-provider evaluation worksheet now separates qualitative segment profiles from numeric sizing assumptions. It identifies the segment-specific variables required for comparable pricing and prevents unsupported assumptions about MAU, customer counts, SSO/SCIM, audit volume, support/SLA, regional requirements or growth from being treated as forecasts. Common security, tenant-isolation, audit, privacy and recovery controls remain mandatory across all segments.
+
+Numeric sizing and commercial projections remain TBD. No provider selected; D-020 remains OPEN.
