@@ -759,3 +759,17 @@ The approved values are generated planning assumptions, not observed customer fa
 The approved base case is recorded in `P1_A_PROVIDER_COMMERCIAL_NUMERIC_ASSUMPTIONS_SCHEDULE.md`. This approval does not authorise revenue/budget modelling, vendor outreach, quote requests, provider connections, staging tests, procurement, implementation, infrastructure/environment changes or production activity. Provider quote fields remain NOT REQUESTED; total cost is NOT CALCULATED. D-020 / IDP-12 remain OPEN for both WorkOS and Auth0; neither provider is selected. P0 remains frozen and its synthetic scenarios remain excluded.
 
 **Disposition:** base-case customer and identity planning assumptions APPROVED 2026-12-06; sensitivities NOT APPROVED; remaining numeric inputs TBD; provider selection NOT MADE.
+
+
+## P1-A IDP-12 public list-price reconciliation — 2026-12-06
+
+A read-only review of current official public pricing was completed against the approved 12-month base-case workload. The public sources and calculations are recorded in provider worksheet Section 21 and numeric assumptions schedule Section 15.
+
+- WorkOS public list-price arithmetic: AuthKit user management free up to 1 million MAU; 3 SSO connections at $125/month each and 2 Directory Sync connections at $125/month each produce an indicative $625/month connection subtotal ($7,500 annualised; $22,500 over 36 months), excluding optional custom domain, log streaming, event retention, annual-credit terms and all unpriced services.
+- Auth0 official B2B guidance (25 August 2026) states B2B Essentials starts at $150/month up to 500 MAU and includes three Enterprise SSO connections. Current public materials describe five organisations and one Enterprise Connection on the Free plan and include SCIM entitlement; the approved forecast contains seven organisations. The $150/month figure is recorded only as a public starting-price reference ($1,800 annualised; $5,400 over 36 months), not a full quote or TCO.
+- WorkOS and Auth0 MAU definitions differ from the ContractLens planning definition. The forecast's 279 MAU is not assumed to equal either provider's billable MAU.
+- Auth0 SCIM connection/billing treatment, exact applicable B2B plan entitlements and all optional enterprise terms remain unresolved. No zero-cost assumption is assigned to unresolved lines.
+
+These figures are non-equivalent public list-price illustrations, not a like-for-like comparison, provider recommendation, approved budget or provider selection. No weighted score or TCO is calculated. IDP-12 remains OPEN for both providers pending provider-specific billing/entitlement reconciliation and comparable written 12/36-month B2B pricing. Vendor outreach and quote requests require separate explicit authorisation. No provider connection, staging test, procurement, implementation or production activity is authorised. P0 remains frozen.
+
+**Disposition:** read-only public list-price baseline recorded; no quote, budget, TCO, weighted score or provider selection.
