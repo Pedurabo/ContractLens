@@ -1054,3 +1054,12 @@ The product owner approved the qualitative workload baseline referenced in Secti
 No numeric quantities have been entered or approved. Existing synthetic P0 capacity scenarios remain separate and unvalidated. Numeric assumptions require an identified source, unit/measurement definition, calculation where relevant, limitations, named owner and explicit approval. Provider-specific quote fields remain NOT REQUESTED until separate outreach authorisation.
 
 **Disposition:** IDP-12 remains OPEN for WorkOS and Auth0; no comparable quote, score or selection. This approval authorises neither vendor outreach nor quote requests, provider connections, staging tests, procurement, implementation or production activity. D-020 remains OPEN; P0 remains frozen.
+
+
+## 18. Product-owner approval of numeric commercial input schedule — 2026-12-06
+
+The product owner explicitly approved the blank numeric assumptions schedule `P1_A_PROVIDER_COMMERCIAL_NUMERIC_ASSUMPTIONS_SCHEDULE.md` as the controlled structure for future evidence-backed entries. This is approval of the template and its provenance/normalisation rules only; it is not approval of any quantity, forecast, budget, price or capacity assumption.
+
+All numeric fields remain TBD, quote fields remain NOT REQUESTED, and cost totals remain NOT CALCULATED. Synthetic P0 capacity scenarios remain excluded. Numeric values require authorised source evidence or explicit owner-supplied values, defined units/windows, provenance, limitations and separate owner approval. No P0 evidence work, customer-data extraction, vendor outreach, quote request, provider connection, staging test or implementation is authorised.
+
+**Disposition:** template structure APPROVED; numeric inputs NOT APPROVED; IDP-12 remains OPEN for both candidates; D-020 remains OPEN; P0 remains frozen.
