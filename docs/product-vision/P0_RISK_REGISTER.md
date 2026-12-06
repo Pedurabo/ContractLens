@@ -30,7 +30,8 @@ Severity reflects potential impact if the source-level gap is present in the dep
 4. CL-P0-R05 — upload and processing resilience.
 5. CL-P0-R06 and R07 — AI safety and usage governance.
 6. CL-P0-R08 and R09 — quality and operational assurance.
-7. CL-P0-R10 through R12 — dependency, secrets/provider governance and observability.
+7. CL-P0-R13 — Preview/Production database environment isolation (must be resolved before any non-production validation).
+8. CL-P0-R10 through R12 — dependency, secrets/provider governance and observability.
 
 ## Evidence discipline
 
