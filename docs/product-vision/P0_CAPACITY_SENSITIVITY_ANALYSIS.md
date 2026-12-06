@@ -70,7 +70,7 @@ Pages per document also rise between Low and Peak. Combining documents/month × 
 | Small law firm | 400 | 2,100 | 7,500 |
 | Mid-sized organisation | 9,000 | 45,000 | 180,000 |
 | Large enterprise | 120,000 | 720,000 | 3,200,000 |
-| **2/5/3 portfolio** | **408,800** | **2,389,200** | **10,515,000** |
+| **2/5/3 portfolio** | **405,800** | **2,389,200** | **10,515,000** |
 
 Portfolio page totals are derived from the synthetic segment counts and assumptions. They are not extracted-page measurements, OCR throughput, worker capacity or queue targets. Page count, file size, document format, extraction complexity, retries and synchronous request handling can affect resource demand differently; those effects are not modelled here.
 
