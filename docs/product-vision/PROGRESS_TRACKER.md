@@ -14,8 +14,8 @@
 | Current phase | P1-A — Identity, tenant and server-side access-control architecture (design only; P0 frozen) |
 | Current milestone | P1-A outstanding: D-020 provider decision/evidence gates, remaining architecture and acceptance review, Design 1.0 consolidation, and explicit complete-design approval |
 | Overall completion | Not estimated; baseline evidence is insufficient |
-| Current blocker | D-020 remains OPEN: IDP-01 token validation OPEN; IDP-02 A2, IDP-03 A3 and IDP-04 SSO PARTIAL; IDP-07 residency PARTIAL/PARTIAL; IDP-08 DPA PARTIAL/PARTIAL; IDP-09 backup/restore OPEN/OPEN; IDP-11 support/SLA PARTIAL/PARTIAL; IDP-12 commercial fit OPEN/OPEN. Account-linking policy Section 24 APPROVED by product owner on 2026-12-06; data-classification/customer-content lifecycle proposal Section 25 still awaits product-owner approval. Written vendor evidence/quotes require separate outreach authorisation. D-024 actual legacy mapping depends on frozen P0-R02 production schema/history evidence |
-| Next authorised activity | Obtain product-owner decisions on the proposed account-linking and data-classification/customer-content lifecycle policies in P1-A Architecture Sections 24–25. Continue D-020 only through public evidence unless vendor outreach is separately authorised. Then complete final architecture/acceptance traceability, consolidate Design 1.0 and request explicit approval. P0 remains frozen until the agreed Vercel 30-hour waiting period expires. No vendor outreach, account, procurement, contract, provider connection, SDK/source/schema, secret/environment, deployment or production change without separate explicit approval. |
+| Current blocker | D-020 remains OPEN: IDP-01 token validation OPEN; IDP-02 A2, IDP-03 A3 and IDP-04 SSO PARTIAL; IDP-07 residency PARTIAL/PARTIAL; IDP-08 DPA PARTIAL/PARTIAL; IDP-09 backup/restore OPEN/OPEN; IDP-11 support/SLA PARTIAL/PARTIAL; IDP-12 commercial fit OPEN/OPEN. Account-linking policy Section 24 APPROVED and data-classification/customer-content lifecycle policy Section 25 APPROVED by product owner on 2026-12-06. Exact retention periods, processor-specific terms, region, export/deletion SLAs and backup-expiry remain open inputs. Written vendor evidence/quotes require separate outreach authorisation. D-024 actual legacy mapping depends on frozen P0-R02 production schema/history evidence |
+| Next authorised activity | Both P1-A policy decisions are now approved: Sections 24 and 25. Continue D-020 only through public evidence unless vendor outreach is separately authorised; close remaining provider evidence gates, then complete final architecture/acceptance traceability, consolidate Design 1.0 and request explicit approval. P0 remains frozen until the agreed Vercel 30-hour waiting period expires. No vendor outreach, account, procurement, contract, provider connection, SDK/source/schema, secret/environment, deployment or production change without separate explicit approval. |
 | Production changes authorised by this roadmap | No |
 
 ## Completed
@@ -2187,3 +2187,15 @@ The user confirmed that the Preview and Production Gemini API keys both belong t
 **Tracker impact:** Gemini project-level quota isolation is **CONFIRMED ABSENT** between Preview and Production. Separate Vercel environment-variable records/API keys do not isolate project-level quotas. A separate provider project and independently governed credentials/quota/billing controls are required before Preview telemetry validation or synthetic provider traffic. The Preview/Production database variables also remain shared, and the named operator/stop authority and explicit resource/provider caps remain unverified.
 
 **Disposition:** I0 remains BLOCKED; I1–I3 remain unstarted. No code, dependencies, configuration, provider settings, credentials, database, tests, environments or deployments were changed. The modified local checkout remains untouched.
+
+
+## P1-A Section 25 approval — 2026-12-06
+
+- [x] Product owner approved the four-level data classification scheme and Confidential default for customer content/derived artifacts.
+- [x] Product owner approved no-training-by-default for third-party general-purpose AI processors absent explicit customer opt-in under reviewed contractual terms.
+- [x] Product owner approved the customer-content retention principle, separate from D-022 audit retention.
+- [x] Product owner approved scoped legal holds, tenant-scoped exports, deletion verification and backup tombstone/hold reapplication requirements.
+- [ ] Define exact retention periods, termination/export windows, deletion SLAs and backup-expiry cycles after legal/privacy and provider terms review.
+- [ ] Validate processor-specific training/use, retention, region, subprocessor and deletion commitments before enabling each processor.
+
+**Disposition:** Section 25 and its acceptance criteria are APPROVED as design policy. No provider, contract, implementation, source/schema/data, environment, deployment or production change is authorised. P1-A remains open on D-020 and final architecture/acceptance traceability and Design 1.0 approval. P0 remains frozen.
