@@ -2919,3 +2919,10 @@ Latest complete CI: [Run #87](https://github.com/Pedurabo/ContractLens/actions/r
 Run #88 produced non-blocking Node action-runtime/dependency/module warnings and one unused-variable lint warning. The unused `router` variable was removed in source commit `9ad42e62316d8b0495c782eee3d0d19daca415df`; Run #89 is pending validation. Remaining warnings are recorded for later dependency/toolchain review.
 
 **Disposition:** F1 remains IN PROGRESS / NOT ACCEPTED; F2 remains BLOCKED. Keep HTTP 503 protected-resource gate, draft PR #1 and operational boundaries unchanged.
+
+
+### Run #89 follow-up — lint-warning source correction
+
+Run #89 failed type-check because an attempted cleanup removed `router` from `app/page.tsx`, where it is still used by three navigation paths. The failure was a test-detected regression; the runtime stage did not run. The router import/declaration was restored in commit `8be4bad45e2e337714b3e79e0baaeff3097e6f78`.
+
+Inspection of the Run #88 lint output identified the actual unused variable at `app/sign-up/page.tsx`, not `app/page.tsx`. The unused sign-up router import/declaration was removed in commit `6ea1c7f6047f7a637716621c0f07e6b497a9ba35`. Run #90 was cancelled by the subsequent push; Run #91 is the active validation for the corrected source. Do not mark the lint warning resolved until Run #91 passes the F1-owned lint stage.
