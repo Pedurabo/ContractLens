@@ -1327,3 +1327,16 @@ The product owner must approve or revise:
 4. The proposed handling of legal holds, exports and deletion verification.
 
 Until approved, these remain design proposals, not binding product policy. No data, provider, account, contract, source, schema, environment, deployment or production change is authorised.
+
+
+### 17.17 Commercial, DPA, support and residency evidence revalidation — 2026-12-06
+
+The current public pricing and Trust & Compliance review is recorded in the evaluation worksheet, Section W.
+
+- WorkOS public pricing lists AuthKit free up to 1 million monthly active users, SSO and Directory Sync at $125 per connection for the first 15 (with volume discounts), custom domain at $99/month, log streaming at $125/month per SIEM connection and event retention at $99 per million events. Support ranges from included email/in-dashboard to Scale guaranteed response SLAs and Enterprise 24x7x365 support. These are public prices, not a ContractLens quote.
+- The published WorkOS DPA is dated 27 June 2023 and includes a service-optimisation processing clause and backup/archive deletion by retention schedule. The current security review identifies AuthKit user/session/MFA data and US East customer data with US West replicated backups. Obtain written clarification of current service-specific terms, no-training/use, retention, backup/restore, subprocessors and support before selection.
+- Auth0's current public pricing page shows Free up to 25,000 MAU, Essentials at $35/month up to 500 MAU, Professional at $240/month up to 500 MAU and Enterprise as custom. The page has a B2B/B2C selector; visible headline prices are not a ContractLens B2B quote. B2B plan requirements, SSO/SCIM/Enterprise Connections, support, MFA and account-linking entitlements must be priced together.
+- Auth0's current Okta DPA is Rev 011426 (14 January 2026) and applies to Auth0 Customer Identity Cloud. It is not binding on ContractLens until the applicable customer entity executes it under the stated process. The May 2026 subprocessor list identifies broad selectable Public Cloud regions (USA, Canada, UK, EU, Japan and Australia), but public-cloud sub-regions remain architecture-assigned and the listed CDN/support/subprocessor paths may process data outside the selected region.
+- Auth0 public-cloud backup/restore remains customer-administered; Private Cloud restoration is a separate SKU. WorkOS backup/restore RPO/RTO and service-specific commitments also require written confirmation.
+
+**Gate dispositions:** IDP-07 residency PARTIAL / PARTIAL; IDP-08 DPA/subprocessors PARTIAL / PARTIAL; IDP-09 backup/restore OPEN / OPEN; IDP-11 support/SLA PARTIAL / PARTIAL; IDP-12 commercial fit OPEN / OPEN. Neither provider has a ContractLens-executed DPA, a written comparable B2B quote or a verified operational commitment. No provider selected.
