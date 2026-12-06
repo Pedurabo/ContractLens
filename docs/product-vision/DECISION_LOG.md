@@ -103,3 +103,17 @@ This log records durable product and programme decisions. Add new entries rather
 - External counterparties remain non-members and receive only verified, explicit, resource-scoped access.
 - The broader role/action matrix, including internal sharing and resource-level share administration, remains subject to review.
 - This is a product/authorization-design decision only; it does not authorise implementation, schema changes, migrations or production changes.
+
+## D-009 — Member internal sharing within the authorised workspace
+
+**Date:** 2026-12-06  
+**Status:** Agreed product decision
+
+**Decision:** Members may share documents with colleagues who are already authorised to access them within the same workspace.
+
+**Consequences:**
+- A Member's share action must not grant a recipient access they do not already have, extend access outside the Member's workspace, bypass resource-level authorisation or elevate the Member's own rights.
+- Owners and Admins may manage internal sharing within organisation policy.
+- Reviewers and External Collaborators have no onward-sharing authority by default.
+- This decision concerns internal sharing only. It does not grant Members authority to invite external counterparties or create external share grants.
+- This is a product/authorization-design decision only; it does not authorise implementation, schema changes, migrations or production changes.
