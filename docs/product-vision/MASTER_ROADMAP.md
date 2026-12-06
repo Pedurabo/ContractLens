@@ -247,7 +247,7 @@ The roadmap may evolve as repository evidence, customer discovery, legal require
 
 ## Execution update — 2026-12-06
 
-P0 remains the programme's current baseline phase and is **not complete**. Its outstanding evidence and blockers remain active, including CL-P0-R10 and the other baseline/operational exit items. P1-A security and identity architecture design may proceed **in parallel** with P0 evidence work where dependencies are understood; this does not waive P0 gates or authorise implementation.
+**Historical sequencing note — superseded by the later user direction recorded below:** P0 remains incomplete and is now temporarily **FROZEN** until the agreed Vercel 30-hour waiting period expires. No P0 evidence work is to be resumed during the freeze. P1-A design-only review is the active workstream; this does not waive P0 gates or authorise implementation.
 
 ### P1-A identity-provider direction
 
@@ -257,7 +257,7 @@ P0 remains the programme's current baseline phase and is **not complete**. Its o
 - Resolve WorkOS's session-bound MFA evidence and default token audience limitations, Next.js 16 proxy compatibility, data-processing/region/support/pricing terms, and end-to-end revocation behaviour before asking for final provider selection.
 - Do not implement authentication, add dependencies, change schemas/migrations, connect a provider, alter environments or deploy until P1-A design approval and separate implementation authorisation.
 
-The Progress Tracker is the authoritative session hand-off for the active P0 and parallel P1-A tasks. Each meaningful work session must update it with completed evidence, unresolved blockers and one next bounded task.
+The Progress Tracker is the authoritative session hand-off for active P1-A design work and the frozen P0 workstream. Each meaningful work session must update it with completed evidence, unresolved blockers and one next bounded task.
 
 
 ## Identity-provider due-diligence outcome — 2026-12-06
