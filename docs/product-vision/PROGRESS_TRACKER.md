@@ -2300,8 +2300,21 @@ Completed a design-level consolidation and cross-check of the approved RA-01–R
 - [x] Added qualitative routine/peak event patterns and like-for-like quote-normalisation rules.
 - [x] Kept all numeric workload quantities, customer counts, MAU, connection counts, percentages, prices, budgets, forecasts and capacity ceilings unassigned.
 - [x] Explicitly separated the existing unvalidated synthetic P0 numeric capacity scenarios from approved P1-A commercial assumptions.
-- [ ] Obtain explicit product-owner review/approval of this qualitative baseline.
-- [ ] Only after approval and supporting evidence, prepare a separately versioned numeric commercial assumptions schedule.
+- [x] Product owner approved the qualitative workload assumptions baseline on 2026-12-06.
+- [x] Created blank controlled numeric input template `P1_A_PROVIDER_COMMERCIAL_NUMERIC_ASSUMPTIONS_SCHEDULE.md`; no numeric values populated.
+- [ ] Populate numeric fields only when evidence is available and the product owner separately approves each applicable assumption.
 - [ ] Obtain separate explicit authorisation before vendor outreach, quote requests, provider connections or staging tests.
 
 **Current status:** IDP-12 remains OPEN for both providers; no quote, cost model, budget, score or provider selection. No vendor outreach, staging, provider/account changes, procurement, implementation or production activity. D-020 remains OPEN; P0 remains frozen.
+
+
+## P1-A qualitative baseline approval and numeric schedule — 2026-12-06
+
+- [x] Product owner explicitly approved the qualitative segment and workload assumptions baseline.
+- [x] Recorded the approval scope and limitations in the baseline, architecture, worksheet and decision log.
+- [x] Created a separately versioned blank numeric commercial assumptions input schedule.
+- [x] Kept every numeric input TBD; no unsupported estimates, zeroes, budgets, forecasts or provider quotes inserted.
+- [ ] Obtain evidence-backed numeric inputs and separate product-owner approval before populating the schedule.
+- [ ] Obtain separate explicit authorisation before vendor outreach, quote requests, provider connections or staging tests.
+
+**Current status:** IDP-12 remains OPEN for both providers; no quote, cost model, budget, score or provider selection. D-020 remains OPEN; P0 remains frozen.
