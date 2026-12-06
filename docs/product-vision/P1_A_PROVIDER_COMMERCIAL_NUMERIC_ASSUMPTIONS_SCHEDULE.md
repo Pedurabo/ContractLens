@@ -190,3 +190,82 @@ The conservative and stretch scenarios remain sensitivities in `P1_A_CUSTOMER_AN
 This approval does not authorise vendor outreach, quote requests, customer-data extraction, provider connections, staging tests, procurement, implementation, infrastructure/environment changes, deployment or production activity. P0 remains frozen and its synthetic values remain excluded. D-020 / IDP-12 remain OPEN for both providers.
 
 **Disposition:** base-case customer and identity planning assumptions APPROVED 2026-12-06; remaining numeric inputs TBD; provider quotes NOT REQUESTED; provider selection NOT MADE.
+
+
+## 15. Read-only public list-price baseline — 2026-12-06
+
+**Purpose:** Convert the approved base-case workload into a transparent first-pass public-price illustration. This section is a derived list-price estimate, not a provider quote, approved budget, total-cost-of-ownership estimate, provider recommendation or provider selection. Prices are public USD list prices observed on 2026-12-06 and may change. No vendor outreach was made.
+
+### 15.1 Approved workload inputs used
+
+| Input | Approved base case | Treatment in this illustration |
+|---|---:|---|
+| New customer organisations | 7 | Month-12 cohort |
+| ContractLens-defined MAU | 279 | Not assumed identical to provider-billable MAU |
+| SSO-enabled organisations / provisional connections | 3 | One production SSO connection per adopting organisation |
+| SCIM-enabled organisations / provisional connections | 2 | One production Directory Sync/SCIM connection per adopting organisation |
+| Provisioned human identities | 506 | Not substituted for MAU |
+
+### 15.2 WorkOS public list-price illustration
+
+The WorkOS public pricing page lists AuthKit at no charge up to 1 million monthly active users, then $2,500/month per additional million. It lists the first 1–15 SSO connections at $125 each per month and the first 1–15 Directory Sync connections at $125 each per month.
+
+| WorkOS line | Quantity | Public unit price | Indicative monthly amount |
+|---|---:|---:|---:|
+| AuthKit user management | 279 estimated ContractLens MAU (not provider-validated) | $0 below 1 million WorkOS MAU | $0 |
+| Enterprise SSO | 3 connections | $125 / connection / month | $375 |
+| Directory Sync | 2 connections | $125 / connection / month | $250 |
+| **Illustrative subtotal** | | | **$625 / month** |
+
+- Simple annualised run-rate: **$7,500**.
+- Simple 36-month undiscounted run-rate: **$22,500**.
+- These are arithmetic extrapolations of the public monthly connection prices, not a quote, committed rate or approved budget.
+- WorkOS separately lists custom domain at $99/month, log streaming at $125/month per SIEM connection and event retention at $99/month per million events stored. They are excluded because the required quantity/entitlement is not yet approved.
+- Annual Credits may provide pre-paid credit discounts and different SLA/support benefits, but no applicable price is publicly established in this comparison; excluded.
+
+### 15.3 Auth0 public list-price illustration
+
+Auth0's official 2026 pricing material states that B2B Essentials starts at **$150/month for up to 500 MAU** and includes **three Enterprise SSO connections**. Auth0's February 2026 B2B plan announcement states that the Free plan includes one Enterprise Connection, SCIM and self-service SSO; the current pricing page describes the Free plan as including five customer organisations. The approved seven-organisation cohort therefore exceeds the Free plan's published organisation allowance. The B2B Essentials starting tier is the relevant public starting reference for this initial comparison.
+
+| Auth0 line | Forecast comparison | Public price / entitlement | Indicative treatment |
+|---|---|---|---|
+| B2B Essentials | 279 ContractLens-defined MAU; provider MAU not reconciled | Starts at $150/month for up to 500 MAU | $150/month starting reference |
+| Enterprise SSO | 3 provisional connections | Three included in B2B Essentials per official Auth0 2026 pricing guidance | No separate connection add-on assumed at this count |
+| SCIM | 2 provisional SCIM-enabled organisations | SCIM is listed as an included B2B capability; exact connection-count/billing treatment not established by reviewed public evidence | **TBD; no zero-cost assumption** |
+| Organisation count | 7 customer organisations | Free plan lists 5; paid-plan limits and exact B2B entitlement must be confirmed for the applicable subscription | Paid B2B tier required for planning comparison |
+
+- Public starting-price reference: **$150/month**.
+- Simple annualised starting-price run-rate: **$1,800**.
+- Simple 36-month undiscounted starting-price run-rate: **$5,400**.
+- These amounts are not a complete cost estimate. They exclude any extra connection/add-on charges, Enterprise MFA, higher MAU tier, M2M usage, log retention/streaming, support/SLA uplift, private deployment, implementation, overages, annual discounts and contractual terms.
+- Auth0's public pricing page and official announcement must be reconciled to the exact B2B SKU and entitlements before a provider comparison is treated as like-for-like.
+
+### 15.4 MAU and identity-count normalisation limitation
+
+The forecast's 279 MAU is a ContractLens-defined application-activity measure. WorkOS defines a monthly active user using user actions such as sign-up, sign-in or profile update in the calendar month. Auth0 defines MAU using unique user IDs that issue tokens in the month, with specific token-related activity events; a deleted user who was active earlier in that month still counts. These definitions are not identical to the ContractLens definition and may produce different provider-billable totals.
+
+Therefore:
+- Do not use 279 as a guaranteed WorkOS or Auth0 billable MAU.
+- Do not use 506 provisioned identities as a substitute for MAU.
+- Keep the 279 figure as the common ContractLens planning baseline, with provider-billable MAU TBD until actual integration behaviour and each provider's definition are reconciled.
+- The current public WorkOS AuthKit allowance is far above the forecasted planning volume, but this does not resolve SSO/Directory Sync charges or contractual fit.
+- Auth0's $150/month B2B Essentials price is a starting-tier reference only; the provider-specific MAU count and SCIM connection entitlement require confirmation.
+
+### 15.5 Comparison result and controls
+
+The two illustrations are **not a like-for-like total-cost comparison**:
+
+- WorkOS public list-price arithmetic currently gives $625/month for three SSO plus two Directory Sync connections, before optional services and any annual-credit terms.
+- Auth0 public B2B Essentials starts at $150/month for up to 500 MAU and includes three SSO connections, but the reviewed public evidence does not conclusively price/define two SCIM-enabled customer connections or all required enterprise controls.
+- The different published billing units and unresolved feature/contractual entitlements prevent a defensible cost winner, weighted score or provider selection.
+- Neither illustration is a written quote. The quote fields in Section 8 remain **NOT REQUESTED**.
+- The 12-month and 36-month total-cost fields in Section 8 remain **NOT CALCULATED**; the simple run-rate extrapolations above must not be relabelled as TCO or budget.
+
+**Source register (official public sources, accessed 2026-12-06):**
+1. WorkOS Pricing — https://workos.com/pricing
+2. Auth0, “Whatever You Are Building, Auth0 Has a Plan” (25 August 2026) — https://auth0.com/blog/whatever-you-are-building-auth0-has-a-plan/
+3. Auth0, “Auth0 B2B Plans Upgraded: Free Self-Service SSO, SCIM, and More!” (12 February 2026) — https://auth0.com/blog/auth0-b2b-plans-upgraded/
+4. Auth0 Pricing — https://auth0.com/pricing
+5. Auth0 Support, “How Auth0 Calculates Monthly Active Users (MAU)” (updated 2 September 2026) — https://support.auth0.com/center/s/article/What-is-counted-in-Monthly-Active-Users-MAU
+
+**Disposition:** public list-price baseline prepared for internal planning only; no provider quote, approved budget, TCO, weighted score or provider selection. Vendor outreach remains unauthorised; D-020 / IDP-12 remain OPEN; P0 remains frozen.
