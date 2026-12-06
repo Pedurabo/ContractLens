@@ -143,3 +143,14 @@ Complete only from approved ContractLens quantities and provider-written, plan/r
 This schedule is a documentation template only. It does not authorise vendor outreach, quote requests, provider accounts/connections, staging tests, customer data collection outside existing authorised channels, procurement, contract negotiation/execution, source/schema/dependency/secret/environment changes, deployment or production operations.
 
 D-020 and IDP-12 remain OPEN for both WorkOS and Auth0. No provider is selected. P0 remains frozen.
+
+
+## 12. Product-owner approval of schedule structure — 2026-12-06
+
+The product owner explicitly approved this blank numeric input schedule as the controlled structure for future evidence-backed commercial workload quantities. This approval covers the field definitions, provenance requirements, segment registers, quote-normalisation structure and prohibition on unsupported estimates.
+
+**Approval does not populate or approve any numeric value.** Every workload quantity remains TBD; all provider quote fields remain NOT REQUESTED; 12-month and 36-month totals remain NOT CALCULATED. Existing synthetic P0 capacity scenarios remain excluded and P0 remains frozen.
+
+**Next gate:** numeric entries may be proposed only from an identified, authorised evidence source or values explicitly supplied by the product owner. Each entry must include its definition, unit/window, provenance, limitations and calculation, then receive separate explicit product-owner approval before it is treated as an approved commercial assumption. No customer data extraction, P0 work, provider outreach or quote request is authorised by this approval.
+
+**Disposition:** schedule structure APPROVED; numeric values NOT APPROVED; IDP-12 and D-020 remain OPEN.
