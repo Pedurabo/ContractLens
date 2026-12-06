@@ -258,3 +258,18 @@ P0 remains the programme's current baseline phase and is **not complete**. Its o
 - Do not implement authentication, add dependencies, change schemas/migrations, connect a provider, alter environments or deploy until P1-A design approval and separate implementation authorisation.
 
 The Progress Tracker is the authoritative session hand-off for the active P0 and parallel P1-A tasks. Each meaningful work session must update it with completed evidence, unresolved blockers and one next bounded task.
+
+
+## Identity-provider due-diligence outcome — 2026-12-06
+
+The bounded WorkOS/Auth0 comparison is recorded in D-020 and P1-A section 17. WorkOS remains the preferred candidate for continued evaluation, conditionally; Auth0 remains the fallback. **No provider is selected.**
+
+The comparison identified the following selection gates:
+- WorkOS requires a ContractLens-controlled, session-bound MFA evidence mechanism for protected actions; Hosted AuthKit's default token/session representation does not prove MFA completion for a specific session, and its environment-wide MFA requirement does not generally apply to SSO.
+- WorkOS tokens require exact trusted issuer validation and application binding through `client_id` unless an explicit audience claim is configured.
+- Both WorkOS and Auth0 document Next.js 16 `proxy.ts` support, but the exact ContractLens Next.js 16.3.6/Vercel routes, streaming, Server Actions, cookies and cache behaviour remain untested.
+- Provider revocation alone does not prove D-014. ContractLens must enforce local server-side session invalidation and the five-second cache/stream checks and 30-second global denial bound.
+- WorkOS's published data location is AWS us-east-1 with backups in us-west-2. Confirm customer acceptability, DPA/subprocessors, deletion/retention and contractual terms. Obtain comparable written support/SLA and total-cost quotes for both vendors.
+- D-018 account recovery remains ContractLens-governed regardless of provider.
+
+**Recommendation:** continue WorkOS evaluation only if the MFA evidence design and US data/backup residency are acceptable; otherwise elevate Auth0 for final comparison. Do not select, connect, procure, add dependencies, implement, change schemas/migrations, alter environments or deploy until the user explicitly approves provider selection and the P1-A design is approved.
