@@ -273,3 +273,11 @@ The comparison identified the following selection gates:
 - D-018 account recovery remains ContractLens-governed regardless of provider.
 
 **Recommendation:** continue WorkOS evaluation only if the MFA evidence design and US data/backup residency are acceptable; otherwise elevate Auth0 for final comparison. Do not select, connect, procure, add dependencies, implement, change schemas/migrations, alter environments or deploy until the user explicitly approves provider selection and the P1-A design is approved.
+
+## MFA assurance policy approval — 2026-12-06
+
+The user approved the ContractLens MFA assurance policy recorded as D-021 and P1-A Section 18. The approved policy establishes application assurance tiers A1/A2/A3; MFA for human accounts; passkeys as the preferred phishing-resistant factor with TOTP as an alternative where permitted; step-up requirements for sensitive and privileged actions; explicit SSO assurance validation; server-controlled session-bound verification evidence; 12-hour absolute session lifetime, one-hour inactivity timeout, 10-minute A2 and five-minute A3 freshness; evidence invalidation; audit and fail-closed behaviour.
+
+These are ContractLens policy requirements, not NIST AAL claims. D-014, D-016, D-017 and D-018 remain independently controlling.
+
+The approval resolves the MFA-policy design gate for provider evaluation. It does **not** select an identity provider or authorise provider connection, procurement, implementation, dependencies, schemas/migrations, environment/secrets, deployment or production changes. WorkOS remains preferred for further evaluation, Auth0 fallback, provider selection OPEN. P1-A remains a draft pending remaining architecture decisions and full design approval; P0 remains in progress.
