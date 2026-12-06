@@ -328,3 +328,11 @@ A connected read-only Production runtime-error query for the latest 24 hours ret
 Production and Preview runtime-log groupings over the latest 30 minutes returned no rows. This does not establish zero traffic, complete logging, or alert coverage. A separate request-count Observability query returned HTTP 400 with no metrics; the reason is unresolved. Preserve request volume, function latency, external API duration and concurrency as UNKNOWN.
 
 **Disposition:** CL-P0-R09 and CL-P0-R12 remain OPEN. No plan upgrade, monitor, drain, source, environment, provider setting or deployment was changed.
+
+## Vercel Observability entitlement confirmation — 2026-12-06
+
+The initial connected query returned HTTP 400 due to malformed project scope. After correcting the scope to `{ type: "project", ownerId: teamId, projectIds: [projectId] }`, Vercel returned HTTP 402 `payment_required`, explicitly requiring Observability Plus for query execution on team `perdurabo`. Six requested Production metrics (request count, function invocation count by route, function duration p95, TTFB p95, external API count and external API duration p95) were rejected; no values were returned. The entitlement requirement is confirmed; the earlier 400 was not the final blocker.
+
+Do not upgrade the plan or change billing/settings, create monitors/drains, or add instrumentation under this evidence task. An existing standard-dashboard aggregate export from an already-authorised administrator may be used if available without changing plan or configuration. Otherwise traffic and latency metrics remain UNKNOWN.
+
+**Disposition:** CL-P0-R09 and CL-P0-R12 remain OPEN. This query restriction is an evidence-access limitation, not proof of absent traffic or absence of observability data.
