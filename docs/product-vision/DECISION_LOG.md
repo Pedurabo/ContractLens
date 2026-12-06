@@ -104,6 +104,21 @@ This log records durable product and programme decisions. Add new entries rather
 - The broader role/action matrix, including internal sharing and resource-level share administration, remains subject to review.
 - This is a product/authorization-design decision only; it does not authorise implementation, schema changes, migrations or production changes.
 
+## D-010 — Owner-controlled creation of external document-sharing grants
+
+**Date:** 2026-12-06  
+**Status:** Agreed product decision
+
+**Decision:** An Owner may create an external document-sharing grant. An Admin may create such a grant only after an Owner explicitly grants a separate external-share-creation permission. This permission is distinct from external-counterparty invitation authority. Members, Reviewers and External Collaborators cannot create external document-sharing grants by default.
+
+**Consequences:**
+- Each grant must be bound to a verified recipient, a specific document and explicitly permitted actions. Expiry must be supported and governed by the approved policy.
+- A grant exposes only the specified document and permitted actions. Chats, messages, citations, other documents, downloads, exports and derived analysis remain denied unless separately authorised.
+- The Admin delegation must be explicit, separately represented, revocable by an Owner and auditable. It does not permit self-elevation or unilateral expansion of an existing grant's resource/action scope.
+- Owners retain ultimate authority to revoke external access.
+- The detailed authority to modify grant scope/expiry and the complete revocation matrix remain open for design review.
+- This is a product/authorization-design decision only; it does not authorise implementation, schema changes, migrations or production changes.
+
 ## D-009 — Member internal sharing within the authorised workspace
 
 **Date:** 2026-12-06  
