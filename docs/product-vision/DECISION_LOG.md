@@ -590,3 +590,14 @@ WorkOS AuthKit access tokens are JWTs verified against trusted discovery/JWKS me
 Auth0 access tokens may be opaque or JWT depending on resource. ContractLens APIs must request a JWT for a registered custom API and validate issuer, API audience, signature, algorithm, expiry/time claims and scopes. ID tokens are separately validated for client audience and nonce and must not be used as API access tokens. Management API tokens are not user API credentials.
 
 **Disposition:** IDP-01 remains OPEN for both providers pending exact ContractLens configuration and negative staging tests. No provider selected. No account, procurement, contract, paid plan, SDK/dependency, source, schema, environment, secret, deployment or production action authorised.
+
+
+## D-020 addendum — public pricing, DPA and residency revalidation — 2026-12-06
+
+The current public commercial and Trust & Compliance review is recorded in the evaluation worksheet, Section W, and P1-A Architecture Section 17.17.
+
+WorkOS currently lists AuthKit free up to 1 million monthly active users, SSO and Directory Sync at $125 per connection for the first 15 with volume discounts, and separate charges for custom domain, log streaming and event retention. Its published DPA is dated 27 June 2023; it includes service-optimisation processing and backup/archive deletion by retention schedule. Its security review identifies AuthKit user/session/MFA data and US East customer data with US West replicated backups. Current service-specific contractual clarification and RPO/RTO remain outstanding.
+
+Auth0's current public page shows Free up to 25,000 MAU, Essentials at $35/month up to 500 MAU, Professional at $240/month up to 500 MAU and Enterprise custom. The page has a B2B/B2C selector; these visible prices are not a ContractLens B2B quote. The current Okta DPA Rev 011426 applies to Auth0 but is not binding until correctly executed. The May 2026 subprocessor list identifies broad selectable public-cloud regions (USA, Canada, UK, EU, Japan and Australia); public-cloud sub-regions are architecture-assigned and global CDN/cross-region subprocessor processing remains relevant. Auth0 public-cloud backup/restore is customer-managed; Private Cloud restoration is a separate SKU.
+
+**Updated gate dispositions:** IDP-07 residency PARTIAL/PARTIAL; IDP-08 DPA/subprocessors PARTIAL/PARTIAL; IDP-09 backup/restore OPEN/OPEN; IDP-11 support/SLA PARTIAL/PARTIAL; IDP-12 commercial fit OPEN/OPEN. No executed DPA, ContractLens-specific B2B quote or written operational commitment has been obtained. D-020 remains OPEN; no provider selected and no vendor outreach authorised.
