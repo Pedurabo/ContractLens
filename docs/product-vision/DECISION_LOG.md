@@ -617,3 +617,14 @@ The Section 24 acceptance criteria are approved as design requirements. This app
 **Decision: APPROVED.** The product owner explicitly approved P1-A Architecture Section 25 and its acceptance criteria. Approval covers the four-level Public/Internal/Confidential/Restricted classification scheme; Confidential-by-default treatment for customer-uploaded content and derived artifacts; no-training-by-default for third-party general-purpose AI processors absent explicit customer opt-in under reviewed contractual terms; customer-content retention distinct from D-022 audit retention; scoped, authorised and audited legal holds; tenant-scoped, access-controlled exports; deletion across source, derived and processor copies where contractually available; and reapplication of deletion tombstones/legal holds before restored data is made available.
 
 Exact retention periods, termination/export windows, deletion SLAs, backup-expiry cycles, processor-specific guarantees and regional commitments remain open legal/vendor/implementation inputs. This decision approves design policy only. It does not select an identity provider, authorise vendor outreach, implementation, data changes, source/schema/dependency, environment, deployment or production changes. P1-A Design 1.0 remains subject to the remaining D-020 gates and complete-design review/approval; P0 remains frozen.
+
+
+## D-020 addendum — session revocation and exact-stack compatibility — 2026-12-06
+
+The official-documentation review is recorded in the provider evaluation worksheet, Section X, and P1-A Architecture Section 17.18.
+
+WorkOS documents session listing/revocation APIs and `session.revoked` events, plus a Next.js 16 AuthKit SDK path using `proxy.ts`. Its local session-cookie authentication helper does not itself make a network call, so ContractLens must not treat local cookie unsealing as proof that a session remains remotely active. Provider event delivery and end-to-end denial latency remain unverified.
+
+Auth0 documents that issued JWT access tokens remain valid until expiry and cannot be revoked. Refresh-token revocation is eventually consistent; back-channel logout is a supplemental Enterprise capability and does not automatically revoke every refresh token. Auth0 also documents a Next.js 16 SDK v4 `proxy.ts` integration path.
+
+**Gate disposition:** IDP-05 remains OPEN for both providers pending D-014 multi-instance/cache/stream testing and applicable commitments. IDP-10 remains OPEN pending exact ContractLens Next.js 16.3.6/Vercel compatibility tests. IDP-13 remains OPEN pending provider recovery/factor-reset evidence and D-018 bypass testing. No provider selected; no vendor outreach, implementation or environment/production changes authorised.
