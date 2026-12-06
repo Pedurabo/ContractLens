@@ -7,7 +7,7 @@
 **Programme direction:** Full enterprise platform  
 **Current phase:** P1 — Enterprise foundations  
 **Current closed milestones:** P1-A Design 1.0; F0 Compatibility and Repository Preflight; P1-F1 Core Identity and Session Foundation (within defined scope)  
-**Current next milestone:** P1-F2 — Tenant and Resource Authorization (scope baseline and acceptance criteria required before implementation)
+**Current next milestone:** P1-F2 — Tenant and Resource Authorization (scope baseline drafted; pending explicit approval; implementation not started)
 
 > This is the concise, operational tracking view. The [Master Roadmap](MASTER_ROADMAP.md) remains the authoritative scope and phase-exit definition; the [Progress Tracker](PROGRESS_TRACKER.md) is the session hand-off record; the [Decision Log](DECISION_LOG.md) remains authoritative for product decisions.
 
@@ -441,3 +441,14 @@ The corrected source retains the required home-page navigation router and remove
 Node/dependency/module deprecation warnings and the GitHub Actions Node 20 runtime deprecation warning remain non-blocking and tracked; no broad upgrade was made.
 
 **Disposition remains:** P1-F1 IN PROGRESS / NOT ACCEPTED; P1-F2 BLOCKED. Dependency and GitHub security-alert inventories, comprehensive security assurance, live Resend delivery, deferred F2/F5 authorization/session integrations, D-014 active stream/download and topology acceptance, and PostgreSQL/SQLite migration-history validation remain open. Keep protected routes at HTTP 503, PR #1 draft, and operational boundaries unchanged.
+
+
+## 17. P1-F2 scope baseline — 2026-12-07
+
+**Status:** DRAFT FOR PRODUCT-OWNER REVIEW — NOT APPROVED. P1-F2 implementation remains NOT STARTED and NOT AUTHORISED.
+
+The bounded plan is recorded in [P1-F2 Tenant and Resource Authorization Implementation Plan](P1_F2_TENANT_RESOURCE_AUTHORIZATION_IMPLEMENTATION_PLAN.md). It covers trusted tenant/default-workspace resolution, approved role and resource-grant rules, server-side policy/data-access enforcement, the protected API route matrix, derived-resource lineage, exact external ShareGrant reads, D-014 revocation/cache/stream obligations, negative/positive tests, implementation sequence and exit criteria.
+
+The plan preserves the existing no-store HTTP 503 resource-authorization gate. It also preserves the frozen P0 database/migration constraint: the PostgreSQL runtime/schema versus SQLite migration-history inconsistency is unresolved, and no migration or production database operation is authorised.
+
+**Next gate:** obtain explicit product-owner approval of the bounded F2 scope and resolve the plan's implementation decisions before code changes. Do not start F2 implementation, remove the 503 gate, merge/mark PR #1 ready, configure providers, run migrations or deploy.
