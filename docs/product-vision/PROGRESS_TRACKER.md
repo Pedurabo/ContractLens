@@ -1375,3 +1375,24 @@ Inspect the native Vercel Security → **Scans** page for the Perdurabo team / C
 **D11 status:** COMPLETE for the bounded build-execution classification. Do not call these transitive findings confirmed production request vulnerabilities, and do not dismiss the Prisma build-toolchain findings as harmless. **CL-P0-R10 remains OPEN, High priority.**
 
 **Next:** CL-P0-R10-D12 — obtain authoritative Vercel runtime/mitigation evidence for librsvg/SVG and authoritative GitHub Dependabot/code-scanning alert inventory. These are external evidence gaps; no account setting or dependency change is authorised.
+
+
+## P1-A external-counterparty scope update — 2026-12-06
+
+### Completed — design-only planning update
+
+- [x] Recorded the product-scope decision that external counterparties are included in the initial enterprise release; they are not excluded or automatically treated as organisation members (Decision Log D-006).
+- [x] Updated `P1_A_IDENTITY_TENANT_ACCESS_CONTROL_ARCHITECTURE.md` with a distinct external identity concept, recipient-bound invitations, resource/action-scoped share grants, expiry/revocation, bounded session/cache invalidation, least-privilege defaults, audit events and negative-test acceptance criteria.
+- [x] Defined the P1/P3 boundary: P1 provides secure identity, invitation, sharing and audit foundations; full negotiation, redlining, approval routing and lifecycle collaboration remain in P3.
+- [x] Preserved the rule that external access does not confer organisation/workspace membership or tenant-wide listing/search. Default external access is limited to the specifically shared document; chats, messages, citations, downloads, exports and derived analysis require separate authorisation.
+
+### Status and constraints
+
+- P1-A remains a **design proposal pending user approval**; it is not Design 1.0 approved and no implementation has started.
+- P1 remains **Not started** in the phase-status table; this documentation work is preparatory design, not phase completion.
+- P0 remains **In progress**. CL-P0-R10 remains OPEN / High priority, with D10 partially complete/blocked and D12 blocked. This update does not waive P0 exit criteria.
+- No source, dependencies, manifests, schema, migrations, database, identity provider, environment, GitHub/Vercel settings, deployment or production resources were changed.
+
+### Next bounded action
+
+Resolve the remaining P1-A design decisions: identity provider/session architecture; initial workspace model; default role/permission matrix (including external-sharing authority); owner recovery and support-access governance; audit/retention policy; and evidence-based ownership/recovery treatment for legacy records. Then issue P1-A Design 1.0 for explicit approval. No implementation is authorised.
