@@ -315,3 +315,14 @@ The workflow provisioned a fresh disposable PostgreSQL 17 service and synchroniz
 - This closes the bounded protected API-boundary/fail-closed regression item. It is not an end-to-end pass of authenticated workflows, which remain intentionally unavailable pending F2.
 - Remaining F1 work: privilege-change session rotation/re-authentication integration at the future F2 mutation boundary and final F1 security/acceptance review. Full D-014 authorization-cache, active stream/download and broader cache-node/region acceptance remains open across F1/F2/F5.
 - F1 remains IN PROGRESS; F2 remains blocked. The PostgreSQL runtime/schema versus SQLite migration-history inconsistency remains unresolved and deferred.
+
+
+### P1-F1 absolute-expiry session-introspection consistency — Run #39 — 2026-12-06
+
+- CI run [#39](https://github.com/Pedurabo/ContractLens/actions/runs/47673897555) passed in 1m 23s for head commit `dbc45b040712d7b2fbedaa4acc0d1978bf8b5eda` (job `146159148200`).
+- The implementation now applies the 12-hour absolute session policy to `GET /api/auth/get-session`, not only protected API principal resolution.
+- Runtime coverage ages a session beyond 12 hours while its rolling expiry remains in the future and verifies session introspection returns HTTP 200 with JSON `null`; this prevents browser session state from claiming an expired session is active.
+- The full CI workflow passed: install, Prisma generation, disposable PostgreSQL 17 schema provisioning, session-policy tests, Next.js type generation, TypeScript, F1-owned lint, production build and two-instance runtime acceptance. The disposable database service/network were removed after the job.
+- The runner emitted a Node.js 20 deprecation warning for GitHub Actions dependencies; it was non-fatal and the workflow succeeded.
+- This closes the session-introspection absolute-expiry consistency regression only. It does not delete the expired row or close privilege-change rotation at the future F2 mutation boundary, administrative revocation workflows, full D-014 cache/stream/download/multi-region obligations, or functional authenticated data workflows.
+- **Disposition:** P1-F1 remains IN PROGRESS pending final security/acceptance review and remaining explicitly deferred integrations. P1-F2 remains blocked. Authenticated protected data routes continue to fail closed with HTTP 503 until F2 authorization is implemented. The PostgreSQL runtime/schema versus SQLite migration-history inconsistency remains unresolved and deferred to isolated CI/CD validation. No migration, shared/production database, customer data, provider account, secret or deployment was touched.
