@@ -1436,3 +1436,25 @@ Obtain user review of the proposed baseline, beginning with the initial workspac
 ### Next bounded action
 
 Review the candidate Owner/Admin/Member/Reviewer and External Collaborator permission boundaries, including who may create and revoke external-counterparty shares. Keep the P0-R10 D12 evidence gap open and do not change account settings or dependencies.
+
+## P1-A external-invitation authority decision — 2026-12-06
+
+### Agreed product decision
+
+- [x] Confirmed that an Owner may invite external counterparties.
+- [x] Confirmed that an Admin may invite external counterparties only after an Owner explicitly grants a separate external-invitation permission.
+- [x] Confirmed Members and Reviewers have no external-invitation authority by default.
+- [x] Recorded the decision as D-008; updated P1-A's open-decision list, recommendation baseline and candidate role matrix.
+- [x] Clarified that delegated invitation authority does not automatically permit an Admin to broaden or alter an existing share's resource/action scope.
+
+### Status and constraints
+
+- The separate permission must be explicit, revocable by an authorised Owner and auditable.
+- The broader role/action matrix, including internal sharing and resource-level share/revoke authority, remains open for review.
+- P1-A remains a draft pending remaining decisions and explicit design approval. P1 implementation remains not started and unauthorised.
+- P0 remains in progress; CL-P0-R10 remains OPEN / High priority, with D10 partially complete/blocked and D12 blocked.
+- No application source, dependencies, manifests, schema, migrations, database, identity provider, environment, GitHub/Vercel settings, deployment or production resources were changed.
+
+### Next bounded action
+
+Review the complete role/action matrix, starting with internal sharing and resource-level external-share creation, modification and revocation. Preserve the distinction between permission to invite a counterparty and authority over the scope of an existing share.
