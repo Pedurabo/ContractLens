@@ -2150,3 +2150,12 @@ Read-only review of the complete relevant route lifecycle sections at source com
 These are observations, not fixes. Instrumentation must distinguish terminal causes without changing message persistence, stream payloads, upload status transitions, provider fallback or request behaviour. The proposal now records runtime compatibility, privacy allowlists, failure isolation and rollback controls. No tests or application changes were made.
 
 **I0 status:** local Node/Next/docs and source lifecycle/compatibility/rollback reviews complete. I0 remains BLOCKED pending a verified isolated non-production environment/data boundary, provider/resource budget and named operator. I1–I3 remain unstarted.
+
+
+## Telemetry I0 remote Vercel environment evidence — 2026-12-06
+
+Read-only Vercel API inspection established that the linked `contract-lens` project has READY Preview deployment records for `product/enterprise-platform-vision` and READY Production deployment records for `main`. The project Node.js setting is `24.x`, while the local PowerShell runtime is `v22.17.0`; Vercel documents 24.x as supported. The source manifest has no `engines` override and Next.js 16.3.6 declares `>=20.9.0`. Exact deployed Node patch remains unverified.
+
+The environment metadata returned distinct Preview and Production `GEMINI_API_KEY` entries, but the secret values were not accessed, so credential distinctness remains UNKNOWN. `GEMINI_MODEL` exists only in Production. The three integration-managed database variables `DATABASE_URL`, `POSTGRES_URL` and `PRISMA_DATABASE_URL` each have one record targeting both Preview and Production; no separate Preview database value is evidenced. The project has zero custom environments. Thus Preview deployments exist but are NOT isolated from Production at the database-configuration level.
+
+No provider spend cap or named operational owner was established. A Vercel AI Gateway budget would not govern the application's direct Google Gemini SDK calls. Provider-side caps and an accountable operator remain open. **I0 remains BLOCKED; I1–I3 have not started.** Do not use the current Preview environment for telemetry tests or synthetic load while its database configuration is shared with Production. No decrypted values, code, dependencies, settings, databases, tests or deployments were changed. Local modified checkout remains untouched; Vercel dashboard-navigation/export remains closed.
