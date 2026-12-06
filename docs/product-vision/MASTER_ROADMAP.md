@@ -654,3 +654,12 @@ Created `docs/product-vision/P1_A_PROVIDER_COMMERCIAL_WORKLOAD_ASSUMPTIONS.md` a
 No numeric workload quantities, customer counts, MAU, connection counts, percentages, prices, budgets, forecasts or capacity ceilings are assigned. Existing P0 synthetic numeric capacity scenarios remain unvalidated and are not adopted as P1-A commercial quote inputs. Any future numeric schedule requires explicit product-owner approval and evidence provenance.
 
 IDP-12 remains OPEN; no comparable quote or provider selection. Internal planning only; vendor outreach, quote requests, provider connections, staging tests, procurement, implementation and production activity remain unauthorised. D-020 remains OPEN; P0 remains frozen.
+
+
+## P1-A qualitative workload baseline approved; numeric input schedule prepared — 2026-12-06
+
+The product owner approved the qualitative provider commercial workload assumptions baseline. Its scope is limited to segment priorities, qualitative identity/workload patterns, common comparison dimensions, unknowns discipline and quote-normalisation rules. A separate blank controlled numeric input schedule, `P1_A_PROVIDER_COMMERCIAL_NUMERIC_ASSUMPTIONS_SCHEDULE.md`, is prepared for future evidence-backed entries.
+
+No numeric customer counts, MAU, connection counts, event volumes, adoption rates, budgets, prices, forecasts or capacity ceilings are populated or approved. Existing synthetic P0 capacity scenarios remain separate and unvalidated. Numeric values require evidence provenance and separate explicit product-owner approval.
+
+IDP-12 remains OPEN for WorkOS and Auth0. No comparable quote or provider selection exists. The qualitative approval does not authorise vendor outreach, quote requests, provider connections, staging tests, procurement, implementation or production activity. D-020 remains OPEN; P0 remains frozen.
