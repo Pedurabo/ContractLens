@@ -851,3 +851,66 @@ Acceptance criteria:
 ### 20.7 Approval and exclusions
 
 The user explicitly approved D-023 and this Section 20 policy on 2026-12-06. D-006–D-014, D-016–D-018 and D-021–D-022 remain independently controlling. Design approval only: no source, schema/migration, database, storage, dependency, provider, key, environment, deployment, production change or implementation is authorised. P1-A remains a draft pending its remaining architecture decisions and full design approval.
+
+
+## 21. Legacy-record ownership, tenant/workspace mapping and reconciliation
+
+### 21.1 Purpose and decision
+
+Existing records predate the target verified-principal and tenant model. They must not become tenant-accessible merely because a migration assigns an organisation identifier. This section defines design policy for establishing ownership and reconciling existing Documents, DocumentChunks, Chats, Messages and Citations. It does not authorise schema changes, migrations or data modification.
+
+The user approved this policy and D-024 on 2026-12-06. The policy is evidence-first, deny-by-default and preserves original record identity and provenance.
+
+### 21.2 Evidence classifications
+
+- **E1 — Verified:** authoritative, independently verified account and organisation ownership evidence. Eligible for controlled mapping.
+- **E2 — Corroborated:** multiple consistent records independently reviewed against an authoritative source. Eligible only after authorised approval.
+- **E3 — Indicative:** filenames, email text, timestamps, document contents and usage patterns. Investigation only; never sufficient ownership proof.
+- **E4 — Unknown/conflicting:** missing, ambiguous or contradictory evidence. Quarantine and deny customer access pending resolution.
+
+Possession of a document, knowledge of its contents, an email address appearing in a record, or a contract's named parties do not independently prove identity, organisational authority or ownership. Unsupported user assertions are insufficient. Evidence must be minimised and handled without unnecessary disclosure of confidential contract contents.
+
+### 21.3 Resource mapping and inheritance
+
+- **Documents:** map each accessible document to one verified organisation and authorised ownership context. Preserve original identifier and metadata. Do not infer ownership from contract parties.
+- **DocumentChunks:** inherit only the verified tenant/ownership context of the parent document. Chunks cannot be independently reassigned. Orphan chunks are quarantined.
+- **Chats:** inherit only verified parent-document context. A chat cannot be independently moved to another organisation. Chats whose parent document is unresolved remain inaccessible.
+- **Messages:** inherit the verified chat context. Preserve available authorship and timestamps; message text is not identity evidence.
+- **Citations:** independently validate message-to-chat and citation-to-document relationships and prove that the source document belongs to the authorised analysis source set. A citation's two existing foreign-key relationships alone do not establish this lineage.
+
+No child record may independently establish ownership or override its parent context. Where a record has multiple relevant source parents, every required source and common authorised context must be validated consistently with D-023.
+
+### 21.4 Quarantine and conflict handling
+
+Unowned, ambiguous, conflicting, orphaned or inconsistent records and dependent records are quarantined and denied customer access. Quarantine preserves original records and evidence; it is not destructive deletion. Conflicting claims require investigation and authorised review. No automatic repair, reassignment, ownership inference or partial exposure is permitted. Any future partial recovery/redaction/recomputation requires a separately approved and verified design consistent with D-023.
+
+### 21.5 Reconciliation governance
+
+1. Read-only inventory of records, relationships, timestamps, statuses, identifiers and orphan references.
+2. Collect independently verifiable ownership and organisation evidence, minimising confidential-content exposure.
+3. Classify evidence E1–E4 and record conflicts and unresolved items.
+4. Prepare a record-to-organisation/workspace mapping proposal with evidence references and classification.
+5. Obtain independent authorised review and approval, with exceptions documented.
+6. Under separate authorisation, conduct a non-mutating dry run and validate expected mappings and exceptions.
+7. Execute any production migration only after separate explicit authorisation and approved recovery plan.
+
+A future migration design must preserve original IDs, timestamps and provenance; check referential integrity; detect duplicates, orphans and conflicts; be idempotent; reconcile source/destination counts and checksums; audit mapping decisions and exceptions; and define backups, recovery, monitoring and rollback criteria. No record becomes accessible solely because a migration assigned it a tenant identifier.
+
+### 21.6 Acceptance criteria
+
+- **LM-01:** Every accessible legacy document has verified tenant ownership.
+- **LM-02:** Ownership is never inferred solely from filenames, content or email possession.
+- **LM-03:** Chunks inherit only verified parent-document context.
+- **LM-04:** Chats inherit only verified parent-document context.
+- **LM-05:** Messages inherit their verified chat context.
+- **LM-06:** Citations pass independent relationship and source-scope validation.
+- **LM-07:** Orphaned and conflicting records are quarantined.
+- **LM-08:** Original identifiers, timestamps and provenance are preserved.
+- **LM-09:** Mapping decisions have reviewable evidence and audit history.
+- **LM-10:** Migration reconciliation and rollback can be independently verified.
+- **LM-11:** No record becomes tenant-accessible before ownership approval.
+- **LM-12:** D-023 lineage and D-014 revocation requirements remain enforced.
+
+### 21.7 Approval and exclusions
+
+D-024 is approved policy. It complements D-023 and does not relax D-006–D-014, D-016–D-018 or D-021–D-023. Approval is design-only: no source, schema, migration, database, data, storage, dependency, provider, key, environment, deployment, production or account changes are authorised. P1-A remains a draft pending remaining architecture decisions and full design approval; P0 remains in progress.
