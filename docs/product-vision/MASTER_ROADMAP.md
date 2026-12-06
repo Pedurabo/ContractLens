@@ -351,3 +351,10 @@ The product owner confirmed a combined target market: small law firms, mid-sized
 The identity-provider evaluation worksheet now separates qualitative segment profiles from numeric sizing assumptions. It identifies the segment-specific variables required for comparable pricing and prevents unsupported assumptions about MAU, customer counts, SSO/SCIM, audit volume, support/SLA, regional requirements or growth from being treated as forecasts. Common security, tenant-isolation, audit, privacy and recovery controls remain mandatory across all segments.
 
 Numeric sizing and commercial projections remain TBD. No provider selected; D-020 remains OPEN.
+
+
+## Capacity-led customer sizing — measurement approach — 2026-12-06
+
+The identity-provider evaluation worksheet now defines a vendor-neutral capacity model for the approved market mix. It requires distinct segment workload profiles, measured application/database/document/AI/identity/storage/audit capacity, onboarding and support throughput, resilience/security acceptance and fully loaded unit economics. The sustainable customer ceiling is the tightest binding constraint across a combined mixed-segment workload, with an explicitly approved headroom reserve; technical, operational and financial ceilings are reported separately from the proposed 12-month acquisition target.
+
+The next evidence step is read-only inventory of architecture, quotas, observability and cost inputs, followed by approval of representative workload assumptions. Numeric targets remain NOT SET until measured. Load testing must be isolated and separately authorised; production load tests, quota increases, plan upgrades, vendor outreach, procurement and infrastructure/application changes are not authorised.
