@@ -454,3 +454,33 @@ The statements in D-010 that grant modification and the complete revocation matr
 **Existing decisions preserved:** D-006–D-014, D-016–D-018 and D-021–D-023. This policy does not relax resource-level authorisation, derived-artifact lineage, revocation or audit requirements.
 
 **Scope:** Design/policy approval only. No application source, schema, migration, database, data, storage, dependency, provider, key, environment, deployment, production or account changes are authorised. P1-A remains a draft pending remaining architecture decisions and full design approval; P0 remains in progress.
+
+
+## D-025 — Initial enterprise role/action matrix and route-level enforcement boundaries
+
+**Date:** 2026-12-06  
+**Status:** Approved product/security policy; implementation not authorised
+
+**Decision:** The initial enterprise role/action matrix and five outstanding rules presented for approval are approved. Permissions remain tenant-, workspace-, resource- and operation-scoped; a role never bypasses object-level authorisation, tenant isolation, workspace membership, ShareGrant scope, retention/legal-hold controls, D-014 revocation, D-021 step-up or D-023 derived-artifact lineage.
+
+**Approved role/action baseline:**
+- **Owner:** may read authorised tenant/workspace resources; create documents; update document metadata; delete subject to retention/legal-hold and audit controls; generate Q&A, multi-document analysis, comparisons and research for authorised sources; manage internal sharing, membership, workspace and organisation policy; invite external counterparties; create, modify and revoke external ShareGrants; read and export tenant audit records; and export contract data subject to current source authorisation and A2 step-up.
+- **Admin:** may read authorised resources; create documents; update metadata; delete only subject to retention/legal-hold and audit controls; generate Q&A, multi-document analysis, comparisons and research within authorised scope; manage membership and workspace configuration within organisation policy, but cannot transfer ownership or remove the final Owner; manage internal sharing within delegated policy; and perform external invitation, grant creation, grant modification or grant revocation only under separate, explicit, revocable and audited Owner delegations for each capability. Admin contract-data export requires separate explicit Owner delegation; audit export remains Owner-only under D-016.
+- **Member:** may read permitted workspace resources; create/upload documents; generate Q&A, multi-document analysis, comparisons and research only from authorised workspace sources; and share a document only with colleagues already authorised for that exact document in the same workspace. Members cannot grant new access, update document metadata by default, delete, export, manage membership/policy or exercise external-share capabilities.
+- **Reviewer:** read/review only within explicitly assigned review scope. No upload, metadata update, deletion, message generation, share-grant change, audit access or onward sharing by default.
+- **External Collaborator:** access only the exact resources and actions in a current, recipient-bound, active ShareGrant. No tenant/workspace discovery, membership, onward sharing, chat/message/citation/derived-analysis, download or export access by implication. Any such capability requires explicit separately authorised scope and D-023 lineage checks.
+
+**Five resolved rules:**
+1. **RM-01:** Members may create/upload documents within their authorised workspace; server context supplies tenant, workspace and creator.
+2. **RM-02:** Members may generate Q&A, comparison and research outputs within their authorised workspace, with every source independently authorised and derived artifacts governed by D-023.
+3. **RM-03:** Contract-data export is Owner-controlled by default. Admin export requires separate explicit, revocable and audited Owner delegation; A2 step-up and D-023 source checks apply. Audit export remains Owner-only under D-016.
+4. **RM-04:** Reviewers may inspect explicitly assigned review material only; they cannot generate their own Q&A/research/analysis outputs under the initial baseline.
+5. **RM-05:** Only the initiating user may stop their own active generation by default. A broader administrative cancellation capability is not included in the initial baseline and would require a separately approved policy.
+
+**Route enforcement:** Apply the approved permissions to the ten inspected handlers across eight API route files: document listing/upload/read/delete; document chat history; single-document chat; multi-document chat; generation stop; comparison; and research. Enforce verified principal, tenant/workspace context and operation permission at the service/data-access boundary. Validate parent-child relationships for chat/document and message/chat. Multi-document requests must authorise every source before content retrieval or provider invocation. Citations revalidate on access. Streams, downloads, caches and grants must preserve D-014's five-second revalidation/cache limits and 30-second global denial bound. Derived artifacts remain subject to D-023. External document-only grants do not confer access to chat history, messages, citations or analysis.
+
+**Security constraints:** Role membership does not override tenant/workspace/resource checks, legal holds, retention, audit, MFA/step-up, support-access separation or source-lineage requirements. No implied export, sharing, analysis or external access. No role may self-elevate or infer delegated permissions.
+
+**Existing decisions preserved:** D-006–D-018, D-021–D-024, including D-014 revocation, D-016 audit read/export separation, D-017 privileged support, D-018 owner recovery, D-021 MFA, D-022 audit, D-023 derived lineage and D-024 legacy ownership.
+
+**Scope:** Design/policy approval only. No source, schema, migration, database, data, storage, dependency, provider, key, environment, deployment, production, account or implementation change is authorised. P1-A remains a draft pending remaining architecture decisions and full design approval; P0 remains in progress.
