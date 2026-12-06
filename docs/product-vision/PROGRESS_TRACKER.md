@@ -2012,7 +2012,7 @@ Continue existing blocked P0 evidence work independently. Preserve unknown alert
 - **Disposition:** Gemini usage evidence is PARTIAL; Gemini capacity remains UNVERIFIED. Do not extrapolate the 15-request observation into a forecast or capacity ceiling.
 
 ### Next authorised task
-Consolidate the already supplied Gemini, Prisma and Vercel evidence into a capacity-evidence gap assessment. Do not reopen Vercel dashboard navigation or pursue further exports under this task. Preserve UNKNOWN where metrics are unavailable; no numeric customer ceiling or acquisition target can be set from the current evidence.
+Validate the qualitative customer workload hypotheses in `docs/product-vision/P0_CAPACITY_WORKLOAD_PROFILES.md` through customer discovery or owner-supplied evidence. Obtain product-owner approval of the three segment profiles and proposed mixed-segment scenario before assigning numeric workload assumptions. Keep the Vercel dashboard-navigation/export pursuit closed. No telemetry implementation, load test, provider/quota/plan change or production action without separate explicit approval.
 
 ### Do not touch
 No application source, local working copy, instrumentation, dependencies, schema/migrations, secrets, provider connections, billing/plan changes, quotas, load tests, deployments or production settings.
@@ -2068,3 +2068,17 @@ No application source, local working copy, instrumentation, dependencies, schema
 - [x] Closed Vercel dashboard-navigation/export pursuit under this task.
 - [ ] Keep technical, operational and financial capacity ceilings, numeric 12-month customer target, peak concurrency, provider quotas/costs and representative segment workload profiles UNVERIFIED until supported by evidence.
 - [x] No production load test, paid upgrade, provider/account change, instrumentation, application source or deployment change made.
+
+## Representative customer workload profiles — 2026-12-06
+
+- [x] Created `docs/product-vision/P0_CAPACITY_WORKLOAD_PROFILES.md` with qualitative workload hypotheses for small law firms (secondary), mid-sized organisations (primary) and large enterprises (primary).
+- [x] Defined common workload dimensions across organisation/identity, documents, AI, search, runtime, database, processing, storage/network, audit, operations, resilience/security and economics.
+- [x] Defined low/routine, typical/sustained and peak/burst scenarios without inventing volumes, rates, concurrency, token budgets, service targets, support ratios, costs or segment-mix percentages.
+- [x] Defined mixed-segment correlation and bottleneck analysis; technical, operational and financial ceilings remain separate from the proposed 12-month acquisition target.
+- [ ] Validate segment workflow hypotheses through customer discovery or owner-supplied evidence; record source, period, confidence and observed-versus-estimated status.
+- [ ] Obtain product-owner approval of the qualitative segment profiles and proposed mixed-segment scenario before assigning numeric workload assumptions.
+- [ ] If existing evidence cannot supply required measures, prepare a separate telemetry design proposal for explicit approval. Do not implement instrumentation under this task.
+- [ ] Define isolated non-production load-test scope only after separate explicit approval. No production load test is authorised.
+- [ ] Keep numeric technical, operational and financial ceilings and the 12-month acquisition target NOT SET until measured evidence, verified quotas/costs, approved headroom, service commitments and unit economics support a decision.
+
+**Boundaries:** Do not reopen Vercel dashboard navigation/export. No application source, local checkout, instrumentation, dependency, schema/migration, provider connection, secret, quota, billing/plan, procurement, production setting, deployment or load-test changes are authorised.
