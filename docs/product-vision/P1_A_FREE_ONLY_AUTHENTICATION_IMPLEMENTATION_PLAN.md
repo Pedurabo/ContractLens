@@ -240,3 +240,24 @@ The product owner approved the consolidated P1-A Design 1.0 on 2026-12-06. The a
 F0 remains PARTIAL / BLOCKED: four local Next.js guides remain unreviewed; exact Prisma 7.10.0 + `@prisma/adapter-pg` + PostgreSQL transaction commit/rollback is not verified; isolated non-production database credentials/boundary are not established; adapter packaging/pin remains to be resolved; and the migration/provider mismatch remains under frozen P0 restrictions. SCIM is not enabled.
 
 No package installation, lockfile or source change, schema/migration change, database access, database-backed test, identity-provider connection, environment/secret change, deployment or production operation is authorised. A separate explicit implementation authorisation and satisfied F0/P0 gates are required before any such activity. Design approval does not waive those gates.
+
+
+## 14. Better Auth 1.7.29 Prisma adapter packaging resolution — 2026-12-06
+
+A tag-pinned, read-only review of the official Better Auth **v1.7.29** source and documentation resolves the adapter import path and installation convention:
+
+- The official Prisma adapter guide for v1.7.29 instructs projects to install `@better-auth/prisma-adapter` and demonstrates importing `prismaAdapter` from `better-auth/adapters/prisma`.
+- The `better-auth@1.7.29` package explicitly exports the `./adapters/prisma` subpath. Its source re-exports the Prisma adapter from `@better-auth/prisma-adapter`.
+- The `better-auth@1.7.29` package manifest also declares `@better-auth/prisma-adapter` as a package dependency. The standalone adapter package is version `1.7.29`, MIT-licensed, and declares optional Prisma and Prisma Client peer ranges including Prisma 7.
+- Therefore, the release-aligned documented integration is: pin Better Auth core and the directly documented Prisma adapter package to **1.7.29**, then import through **`better-auth/adapters/prisma`**. Do not import the standalone adapter directly in application code or maintain two competing adapter import paths. Keep `transaction: true` explicit wherever SCIM is eventually enabled.
+- The v1.7.29 SCIM guide independently confirms the Prisma transaction configuration and requirement for native interactive transaction support.
+
+**F0 result:** the pinned-release adapter import/dependency packaging question is **RESOLVED AT UPSTREAM SOURCE/DOCUMENTATION LEVEL**. This is not a package-installation approval and does not verify the ContractLens runtime. No package, lockfile, source, schema, migration or environment was changed.
+
+### Remaining F0 gates
+
+- Review the substantive contents of the four outstanding locally installed Next.js 16.3.6 guides: Authentication, Data Security, Route Handler, and Proxy. The root `AGENTS.md` requires version-matched local documentation before code changes; their contents have not yet been supplied/reviewed.
+- Exact Prisma 7.10.0 + `@prisma/adapter-pg` + PostgreSQL interactive transaction commit/rollback remains NOT VERIFIED. Testing requires independently verified isolated non-production database credentials and permission under P0 controls.
+- PostgreSQL runtime/schema versus SQLite migration lock/initial SQL remains BLOCKED under frozen P0 restrictions. No migration or database action is permitted.
+
+**Disposition:** F0 remains PARTIAL / BLOCKED; authentication implementation and SCIM remain unauthorised/disabled. P0 remains FROZEN. Design approval does not grant implementation permission.
