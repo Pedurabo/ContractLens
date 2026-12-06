@@ -55,12 +55,21 @@ export function unauthenticatedResponse(): Response {
  * F1 authenticates the principal; F2 must add tenant/resource authorization.
  * Keep protected data routes closed until that authorization layer is present.
  */
-export function resourceAuthorizationPendingResponse(): Response {
-  return Response.json(
-    { error: "Resource access is not enabled until tenant and resource authorization is complete." },
-    {
-      status: 503,
-      headers: { "Cache-Control": "no-store" },
-    },
-  );
+export function resourceAuthorizationGate(): {
+  allowed: boolean;
+  response: Response;
+} {
+  return {
+    // Deliberately fail closed until F2 implements the actual tenant/resource
+    // authorization policy. The boolean type keeps protected handler bodies
+    // type-checkable while this gate is active.
+    allowed: false,
+    response: Response.json(
+      { error: "Resource access is not enabled until tenant and resource authorization is complete." },
+      {
+        status: 503,
+        headers: { "Cache-Control": "no-store" },
+      },
+    ),
+  };
 }
