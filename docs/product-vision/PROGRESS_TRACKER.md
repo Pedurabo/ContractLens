@@ -2227,3 +2227,12 @@ Key distinction: provider credential recovery cannot grant or restore ContractLe
 Consolidated the remaining D-020 work into a per-gate evidence ownership register. The worksheet now distinguishes provider-only written commitments (SSO assurance semantics, recovery/reset proofing, revocation/event/token behaviour, residency/subprocessors, DPA/AI/deletion terms, backup/restore/portability, SLA/support and comparable B2B pricing) from ContractLens-only acceptance tests (A1 token validation, A2/A3 binding/freshness, tenant isolation, D-014 local denial, D-018 bypass rejection, identity-link uniqueness, exact-stack compatibility and restore/export).
 
 A vendor question set and closure sequence are recorded in worksheet Section 9 and architecture Section 17.20. **No vendor outreach is authorised**; no questionnaires, emails, support tickets or procurement enquiries may be sent. Staging tests require separate approval and an isolated environment. D-020 remains OPEN; no provider selected. P0 remains frozen.
+
+
+## P1-A tenant-isolation source traceability review — 2026-12-06
+
+Read-only inspection of the authoritative `main` source baseline confirmed the Prisma schema has only Document, DocumentChunk, Chat, Message and Citation models and no identity/tenant/workspace/membership/permission model. The eight current API handlers in the P1-A enforcement map contain no visible principal/session/membership/tenant/permission enforcement. Unscoped operations were confirmed in document listing/upload/read/delete, chat history/generation/stop, multi-document analysis, comparison and research. The single-chat handler does not explicitly validate that a supplied chat belongs to the requested document; Citation's independent foreign keys do not prove message/document source-context consistency.
+
+Architecture Section 17.21 and worksheet Section 10 now record the source evidence, target controls and mandatory IDP-06 negative-test matrix. This is source inspection only, not a penetration test or proof of live production exposure. Hosting-side controls remain unknown. No tests were run and no source/schema/database/configuration/environment/provider/deployment changes were made.
+
+**IDP-06 remains OPEN for both candidates.** The principal remaining design ambiguity is whether WorkspaceMembership is mandatory or workspace access inherits from organisation membership under an explicit policy. This must be decided before implementation. P0 remains frozen; this work is P1-A design/evidence review only.
