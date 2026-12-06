@@ -2132,3 +2132,12 @@ No application source, local working copy, instrumentation, dependencies, schema
 - [ ] Complete I0 exit review before starting I1–I3 implementation.
 
 **Disposition: I0 PARTIALLY COMPLETE / BLOCKED.** I1–I3 remain within approved scope but have not started. No code, dependency, configuration, database, environment, deployment or test changes were made. The modified local checkout remains untouched. Vercel dashboard-navigation/export remains closed.
+
+
+## Telemetry I0 preflight evidence update — 2026-12-06
+
+The user supplied read-only local evidence confirming Node.js `v22.17.0` and installed Next.js `16.3.6`, matching the repository lockfile. The installed version-matched App Router instrumentation guide, instrumentation file-convention guide and Route Handlers guide were reviewed. This closes the previously outstanding local runtime and repository-mandated documentation checks. The documented constraints include one-time awaited server registration, runtime-specific imports via `NEXT_RUNTIME`, async `onRequestError` reporting that is awaited, safe narrowing of unknown errors, and explicit privacy-safe metadata allowlisting.
+
+The multi-document stream excerpt identifies an early controller-close/return branch before later persistence code; full lifecycle inspection is required before I2 so cancellation, provider failure and normal completion are distinguished without changing persistence behaviour. Other supplied compare/research excerpts are partial windows only.
+
+**Current telemetry status:** I0 local compatibility/documentation checks verified; I0 overall remains BLOCKED pending evidence of a dedicated isolated non-production environment, data boundary, provider/resource budget and named operator, plus final implementation-specific compatibility/rollback record. I1–I3 have not started. No source, dependency, configuration, database, test, environment or deployment changes were made. Local checkout remains untouched.
