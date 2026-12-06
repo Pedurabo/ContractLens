@@ -1396,3 +1396,24 @@ Inspect the native Vercel Security → **Scans** page for the Perdurabo team / C
 ### Next bounded action
 
 Resolve the remaining P1-A design decisions: identity provider/session architecture; initial workspace model; default role/permission matrix (including external-sharing authority); owner recovery and support-access governance; audit/retention policy; and evidence-based ownership/recovery treatment for legacy records. Then issue P1-A Design 1.0 for explicit approval. No implementation is authorised.
+
+
+## P1-A decision-baseline review — 2026-12-06
+
+### Completed — recommendations documented, not approved
+
+- [x] Added a proposed decision baseline to P1-A for all six remaining areas: provider-neutral OIDC identity/session architecture; one default workspace with multi-workspace-ready tenancy; four candidate internal roles plus a distinct external collaborator grant; owner recovery and just-in-time support access; append-only audit with policy-driven retention; and evidence-based legacy ownership with restricted quarantine for unresolved records.
+- [x] Added a candidate role/capability matrix and recorded which details remain subject to product, legal, operational and source-evidence review.
+
+### Decision and completion status
+
+- These are recommendations for user review, not approved product decisions or vendor selections.
+- Legacy ownership remains blocked by the unresolved production database/schema/history evidence (CL-P0-R02); no ownership mapping or backfill is approved.
+- Audit retention duration remains unset pending legal/customer requirements; no retention commitment is made.
+- P1-A remains a draft proposal pending explicit approval. P1 implementation remains not started and unauthorised.
+- P0 remains in progress; this design work does not waive P0 exit criteria or close any P0 risk.
+- No source, dependencies, manifests, schema, migrations, database, identity provider, environment, GitHub/Vercel settings, deployment or production resources were changed.
+
+### Next bounded action
+
+Obtain user review of the proposed baseline, beginning with the initial workspace launch model and the candidate role/permission boundaries. Incorporate only confirmed decisions, then prepare P1-A Design 1.0 for explicit approval. Keep provider selection, retention duration and legacy ownership conditional on their required evidence and policy decisions.
