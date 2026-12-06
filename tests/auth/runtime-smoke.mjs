@@ -117,6 +117,7 @@ try {
 
   const signin = await request("/api/auth/sign-in/email", {
     method: "POST",
+    cookie: signupCookie,
     body: { email, password },
   });
   const signinText = await signin.text();
@@ -134,15 +135,31 @@ try {
     signupSessionId,
     "A successful sign-in must issue a fresh session identifier rather than reuse the prior session.",
   );
-  console.log("PASS sign-in rotates to a fresh database-backed session identifier");
+  const oldIdentifierRequest = await request("/api/documents", { cookie: signupCookie });
+  assert.equal(
+    oldIdentifierRequest.status,
+    401,
+    "The previous browser session identifier must no longer authenticate after sign-in.",
+  );
+  console.log("PASS sign-in rotates the current browser session and rejects its previous identifier");
 
-  // A sign-in from a separate client must not silently terminate the pre-existing
-  // device session; device-specific revocation remains an explicit operation.
-  const priorDeviceSession = await request("/api/auth/get-session", { cookie: signupCookie });
-  assert.equal(priorDeviceSession.status, 200);
-  const priorDevicePayload = await priorDeviceSession.json();
-  assert.equal(priorDevicePayload.session.id, signupSessionId);
-  console.log("PASS sign-in on a separate client preserves the earlier device session");
+  // A separate client that does not present the first client's cookie receives
+  // its own session without terminating the first client's active session.
+  const secondDeviceSignin = await request("/api/auth/sign-in/email", {
+    method: "POST",
+    body: { email, password },
+  });
+  const secondDeviceSigninText = await secondDeviceSignin.text();
+  assert.equal(secondDeviceSignin.status, 200, `Second-device sign-in failed: ${secondDeviceSigninText}`);
+  const secondDeviceCookie = sessionCookie(secondDeviceSignin);
+  const firstDeviceStillValid = await request("/api/auth/get-session", { cookie: signinCookie });
+  assert.equal(firstDeviceStillValid.status, 200);
+  const firstDevicePayload = await firstDeviceStillValid.json();
+  assert.equal(firstDevicePayload.session.id, sessionId);
+  const secondDeviceSession = await request("/api/auth/get-session", { cookie: secondDeviceCookie });
+  assert.equal(secondDeviceSession.status, 200);
+  assert.notEqual((await secondDeviceSession.json()).session.id, sessionId);
+  console.log("PASS independent device sign-in preserves the first device's active session");
 
   // Better Auth inactivity expiry is enforced by the persisted expiresAt boundary.
   await db.query(
