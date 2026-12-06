@@ -3,11 +3,11 @@
 **Status date:** 2026-12-06  
 **Repository:** `Pedurabo/ContractLens`  
 **Documentation branch:** `product/enterprise-platform-vision`  
-**Application source branch:** `main`  
+**Application source branch:** `feature/p1-f1-core-identity-session`  
 **Programme direction:** Full enterprise platform  
 **Current phase:** P1 — Enterprise foundations  
 **Current closed milestone:** F0 — Compatibility and Repository Preflight  
-**Current active milestone:** P1-F1 — Core identity and session foundation (scope confirmed; implementation planning in progress)
+**Current active milestone:** P1-F1 — Core identity and session foundation (implementation authorised; CI validation in progress)
 
 > This is the concise, operational tracking view. The [Master Roadmap](MASTER_ROADMAP.md) remains the authoritative scope and phase-exit definition; the [Progress Tracker](PROGRESS_TRACKER.md) is the session hand-off record; the [Decision Log](DECISION_LOG.md) remains authoritative for product decisions.
 
@@ -34,7 +34,7 @@ Completion is evidence-based. A design approval is not an implementation approva
 | P1 — Enterprise foundations | **IN PROGRESS** | P1-A design and F0 preflight are closed; implementation foundations remain. |
 | P1-A — Identity, tenant and server-side access-control Design 1.0 | **APPROVED / CLOSED** | Product-owner approval recorded 2026-12-06. |
 | F0 — Compatibility and Repository Preflight | **COMPLETE / CLOSED** | All F0 acceptance items completed and recorded 2026-12-06. |
-| P1-F1 — Core identity and session foundation | **IN PROGRESS** | Scope, file-level plan/test matrix, and free-only package/documented framework compatibility review complete; implementation still requires explicit go-ahead. |
+| P1-F1 — Core identity and session foundation | **IN PROGRESS** | Implementation authorised and committed on `feature/p1-f1-core-identity-session`; type-check and session-policy tests pass in CI; F1-owned lint and production build are being revalidated. Runtime session acceptance and F2 authorization remain outstanding. |
 | P1-F2 — Tenant and resource authorization | **PLANNED** | Follows F1 and approved design; server-side enforcement and isolation tests. |
 | P1-F3 — Assurance, audit and recovery | **PLANNED** | MFA, audit, recovery and lifecycle controls. |
 | P1-F4 — Optional self-managed enterprise protocols | **DEFERRED / PLANNED** | OIDC/SAML/SCIM only after core foundations; SCIM disabled pending end-to-end validation. |
@@ -121,7 +121,7 @@ The runtime/schema configuration and migration lock/initial SQL history indicate
 
 **Implementation started:** core server/client auth modules, session policy, Prisma auth/principal models, auth endpoint, sign-in/sign-up screens, session-aware home controls, and guards on all eight existing protected API route files have been committed to the feature branch. Protected data routes currently fail closed until F2 authorization is implemented.
 
-**Initial CI:** lockfile resolution, clean npm install, Prisma Client generation and session-policy tests passed. The initial type-check failed because of an overly broad Better Auth type, the initial fail-closed gate's unconditional return, and missing Next.js type generation before `tsc`. Corrective commits are on the branch; type-check rerun, lint and build remain pending. The generated lockfile is available as CI artifact 15996165300 but has not yet been committed.
+**CI evidence through run #23 (2026-12-06):** lockfile resolution, clean `npm ci`, Prisma Client generation, session-policy tests, Next.js type generation and TypeScript type-check passed. Repository-wide ESLint then failed with 35 errors and 5 warnings in legacy API/UI/extraction files; the F1 branch changes to the existing API routes are limited to authentication-gate additions, while the lint findings are in pre-existing handler/UI code. The workflow was updated in commit `866e9e8` to run ESLint with all configured rules on F1-owned auth modules, auth endpoint, sign-in/sign-up pages and the F1-updated home page, leaving unrelated legacy lint debt visible for separate remediation. Run #24 is the validation of that scoped lint approach; production build has not yet been verified. The generated lockfile is committed on the feature branch as `1c7846f`.
 
 **P0/CI sequencing:** F0 remains COMPLETE/CLOSED. The deferred PostgreSQL/SQLite migration validation is a later CI/CD work item and does not block F1 code implementation. It is not represented as technically fixed; no shared/production database or migration operation is part of this branch.
 
@@ -131,7 +131,7 @@ The runtime/schema configuration and migration lock/initial SQL history indicate
 
 **Explicit F1 exclusions / sequencing:** tenant and workspace membership resolution, resource ownership and object-level authorization, ShareGrant and external-counterparty access are F2 scope; A1/A2/A3 MFA assurance, authoritative audit implementation and full account/factor/sole-Owner recovery are F3 scope; operator-managed OIDC/SAML and SCIM are F4 scope and SCIM remains disabled; release-wide acceptance is F5. F1 must not expose protected content through authentication-only checks while resource authorization is incomplete. P1-A's approved policy remains binding across all milestones.
 
-**Implementation gate:** this scope confirmation authorises planning only. No package installation, source/lockfile/schema/migration changes, database access, provider connection, environment/secret changes, deployment or production operation is authorised by this task. The deferred PostgreSQL runtime/schema versus SQLite migration inconsistency remains an open P0 risk and must pass separately approved isolated CI/non-production validation before migration or production-facing rollout.
+**Implementation gate:** explicit product-owner implementation authorisation was received on 2026-12-06 and implementation is underway on the dedicated feature branch. This does not authorise a database migration, shared/production database access, provider connection, secret/environment changes or deployment. The deferred PostgreSQL runtime/schema versus SQLite migration inconsistency remains an open P0 risk and must pass separately approved isolated CI/non-production validation before migration or production-facing rollout.
 
 - [x] Confirm implementation scope against approved P1-A Design 1.0.
 - [x] Prepare file-level implementation plan and test matrix.
@@ -244,7 +244,7 @@ The runtime/schema configuration and migration lock/initial SQL history indicate
 
 **Current completed milestone:** F0 — COMPLETE / CLOSED.  
 **Current approved design:** P1-A Design 1.0 — APPROVED / CLOSED.  
-**Current active milestone:** P1-F1 — Core identity and session foundation; implementation underway on `feature/p1-f1-core-identity-session`. Next: regenerate the dependency lockfile, generate the Prisma client, and run focused tests/type/lint/build checks; then complete remaining session lifecycle and route acceptance.  
+**Current active milestone:** P1-F1 — Core identity and session foundation; implementation underway on `feature/p1-f1-core-identity-session`. Latest observed CI run #23 passed install, Prisma generation, session-policy tests, Next.js type generation and TypeScript, but failed repository-wide lint on legacy findings. Run #24 validates F1-owned lint scope and build. Next: inspect run #24, then continue session runtime acceptance. Do not proceed to F2 until F1 acceptance is complete.  
 **Parallel prerequisite:** prepare RISK-P0-DB-01 isolated CI/non-production validation plan.  
 **Do not touch:** existing PostgreSQL service on port 5433; customer/Preview/Production data; migration history; application dependencies/source/schema; provider connections; environment secrets; deployment. Any change to these requires separate scoped approval.
 
