@@ -1,7 +1,7 @@
 # ContractLens Enterprise Programme — Progress Tracker
 
 **Last updated:** 2026-12-06  
-**Status:** P0 remains FROZEN. P1-A Design 1.0 is APPROVED / CLOSED (2026-12-06). F0 Compatibility and Repository Preflight is formally COMPLETE / CLOSED (2026-12-06) by product-owner direction. The PostgreSQL runtime/schema versus SQLite migration inconsistency is a deferred P0 risk for isolated CI/non-production validation, not an open F0 milestone. Application implementation still requires a separate explicit go-ahead.
+**Status:** P0 remains FROZEN. P1-A Design 1.0 is APPROVED / CLOSED (2026-12-06). F0 Compatibility and Repository Preflight is COMPLETE / CLOSED (2026-12-06). P1-F1 scope has been confirmed against P1-A Design 1.0; F1 is IN PROGRESS for planning only. The PostgreSQL runtime/schema versus SQLite migration inconsistency remains a deferred P0 risk for isolated CI/non-production validation, not an open F0 milestone. Application implementation still requires a separate explicit go-ahead.
 
 > This file is the persistent hand-off point between work sessions. Read it before proposing or starting the next ContractLens task. Update it whenever status changes.
 
@@ -11,11 +11,11 @@
 |---|---|
 | Programme | ContractLens Enterprise Platform |
 | Strategic decision | Expand into a full enterprise platform |
-| Current phase | P1 — Enterprise foundations; P1-A Design 1.0 and F0 compatibility preflight closed; next planned milestone F1 — Core identity and session foundation |
-| Current milestone | F0 — Compatibility and Repository Preflight: COMPLETE / CLOSED. All F0 acceptance items are recorded in the implementation plan and evidence file. |
+| Current phase | P1 — Enterprise foundations; P1-A Design 1.0 and F0 compatibility preflight closed; P1-F1 scope confirmed and file-level planning in progress |
+| Current milestone | P1-F1 — Core identity and session foundation: scope confirmation COMPLETE; file-level implementation plan and test matrix are next. F0 remains COMPLETE / CLOSED. |
 | Overall completion | Not estimated; baseline evidence is insufficient |
 | Current blocker | Deferred P0 technical risk: PostgreSQL runtime/schema versus SQLite migration lock/initial SQL inconsistency. Carry into a separately scoped isolated CI/non-production migration-validation workstream before migration or production rollout. F0 is closed; no claim is made that the inconsistency is fixed. |
-| Next authorised activity | Prepare the bounded F1 Core Identity and Session Foundation implementation plan and the CI/non-production database compatibility validation plan for review. Do not install packages, modify application source/schema/migrations, access shared databases, enable SCIM or deploy until separate implementation and P0 approvals are explicit. |
+| Next authorised activity | Prepare the F1 file-level implementation plan and test matrix, then complete the free-only package/version and exact framework compatibility review. Planning only: do not install packages, modify application source/schema/migrations, access shared databases, enable SCIM or deploy until separate implementation and P0 approvals are explicit. |
 | Production changes authorised by this roadmap | No |
 
 ## Current controlling milestone position — 2026-12-06
@@ -30,7 +30,23 @@
 | Overall P1 Enterprise Foundations | **IN PROGRESS** | P1-A design closure does not mean P1 phase exit criteria are met. |
 | P0 | **FROZEN** | No migration/database/production work. |
 
-Historical entries below are retained as audit history. Earlier statements that P1-A approval is pending, provider selection is open, or WorkOS/Auth0 are preferred/fallback are superseded by D-026 and the 2026-12-06 approval/closure record above.
+## P1-F1 scope confirmation — 2026-12-06
+
+- [x] Confirm implementation scope against approved P1-A Design 1.0.
+
+**Confirmed scope:** free, self-hosted Better Auth core identity and application-session foundation; server-side principal/session resolution; independent authentication and authorization checks at every protected Route Handler and Server Action; server-only data-access patterns and minimal DTOs; session expiry, rotation and revocation foundations; preservation of existing upload, extraction, Q&A, multi-document, comparison, research, citation and generation-stop workflows.
+
+**Controlling policy:** ContractLens remains authoritative for internal identity links, tenant/workspace membership, roles, permissions, resource ownership, sharing, assurance, audit, recovery and revocation. Federated identity links require verified issuer + subject; no automatic linking by email/domain/display name. Client-supplied identity, tenant, workspace, role and permission claims are never authoritative. Apply secure HttpOnly/SameSite cookies, 12-hour absolute session lifetime, one-hour inactivity timeout and session rotation after authentication/privilege changes. D-014 local revocation remains mandatory: authorisation cache no longer than five seconds, in-flight stream/download revalidation at least every five seconds, and global denial within 30 seconds after committed revocation.
+
+**Sequencing boundary:** F2 owns tenant/workspace membership resolution, resource ownership/object authorization and external ShareGrant access. F3 owns MFA assurance, audit implementation and full account/factor/sole-Owner recovery. F4 owns optional operator-managed OIDC/SAML/SCIM; SCIM remains disabled. F5 owns release-wide acceptance. Authentication-only checks must never expose protected content before resource authorization is complete.
+
+**Execution boundary:** this completion is a planning decision only. It does not authorise package installation, source/lockfile/schema/migration changes, database access, provider connections, environment/secret changes, deployment or production operations. The deferred PostgreSQL/SQLite migration inconsistency remains an open P0 risk requiring separately approved isolated CI/non-production validation before migration or production-facing rollout.
+
+**Next task:** prepare the file-level F1 implementation plan and test matrix. Exact package/version and framework compatibility confirmation remains a separate F1 task.
+
+---
+
+Historical entries below are retained as audit history. Earlier statements that P1-A approval is pending, provider selection is open, or WorkOS/Auth0 are preferred/fallback are superseded by D-026 and the 2026-12-06 approval/closure record above. Older F0 PARTIAL/BLOCKED snapshots are superseded by the formal F0 closure record in the implementation plan, Section 19, and the consolidated programme roadmap.
 
 ## Completed
 
