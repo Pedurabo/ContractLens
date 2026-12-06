@@ -2285,7 +2285,7 @@ Completed a design-level consolidation and cross-check of the approved RA-01–R
 - [x] Reconciled provider-specific statuses: WorkOS 0 PASS / 6 PARTIAL / 7 OPEN; Auth0 0 PASS / 6 PARTIAL / 7 OPEN.
 - [x] Distinguished public documentation from contractual commitments and ContractLens integration/test evidence; public evidence alone does not pass a gate.
 - [x] Recorded D-020 closure sequence and explicit authorisation dependencies for vendor outreach, staging/provider connections and implementation.
-- [ ] Obtain product-owner approval of representative workload/segment assumptions for like-for-like commercial comparison.
+- [x] Obtain product-owner approval of representative workload/segment assumptions for like-for-like commercial comparison — base-case forecast approved 2026-12-06 and recorded in the controlled numeric schedule.
 - [ ] Obtain separate explicit authorisation for vendor outreach before requesting written provider commitments, quotes or DPA clarifications.
 - [ ] Obtain separate explicit authorisation and isolated test plan before provider connections or staging acceptance tests.
 - [ ] Complete provider-owned and ContractLens-owned evidence, disposition every gate PASS/FAIL/accepted bounded exception, then present provider decision and complete P1-A Design 1.0 for explicit approval.
@@ -2356,3 +2356,16 @@ Completed a design-level consolidation and cross-check of the approved RA-01–R
 - [ ] Obtain separate authorisation before vendor outreach/quotes, provider connections, staging tests, implementation or production activity.
 
 **Current status:** base-case planning assumptions APPROVED; confidence LOW / UNVALIDATED; no verified customer pipeline or opening customer population established. IDP-12 and D-020 remain OPEN; no provider selected; quote fields NOT REQUESTED; budget and total cost NOT CALCULATED. No customer-data extraction, vendor outreach, provider connection, staging test, procurement, implementation or production activity authorised. P0 remains frozen.
+
+
+## P1-A IDP-12 workload input reconciled — 2026-12-06
+
+- [x] Updated provider worksheet Section 15 IDP-12 evidence row with the approved base-case customer and identity quantities and their controlled-source references.
+- [x] Recorded that the owner-approved workload-input prerequisite for IDP-12 is satisfied.
+- [x] Preserved IDP-12 OPEN for both WorkOS and Auth0 because provider-specific billable definitions and comparable written 12/36-month B2B quotes remain outstanding.
+- [x] Clarified that public pricing reconciliation may proceed read-only, while written quote collection still requires separate explicit vendor-outreach authorisation.
+- [x] Superseded the historical no-numbers/blank-schedule disposition with the approved forecast record without altering the qualitative baseline or P0.
+- [ ] Complete provider-specific pricing and entitlement normalisation using current public documentation where possible.
+- [ ] Obtain separate explicit authorisation before vendor outreach/quotes, provider connections or staging tests.
+
+**Current status:** IDP-12 owner-approved workload input SATISFIED; provider commercial comparison OPEN. WorkOS and Auth0 remain unselected; no comparable written quote, cost total or weighted score. D-020 remains OPEN; P0 remains frozen.
