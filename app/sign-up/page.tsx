@@ -12,11 +12,13 @@ export default function SignUpPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
   const [busy, setBusy] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
+    setSuccess("");
     setBusy(true);
 
     try {
@@ -32,8 +34,8 @@ export default function SignUpPage() {
         return;
       }
 
-      router.replace("/");
-      router.refresh();
+      setSuccess("If the address is eligible for registration, you can now sign in. If you already have an account, use the sign-in page.");
+      setPassword("");
     } catch {
       setError("Account creation is temporarily unavailable. Please try again.");
     } finally {
@@ -95,6 +97,7 @@ export default function SignUpPage() {
             <p className="mt-1 text-xs text-neutral-500">Use at least 12 characters.</p>
           </div>
           {error ? <p role="alert" className="text-sm text-red-600">{error}</p> : null}
+          {success ? <p role="status" className="text-sm text-green-700 dark:text-green-400">{success}</p> : null}
           <button
             type="submit"
             disabled={busy}
