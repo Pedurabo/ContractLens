@@ -12,7 +12,7 @@
 | Programme | ContractLens Enterprise Platform |
 | Strategic decision | Expand into a full enterprise platform |
 | Current phase | P1 — Enterprise foundations; P1-A, F0 and P1-F1 closed; P1-F2 active |
-| Current milestone | P1-F2 — Tenant and Resource Authorization: ACTIVE / IN PROGRESS; source inventory completed, fail-closed document policy engine implemented, CI run #2 passed 48/48 tests; route integration and persistence remain outstanding. |
+| Current milestone | P1-F2 — Tenant and Resource Authorization: ACTIVE / IN PROGRESS; source inventory completed; fail-closed document policy and trusted tenant-context resolvers implemented; CI run #7 passed 63/63 tests; persistence and route integration remain outstanding. |
 | Overall completion | Not estimated; baseline evidence is insufficient |
 | Current blocker | Protected route integration, tenant persistence, source-lineage enforcement and route/runtime acceptance remain outstanding. P0 is not an active workstream or a reason to pause independent P1-F2 work. Do not change frozen P0 artefacts. Protected data routes remain fail-closed until F2 acceptance. |
 | Next authorised activity | Continue P1-F2: implement trusted tenant context and persistence design, then integrate protected routes in bounded slices with adversarial tests. Do not reopen P0. Keep protected data routes fail-closed until F2 acceptance. |
