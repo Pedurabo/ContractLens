@@ -11,6 +11,14 @@ import {
   recordEmailVerificationToken,
 } from "@/lib/auth/verification-token.mjs";
 
+function verificationTokenLifetimeSeconds(): number {
+  const configured = Number(process.env.EMAIL_VERIFICATION_EXPIRES_IN_SECONDS ?? 3600);
+  if (!Number.isSafeInteger(configured) || configured < 1 || configured > 86_400) {
+    throw new Error("EMAIL_VERIFICATION_EXPIRES_IN_SECONDS must be between 1 and 86400.");
+  }
+  return configured;
+}
+
 function createAuth(
   secret: string,
   baseURL: string,
@@ -39,7 +47,7 @@ function createAuth(
         await sendResendVerificationEmail({ user, url });
       },
       beforeEmailVerification: async (user, request) => {
-        const token = new URL(request.url).searchParams.get("token");
+        const token = request ? new URL(request.url).searchParams.get("token") : null;
         await consumeEmailVerificationToken(prisma, user.id, token ?? "");
       },
       sendOnSignUp: true,
