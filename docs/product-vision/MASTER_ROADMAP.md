@@ -587,3 +587,12 @@ Exact retention periods, termination/export windows, deletion SLAs, backup-expir
 The public-documentation review is recorded in provider worksheet Section X and Architecture Section 17.18. WorkOS documents native AuthKit session listing/revocation and `session.revoked` events, and a Next.js 16 `proxy.ts` integration. Auth0 documents that JWT access tokens cannot be revoked after issuance and remain valid until expiry; refresh-token revocation is eventually consistent, while Enterprise OIDC Back-Channel Logout is supplemental. Auth0 also documents a Next.js 16 SDK v4 `proxy.ts` path.
 
 **No gate passes on public documentation alone.** IDP-05 remains OPEN for both pending D-014 multi-instance/cache/stream denial tests and provider commitments. IDP-10 remains OPEN for both pending exact Next.js 16.3.6/Vercel staging tests. IDP-13 remains OPEN pending provider recovery/factor-reset evidence and D-018 bypass tests. D-020 remains OPEN; no provider selected. No vendor outreach, provider connection, implementation, source/configuration, environment, deployment or production change authorised. P0 remains frozen.
+
+
+## P1-A D-020 provider recovery evidence update — 2026-12-06
+
+Public evidence review now covers provider password recovery, MFA recovery codes, factor resets, passkey administration and support-mediated account recovery for WorkOS/AuthKit and Auth0. The detailed evidence and official source list are in the P1-A Identity Provider Evaluation Worksheet Section 8; architecture implications are in Section 17.19.
+
+No provider recovery flow can replace ContractLens D-018 organisational ownership recovery. WorkOS documents password-reset revocation of active provider sessions but the reviewed public documentation does not establish a complete built-in lost-factor recovery-code journey. Auth0 documents recovery-code login, Management API recovery-code regeneration/full MFA reset and support-mediated reset; recovery-code login does not automatically re-enroll MFA, and password reset may not clear the ContractLens application session by itself.
+
+IDP-02 and IDP-03 remain PARTIAL for both candidates; IDP-05 and IDP-13 remain OPEN for both. D-020 remains OPEN and no provider is selected. Written provider answers and isolated staging evidence are still required. No vendor outreach, provider connection, implementation, account/contract change or staging test is authorised. P0 remains frozen.
