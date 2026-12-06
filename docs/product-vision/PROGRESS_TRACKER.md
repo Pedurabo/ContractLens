@@ -2474,3 +2474,13 @@ Inspect the locally installed Next.js 16.3.6 documentation required by root `AGE
 - [ ] Verify exact ContractLens Prisma 7.10.0 + PostgreSQL driver-adapter transaction/rollback behaviour only in an independently verified isolated non-production database; currently blocked by the unverified isolation boundary and frozen P0 database/migration restrictions.
 
 **Updated F0 disposition:** upstream source support for Prisma interactive transactions is CONFIRMED; exact ContractLens runtime acceptance remains NOT VERIFIED. F0 remains PARTIAL / BLOCKED. No package installation, test execution, source/schema/migration change, database access, provider connection, environment/secret change, deployment or production operation. P0 remains FROZEN.
+
+
+## Local Next.js guidance review update — 2026-12-06
+
+- [x] Located the locally installed Next.js documentation under `node_modules/next/dist/docs/01-app`.
+- [x] Reviewed supplied local guidance for asynchronous `cookies()` and read-only asynchronous `headers()`.
+- [x] Reviewed supplied Server Actions security guidance: treat actions as directly reachable untrusted POST entry points; authenticate, authorize, validate inputs and constrain return values within each action; derive ownership/tenant scope from trusted server-side identity; framework CSRF/action-ID protections do not replace application authorization.
+- [ ] Complete substantive review of local Authentication, Data Security, Route Handler and Proxy guides; their paths were located but their contents have not yet been supplied/reviewed.
+
+**F0 remains PARTIAL / BLOCKED.** Local Next.js guidance is partially reviewed. P0 database/migration restrictions remain unchanged. No application or infrastructure changes.
