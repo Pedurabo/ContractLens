@@ -15,7 +15,7 @@
 | Current milestone | P0 baseline evidence work; parallel P1-A identity/security architecture design (no implementation) |
 | Overall completion | Not estimated; baseline evidence is insufficient |
 | Current blocker | Dependabot alerts DISABLED; code scanning NEEDS SETUP; dependency-graph and GitHub Actions enablement states not independently verified; no GitHub Actions workflows/runs found; Vercel project vulnerability/scan inventory remains UNKNOWN; Security Review public-beta entitlement is not available on the team's verified Hobby plan; Vercel rate-limit category/reset pending account-owner reply; monitoring/retention and backup/restore evidence; isolated build/lint; CL-P0-R10 project-specific librsvg/SVG mitigation and runtime evidence plus authoritative GitHub alert inventory |
-| Next authorised activity | Perform sensitivity analysis on the synthetic low/typical/peak assumptions in `docs/product-vision/P0_CAPACITY_WORKLOAD_PROFILES.md` and `docs/product-vision/P0_CAPACITY_WORKLOAD_SCENARIOS.json`; identify dominant technical, operational and financial bottlenecks; prepare a non-production validation design for separate approval. Keep synthetic values clearly distinguished from evidence and keep Vercel dashboard-navigation/export closed. No telemetry implementation, load test, provider/quota/plan change or production action without separate explicit approval. D-020 remains OPEN. |
+| Next authorised activity | Prepare a telemetry and non-production validation design for separate review/approval, using the completed synthetic sensitivity analysis in `docs/product-vision/P0_CAPACITY_SENSITIVITY_ANALYSIS.md` and its machine-readable companion. Keep synthetic values clearly distinguished from evidence and keep Vercel dashboard-navigation/export closed. No telemetry implementation, load test, provider/quota/plan change or production action without separate explicit approval. D-020 remains OPEN. |
 | Production changes authorised by this roadmap | No |
 
 ## Completed
@@ -2076,10 +2076,22 @@ No application source, local working copy, instrumentation, dependencies, schema
 - [x] Added the machine-readable model `docs/product-vision/P0_CAPACITY_WORKLOAD_SCENARIOS.json`.
 - [x] Added an illustrative 2-small / 5-mid-sized / 3-enterprise mixed portfolio, including derived user, concurrency, document, AI-token and gross source-payload totals.
 - [x] Marked all generated values SYNTHETIC and UNVALIDATED—not customer evidence, market benchmarks, forecasts, approved service levels, load-test approval or capacity certification.
-- [ ] Run sensitivity analysis to identify which assumptions dominate technical, operational and financial capacity.
+- [x] Complete the first sensitivity analysis; record enterprise workload concentration, low-to-peak multipliers, AI feature-mix effects, page-volume scenarios and unquantified financial inputs in `P0_CAPACITY_SENSITIVITY_ANALYSIS.md` and `.json`.
 - [ ] Obtain product-owner approval before using the scenarios as formal non-production load-test inputs; any load test requires separate explicit approval.
 - [ ] Replace synthetic assumptions with measured or customer-supplied evidence when available, preserving source, period, owner and confidence.
 - [ ] Prepare a separate telemetry design proposal if existing evidence cannot measure required workload and performance dimensions. Do not implement instrumentation under this task.
 - [ ] Keep technical, operational and financial ceilings and the 12-month acquisition target NOT SET until measured evidence, verified quotas/costs, approved headroom, service commitments and unit economics support a decision.
 
 **Boundaries:** Vercel dashboard navigation/export remains closed. No application source, local checkout, instrumentation, dependency, schema/migration, provider connection, secret, quota, billing/plan, procurement, production setting, deployment or load-test changes are authorised.
+
+
+### Synthetic capacity sensitivity analysis — 2026-12-06
+- [x] Completed arithmetic sensitivity analysis over the generated low/typical/peak scenarios; all results remain classified as synthetic and unvalidated.
+- [x] Identified the synthetic enterprise-heavy portfolio concentration: enterprises contribute approximately 85–92% of technical workload totals and approximately 69% of onboarding/support volume.
+- [x] Calculated segment low-to-peak multipliers, page-volume scenarios and AI feature-mix token contributions; documented why operation counts alone are insufficient.
+- [x] Recorded dominant measurement priorities: AI demand/feature mix; document ingestion/extraction; concurrency and tenant fairness; support/onboarding; storage, identity, audit and egress.
+- [x] Deliberately left financial sensitivity unmonetised because verified provider prices, actual unit consumption and fully loaded operating costs are absent.
+- [ ] Prepare a telemetry and non-production validation design for separate review/approval. Implementation and execution are not authorised.
+- [ ] Keep technical, operational and financial ceilings and the 12-month acquisition target NOT SET until measured evidence, verified quotas/prices, service commitments and approved headroom support decisions.
+
+**Boundaries:** synthetic assumptions remain unvalidated. No load test, telemetry implementation, source/local checkout change, provider/quota/plan change, procurement, production setting or deployment is authorised. Vercel dashboard-navigation/export remains closed.
