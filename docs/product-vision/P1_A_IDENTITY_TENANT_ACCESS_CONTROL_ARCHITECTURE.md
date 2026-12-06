@@ -1730,9 +1730,9 @@ Any missing, ambiguous, stale, inconsistent or failed condition results in denia
 
 ### 17.23.10 Final design disposition
 
-RA-01 through RA-07 now have complete proposed resolution text. They are not silently marked as approved: the user must explicitly approve this clarification package before it becomes normative policy. Once approved, the package should be incorporated into the complete P1-A Design 1.0 baseline and the older Section 17.22 open-item wording should be marked superseded by this resolution, not deleted from history.
+RA-01 through RA-07 are approved design policy. Section 17.22 remains the historical record of the issues that prompted this resolution; its open-item disposition is superseded by this approved Section 17.23 and is not deleted from the decision history.
 
-The approved policy is internally consistent with D-007, D-008, D-014–D-018, D-021–D-023 and D-025, subject to the final review and explicit approval. It does not resolve D-020 provider selection or its evidence gates, and does not authorise implementation, schema changes, tests, vendor outreach, accounts, environments, deployment or production access. P0 remains frozen.
+The approved policy is internally consistent with D-007, D-008, D-014–D-018, D-021–D-023 and D-025. It does not resolve D-020 provider selection or its evidence gates, and does not authorise implementation, schema changes, tests, vendor outreach, accounts, environments, deployment or production access. P0 remains frozen.
 
 ## 17.24 Consolidated authorization model and final P1-A consistency review
 
@@ -1771,7 +1771,7 @@ Any absent, invalid, stale, ambiguous or inconsistent condition denies the reque
 | External Collaborator | In-app read of exact document content under a current recipient-bound ShareGrant, as defined by RA-04 | No membership, tenant/workspace discovery, binary download/export, chat/message/citation/analysis/research, derived artifact or onward sharing by implication |
 | Platform support operator | Exact operational metadata or approved read-only customer-content scope under a time-limited SupportAccessGrant | Separate platform principal; no customer role, impersonation, standing access, write/export/delete/share/membership/policy actions; A3 step-up and D-017 approvals mandatory |
 
-The Owner and creator read defaults in this table are proposed RA-03 semantics and remain subject to explicit approval. Admin's ability to administer an ACL does not itself confer read access to the governed document.
+The Owner and creator read defaults in this table are the approved RA-03 semantics. Admin's ability to administer an ACL does not itself confer read access to the governed document.
 
 ### 17.24.3 Capability and grant separation
 
