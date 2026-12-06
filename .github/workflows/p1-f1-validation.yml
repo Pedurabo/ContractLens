@@ -1,0 +1,59 @@
+name: P1-F1 validation
+
+on:
+  push:
+    branches:
+      - feature/p1-f1-core-identity-session
+
+permissions:
+  contents: read
+
+concurrency:
+  group: p1-f1-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Install, test, type-check, lint and build
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://contractlens:contractlens@127.0.0.1:5432/contractlens_ci
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.17.0
+          cache: npm
+
+      - name: Regenerate lockfile for the committed package manifest
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+
+      - name: Install exact locked dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Generate Prisma Client
+        run: npx prisma generate
+
+      - name: Run session policy tests
+        run: npm test
+
+      - name: Type-check
+        run: npx tsc --noEmit
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build
+        run: npm run build
+
+      - name: Preserve regenerated lockfile for repository update
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p1-f1-generated-package-lock
+          path: package-lock.json
+          if-no-files-found: warn
+          retention-days: 7
