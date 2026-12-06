@@ -298,3 +298,11 @@ The workflow provisioned a fresh disposable PostgreSQL 17 service and synchroniz
 - This is evidence for session-level cross-instance revocation only. It does not close D-014's full five-second authorization-cache and stream/download revalidation requirements, which remain cross-milestone F1/F2/F5 acceptance.
 - Remaining F1 work: privilege-change rotation/re-authentication integration at the future F2 privilege-mutation boundary; complete route/method matrix and existing-workflow regression; final security review.
 - F1 remains IN PROGRESS; F2 remains blocked. Authenticated protected data routes continue to fail closed with 503 until F2 authorization is implemented. The PostgreSQL runtime/schema versus SQLite migration-history inconsistency remains deferred and unresolved.
+
+### P1-F1 upload/delete route-method acceptance — 2026-12-06
+
+- CI run [#36](https://github.com/Pedurabo/ContractLens/actions/runs/47673042309) passed for source commit `06b5106b56dee9431b234237ce661609e9c228a8`; the complete install, Prisma/disposable-PostgreSQL, unit, type-check, F1-owned lint, production-build and two-instance runtime workflow succeeded.
+- The runtime suite now verifies unauthenticated `POST /api/documents` and `DELETE /api/documents/{id}` return 401. Authenticated upload and delete requests remain fail-closed with 503 pending F2, and synthetic-fixture assertions confirm neither operation has a database side effect.
+- This closes the upload/delete route-method and no-side-effect test item. It does not close existing-workflow regression or final F1 review.
+- Remaining F1 work: privilege-change rotation/re-authentication integration at the future F2 mutation boundary; bounded existing-workflow regression while preserving the F2 gate; final security/acceptance review.
+- F1 remains IN PROGRESS and F2 remains blocked. Full D-014 cache/stream/download and cross-region acceptance remains open. The PostgreSQL runtime/schema versus SQLite migration-history inconsistency remains unresolved and deferred.
