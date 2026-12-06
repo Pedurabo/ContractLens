@@ -72,8 +72,7 @@ function rankChunks(chunks: any[], question: string): any[] {
 
 export async function POST(request: NextRequest) {
   try {
-    const principal = await getAuthenticatedPrincipal(request);
-    if (!principal) return unauthenticatedResponse();
+    if (!(await getAuthenticatedPrincipal(request))) return unauthenticatedResponse();
     const body = await request.json();
     const { documentIds, question } = body;
 
