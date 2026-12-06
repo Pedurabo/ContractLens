@@ -663,3 +663,12 @@ The product owner approved the qualitative provider commercial workload assumpti
 No numeric customer counts, MAU, connection counts, event volumes, adoption rates, budgets, prices, forecasts or capacity ceilings are populated or approved. Existing synthetic P0 capacity scenarios remain separate and unvalidated. Numeric values require evidence provenance and separate explicit product-owner approval.
 
 IDP-12 remains OPEN for WorkOS and Auth0. No comparable quote or provider selection exists. The qualitative approval does not authorise vendor outreach, quote requests, provider connections, staging tests, procurement, implementation or production activity. D-020 remains OPEN; P0 remains frozen.
+
+
+## P1-A numeric commercial assumptions schedule structure approved — 2026-12-06
+
+The product owner approved the blank controlled numeric assumptions schedule as the template for future evidence-backed commercial inputs. This approval is limited to the schedule structure, field definitions, provenance controls and quote-normalisation method. No numeric customer quantities, MAU, connections, event volumes, forecasts, budgets, prices or capacity ceilings are approved or populated.
+
+The synthetic P0 capacity scenarios remain excluded and P0 remains frozen. The next bounded step is to receive authorised evidence-backed or product-owner-supplied numeric inputs, document units/windows and provenance, and obtain separate explicit approval for each proposed assumption. This does not authorise customer-data extraction, P0 work, vendor outreach, quote requests, provider connections, staging tests, procurement, implementation or production changes.
+
+IDP-12 and D-020 remain OPEN; no provider is selected and no quote or cost model exists.
