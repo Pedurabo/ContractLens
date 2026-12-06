@@ -646,3 +646,11 @@ The provider evaluation worksheet Section 15 is now the controlling register for
 **Current gate totals for each candidate:** 0 PASS; 6 PARTIAL (IDP-02/03/04/07/08/11); 7 OPEN (IDP-01/05/06/09/10/12/13). No weighted score or final provider selection is allowed while mandatory gates remain unresolved. WorkOS remains the conditional D-019 evaluation preference; Auth0 remains the fallback; neither is selected.
 
 Continue only read-only public-evidence reconciliation and internal design/workload-assumption preparation. Product-owner approval is needed for representative workload assumptions. Vendor outreach/quotes/DPA negotiation, provider accounts/connections, staging tests, implementation and production changes each require separate explicit authorisation. D-020 remains OPEN; complete P1-A approval remains pending. P0 remains frozen.
+
+## P1-A no-numbers provider commercial workload baseline — 2026-12-06
+
+Created `docs/product-vision/P1_A_PROVIDER_COMMERCIAL_WORKLOAD_ASSUMPTIONS.md` as the internal qualitative baseline for future like-for-like WorkOS/Auth0 comparison. It covers the approved customer segment priorities and common tenant, identity, SSO/SCIM, MFA/passkey, audit, residency, support, recovery, portability and quote-normalisation assumptions.
+
+No numeric workload quantities, customer counts, MAU, connection counts, percentages, prices, budgets, forecasts or capacity ceilings are assigned. Existing P0 synthetic numeric capacity scenarios remain unvalidated and are not adopted as P1-A commercial quote inputs. Any future numeric schedule requires explicit product-owner approval and evidence provenance.
+
+IDP-12 remains OPEN; no comparable quote or provider selection. Internal planning only; vendor outreach, quote requests, provider connections, staging tests, procurement, implementation and production activity remain unauthorised. D-020 remains OPEN; P0 remains frozen.
