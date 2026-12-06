@@ -374,3 +374,10 @@ The full Prisma Postgres resource metadata confirms the Free-plan allowance is 2
 A fresh project-scoped Vercel AI Gateway query for 2026-11-29 through 2026-12-07 UTC returned no rows/series; this does not measure direct Google Gemini calls. Vercel reports Observability Plus is not enabled for the team; the attempted request/function metric query returned HTTP 400. No paid feature will be enabled under this scope.
 
 Actual database storage-used, connections, query latency/throughput, recovery performance, direct Gemini requests/tokens/quotas/cost, and application traffic remain UNKNOWN. The next activity is to obtain authoritative non-secret provider reporting evidence through already-authorised read-only surfaces or owner-supplied reports. No secrets, paid features, provider connections, source, settings or production resources were changed.
+
+
+## Application-side capacity telemetry evidence — 2026-12-06
+
+Read-only inspection of the main-branch Prisma client, Gemini client, upload and AI routes, and package scripts found no structured capacity telemetry for request/database duration, concurrency, workload size or Gemini token usage. Prisma's inspected adapter construction sets only the connection string; effective pool defaults remain unknown. Document extraction/chunking/database persistence execute synchronously in the upload request path, with no durable queue/worker evidenced in that handler.
+
+This means provider billing/usage exports will not alone establish representative segment workloads. Existing source telemetry is insufficient for p95/p99 latency, concurrency, per-document processing time, database saturation and Gemini token/cost distributions. A separate telemetry implementation proposal would be needed if owner-supplied provider and existing Vercel reports cannot fill those gaps. No instrumentation, source, dependency, pool, queue or production changes are authorised by this evidence review.
