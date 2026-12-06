@@ -1,6 +1,6 @@
 # P1-A Design 1.0 — Identity, Tenant and Server-Side Access-Control Architecture
 
-**Document status:** Revised free-only P1-A Design 1.0 baseline — D-026 selects self-hosted Better Auth as the authentication framework direction; managed WorkOS/Auth0 are deferred/not selected. Approved policy decisions including RA-01–RA-07 remain normative. Complete-design approval is pending product-owner review of this revised baseline. F0 contains implementation-readiness blockers that remain explicitly bounded and must not reopen frozen P0.  
+**Document status:** APPROVED — revised free-only P1-A Design 1.0. Product-owner approval recorded 2026-12-06. D-026 selects self-hosted Better Auth as the authentication framework direction; managed WorkOS/Auth0 are deferred/not selected. Approved policy decisions including RA-01–RA-07 remain normative. F0 remains PARTIALLY VERIFIED / IMPLEMENTATION BLOCKED and is tracked separately from this completed design milestone.  
 **Milestone:** P1-A — Enterprise identity and tenant security foundation  
 **Prepared:** 2026-12-06  
 **Authoritative application baseline:** `Pedurabo/ContractLens`, `main`, commit `9d1e4a5ff300920fcd28cf28b838cab795c88c8f`  
@@ -15,7 +15,7 @@ Define the target identity, organisation/tenant, membership, role and resource-a
 
 This proposal addresses **CL-P0-R01 (Critical)**: the inspected application has no evidenced authenticated principal, user/organisation membership model or tenant-scoped ownership checks. Existing API handlers address documents, chats and messages by caller-supplied identifiers. The source review is not proof of live production exposure; hosting-side controls remain unknown.
 
-**Decision requested:** approve the architecture direction and design constraints in Sections 3–12 so that a subsequent, separately authorised implementation plan can be prepared. Approval of this design must not be interpreted as permission to implement, migrate data or change production.
+**Decision record:** the product owner explicitly approved the consolidated revised P1-A Design 1.0 on 2026-12-06. This closes the P1-A architecture/design approval milestone only. Approval is not permission to implement, install packages, run tests, migrate data, access databases, change environments or alter production. Those actions require separate explicit implementation authorisation and satisfaction of F0/P0 safety gates.
 
 ## 2. Source-backed current state
 
@@ -391,7 +391,7 @@ This milestone does **not** include:
 
 ## 14. Review outcome
 
-**Review status:** Revised free-only P1-A Design 1.0 baseline consolidated against D-026, the approved D-007–D-018 and D-021–D-025 decisions, RA-01–RA-07, and Sections 24–25. Complete-design approval is pending explicit product-owner review and approval of this revised baseline.
+**Review status:** APPROVED by explicit product-owner approval on 2026-12-06. Revised free-only P1-A Design 1.0 is consolidated against D-026, the approved D-007–D-018 and D-021–D-025 decisions, RA-01–RA-07, and Sections 24–25. The P1-A architecture/design approval milestone is CLOSED.
 
 **Authentication framework direction:** self-hosted Better Auth selected for detailed design; no managed identity provider selected. WorkOS/Auth0 managed plans are deferred/not selected under D-026. Paid Better Auth Infrastructure and paid delivery/operations services are excluded.
 
@@ -406,7 +406,7 @@ This milestone does **not** include:
 **Implementation status:** NOT STARTED and NOT AUTHORISED.  
 **P0 status:** FROZEN by explicit user direction. No database, migration, application-source or deployment work is permitted by this design.
 
-**Next decision:** product-owner review and explicit approval of the revised P1-A Design 1.0 baseline. Any subsequent implementation requires separate explicit authorisation and satisfaction of its F0/P0 safety gates.
+**Milestone disposition:** P1-A Design 1.0 APPROVED / CLOSED on 2026-12-06. F0 remains PARTIALLY VERIFIED / IMPLEMENTATION BLOCKED. Any implementation requires separate explicit authorisation and satisfaction of its F0/P0 safety gates.
 
 ## 15. Read-only route and service permission-boundary validation — 2026-12-06
 
@@ -1792,7 +1792,7 @@ Every capability is checked at use time and is limited by principal, tenant, wor
 
 ## 26. Revised P1-A Design 1.0 consolidation and approval boundary — 2026-12-06
 
-**Baseline status:** Revised free-only Design 1.0 consolidated for product-owner review; complete-design approval is pending.
+**Baseline status:** APPROVED by explicit product-owner approval on 2026-12-06. P1-A Design 1.0 milestone CLOSED. F0 implementation-readiness gates remain open and are not represented as passed.
 
 ### 26.1 Normative approved policy set
 
@@ -1809,7 +1809,7 @@ The revised baseline incorporates D-007–D-018 and D-021–D-026, approved acco
 
 ### 26.3 Complete-design approval boundary
 
-This revised Design 1.0 baseline is presented for product-owner review and explicit approval. Approval of the design will not itself authorise package installation, source changes, schema/migration work, database access, provider connections, environment/secret changes, tests requiring a database, deployment or production operations. Those require separate implementation authorisation and satisfied safety gates.
+The product owner explicitly approved this revised Design 1.0 baseline on 2026-12-06. This approval closes the architecture/design milestone only. It does not authorise package installation, source changes, schema/migration work, database access, provider connections, environment/secret changes, tests requiring a database, deployment or production operations. Those require separate implementation authorisation and satisfied safety gates.
 
 ## 27. D-020 consolidated provider-evidence closure register and decision boundary — 2026-12-06
 
@@ -1943,3 +1943,18 @@ F0 is **PARTIALLY VERIFIED / IMPLEMENTATION BLOCKED**, not complete. The remaini
 ### 30.5 Explicit non-actions
 
 No package installation, lockfile/source/schema/migration change, database access, migration/test execution, provider account/connection, paid service, environment/secret change, deployment or production operation occurred or is authorised. P0 remains frozen. Complete P1-A design approval and separate implementation authorisation remain distinct decisions.
+
+
+## 31. Product-owner approval and P1-A design milestone closure — 2026-12-06
+
+**Approval:** The product owner explicitly approved the consolidated revised free-only P1-A Identity, Tenant and Server-Side Access-Control Architecture Design 1.0 on 2026-12-06.
+
+**Milestone:** P1-A architecture/design approval — **CLOSED**.
+
+**Approved baseline includes:** D-026 self-hosted Better Auth direction; ContractLens-owned principal/tenant/workspace/authorization authority; server-side session and resource enforcement; approved D-007–D-018 and D-021–D-026 decisions; RA-01–RA-07; account-linking policy; data-classification/customer-content lifecycle; route/action authorization boundaries; and explicit future SSO/SCIM gates.
+
+**Separate implementation status:** NOT AUTHORISED. Approval of the design is not approval to install dependencies, edit application source, generate or apply schema/migrations, access any database, connect identity providers, change secrets/environments, execute database-backed tests, deploy or perform production operations.
+
+**F0 status:** PARTIALLY VERIFIED / IMPLEMENTATION BLOCKED. Remaining local Next.js guide review, exact Prisma 7.10.0/PostgreSQL transaction acceptance, isolated non-production database proof and P0 migration/provider mismatch remain open. These do not invalidate the approved design milestone; they remain implementation gates. SCIM remains disabled until its exact transaction acceptance is established.
+
+**P0:** FROZEN. No P0 database, migration or production boundary is reopened by this approval.
