@@ -1,0 +1,84 @@
+import "server-only";
+
+import { betterAuth } from "better-auth";
+import { prismaAdapter } from "better-auth/adapters/prisma";
+import { nextCookies } from "better-auth/next-js";
+import { prisma } from "@/lib/prisma";
+
+type AuthInstance = ReturnType<typeof betterAuth>;
+
+let authInstance: AuthInstance | undefined;
+
+/**
+ * Lazily create Better Auth so build-time module evaluation does not require
+ * deployment secrets. Requests fail closed until both runtime settings exist.
+ */
+export function getAuth(): AuthInstance {
+  if (authInstance) return authInstance;
+
+  const secret = process.env.BETTER_AUTH_SECRET;
+  const baseURL = process.env.BETTER_AUTH_URL;
+
+  if (!secret || secret.length < 32) {
+    throw new Error("BETTER_AUTH_SECRET must be configured with at least 32 characters.");
+  }
+
+  if (!baseURL) {
+    throw new Error("BETTER_AUTH_URL must be configured explicitly.");
+  }
+
+  const trustedOrigins = (process.env.BETTER_AUTH_TRUSTED_ORIGINS ?? "")
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+
+  authInstance = betterAuth({
+    appName: "ContractLens",
+    baseURL,
+    secret,
+    database: prismaAdapter(prisma, { provider: "postgresql" }),
+    trustedOrigins,
+    emailAndPassword: {
+      enabled: true,
+      disableSignUp: false,
+      minPasswordLength: 12,
+      maxPasswordLength: 128,
+      revokeSessionsOnPasswordReset: true,
+    },
+    session: {
+      // Better Auth rolls the inactivity expiry forward on activity.
+      // The separate policy helper enforces the immutable 12-hour maximum.
+      expiresIn: 60 * 60,
+      updateAge: 60,
+      cookieCache: { enabled: false },
+    },
+    advanced: {
+      useSecureCookies: process.env.NODE_ENV === "production",
+      defaultCookieAttributes: {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: process.env.NODE_ENV === "production",
+      },
+    },
+    databaseHooks: {
+      user: {
+        create: {
+          after: async (user) => {
+            await prisma.contractLensPrincipal.upsert({
+              where: { authUserId: user.id },
+              create: {
+                id: user.id,
+                authUserId: user.id,
+                status: "ACTIVE",
+              },
+              update: {},
+            });
+          },
+        },
+      },
+    },
+    plugins: [nextCookies()],
+  });
+
+  return authInstance;
+}
