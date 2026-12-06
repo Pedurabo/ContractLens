@@ -641,7 +641,7 @@ D-020 remains OPEN; no identity provider is selected. The complete P1-A Design 1
 
 ## P1-A D-020 consolidated evidence closure register — 2026-12-06
 
-The provider evaluation worksheet Section 11 is now the controlling register for all 13 IDP gates. It reconciles public evidence already reviewed, missing provider-written commitments, ContractLens-owned tests, product-owner/legal/operations decisions, exact exit criteria and the required authorisation sequence.
+The provider evaluation worksheet Section 15 is now the controlling register for all 13 IDP gates. It reconciles public evidence already reviewed, missing provider-written commitments, ContractLens-owned tests, product-owner/legal/operations decisions, exact exit criteria and the required authorisation sequence.
 
 **Current gate totals for each candidate:** 0 PASS; 6 PARTIAL (IDP-02/03/04/07/08/11); 7 OPEN (IDP-01/05/06/09/10/12/13). No weighted score or final provider selection is allowed while mandatory gates remain unresolved. WorkOS remains the conditional D-019 evaluation preference; Auth0 remains the fallback; neither is selected.
 
