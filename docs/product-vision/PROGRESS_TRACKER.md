@@ -2108,3 +2108,15 @@ No application source, local working copy, instrumentation, dependencies, schema
 - [ ] Keep technical, operational and financial ceilings and the 12-month acquisition target NOT SET until measured evidence, verified quotas/prices, approved headroom, service commitments and unit economics support decisions.
 
 **Boundaries:** design only. No instrumentation, source/local checkout change, dependency, schema/migration, queue/worker, database, provider/identity connection, secret, quota, billing/plan, procurement, infrastructure, production setting, deployment or test execution is authorised. Vercel dashboard-navigation/export remains closed.
+
+
+### Telemetry design approval and implementation proposal — 2026-12-06
+- [x] Recorded product-owner approval of `P0_TELEMETRY_NONPRODUCTION_VALIDATION_DESIGN.md` as a design baseline only.
+- [x] Prepared `P0_TELEMETRY_INSTRUMENTATION_IMPLEMENTATION_PROPOSAL.md` with source-specific candidate touchpoints, staged implementation boundaries, metrics catalogue, privacy controls, test requirements, compatibility preflight and rollback.
+- [x] Mapped candidate instrumentation boundaries to the inspected documents, single-chat, multi-chat, compare and research routes and shared Gemini client on `main`; recorded inspected blob identifiers.
+- [ ] Obtain separate explicit approval for exact instrumentation stage(s) before any source edit, dependency, configuration or pull request.
+- [ ] Complete read-only compatibility preflight, including inspection of version-matched Next.js 16.3.6 documentation from the installed package as required by root `AGENTS.md`, before any code is written.
+- [ ] Verify SDK streaming usage-metadata semantics before considering AI token instrumentation (I4).
+- [ ] Obtain separate approval for any non-production deployment or test execution.
+
+**Boundaries:** approval of the telemetry design is not implementation approval. No source/local checkout change, dependency/lockfile change, schema/migration/database action, queue/worker, provider/telemetry vendor connection, secret, quota, billing/plan, procurement, infrastructure, deployment, production setting or test execution is authorised. Vercel dashboard-navigation/export remains closed.
