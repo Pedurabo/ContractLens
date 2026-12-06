@@ -57,7 +57,7 @@ jobs:
         run: npx prisma generate
 
       - name: Provision schema in disposable CI PostgreSQL (no migrations)
-        run: npx prisma db push --config prisma7.config.ts --skip-generate
+        run: npx prisma db push --config prisma7.config.ts
 
       - name: Run session policy tests
         run: npm test
