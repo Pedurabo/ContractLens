@@ -443,3 +443,91 @@ This synthesis consolidates only evidence already supplied or obtained in the re
 **Operational and financial envelope — NOT ESTABLISHED.** No representative low/typical/peak workload profiles have been measured for small law firms, mid-sized organisations or large enterprises. Onboarding/support effort, storage growth, audit volume, backup/restore performance, service-level objectives, provider quotas/costs and mixed-segment bottlenecks are not sufficiently evidenced to calculate technical, operational or financial ceilings.
 
 **Decision:** Do not set a numeric first-12-month acquisition target, customer/MAU ceiling or capacity promise yet. The objective remains to serve the greatest number that can be sustainably supported, but its numeric envelope must be derived from representative segment workloads, verified limits, measured bottlenecks, approved headroom, service commitments and unit economics. No production load test, paid upgrade, provider/account change, instrumentation or application change is authorised by this synthesis.
+
+## S. D-021 MFA and enterprise SSO assurance evidence review — 2026-12-06
+
+This review uses current official WorkOS documentation and Auth0 support/documentation. It is a design/evidence update only. No provider account, connection, source, configuration, secret, environment, deployment or production resource was changed.
+
+### S.1 WorkOS AuthKit — verified behaviour and limits
+
+1. Hosted AuthKit Required MFA enforces TOTP for password, email-code and social OAuth sign-ins. A user-verified passkey satisfies the MFA requirement without a separate TOTP challenge.
+2. The environment-wide Required MFA setting does not apply to SSO users. An organisation's own MFA requirement is waived only when SSO is completed through that same organisation's own connection; SSO through a different or parent-organisation connection does not waive it.
+3. AuthKit access tokens and SDK Session objects do not expose built-in `amr`, `acr` or MFA-completion evidence. `auth_time` is the most recent active authentication time, not a factor-verification timestamp. Enrollment state, `iat`, session timestamps and successful SSO are not proof of completed MFA.
+4. The Authenticate API response documents an `authentication_method` value (including values such as `SSO`, `Password` and `Passkey`). Treat this as a potentially useful server-observed authentication-transaction indicator, not as proof of a second factor or upstream SSO assurance. Its exact correlation with the validated `sid`, reauthentication and step-up transaction must be verified before relying on it.
+5. AuthKit passkeys require user verification and are currently available through Hosted AuthKit rather than the standalone MFA API. The documentation supports the user-verification property, but does not by itself establish a fresh A3 proof record for a protected ContractLens operation.
+6. WorkOS documents a backend-controlled TOTP challenge path: list the authenticated user's factors, create a challenge and verify the submitted code, requiring `valid: true`. A successful fresh challenge can be recorded server-side and bound to the validated environment, internal user, provider session, ContractLens application session, tenant, factor and protected operation. The record must expire and be invalidated on session termination or factor reset.
+7. WorkOS SSO supports SAML and OIDC and offers a Test Identity Provider for flow testing. These capabilities establish protocol/integration support, not the assurance level of an upstream factor. Per-connection assurance and trusted issuer/factor evidence remain mandatory.
+
+**WorkOS disposition:** IDP-02 A2 remains PARTIAL; IDP-03 A3 remains PARTIAL; IDP-04 SSO assurance remains PARTIAL. No gate passes from public documentation alone.
+
+### S.2 Auth0 — verified behaviour and limits
+
+1. Auth0 Post-Login Actions expose authentication-method entries, including method name and timestamp; official support guidance documents detecting passkey use through `event.authentication.methods`.
+2. There is a material first-login implementation caveat. When an Action triggers MFA using the older `api.multifactor.enable()` method, the MFA method may not appear in `event.authentication.methods` during that first login, even after the user completes MFA. Auth0 documents `api.authentication.challengeWith()` and `challengeWithAny()` as the newer challenge flow that makes the completed method available to subsequent Actions. Any proposed Auth0 design must use and test the correct flow rather than assume a generic `amr:mfa` claim is sufficient.
+3. Auth0 can add custom claims to ID/access tokens from Post-Login Actions. Any assurance claim must be derived from the current, successfully completed authentication transaction; include or correlate a trusted factor and timestamp; be bound to the correct user, application, session and tenant; and be invalidated or cease to authorise after the D-021 freshness window. A static or stale custom claim is not proof.
+4. For enterprise/social connections, upstream MFA policy is controlled by the external identity provider. Auth0 tenant-side MFA policy does not establish which upstream factors were used. For OIDC enterprise connections, upstream claims may require explicit claim mapping before an Action can inspect them. SAML assurance requires an explicitly trusted and mapped authentication context. Connection identity, issuer, audience, claim semantics and freshness must be validated per connection.
+5. A generic `amr: mfa` value is not sufficient for A3. A3 requires evidence that the accepted factor was a phishing-resistant passkey, with required user verification and fresh transaction/session/action correlation.
+6. Auth0's Action event and token-claim capabilities are promising implementation mechanisms, but do not establish that claims remain correctly scoped through refresh, session reuse, upstream SSO, factor reset, recovery or multiple application sessions. These are mandatory negative and lifecycle tests.
+
+**Auth0 disposition:** IDP-02 A2 remains PARTIAL; IDP-03 A3 remains PARTIAL; IDP-04 SSO assurance remains PARTIAL. No gate passes from public documentation alone.
+
+### S.3 Provider-neutral ContractLens assurance design direction
+
+The provider must authenticate the person; ContractLens remains authoritative for whether a particular protected operation has sufficiently fresh assurance.
+
+- Do not authorise A2/A3 from factor enrollment, a dashboard policy toggle, successful SSO, `auth_time`, token issuance time, a generic `amr:mfa` value or a client-supplied assertion.
+- Normalise accepted provider/application evidence into a server-side, short-lived assurance record. At minimum bind it to the validated provider issuer, provider subject, provider session ID, ContractLens internal user ID, ContractLens application-session ID, tenant ID, protected operation/action, factor type, verification time, expiry and one-time-use/replay state.
+- A2 must require fresh, server-verifiable step-up evidence no older than 10 minutes. A missing, stale, mismatched, replayed or invalidated record is denied.
+- A3 must require a verified phishing-resistant passkey/WebAuthn event with user verification, bound to the same user, application session, tenant and operation, no older than five minutes. TOTP, generic MFA, SSO success and passkey enrollment are not A3.
+- SSO assurance must be configured and evaluated per trusted connection. Maintain an allowlist of issuer/connection identity and accepted factor/assurance semantics. Missing, ambiguous, stale, untrusted or unsupported upstream assurance must fail closed for protected actions. Where upstream proof is insufficient, require a separate ContractLens-controlled step-up rather than infer MFA.
+- Refreshing a token, reusing an IdP session, changing tenant/workspace, changing the protected operation, factor reset/removal, session termination, identity recovery or membership suspension must not extend or transfer an existing assurance record.
+- Keep D-014 independent: provider session revocation does not replace ContractLens local session denial, five-second authorisation-cache limits, five-second active stream/download revalidation or the 30-second global denial bound.
+
+This is a proposed provider-neutral architecture direction for review, not an approved implementation design. It does not select WorkOS or Auth0 and does not authorise a schema, source, dependency, account, provider, environment or deployment change.
+
+### S.4 Additional D-021 acceptance cases
+
+Add these cases to the existing staging acceptance suite for every supported provider and each supported SSO protocol:
+
+| Case | Expected result |
+|---|---|
+| WorkOS password/email/social login with Required MFA completed | Authentication may complete; backend must not infer factor evidence from `auth_time`, enrollment or a generic session field |
+| WorkOS Hosted AuthKit passkey login | Server-observed `authentication_method=Passkey` may be recorded as a candidate transaction signal only after validated code exchange and `sid` correlation; A3 remains denied until the fresh-operation proof path is verified |
+| WorkOS TOTP backend challenge | Accept only a fresh successful challenge bound to the current user/session/tenant/action; reject invalid, expired, reused or mismatched challenge |
+| WorkOS SSO through the organisation's own connection | Do not infer factor assurance from the connection policy; require trusted upstream evidence or separate step-up |
+| WorkOS SSO through another or parent organisation's connection | Do not treat the organisation's Required MFA policy as satisfied; deny protected action without separate acceptable evidence |
+| Auth0 first-login MFA using `api.multifactor.enable()` | Do not assume the current Action event contains the completed MFA method |
+| Auth0 MFA using `api.authentication.challengeWith()` / `challengeWithAny()` | Verify subsequent Action sees the actual completed method and timestamp; reject absent or stale evidence |
+| Auth0 native passkey | Accept for A3 only after method-specific event, user verification, freshness and full session/user/tenant/action correlation are proven |
+| Auth0 upstream OIDC SSO with mapped AMR/ACR | Accept only explicitly trusted, mapped, semantically approved and fresh factor evidence; generic `mfa` is insufficient for A3 |
+| Auth0 upstream SAML SSO | Accept only trusted, validated and explicitly mapped `AuthnContext` semantics; missing or ambiguous context is denied |
+| SSO session reuse without a new authentication event | Do not refresh A2/A3 freshness |
+| Token refresh after A2/A3 | Do not extend the original assurance expiry |
+| Provider Action/custom claim replayed across user, session, tenant or operation | Deny |
+| Factor reset, session revocation, membership suspension or identity recovery | Invalidate affected assurance evidence immediately |
+
+### S.5 Decision impact and remaining evidence
+
+The new evidence improves the technical comparison but does not close D-020:
+
+- WorkOS offers a documented server-side TOTP challenge path and a potentially useful `authentication_method` transaction indicator for passkey sign-in. Its Hosted AuthKit session model still lacks a built-in session-bound factor claim, and SSO does not itself prove upstream MFA.
+- Auth0 offers programmable method-specific Action evidence, including passkey detection, but its first-login MFA challenge sequencing and upstream SSO claim mapping require careful implementation and negative testing.
+- Neither provider has supplied ContractLens-specific staging proof, written per-connection SSO assurance commitments, or a complete contractual/commercial evidence package.
+
+**Updated gate states:** IDP-02 WorkOS PARTIAL / Auth0 PARTIAL; IDP-03 WorkOS PARTIAL / Auth0 PARTIAL; IDP-04 WorkOS PARTIAL / Auth0 PARTIAL. IDP-01, IDP-05 and IDP-10 remain OPEN pending exact token/session and ContractLens-stack tests. IDP-07 through IDP-13 retain their existing statuses and evidence requirements.
+
+**Decision:** retain D-019's conditional WorkOS evaluation preference and Auth0 fallback for now. Do not select a provider or calculate weighted scores. Revisit the comparative recommendation only after the same end-to-end A2/A3/SSO acceptance suite and the outstanding residency, contractual, recovery, support and like-for-like commercial evidence are available.
+
+**Official evidence reviewed:**
+- WorkOS MFA and backend verification: https://workos.com/docs/authkit/mfa
+- WorkOS sessions and token claims: https://workos.com/docs/authkit/sessions
+- WorkOS passkeys and user verification: https://workos.com/docs/authkit/passkeys
+- WorkOS SSO and organisation connection behaviour: https://workos.com/docs/authkit/sso
+- WorkOS Authenticate API: https://workos.com/docs/reference/authkit/authentication
+- WorkOS authentication actions: https://workos.com/docs/authkit/actions
+- Auth0 passkey detection in Post-Login Actions: https://support.auth0.com/center/s/article/detecting-passkey-usage-in-auth0-post-login-actions
+- Auth0 first-login MFA method timing caveat: https://support.auth0.com/center/s/article/using-actions-mfa-authentication-method-is-missing-on-first-login
+- Auth0 upstream MFA ownership and SSO: https://support.auth0.com/center/s/article/End-users-forced-to-use-Microsoft-Authenticator-when-using-SSO-into-Azure
+- Auth0 OIDC upstream claim-mapping discussion: https://community.auth0.com/t/access-amr-from-enterprise-connection-in-login-flow/195019
+- Auth0 custom access-token claims with Actions: https://support.auth0.com/center/s/article/Set-access-token-claims-using-actions
+
