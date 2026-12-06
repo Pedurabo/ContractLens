@@ -7,7 +7,7 @@
 **Programme direction:** Full enterprise platform  
 **Current phase:** P1 — Enterprise foundations  
 **Current closed milestones:** P1-A Design 1.0; F0 Compatibility and Repository Preflight; P1-F1 Core Identity and Session Foundation (within defined scope)  
-**Current next milestone:** P1-F2 — Tenant and Resource Authorization (scope/acceptance baseline APPROVED 2026-12-07; detailed design in progress; implementation not started)
+**Current milestone:** P1-F2 — Tenant and Resource Authorization (ACTIVE / IN PROGRESS; first policy-engine slice implemented; CI run #2 passed 48/48 tests)
 
 > This is the concise, operational tracking view. The [Master Roadmap](MASTER_ROADMAP.md) remains the authoritative scope and phase-exit definition; the [Progress Tracker](PROGRESS_TRACKER.md) is the session hand-off record; the [Decision Log](DECISION_LOG.md) remains authoritative for product decisions.
 
@@ -35,7 +35,7 @@ Completion is evidence-based. A design approval is not an implementation approva
 | P1-A — Identity, tenant and server-side access-control Design 1.0 | **APPROVED / CLOSED** | Product-owner approval recorded 2026-12-06. |
 | F0 — Compatibility and Repository Preflight | **COMPLETE / CLOSED** | All F0 acceptance items completed and recorded 2026-12-06. |
 | P1-F1 — Core identity and session foundation | **COMPLETE WITHIN DEFINED SCOPE (2026-12-07)** | CI run #103 succeeded; local authentication tests passed 13/13. Delivered verified-email gating, identity/session lifecycle, cross-instance revocation, self-service revoke-all, minimal session DTO and fail-closed protected routes. Deferred boundaries are carried forward explicitly; PR #1 remains open and draft. |
-| P1-F2 — Tenant and resource authorization | **IN PROGRESS / ACTIVE** | Scope/acceptance baseline approved; source-aware detailed design prepared. Proceed with implementation in bounded slices while P0 remains indefinitely frozen. Protected data routes remain fail-closed until F2 acceptance. |
+| P1-F2 — Tenant and resource authorization | **IN PROGRESS / ACTIVE** | Source inventory complete; pure fail-closed policy engine implemented; CI run #2 passed 48/48 tests and F2 lint. Tenant persistence, repository and route integration remain outstanding. P0 remains indefinitely frozen. Protected data routes remain fail-closed until F2 acceptance. |
 | P1-F3 — Assurance, audit and recovery | **PLANNED** | MFA, audit, recovery and lifecycle controls. |
 | P1-F4 — Optional self-managed enterprise protocols | **DEFERRED / PLANNED** | OIDC/SAML/SCIM only after core foundations; SCIM disabled pending end-to-end validation. |
 | P1-F5 — Release acceptance | **PLANNED** | Security, isolation, operational and user acceptance. |
@@ -49,9 +49,9 @@ Completion is evidence-based. A design approval is not an implementation approva
 
 ## 2A. Latest implementation checkpoint — 2026-12-07
 
-### P1-F2 scope approval and design checkpoint
+### P1-F2 implementation checkpoint — 2026-12-07
 
-The product owner directed P0 to be marked administratively complete and remain indefinitely frozen until an explicit unfreeze instruction. This does not claim historical P0 technical findings were repaired; no P0 work is authorised. P1-F2 is now ACTIVE and proceeds under its approved scope and source-aware detailed design. The F1 HTTP 503 protected-resource gate remains until F2 acceptance.
+P0 is administratively complete and indefinitely frozen until explicit owner unfreeze; historical P0 findings remain unresolved and untouched. P1-F2 is ACTIVE. The source inventory covers 79 tracked files and eight protected API route files. The first pure policy-engine slice is implemented; CI run #2 passed 48/48 tests and F2-scoped ESLint. This is not yet repository/database/route isolation evidence. Keep the F1 HTTP 503 gate until full F2 acceptance.
 
 
 ### P1-F1 — COMPLETE within defined scope
