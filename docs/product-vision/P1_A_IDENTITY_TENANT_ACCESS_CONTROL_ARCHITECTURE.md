@@ -694,3 +694,110 @@ Deny the protected action when evidence is absent, invalid, stale or ambiguous. 
 D-021 records explicit user approval of this policy on 2026-12-06. This is a product/security design approval only. It does not approve an identity provider, procurement, vendor account/connection, paid plan, source/dependency changes, schema/migrations, secrets/environment changes, deployment, production access or implementation.
 
 P1-A remains a draft pending its other architecture decisions and full design approval. P0 remains in progress. WorkOS remains the preferred candidate for continued evaluation and Auth0 the fallback; provider selection remains OPEN.
+
+## 19. Audit-event catalogue, integrity and retention — draft for approval
+
+**Date:** 2026-12-06  
+**Status:** Design proposal; user approval pending; implementation NOT STARTED and NOT AUTHORISED
+
+### 19.1 Objectives and boundaries
+
+The audit ledger is the authoritative, attributable record of security, identity, authorisation, tenant-administration and privileged-support actions. It is distinct from application logs, traces, metrics, debugging output and analytics. Those operational systems may help diagnose service behaviour but cannot replace the audit ledger.
+
+The ledger must support tenant accountability, investigation, access review, export under D-016, privileged-support oversight under D-017, sole-Owner recovery under D-018, and the MFA/step-up requirements in D-021. It must not become a channel for exposing contract contents, credentials, tokens or other tenants' information.
+
+### 19.2 Event catalogue
+
+The following is the minimum proposed event catalogue. Each event records the attempt and outcome where relevant; denied and failed security-sensitive actions are not silently discarded.
+
+| Event family | Minimum event types |
+|---|---|
+| Identity and authentication | authentication succeeded/failed; identity linked/unlinked; SSO assertion accepted/rejected; session created/revoked/expired; logout; recovery started/completed/denied |
+| MFA and step-up (D-021) | challenge initiated/succeeded/failed/expired; A2/A3 step-up requested/granted/denied; factor enrolled/removed/reset/reported compromised; assurance evidence invalidated |
+| Authorisation | sensitive-action allow/deny; resource access denied; permission evaluation failure; policy/delegation decision; repeated denial/security anomaly |
+| Tenant and workspace administration | organisation/workspace created or settings changed; membership invited/accepted/rejected/suspended/removed; role assigned/changed/removed; delegation granted/changed/revoked/expired |
+| Documents and derived workflows | document uploaded/processed/failed/deleted; authorised download/export; chat, comparison or research operation created/stopped/completed/failed where it creates or exposes protected derived content; source-resource access denial |
+| Internal and external sharing | internal access grant created/changed/revoked; external invitation created/accepted/rejected/expired/revoked; ShareGrant created/changed/revoked/expired; recipient verification outcome |
+| Audit access | audit query/view requested and completed/denied; filters and time range applied; export requested/approved/generated/downloaded/failed/denied; export expiry/deletion |
+| Platform support (D-017) | support case/access requested; platform second-person approval/denial; Owner approval/denial; access started/stopped; resource touched; access expired/revoked; renewal; exceptional access; post-event review completed |
+| Ownership and account recovery (D-018) | recovery case opened; evidence reference added/withdrawn; reviewers assigned; notification/challenge sent/responded; decision approved/denied; ownership recovery completed; obsolete sessions/credentials revoked |
+| Security and governance configuration | security policy or permission configuration changed; retention policy changed; legal hold placed/released; audit/export permission delegated/revoked; integrity verification run/failed; signing/integrity key rotated; deletion/retention execution completed/failed |
+
+Events should be emitted for material state transitions and sensitive access decisions, not for every internal function call. For long-running streams/downloads and sensitive derived workflows, record initiation, relevant access/revalidation denial or termination, and completion/failure with correlation to the source resources. Do not duplicate entire application traces in the audit ledger.
+
+### 19.3 Required event envelope
+
+Every ledger record must contain, where applicable:
+
+| Field | Requirement |
+|---|---|
+| Event ID | Globally unique, immutable identifier |
+| Schema version | Versioned event type and envelope schema |
+| Event time | occurred_at and recorded_at in UTC; preserve clock-source/uncertainty metadata where material |
+| Tenant scope | Stable organisation ID; workspace ID where applicable; platform-global events explicitly marked |
+| Actor | Principal type and stable internal ID; distinguish human, service and platform-support principals |
+| Effective actor | Only for separately governed delegation; identify both initiating and acting principal |
+| Action | Stable event type/action code and outcome (success, denied, failed, expired, cancelled) |
+| Target | Resource type and stable resource ID; avoid embedding document content or personal data |
+| Reason | Allow-listed reason/result code and minimal explanatory metadata |
+| Correlation | Request, trace and workflow correlation IDs; do not use them as authorisation credentials |
+| Session/authentication | Internal application session reference; assurance tier and verified method when relevant; never raw tokens/cookies |
+| Approval | Approval IDs, approver principal references, support ticket/case reference and approval timestamps where applicable |
+| Change summary | Allow-listed before/after metadata for material changes, redacted and bounded; never a full object dump |
+| Client context | Purpose-limited source network/client metadata subject to privacy and access controls |
+| Integrity | Tenant sequence, previous-record digest, current-record digest and checkpoint/signature reference |
+
+Fields that do not apply to a given event may be null; the event type must still enforce its required field set. IDs must be stable and non-recycled. Timestamps must not be accepted from an untrusted client as authoritative event time.
+
+### 19.4 Integrity, immutability and availability
+
+- Use an append-only logical ledger. Application roles must not update or delete committed audit events.
+- Corrections are represented by a new event referencing the original event and explaining the correction; preserve the original record.
+- Use canonical serialization and cryptographic hash chaining with a monotonically ordered sequence per tenant (and a separately defined platform stream). Periodically create signed checkpoints so a verifier can detect truncation, reordering, alteration or deletion.
+- Protect integrity-signing keys separately from ordinary application credentials; restrict signing, verification and rotation privileges; retain old verification material for the full record-retention period.
+- Separate audit-writer, tenant-reader, exporter, platform-investigator and integrity-verifier permissions. No single tenant operator or application role may silently rewrite history or self-authorise export.
+- Record and alert on sequence gaps, hash/checkpoint mismatches, unexpected deletion attempts, clock anomalies and failed integrity checks.
+- Replicas and backups must preserve integrity metadata and follow the approved retention/deletion schedule. Backup expiry and restore verification must be specified before implementation.
+
+The exact database, object-storage, WORM or managed-ledger technology, key-management service and partitioning strategy are intentionally undecided. Hash chaining and signed checkpoints are design requirements to evaluate, not a claim that a selected technology already provides them.
+
+### 19.5 Access, query and export controls
+
+D-016 remains authoritative:
+- Owner: read all tenant security and administrative audit events.
+- Admin: no default access. An Owner may delegate audit:read with explicit event/time/resource scope, expiry or review date, revocation and audit. No onward delegation or self-grant.
+- Member, Reviewer and External Collaborator: no default audit access.
+- Export: Owner-only in the initial release, separate from read access. Admin audit:read never implies export.
+
+Every audit query/view and export attempt must itself generate an audit event. Record the requesting principal, tenant, event categories, filters/time range, outcome, result count and export artifact reference. Do not recursively include the newly generated query event in its own result snapshot; define a deterministic snapshot boundary and record its watermark. Tenant views and exports must exclude other tenants and platform-internal secrets. Platform support is a separate principal domain governed by D-017 and does not gain tenant audit access by implication.
+
+### 19.6 Retention proposal — provisional, not approved
+
+The following schedule is a proposed starting point for legal, privacy and customer-contract review. These values are not yet adopted and must not be represented as statutory requirements.
+
+| Record class | Proposed retention | Start point |
+|---|---:|---|
+| Tenant administrative, access-control, sharing, resource-governance and audit-access/export events | 7 years | Event time |
+| Authentication, MFA, session and security-decision events | 2 years | Event time |
+| Platform-support and ownership-recovery events | 7 years | Case closure or event time, whichever is later |
+| Operational diagnostics/telemetry outside the authoritative audit ledger | 90 days | Record time |
+
+Before approval, confirm applicable legal/regulatory obligations, customer contracts, limitation periods, data residency, privacy principles and the need for shorter/longer category-specific periods. A documented policy may vary by lawful customer/sector requirement, but no operator may silently shorten a mandatory period or retain personal data longer without an approved purpose.
+
+Legal holds must suspend scheduled deletion only for the scoped records and documented matter. The final policy must also define tenant termination, export-artifact expiry, backup expiry, deletion verification, exceptions and evidence of completed deletion. Expired records must not remain indefinitely in replicas, indexes or backups beyond the explicitly approved backup-expiry process.
+
+### 19.7 Write ordering and failure behaviour
+
+For security-critical state changes—role/delegation changes, ShareGrant changes, MFA factor resets, ownership-recovery decisions, support approvals/access, and retention/legal-hold changes—the state change and its audit event must commit atomically or through a proven transactional-outbox design. The application must not report success until durable audit capture is assured. If required audit capture cannot be secured, fail closed for the protected change.
+
+Audit query/export actions must produce their own durable audit records. Export generation must record a stable snapshot watermark, record count, requester, scope, approval and artifact reference. Export artifacts must be access-controlled and expire according to the approved policy.
+
+### 19.8 Data minimisation and privacy
+
+Never place passwords, OTP values, authenticator seeds, private keys, access/refresh tokens, session cookies, document contents, full prompts/responses or unnecessary personal data in audit records. Prefer stable resource references, allow-listed change summaries and reason codes. Source IP and user-agent collection must be purpose-limited, restricted to authorised investigators, disclosed as required and covered by retention/privacy review. Do not copy full request bodies, model context or stack traces into the audit ledger.
+
+### 19.9 Approval status and exclusions
+
+This catalogue, integrity model and retention schedule are a design proposal pending user approval. D-016 access boundaries remain approved and controlling; this proposal does not alter them. Retention periods remain OPEN until explicitly approved after legal/privacy/customer-contract review.
+
+No source code, schema, migration, database, storage service, dependency, key, environment, provider, deployment or production resource is selected or changed. Implementation remains unauthorised.
