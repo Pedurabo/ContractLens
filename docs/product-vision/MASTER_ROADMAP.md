@@ -573,3 +573,10 @@ Current D-020 gate states: IDP-01 OPEN; IDP-02/03/04 PARTIAL for both; IDP-07 PA
 The product owner explicitly approved P1-A Architecture Section 24 on 2026-12-06. Account-linking policy and its acceptance criteria are now APPROVED as design requirements. The policy prohibits email/domain-based automatic merging, requires an authenticated existing account and fresh A2 for linking, verifies the new identity using the selected provider's A1 contract, enforces unique issuer+subject mapping, audits/notifies link changes and prevents identity linking from transferring tenant membership or privileges. Conflicts and recovery follow D-018.
 
 **Remaining policy approval:** Section 25 data classification and customer-content lifecycle proposal remains pending. D-020 remains OPEN; no provider selected. P1-A Design 1.0 remains unapproved. P0 remains frozen under the user's direction.
+
+
+## P1-A Section 25 product-owner approval — 2026-12-06
+
+The product owner explicitly approved P1-A Architecture Section 25, Data Classification and Customer-Content Lifecycle, including its acceptance criteria. Sections 24 and 25 are now both approved as design policies. Section 25 approval covers classification defaults, Confidential customer content, no-training-by-default for third-party general-purpose AI processors, customer-content retention distinct from audit retention, scoped legal holds, controlled exports, deletion verification and backup tombstone/hold reapplication.
+
+Exact retention periods, termination/export windows, deletion SLAs, backup-expiry cycles, processor-specific guarantees and regional commitments remain open legal/vendor/implementation inputs. D-020 remains OPEN with no provider selected; public evidence gates and final architecture/acceptance traceability remain outstanding before P1-A Design 1.0 can be presented for explicit approval. P0 remains frozen. No vendor outreach, implementation, provider, account, contract, source/schema/data, environment, deployment or production change is authorised.
