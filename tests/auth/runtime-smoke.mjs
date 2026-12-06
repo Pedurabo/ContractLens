@@ -691,6 +691,10 @@ try {
   // Core self-service all-session revocation must invalidate every device.
   // This is distinct from administrator revocation of another user's sessions,
   // which remains unavailable until F2 supplies an authorization boundary.
+  // Earlier sign-in and rejected-origin checks consume Better Auth's shared
+  // three-attempt-per-10-second IP allowance. Wait for that test-only window
+  // to expire; production rate limits remain unchanged.
+  await new Promise((resolve) => setTimeout(resolve, 11_000));
   const allSessionsSigninA = await request("/api/auth/sign-in/email", {
     method: "POST",
     body: { email, password },
