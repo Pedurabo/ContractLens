@@ -32,7 +32,7 @@ function createAuth(
       },
       sendOnSignUp: true,
       autoSignInAfterVerification: false,
-      expiresIn: Number(process.env.EMAIL_VERIFICATION_EXPIRES_IN_SECONDS ?? 3600),
+      expiresIn: verificationTokenLifetimeSeconds(),
       afterEmailVerification: async (user) => {
         await prisma.contractLensPrincipal.updateMany({
           where: {
