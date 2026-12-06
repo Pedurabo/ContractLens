@@ -1,6 +1,6 @@
 # ContractLens — P1-A Provider Commercial Numeric Assumptions Schedule
 
-**Status:** Blank controlled input schedule; no numeric assumptions populated or approved  
+**Status:** Controlled input schedule; approved base-case customer and identity assumptions populated; remaining numeric inputs TBD  
 **Date created:** 2026-12-06  
 **Qualitative baseline:** `P1_A_PROVIDER_COMMERCIAL_WORKLOAD_ASSUMPTIONS.md` — approved by product owner on 2026-12-06  
 **Decision context:** D-020 / IDP-12 Commercial Fit  
@@ -9,9 +9,9 @@
 
 ## 1. Purpose
 
-This is the separately versioned schedule in which evidence-backed numeric workload and commercial assumptions may eventually be entered after the product owner supplies or approves them.
+This is the separately versioned schedule for approved numeric workload and commercial assumptions. The product owner approved the generated 12-month customer and identity-population forecast on 2026-12-06. The approved base-case planning assumptions are entered below with their provenance and limitations. Other numeric dimensions remain TBD unless explicitly populated and approved.
 
-**It is intentionally blank.** No numbers, estimates, default values, ranges, forecasts, budgets, conversion factors, capacity ceilings or implied zeroes are supplied in this version. A blank/TBD field means unknown or awaiting an authorised decision; it does not mean zero or not applicable.
+A blank/TBD field means unknown or awaiting an authorised decision; it does not mean zero or not applicable. The conservative and stretch scenarios remain planning sensitivities in the linked forecast draft; the base case is the approved planning case for this schedule.
 
 The qualitative segment definitions and capability assumptions remain controlled by the approved qualitative baseline. This schedule must not silently change that baseline.
 
@@ -36,10 +36,12 @@ A numeric value is not approved merely because it appears in a source, estimate,
 
 | Segment | Customer organisations | Provisioned users | Billable-MAU input | Peak concurrent users | Evidence / source | Owner approval |
 |---|---|---|---|---|---|---|
-| Small law firms — secondary | TBD | TBD | TBD | TBD | Not supplied | Pending |
-| Mid-sized organisations — primary | TBD | TBD | TBD | TBD | Not supplied | Pending |
-| Large enterprises — primary | TBD | TBD | TBD | TBD | Not supplied | Pending |
-| Mixed-segment portfolio | TBD | TBD | TBD | TBD | Not supplied | Pending |
+| Small law firms — secondary | **2** | **16** | **10** | TBD | Approved generated forecast draft; 12-month base case | Approved 2026-12-06 |
+| Mid-sized organisations — primary | **4** | **240** | **144** | TBD | Approved generated forecast draft; 12-month base case | Approved 2026-12-06 |
+| Large enterprises — primary | **1** | **250** | **125** | TBD | Approved generated forecast draft; 12-month base case | Approved 2026-12-06 |
+| Mixed-segment portfolio | **7** | **506** | **279** | TBD | Calculated from approved segment assumptions; 12-month end-state new-customer cohort | Approved 2026-12-06 |
+
+**Counting notes:** customer organisations are new organisations acquired during the 12-month horizon. Provisioned users are provisioned human identities per the forecast definition. The MAU column is ContractLens-defined MAU, not a provider billable-MAU quantity. Peak concurrent users remain TBD. The forecast excludes an unverified opening customer/identity population; it does not assert that the opening population is zero.
 
 No segment quantity or distribution is inferred from the qualitative segment labels.
 
@@ -47,8 +49,9 @@ No segment quantity or distribution is inferred from the qualitative segment lab
 
 | Input | Required definition before entry | Value | Unit / window | Evidence / source | Owner approval |
 |---|---|---|---|---|---|
-| Monthly active user count | Exact active-user definition; provider-specific definitions recorded separately | TBD | TBD | Not supplied | Pending |
-| Provisioned/invited identity count | Treatment of invited, dormant, suspended and deleted identities | TBD | TBD | Not supplied | Pending |
+| Monthly active user count | ContractLens-defined distinct human users with at least one qualifying authenticated application activity in a calendar month; provider definitions separate | **279 base case** | Month-12 snapshot | Approved generated forecast draft; calculated from 2×5 + 4×36 + 1×125 | Approved 2026-12-06 |
+| Provisioned/invited identity count | Active human identities with an active ContractLens organisation membership at the forecast snapshot; pending invites, suspended/deleted memberships, external collaborators without ordinary membership and service identities excluded | **506 base case** | Month-12 snapshot | Approved generated forecast draft; calculated from 2×8 + 4×60 + 1×250 | Approved 2026-12-06 |
+| MAU / provisioned identity ratio | Derived from the above ContractLens-defined month-12 cohort totals; not a provider billing ratio | **55.1%** | Month-12 snapshot | 279 / 506; calculated | Approved 2026-12-06 |
 | Authentication events | Include/exclude successful, failed, passwordless and federated flows | TBD | TBD | Not supplied | Pending |
 | Session refresh activity | Provider and ContractLens refresh semantics | TBD | TBD | Not supplied | Pending |
 | MFA challenges | Factor-specific challenge definition and population | TBD | TBD | Not supplied | Pending |
@@ -62,10 +65,11 @@ No segment quantity or distribution is inferred from the qualitative segment lab
 
 | Input | Required definition before entry | Value | Unit / window | Evidence / source | Owner approval |
 |---|---|---|---|---|---|
-| SAML connections | Distinguish customer, IdP, environment and provider billing connection | TBD | TBD | Not supplied | Pending |
-| OIDC connections | Distinguish customer, IdP, environment and provider billing connection | TBD | TBD | Not supplied | Pending |
-| Verified domains | Count and billable treatment per customer/environment | TBD | TBD | Not supplied | Pending |
-| Directory Sync / SCIM connections | Connection definition and plan limits | TBD | TBD | Not supplied | Pending |
+| SAML connections | Distinguish customer, IdP, environment and provider billing connection | TBD | TBD | Protocol mix not established by forecast | Pending |
+| OIDC connections | Distinguish customer, IdP, environment and provider billing connection | TBD | TBD | Protocol mix not established by forecast | Pending |
+| Verified domains | Count and billable treatment per customer/environment | TBD | TBD | Not established by forecast | Pending |
+| Production SSO-enabled customer organisations/connections | Provisional one-production-connection-per-adopting-customer assumption; SAML/OIDC split and extra environments/domains excluded | **3 base case** | Month-12 snapshot | 50% of 4 mid-sized + 100% of 1 enterprise; whole-customer rounding; 0% small firms | Approved 2026-12-06 |
+| Directory Sync / SCIM connections | Connection definition and plan limits | **2 base case** | Month-12 snapshot | 25% of 4 mid-sized + 100% of 1 enterprise; whole-customer rounding; 0% small firms | Approved 2026-12-06 |
 | Synced directory identities | Active, inactive and retained identities | TBD | TBD | Not supplied | Pending |
 | Directory sync activity | Event, batch, retry and reconciliation definitions | TBD | TBD | Not supplied | Pending |
 | Group/attribute mapping | Mapping scope and complexity classification | TBD | TBD | Not supplied | Pending |
@@ -135,8 +139,9 @@ Complete only from approved ContractLens quantities and provider-written, plan/r
 | Version | Date | Change | Numeric values approved |
 |---|---|---|---|
 | 0.1 | 2026-12-06 | Created blank controlled input schedule following approval of the qualitative baseline | None |
+| 0.2 | 2026-12-06 | Populated the approved 12-month base-case customer and identity assumptions following explicit product-owner approval | Segment organisation counts; provisioned identities; ContractLens-defined MAU; derived MAU/provisioned ratio; provisional SSO and SCIM adoption/connection counts |
 
-**Current disposition:** All numeric fields remain TBD or NOT CALCULATED. Product-owner quantity approval has not been requested or recorded. Provider quote fields remain NOT REQUESTED.
+**Current disposition:** Approved base-case customer and identity assumptions are populated in Sections 3–5. Peak concurrency, authentication/event activity, protocol split, domain counts, directory identity/event volumes, audit volumes, environment/region, support/SLA, onboarding effort, prices and total costs remain TBD or NOT CALCULATED. Provider quote fields remain NOT REQUESTED.
 
 ## 11. Authorisation boundary
 
@@ -165,3 +170,23 @@ This is approval of the intake process only. It does not supply or approve custo
 No customer-data extraction, provider outreach, quote request, provider connection, staging test, procurement, implementation or production activity is authorised.
 
 **Disposition:** evidence-intake framework APPROVED; numeric values NOT APPROVED; IDP-12 and D-020 remain OPEN.
+
+
+## 14. Product-owner approval of generated customer and identity forecast — 2026-12-06
+
+The product owner explicitly approved the generated 12-month customer and identity-population forecast draft on 2026-12-06. This approval authorises the base-case planning assumptions below to be recorded as approved internal commercial planning inputs:
+
+- New customer organisations: 7 total — 2 small law firms, 4 mid-sized organisations and 1 large enterprise.
+- Provisioned human identities at the month-12 snapshot: 506 — 16 small-firm, 240 mid-sized and 250 enterprise.
+- ContractLens-defined MAU at the month-12 snapshot: 279 — 10 small-firm, 144 mid-sized and 125 enterprise.
+- Derived MAU/provisioned identity ratio: 55.1% across the new-customer cohort.
+- SSO attachment: 3 customer organisations / provisional production connections.
+- SCIM attachment: 2 customer organisations / provisional production connections.
+
+**Evidence classification:** generated planning assumptions and calculated outputs, not observed customer facts, signed commitments, verified pipeline, market research, production telemetry or provider billable quantities. Confidence remains LOW / UNVALIDATED. The forecast is a 12-month new-customer cohort estimate and excludes an unverified opening population; unknown opening population is not zero.
+
+The conservative and stretch scenarios remain sensitivities in `P1_A_CUSTOMER_AND_IDENTITY_POPULATION_FORECAST_DRAFT.md`; this approval establishes the base case as the approved planning case in this controlled schedule. No approval is implied for the remaining TBD inputs, provider pricing, quote normalisation, budget, revenue, capacity ceiling or provider selection.
+
+This approval does not authorise vendor outreach, quote requests, customer-data extraction, provider connections, staging tests, procurement, implementation, infrastructure/environment changes, deployment or production activity. P0 remains frozen and its synthetic values remain excluded. D-020 / IDP-12 remain OPEN for both providers.
+
+**Disposition:** base-case customer and identity planning assumptions APPROVED 2026-12-06; remaining numeric inputs TBD; provider quotes NOT REQUESTED; provider selection NOT MADE.
