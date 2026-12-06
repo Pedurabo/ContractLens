@@ -2120,3 +2120,15 @@ No application source, local working copy, instrumentation, dependencies, schema
 - [ ] Obtain separate approval for any non-production deployment or test execution.
 
 **Boundaries:** approval of the telemetry design is not implementation approval. No source/local checkout change, dependency/lockfile change, schema/migration/database action, queue/worker, provider/telemetry vendor connection, secret, quota, billing/plan, procurement, infrastructure, deployment, production setting or test execution is authorised. Vercel dashboard-navigation/export remains closed.
+
+
+### I0 compatibility preflight — 2026-12-06
+- [x] Re-fetched the application source and configuration from `main`; reconfirmed source commit `9d1e4a5ff300920fcd28cf28b838cab795c88c8f` during review.
+- [x] Inspected root `AGENTS.md`, package manifest/lockfile, TypeScript config, Next config, target API handlers and shared document/Gemini utilities read-only.
+- [x] Confirmed Next.js 16.3.6, Next engine requirement `>=20.9.0`, lockfile `@types/node` 20.19.43 and TypeScript 5.9.3; exact installed Node runtime remains unverified.
+- [x] Checked the inspected source paths for existing instrumentation/observability and deployment configuration; no existing application telemetry layer was found in those inspected locations.
+- [ ] Inspect the exact version-matched guide under local `node_modules/next/dist/docs/` as required by root `AGENTS.md`; GitHub-only access cannot satisfy this requirement.
+- [ ] Verify exact runtime version and confirm a dedicated non-production environment, isolation boundary, provider budget and named operator.
+- [ ] Complete I0 exit review before starting I1–I3 implementation.
+
+**Disposition: I0 PARTIALLY COMPLETE / BLOCKED.** I1–I3 remain within approved scope but have not started. No code, dependency, configuration, database, environment, deployment or test changes were made. The modified local checkout remains untouched. Vercel dashboard-navigation/export remains closed.
