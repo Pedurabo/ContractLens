@@ -19,16 +19,12 @@ function createAuth(
     emailAndPassword: {
       enabled: true,
       disableSignUp: false,
-      // Do not issue a session directly from sign-up. Better Auth then returns
-      // a non-enumerating response for duplicate-email registration attempts.
       autoSignIn: false,
       minPasswordLength: 12,
       maxPasswordLength: 128,
       revokeSessionsOnPasswordReset: true,
     },
     session: {
-      // Better Auth rolls the inactivity expiry forward on activity.
-      // The separate policy helper enforces the immutable 12-hour maximum.
       expiresIn: 60 * 60,
       updateAge: 60,
       cookieCache: { enabled: false },
@@ -50,10 +46,25 @@ function createAuth(
               create: {
                 id: user.id,
                 authUserId: user.id,
-                status: "ACTIVE",
+                status: user.emailVerified ? "ACTIVE" : "PENDING_EMAIL_VERIFICATION",
               },
               update: {},
             });
+          },
+        },
+        update: {
+          after: async (user) => {
+            // Activation is driven only by Better Auth's persisted verification state.
+            // No user-supplied sign-up field or client-side flag can activate a principal.
+            if (user.emailVerified) {
+              await prisma.contractLensPrincipal.updateMany({
+                where: {
+                  authUserId: user.id,
+                  status: "PENDING_EMAIL_VERIFICATION",
+                },
+                data: { status: "ACTIVE" },
+              });
+            }
           },
         },
       },
