@@ -7,7 +7,7 @@
 **Programme direction:** Full enterprise platform  
 **Current phase:** P1 — Enterprise foundations  
 **Current closed milestone:** F0 — Compatibility and Repository Preflight  
-**Current active milestone:** P1-F1 — Core identity and session foundation (implementation authorised; CI validation in progress)
+**Current active milestone:** P1-F1 — Core identity and session foundation (implementation authorised; CI build validation passed; runtime acceptance remains open)
 
 > This is the concise, operational tracking view. The [Master Roadmap](MASTER_ROADMAP.md) remains the authoritative scope and phase-exit definition; the [Progress Tracker](PROGRESS_TRACKER.md) is the session hand-off record; the [Decision Log](DECISION_LOG.md) remains authoritative for product decisions.
 
@@ -121,11 +121,11 @@ The runtime/schema configuration and migration lock/initial SQL history indicate
 
 **Implementation started:** core server/client auth modules, session policy, Prisma auth/principal models, auth endpoint, sign-in/sign-up screens, session-aware home controls, and guards on all eight existing protected API route files have been committed to the feature branch. Protected data routes currently fail closed until F2 authorization is implemented.
 
-**CI evidence through run #23 (2026-12-06):** lockfile resolution, clean `npm ci`, Prisma Client generation, session-policy tests, Next.js type generation and TypeScript type-check passed. Repository-wide ESLint then failed with 35 errors and 5 warnings in legacy API/UI/extraction files; the F1 branch changes to the existing API routes are limited to authentication-gate additions, while the lint findings are in pre-existing handler/UI code. The workflow was updated in commit `866e9e8` to run ESLint with all configured rules on F1-owned auth modules, auth endpoint, sign-in/sign-up pages and the F1-updated home page, leaving unrelated legacy lint debt visible for separate remediation. Run #24 passed F1-owned lint but the production build failed because the legacy Gemini module throws when `GEMINI_API_KEY` is absent during build-time module collection. Commit `22e2453` supplies a clearly inert CI-only placeholder; run #25 is validating the corrected build. No real Gemini credential is used and CI does not call the API. The generated lockfile is committed on the feature branch as `1c7846f`.
+**CI evidence through run #23 (2026-12-06):** lockfile resolution, clean `npm ci`, Prisma Client generation, session-policy tests, Next.js type generation and TypeScript type-check passed. Repository-wide ESLint then failed with 35 errors and 5 warnings in legacy API/UI/extraction files; the F1 branch changes to the existing API routes are limited to authentication-gate additions, while the lint findings are in pre-existing handler/UI code. The workflow was updated in commit `866e9e8` to run ESLint with all configured rules on F1-owned auth modules, auth endpoint, sign-in/sign-up pages and the F1-updated home page, leaving unrelated legacy lint debt visible for separate remediation. Run #24 passed F1-owned lint but the production build failed because the legacy Gemini module throws when `GEMINI_API_KEY` is absent during build-time module collection. Commit `22e2453` supplies a clearly inert CI-only placeholder. Run #25 passed the complete workflow, including the production build; no real Gemini credential was used and CI did not call the API. The generated lockfile is committed on the feature branch as `1c7846f`.
 
 **P0/CI sequencing:** F0 remains COMPLETE/CLOSED. The deferred PostgreSQL/SQLite migration validation is a later CI/CD work item and does not block F1 code implementation. It is not represented as technically fixed; no shared/production database or migration operation is part of this branch.
 
-**Scope confirmation — 2026-12-06:** The first F1 task is complete against the approved P1-A Design 1.0. F1 covers the free, self-hosted Better Auth core identity and application-session foundation; server-side session/principal resolution; authentication enforcement at every protected Route Handler and Server Action; server-only data-access patterns and minimal DTOs; session expiry, rotation and revocation foundations; and regression preservation of existing user workflows. ContractLens remains authoritative for internal identity links, organisation/workspace membership, roles, permissions, resource ownership, sharing grants, assurance, recovery, audit and revocation policy.
+**Scope confirmation — 2026-12-06:** The first F1 task scope is confirmed against the approved P1-A Design 1.0. F1 covers the free, self-hosted Better Auth core identity and application-session foundation; server-side session/principal resolution; authentication enforcement at every protected Route Handler and Server Action; server-only data-access patterns and minimal DTOs; session expiry, rotation and revocation foundations; and regression preservation of existing user workflows. ContractLens remains authoritative for internal identity links, organisation/workspace membership, roles, permissions, resource ownership, sharing grants, assurance, recovery, audit and revocation policy.
 
 **Normative controls:** use verified issuer + subject for federated identity linking; never auto-link by email, domain or display name. Never trust client-supplied user, tenant, workspace, role or permission claims. Use secure, HttpOnly, SameSite cookies and server-managed session state. Apply the approved 12-hour absolute session lifetime and one-hour inactivity timeout; rotate session identifiers after authentication and privilege changes. Implement local session denial/revocation without relying solely on provider logout. Preserve D-014's maximum five-second authorisation-cache lifetime, at-least-every-five-second in-flight stream/download revalidation and global denial within 30 seconds after committed revocation; full cross-resource acceptance remains dependent on F2/F5 coverage.
 
@@ -244,8 +244,25 @@ The runtime/schema configuration and migration lock/initial SQL history indicate
 
 **Current completed milestone:** F0 — COMPLETE / CLOSED.  
 **Current approved design:** P1-A Design 1.0 — APPROVED / CLOSED.  
-**Current active milestone:** P1-F1 — Core identity and session foundation; implementation underway on `feature/p1-f1-core-identity-session`. Latest CI run #24 passed F1-owned lint but failed build-time module collection because `GEMINI_API_KEY` was absent. Commit `22e2453` supplies an inert CI-only placeholder; run #25 is validating the build. Next: inspect run #25, then continue runtime session acceptance. Do not proceed to F2 until F1 acceptance is complete.  
+**Current active milestone:** P1-F1 — Core identity and session foundation; implementation underway on `feature/p1-f1-core-identity-session`. Latest CI run #25 passed dependency installation, Prisma generation, session-policy tests, Next.js type generation, TypeScript, F1-owned lint and production build. Next: complete runtime Better Auth/session and protected-route denial acceptance. Do not proceed to F2 until F1 acceptance is complete. Do not proceed to F2 until F1 acceptance is complete.  
 **Parallel prerequisite:** prepare RISK-P0-DB-01 isolated CI/non-production validation plan.  
 **Do not touch:** existing PostgreSQL service on port 5433; customer/Preview/Production data; migration history; application dependencies/source/schema; provider connections; environment secrets; deployment. Any change to these requires separate scoped approval.
 
 For every session, update this file and `PROGRESS_TRACKER.md` with completed evidence, verification results, deferred risks, blockers and one next action.
+
+
+## 12. CI run #25 production-build acceptance — 2026-12-06
+
+GitHub Actions run [#25](https://github.com/Pedurabo/ContractLens/actions/runs/47669849147), for commit `22e2453114c2532bcf08a7927d3289e5cefabe57`, completed successfully. The single job **Install, test, type-check, lint and build** concluded `success`.
+
+- [x] Locked dependency installation.
+- [x] Prisma Client generation.
+- [x] Session-policy unit tests.
+- [x] Next.js type generation.
+- [x] TypeScript type-check.
+- [x] F1-owned ESLint validation with configured rules intact.
+- [x] Next.js production build, using only the inert CI build-time `GEMINI_API_KEY` placeholder introduced in `22e2453`; no Gemini API call or real provider credential was used.
+
+The run reports one warning; the overall job conclusion is successful. This is a CI build/quality milestone only. It does not establish end-to-end Better Auth runtime acceptance, production readiness, repository-wide lint cleanliness, database migration validity or F2 resource authorization.
+
+**F1 remains IN PROGRESS.** Remaining acceptance includes real runtime sign-up/sign-in/session resolution/logout, cookie attributes, inactivity and absolute expiry, session rotation/revocation, and protected-route unauthenticated denial/no-data-disclosure tests. Protected data routes must remain fail-closed until F2 tenant/resource authorization is implemented. Do not proceed to F2 until F1 acceptance is complete. No migration, shared/production database, provider connection, secret or deployment was touched.
