@@ -2040,3 +2040,10 @@ No application source, local working copy, instrumentation, dependencies, schema
 - [x] Capture user-provided Production → Functions dashboard readings for Last 12 hours: Compute Model Fluid; Active CPU P75 320 ms; average memory 242 MB / 2.05 GB; CPU Throttle P75 5.2%; one matching `/api/documents` route entry.
 - [ ] Do not classify the additional 320 ms route-result value as duration/TTFB until its column heading is confirmed; copied screen layout also shows `Cold Start % 100%` with ambiguous label/value association.
 - [ ] Keep project-wide request volume, peak concurrency, all-route latency, external API activity and sustainable customer ceiling unverified.
+
+### `/api/documents` route-detail clarification — 2026-12-06
+- [x] Clarify 320 ms: Active CPU P75, not request duration/TTFB.
+- [x] Record visible route metrics: average memory 242 MB / 2.05 GB; CPU Throttle P75 5.2%; Cold Start 100%; TTFB P75 has no visible numeric value.
+- [x] Record External APIs panel: no results for this route/window; this is not proof of zero external API calls.
+- [ ] Keep cold-start sample size/interpretation and isolated `9m` string unclassified; no reliable context is visible.
+- [ ] Keep route request volume, peak concurrency, project-wide latency and sustainable ceiling unverified.
