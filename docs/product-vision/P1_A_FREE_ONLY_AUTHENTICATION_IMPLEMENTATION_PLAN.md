@@ -376,4 +376,28 @@ The existing PostgreSQL service, customer data, Preview/Production databases and
 
 F0 is formally COMPLETE / CLOSED. This closure does not claim the deferred migration inconsistency is resolved, does not enable SCIM, and does not itself authorise package installation or application-source changes.
 
-P1-A Design 1.0 remains APPROVED / CLOSED. The next planned implementation milestone is **F1 — Core identity and session foundation**, subject to a separately explicit implementation go-ahead and the deferred P0/CI database compatibility gate being addressed before any database migration or production-facing rollout.
+P1-A Design 1.0 remains APPROVED / CLOSED. The product owner subsequently gave explicit implementation authorisation for **F1 — Core identity and session foundation** on 2026-12-06. F1 implementation has started on `feature/p1-f1-core-identity-session`. The deferred P0/CI database compatibility work is not a blocker to F1 code development; it remains a later validation requirement before migration or production-facing rollout.
+
+
+## 20. P1-F1 implementation authorisation and start — 2026-12-06
+
+**Decision:** IMPLEMENTATION AUTHORISED.
+
+The product owner explicitly authorised implementation of P1-F1 after the planning baseline and documented package/framework compatibility review. The authorisation covers the free Better Auth core and Prisma adapter pins, application source changes, Prisma schema changes, tests and supporting documentation on a dedicated feature branch. The owner directed that F1 coding proceed without treating the deferred P0 database-provider validation as a coding blocker; CI/CD validation may be used later where required.
+
+**Branch:** `feature/p1-f1-core-identity-session`, created from `main` at `9d1e4a5ff300920fcd28cf28b838cab795c88c8f`.
+
+**Initial code work committed:** Better Auth server/client setup; Next.js auth endpoint; identity/session/account/verification and internal-principal Prisma models; session principal resolution and 12-hour absolute-session policy; sign-in/sign-up UI; session-aware home-page controls; authentication checks added to all eight existing protected API route files; fail-closed resource-access gate pending F2; Node built-in session-policy tests; and a non-secret environment template.
+
+**Draft review:** [P1-F1 implementation pull request #1](https://github.com/Pedurabo/ContractLens/pull/1).
+
+**Outstanding validation — not passed yet:**
+- Regenerate `package-lock.json` for the two new exact dependencies and perform a clean install.
+- Regenerate Prisma Client from the updated schema.
+- Execute session-policy tests, TypeScript type-check, ESLint and Next.js build.
+- Exercise Better Auth sign-up/sign-in/sign-out, one-hour inactivity expiry, 12-hour absolute expiry and session revocation against an isolated test database.
+- Complete F2 tenant/resource authorization before enabling protected document/chat/analysis access.
+
+No database migration has been generated or applied, and no shared or production database, provider, secret, deployment or customer data has been touched. The known PostgreSQL runtime/schema versus SQLite migration-history inconsistency remains deferred for CI/CD validation; it is not represented as fixed and does not reopen F0.
+
+**Current state:** F0 COMPLETE / CLOSED; P1-A APPROVED / CLOSED; P1-F1 IMPLEMENTATION IN PROGRESS / AUTHORISED.
