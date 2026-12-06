@@ -628,3 +628,16 @@ WorkOS documents session listing/revocation APIs and `session.revoked` events, p
 Auth0 documents that issued JWT access tokens remain valid until expiry and cannot be revoked. Refresh-token revocation is eventually consistent; back-channel logout is a supplemental Enterprise capability and does not automatically revoke every refresh token. Auth0 also documents a Next.js 16 SDK v4 `proxy.ts` integration path.
 
 **Gate disposition:** IDP-05 remains OPEN for both providers pending D-014 multi-instance/cache/stream testing and applicable commitments. IDP-10 remains OPEN pending exact ContractLens Next.js 16.3.6/Vercel compatibility tests. IDP-13 remains OPEN pending provider recovery/factor-reset evidence and D-018 bypass testing. No provider selected; no vendor outreach, implementation or environment/production changes authorised.
+
+
+### D-020 public evidence addendum — provider account and factor recovery (2026-12-06)
+
+The public-documentation review found materially different documented recovery surfaces, without establishing a final provider preference or closing D-020:
+
+- WorkOS documents that password reset revokes all active provider sessions; Hosted AuthKit MFA uses TOTP; the Widgets API can remove all TOTP factors with an elevated access token; the standalone MFA API can permanently delete a factor; and passkey deletion is currently documented as an administrator action rather than a user self-service management flow. The reviewed public documentation does not establish a complete built-in lost-factor recovery-code journey or all required recovery assurance semantics.
+- Auth0 documents recovery-code login when enabled, recovery-code regeneration through the Management API, full MFA reset operations, and a support-mediated recovery request where all authenticators and the recovery code are unavailable. Recovery-code login does not automatically re-enroll MFA. Auth0 password reset can leave the application-local session active unless the application clears it; Dashboard administrator identities are separate from application end-user identities.
+- Neither provider's recovery mechanisms may be treated as ContractLens organisational ownership recovery. D-018 remains independent and cannot be bypassed by a provider recovery, support action, email change, factor reset or administrator operation.
+
+Proposed acceptance controls include independent ContractLens re-verification before app-initiated recovery, invalidation of affected A2/A3 assurance records, user notification, auditability, fresh factor verification and negative cross-tenant/ownership-substitution tests. These controls are evidence and design proposals only; they do not authorise implementation, staging tests or changes to provider accounts/configuration.
+
+Gate status remains: IDP-02 PARTIAL/PARTIAL; IDP-03 PARTIAL/PARTIAL; IDP-05 OPEN/OPEN; IDP-13 OPEN/OPEN. D-020 remains OPEN and no provider is selected. See P1-A evaluation worksheet Section 8 and architecture Section 17.19 for source references and acceptance detail.
