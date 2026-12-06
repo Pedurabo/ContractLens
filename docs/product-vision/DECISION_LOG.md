@@ -641,3 +641,10 @@ The public-documentation review found materially different documented recovery s
 Proposed acceptance controls include independent ContractLens re-verification before app-initiated recovery, invalidation of affected A2/A3 assurance records, user notification, auditability, fresh factor verification and negative cross-tenant/ownership-substitution tests. These controls are evidence and design proposals only; they do not authorise implementation, staging tests or changes to provider accounts/configuration.
 
 Gate status remains: IDP-02 PARTIAL/PARTIAL; IDP-03 PARTIAL/PARTIAL; IDP-05 OPEN/OPEN; IDP-13 OPEN/OPEN. D-020 remains OPEN and no provider is selected. See P1-A evaluation worksheet Section 8 and architecture Section 17.19 for source references and acceptance detail.
+
+
+### D-020 evidence ownership and vendor-question register — 2026-12-06
+
+The evaluation now separates vendor-owned evidence from ContractLens-owned acceptance evidence. Written provider answers are required for upstream SSO assurance semantics, recovery proofing and factor-reset administration, revocation/event/token behaviour, exact residency and subprocessor locations, DPA/AI-processing/deletion terms, backup/restore/portability, SLA/support and comparable B2B pricing. ContractLens must separately test token validation, A2/A3 freshness and binding, tenant isolation, D-014 local denial, D-018 recovery separation, identity-link uniqueness, exact-stack compatibility and restore/export.
+
+The complete per-gate matrix and prepared vendor question set are in worksheet Section 9; architecture Section 17.20 records the closure sequence. This is preparation only: no vendor outreach, support ticket, sales/procurement enquiry, provider connection, staging test or implementation is authorised. D-020 remains OPEN and neither provider is selected.
