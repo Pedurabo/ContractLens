@@ -89,3 +89,17 @@ This log records durable product and programme decisions. Add new entries rather
 - The initial user experience and administration model can assume one default workspace, but data ownership and authorisation must not hard-code a permanent one-workspace limit.
 - Enabling multiple workspaces later is a separate future release decision and requires its own acceptance and rollout planning.
 - This decision approves product scope only; it does not authorise schema changes, implementation, migrations or production changes.
+
+## D-008 — Owner-controlled delegation of external-counterparty invitations
+
+**Date:** 2026-12-06  
+**Status:** Agreed product decision
+
+**Decision:** An organisation Owner may invite external counterparties. An Admin may invite external counterparties only after an Owner explicitly grants the Admin a separate external-invitation permission. Members and Reviewers have no external-invitation authority by default.
+
+**Consequences:**
+- The delegation must be explicit, separately represented from the Admin role, revocable by an authorised Owner and auditable.
+- Granting invitation authority does not automatically grant authority to broaden, alter or revoke the resource/action scope of an existing external share.
+- External counterparties remain non-members and receive only verified, explicit, resource-scoped access.
+- The broader role/action matrix, including internal sharing and resource-level share administration, remains subject to review.
+- This is a product/authorization-design decision only; it does not authorise implementation, schema changes, migrations or production changes.
