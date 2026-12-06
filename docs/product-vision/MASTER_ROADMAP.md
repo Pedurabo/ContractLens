@@ -358,3 +358,10 @@ Numeric sizing and commercial projections remain TBD. No provider selected; D-02
 The identity-provider evaluation worksheet now defines a vendor-neutral capacity model for the approved market mix. It requires distinct segment workload profiles, measured application/database/document/AI/identity/storage/audit capacity, onboarding and support throughput, resilience/security acceptance and fully loaded unit economics. The sustainable customer ceiling is the tightest binding constraint across a combined mixed-segment workload, with an explicitly approved headroom reserve; technical, operational and financial ceilings are reported separately from the proposed 12-month acquisition target.
 
 The next evidence step is read-only inventory of architecture, quotas, observability and cost inputs, followed by approval of representative workload assumptions. Numeric targets remain NOT SET until measured. Load testing must be isolated and separately authorised; production load tests, quota increases, plan upgrades, vendor outreach, procurement and infrastructure/application changes are not authorised.
+
+
+## Capacity evidence update — database and AI providers — 2026-12-06
+
+Read-only inspection identified Prisma Postgres as the connected database provider (Free plan, 100,000 operations/month and 500 MB storage included; region iad1) and Google Gemini as the direct AI provider through the Google GenAI SDK. A dated Prisma usage snapshot reports 14 operations through 2026-12-05; this is not extrapolated. Environment-variable names and deployment targets were inspected with decryption disabled; no values were retrieved.
+
+The available Vercel AI Gateway query returned no rows, but the application calls Gemini directly, so direct AI usage and costs remain unknown. Vercel request/function observability queries returned HTTP 400 and the Vercel billing-charge endpoint returned costs_not_found. Database storage-used, connections, latency, throughput, restore performance, Gemini quota/token/cost usage, and live application traffic remain unknown. No numerical customer ceiling or acquisition target is approved.
