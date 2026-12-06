@@ -1,7 +1,7 @@
 # ContractLens Enterprise Programme — Progress Tracker
 
 **Last updated:** 2026-12-06  
-**Status:** Strategic direction agreed; baseline discovery not yet completed.
+**Status:** P0 baseline in progress; P1-A architecture design proceeding in parallel by explicit user agreement.
 
 > This file is the persistent hand-off point between work sessions. Read it before proposing or starting the next ContractLens task. Update it whenever status changes.
 
@@ -12,10 +12,10 @@
 | Programme | ContractLens Enterprise Platform |
 | Strategic decision | Expand into a full enterprise platform |
 | Current phase | P0 — Product and technical baseline |
-| Current milestone | P0.1 — Confirm repository and architecture baseline |
+| Current milestone | P0 baseline evidence work; parallel P1-A identity/security architecture design (no implementation) |
 | Overall completion | Not estimated; baseline evidence is insufficient |
 | Current blocker | Dependabot alerts DISABLED; code scanning NEEDS SETUP; dependency-graph and GitHub Actions enablement states not independently verified; no GitHub Actions workflows/runs found; Vercel project vulnerability/scan inventory remains UNKNOWN; Security Review public-beta entitlement is not available on the team's verified Hobby plan; Vercel rate-limit category/reset pending account-owner reply; monitoring/retention and backup/restore evidence; isolated build/lint; CL-P0-R10 project-specific librsvg/SVG mitigation and runtime evidence plus authoritative GitHub alert inventory |
-| Next authorised activity | CL-P0-R10-D12 — obtain authoritative Vercel runtime/mitigation evidence for the librsvg/SVG issue and authoritative GitHub Dependabot/code-scanning alert inventory. Preserve UNKNOWN if account-owner evidence is unavailable; do not enable settings or change dependencies. D9B and D11 are complete; D10 remains partially complete; D4 remains BLOCKED |
+| Next authorised activity | Parallel P1-A task: complete WorkOS AuthKit preferred-candidate due diligence against D-019, keeping Auth0 as fallback and provider selection OPEN. P0 continues independently: CL-P0-R10-D12 remains BLOCKED pending authoritative Vercel runtime/mitigation and GitHub alert-inventory evidence; preserve UNKNOWN and do not enable settings, change dependencies or retry deployments. D9B and D11 are complete; D10 remains partially complete; D4 remains BLOCKED |
 | Production changes authorised by this roadmap | No |
 
 ## Completed
@@ -37,7 +37,7 @@
 - [x] Complete advisory-by-advisory applicability review of the two OSV-only cross-spawn advisories; canonical version metadata and development-tooling paths were reviewed on 2026-12-06. GitHub security-alert inventory remains outstanding.
 - [ ] Establish test-suite existence and execution evidence.
 - [x] Cross-checked architecture map, capability matrix, baseline and risk register for consistency; refreshed capability and risk status with the latest CI, deployment, backup and observability evidence.
-- [ ] Produce the P0 completion report and propose one bounded P1 milestone for explicit approval.
+- [ ] Produce the P0 completion report; P1-A design work is separately authorised to proceed in parallel, but implementation remains unauthorised.
 - [x] Obtained user-provided native GitHub Security overview text on 2026-12-06: Dependabot alerts DISABLED; code scanning NEEDS SETUP; secret scanning alerts ENABLED; security policy DISABLED; security advisories ENABLED; private vulnerability reporting DISABLED. Individual Dependabot/code-scanning alert counts and lists were not visible in the supplied page text. The Settings → Advanced Security view was not supplied.
 
 ## Phase status
@@ -1726,3 +1726,27 @@ Resolve the remaining P1-A owner recovery and identity-provider/session decision
 ### Next bounded task
 
 Evaluate identity-provider and server-side session architecture options against the approved requirements, without selecting or connecting a provider. Keep audit retention and legacy ownership separate until their required legal/operational and P0-R02 evidence is available.
+
+
+## P1-A identity-provider candidate preference — 2026-12-06
+
+### Approved direction — D-019
+
+- [x] User approved WorkOS AuthKit as the preferred candidate for further due diligence.
+- [x] Retained Auth0 as the fallback candidate; provider selection remains OPEN.
+- [x] Recorded the distinction between a preferred candidate and a final provider selection. No vendor account, connection, procurement or paid plan was authorised.
+- [x] Reviewed current WorkOS documentation for Next.js 16 integration, invitations, sessions, session revocation and MFA; recorded material limitations in D-019 and the P1-A architecture.
+- [x] Recorded that Hosted AuthKit does not provide a built-in session-bound MFA-completion claim and that its access tokens do not include an `aud` claim by default.
+- [x] Recorded the need to validate Next.js 16 `proxy.ts` compatibility and to prove application-level revocation independently of provider APIs.
+- [x] Updated the Master Roadmap, Decision Log and P1-A architecture to match this direction.
+
+### Status and constraints
+
+- WorkOS is a due-diligence candidate, not a selected provider. Auth0 remains the fallback.
+- ContractLens remains authoritative for internal identity, tenant/workspace membership, authorisation, application sessions, external ShareGrants, audit and D-018 recovery governance.
+- P1-A remains a draft; full design approval and separate implementation authorisation are still required. No provider account, connection, source/dependency, schema/migration, environment, deployment or production changes were made.
+- P0 remains in progress and its blockers remain active. P1-A design work is proceeding in parallel by explicit user agreement; this does not waive P0 exit evidence or authorise P1 implementation.
+
+### Next bounded task
+
+Complete WorkOS/Auth0 due diligence focused on MFA assurance and session-bound evidence, exact issuer/client/audience validation, Next.js 16/Vercel compatibility, session revocation behaviour, data-processing and regional terms, support and total cost. Return a documented recommendation for final provider selection; do not connect or implement either provider.
