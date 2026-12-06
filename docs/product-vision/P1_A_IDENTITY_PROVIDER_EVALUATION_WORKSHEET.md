@@ -658,3 +658,54 @@ This revalidation uses the current public vendor pricing and Trust & Compliance 
 - Auth0 public-cloud sub-region policy: https://support.auth0.com/center/s/article/Tenant-Creation-in-a-Specific-Sub-region
 - Auth0 public-cloud backup/restore policy: https://support.auth0.com/center/s/article/backup-and-restore-features-provided-by-auth0-for-tenants
 
+
+
+## X. D-014 session revocation and Next.js 16 compatibility revalidation — 2026-12-06
+
+This public-documentation review supplements the earlier S/T/W evidence. It does not constitute ContractLens staging verification, vendor assurance or provider selection.
+
+### X.1 WorkOS AuthKit session revocation
+
+Current official WorkOS documentation establishes:
+- AuthKit exposes a Sessions API to list a user's active sessions and revoke an individual session; the Widgets API also documents current-user session listing and revoke-one/revoke-all operations.
+- WorkOS emits a `session.revoked` event when an issued session is revoked. The event can be consumed through its Events API or webhooks.
+- WorkOS's Next.js integration handles cookie/session refresh and documents that an access token is validated locally; the generic `session.authenticate()` operation unseals session data and does not itself make a network call.
+- WorkOS documents that a revoked session is rejected when subsequently used against WorkOS; event delivery and application-side processing still require reliable handling, retries, idempotency and monitoring.
+- The public documentation does not provide a ContractLens-specific end-to-end revocation latency commitment or prove that the D-014 five-second cache, five-second active stream/download revalidation and 30-second global denial bounds are met.
+
+### X.2 Auth0 session and token revocation
+
+Current official Auth0 support/documentation establishes:
+- JWT access tokens cannot be revoked after issuance and remain valid until expiry. Refresh-token revocation does not invalidate an already-issued JWT access token.
+- OIDC Back-Channel Logout can notify eligible registered applications to clear their local sessions; Auth0's public support material identifies this as an Enterprise-subscription alternative for OIDC regular web applications.
+- Back-channel logout does not automatically revoke all refresh tokens. Auth0 support documents that refresh tokens may remain usable after a back-channel session-expiry event unless the application takes additional action.
+- Auth0 refresh-token revocation operations are documented as asynchronous/eventually consistent. Therefore, they cannot be used as the sole immediate enforcement mechanism for D-014.
+- ContractLens must retain a local deny/session-version mechanism, short-lived authorisation cache, active-stream/download revalidation and idempotent handling of delayed, duplicated or out-of-order provider events.
+
+### X.3 Next.js 16 framework compatibility evidence
+
+- WorkOS's current AuthKit Next.js SDK documentation explicitly identifies `proxy.ts` for Next.js 16+, documents automatic session refresh and security-sensitive internal-header handling, and describes no-store/cache protections on authenticated requests.
+- Auth0's current Next.js SDK v4 guidance documents the Next.js 16 `proxy.ts` convention and server-side session access for Server Components, Server Actions and API routes.
+- These establish that both vendors document a Next.js 16 integration path. They do not prove compatibility with ContractLens's exact Next.js 16.3.6 dependency graph, existing route handlers, Server Actions, streaming lifecycle, Vercel deployment topology, cookie propagation, caching and failure paths.
+
+### X.4 Gate disposition and decision impact
+
+| Gate | WorkOS | Auth0 | Reason |
+|---|---|---|---|
+| IDP-05 D-014 local session revocation | OPEN | OPEN | Public mechanisms documented; no ContractLens multi-instance/cache/stream latency tests or binding provider commitment |
+| IDP-10 exact-stack compatibility | OPEN | OPEN | Next.js 16 integration path documented; exact ContractLens 16.3.6/Vercel staging test not performed |
+| IDP-13 D-018 recovery compatibility | OPEN | OPEN | This pass did not establish complete provider-specific recovery/factor-reset flows or prove they cannot bypass ContractLens organisational ownership checks |
+
+**Comparative finding:** WorkOS provides a more directly documented native session-revocation API/event path. Auth0's immutable-until-expiry JWT behaviour and eventually consistent refresh-token revocation make ContractLens local denial especially important; Enterprise back-channel logout is a supplemental signal, not a substitute. This is a technical comparison, not a pass or final recommendation.
+
+**No status is promoted to PASS.** D-020 remains OPEN. No provider account, connection, contract, source, dependency, configuration, secret, environment, deployment or production system was changed.
+
+**Official evidence reviewed**
+- WorkOS Sessions API: https://workos.com/docs/reference/authkit/session
+- WorkOS session events: https://workos.com/docs/events
+- WorkOS AuthKit sessions: https://workos.com/docs/authkit/sessions
+- WorkOS AuthKit Next.js SDK: https://workos.com/docs/sdks/authkit-nextjs
+- Auth0 access-token invalidation after logout (updated 10 September 2025): https://support.auth0.com/center/s/article/Invalidate-the-API-token-after-user-logout
+- Auth0 back-channel logout and refresh-token behaviour (updated 10 September 2025): https://support.auth0.com/center/s/article/Refresh-token-with-token-flow-oauth-token-still-works-after-Back-channel-logout-invalidates-session
+- Auth0 refresh-token revocation: https://tus.auth0.com/docs/secure/tokens/refresh-tokens/revoke-refresh-tokens
+- Auth0 Next.js 16 SDK v4 guidance (31 July 2026): https://auth0.com/blog/handling-auth-nextjs16-with-server-actions-middleware/
