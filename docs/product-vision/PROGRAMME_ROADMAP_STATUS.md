@@ -7,7 +7,7 @@
 **Programme direction:** Full enterprise platform  
 **Current phase:** P1 — Enterprise foundations  
 **Current closed milestone:** F0 — Compatibility and Repository Preflight  
-**Next planned milestone:** P1-F1 — Core identity and session foundation
+**Current active milestone:** P1-F1 — Core identity and session foundation (scope confirmed; implementation planning in progress)
 
 > This is the concise, operational tracking view. The [Master Roadmap](MASTER_ROADMAP.md) remains the authoritative scope and phase-exit definition; the [Progress Tracker](PROGRESS_TRACKER.md) is the session hand-off record; the [Decision Log](DECISION_LOG.md) remains authoritative for product decisions.
 
@@ -34,7 +34,7 @@ Completion is evidence-based. A design approval is not an implementation approva
 | P1 — Enterprise foundations | **IN PROGRESS** | P1-A design and F0 preflight are closed; implementation foundations remain. |
 | P1-A — Identity, tenant and server-side access-control Design 1.0 | **APPROVED / CLOSED** | Product-owner approval recorded 2026-12-06. |
 | F0 — Compatibility and Repository Preflight | **COMPLETE / CLOSED** | All F0 acceptance items completed and recorded 2026-12-06. |
-| P1-F1 — Core identity and session foundation | **PLANNED** | Next bounded milestone; implementation requires separate explicit go-ahead. |
+| P1-F1 — Core identity and session foundation | **IN PROGRESS** | Scope confirmed against approved P1-A Design 1.0; file-level plan and test matrix are next. Application implementation still requires explicit go-ahead. |
 | P1-F2 — Tenant and resource authorization | **PLANNED** | Follows F1 and approved design; server-side enforcement and isolation tests. |
 | P1-F3 — Assurance, audit and recovery | **PLANNED** | MFA, audit, recovery and lifecycle controls. |
 | P1-F4 — Optional self-managed enterprise protocols | **DEFERRED / PLANNED** | OIDC/SAML/SCIM only after core foundations; SCIM disabled pending end-to-end validation. |
@@ -113,9 +113,17 @@ The runtime/schema configuration and migration lock/initial SQL history indicate
 
 ### P1-F1 — Core identity and session foundation
 
-**Status: PLANNED — next milestone.**
+**Status: IN PROGRESS — planning only; no application implementation authorised.**
 
-- [ ] Confirm implementation scope against approved P1-A Design 1.0.
+**Scope confirmation — 2026-12-06:** The first F1 task is complete against the approved P1-A Design 1.0. F1 covers the free, self-hosted Better Auth core identity and application-session foundation; server-side session/principal resolution; authentication enforcement at every protected Route Handler and Server Action; server-only data-access patterns and minimal DTOs; session expiry, rotation and revocation foundations; and regression preservation of existing user workflows. ContractLens remains authoritative for internal identity links, organisation/workspace membership, roles, permissions, resource ownership, sharing grants, assurance, recovery, audit and revocation policy.
+
+**Normative controls:** use verified issuer + subject for federated identity linking; never auto-link by email, domain or display name. Never trust client-supplied user, tenant, workspace, role or permission claims. Use secure, HttpOnly, SameSite cookies and server-managed session state. Apply the approved 12-hour absolute session lifetime and one-hour inactivity timeout; rotate session identifiers after authentication and privilege changes. Implement local session denial/revocation without relying solely on provider logout. Preserve D-014's maximum five-second authorisation-cache lifetime, at-least-every-five-second in-flight stream/download revalidation and global denial within 30 seconds after committed revocation; full cross-resource acceptance remains dependent on F2/F5 coverage.
+
+**Explicit F1 exclusions / sequencing:** tenant and workspace membership resolution, resource ownership and object-level authorization, ShareGrant and external-counterparty access are F2 scope; A1/A2/A3 MFA assurance, authoritative audit implementation and full account/factor/sole-Owner recovery are F3 scope; operator-managed OIDC/SAML and SCIM are F4 scope and SCIM remains disabled; release-wide acceptance is F5. F1 must not expose protected content through authentication-only checks while resource authorization is incomplete. P1-A's approved policy remains binding across all milestones.
+
+**Implementation gate:** this scope confirmation authorises planning only. No package installation, source/lockfile/schema/migration changes, database access, provider connection, environment/secret changes, deployment or production operation is authorised by this task. The deferred PostgreSQL runtime/schema versus SQLite migration inconsistency remains an open P0 risk and must pass separately approved isolated CI/non-production validation before migration or production-facing rollout.
+
+- [x] Confirm implementation scope against approved P1-A Design 1.0.
 - [ ] Prepare file-level implementation plan and test matrix.
 - [ ] Confirm free-only package versions and exact framework compatibility.
 - [ ] Implement authentication/session lifecycle only after explicit implementation go-ahead.
@@ -225,7 +233,7 @@ The runtime/schema configuration and migration lock/initial SQL history indicate
 
 **Current completed milestone:** F0 — COMPLETE / CLOSED.  
 **Current approved design:** P1-A Design 1.0 — APPROVED / CLOSED.  
-**Next planned milestone:** P1-F1 — Core identity and session foundation.  
+**Current active milestone:** P1-F1 — Core identity and session foundation; scope confirmation complete, file-level planning next.  
 **Parallel prerequisite:** prepare RISK-P0-DB-01 isolated CI/non-production validation plan.  
 **Do not touch:** existing PostgreSQL service on port 5433; customer/Preview/Production data; migration history; application dependencies/source/schema; provider connections; environment secrets; deployment. Any change to these requires separate scoped approval.
 
