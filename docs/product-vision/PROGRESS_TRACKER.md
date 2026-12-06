@@ -1,7 +1,7 @@
 # ContractLens Enterprise Programme — Progress Tracker
 
 **Last updated:** 2026-12-06  
-**Status:** P0 remains FROZEN by explicit user direction. P1-A free-only Better Auth design and F0 read-only compatibility preflight are the active workstream; no implementation is authorised.
+**Status:** P0 remains FROZEN. P1-A Design 1.0 is APPROVED / CLOSED (2026-12-06). F0 remains PARTIALLY VERIFIED / IMPLEMENTATION BLOCKED. No implementation is authorised.
 
 > This file is the persistent hand-off point between work sessions. Read it before proposing or starting the next ContractLens task. Update it whenever status changes.
 
@@ -11,12 +11,26 @@
 |---|---|
 | Programme | ContractLens Enterprise Platform |
 | Strategic decision | Expand into a full enterprise platform |
-| Current phase | P1-A — Identity, tenant and server-side access-control architecture (design only; P0 frozen) |
-| Current milestone | P1-A: complete F0 read-only compatibility preflight, consolidate revised free-only Better Auth Design 1.0, then request explicit complete-design approval |
+| Current phase | P1 — Enterprise foundations; P1-A Design 1.0 closed, F0 implementation-readiness remains blocked |
+| Current milestone | P1-A Design 1.0 approval — COMPLETE / CLOSED. Next bounded milestone: finish remaining F0 implementation-readiness evidence; implementation remains unauthorised. |
 | Overall completion | Not estimated; baseline evidence is insufficient |
-| Current blocker | D-026 selects self-hosted Better Auth as the free authentication framework direction; managed WorkOS/Auth0 are deferred/not selected and their D-020 gates are historical, not active provider-selection work. F0 is PARTIALLY VERIFIED / IMPLEMENTATION BLOCKED: supplied local Next.js cookies/headers/Server Actions excerpts reviewed; local Authentication, Data Security, Route Handler and Proxy guides outstanding; upstream Prisma interactive-transaction code path confirmed but exact Prisma 7.10.0/PostgreSQL adapter commit/rollback not verified; isolated non-production DB/credentials not verified; SQLite migration lock/initial SQL conflicts with PostgreSQL runtime/schema under frozen P0 controls. Revised P1-A Design 1.0 has been reconciled and is ready for product-owner review; explicit approval remains pending. |
-| Next authorised activity | Present the revised free-only P1-A Design 1.0 for product-owner review and explicit approval. F0 remains a bounded implementation gate: review the four remaining local Next.js guides when their contents are available; do not attempt exact-stack transaction tests until an isolated non-production database and independent credentials are established and P0 restrictions permit it. Do not reopen WorkOS/Auth0 managed-provider comparison. No package installation, source/schema/migration change, test requiring a database, provider connection, paid service, environment/secret change, deployment or production operation. |
+| Current blocker | F0 implementation readiness only: local Authentication, Data Security, Route Handler and Proxy guides outstanding; exact Prisma 7.10.0/PostgreSQL adapter commit/rollback not verified; isolated non-production DB/credentials not verified; SQLite/PostgreSQL migration inconsistency remains under frozen P0 controls; exact adapter packaging/pin remains unresolved. These block implementation/SCIM, not the approved design milestone. |
+| Next authorised activity | Complete the remaining read-only F0 evidence within existing P0 restrictions: review the four remaining local Next.js guides and resolve adapter packaging/pin from source evidence. Do not run exact-stack DB tests until a genuinely isolated non-production DB and independent credentials are established and P0 permits it. No implementation, package installation, source/schema/migration change, database access, provider connection, environment/secret change, deployment or production operation. |
 | Production changes authorised by this roadmap | No |
+
+## Current controlling milestone position — 2026-12-06
+
+| Milestone | Status | Notes |
+|---|---|---|
+| D-026 free-only identity direction and provider-path reconciliation | **COMPLETE** | Self-hosted Better Auth selected for detailed design; managed WorkOS/Auth0 deferred/not selected. |
+| Approved policy and authorization baseline reconciliation | **COMPLETE** | D-007–D-026 decisions applicable to the design, RA-01–RA-07, account-linking policy and data-classification/customer-content lifecycle policy retained. |
+| P1-A consolidated Design 1.0 | **APPROVED / CLOSED** | Explicit product-owner approval recorded 2026-12-06 in the architecture document. |
+| F0 compatibility preflight | **PARTIALLY VERIFIED / BLOCKED** | Cookies, headers and Server Actions guidance reviewed; four local Next.js guides outstanding; exact adapter transaction acceptance and isolated DB unverified. |
+| Authentication implementation / SCIM enablement | **NOT STARTED / NOT AUTHORISED** | Separate implementation authorisation and satisfied F0/P0 gates required. |
+| Overall P1 Enterprise Foundations | **IN PROGRESS** | P1-A design closure does not mean P1 phase exit criteria are met. |
+| P0 | **FROZEN** | No migration/database/production work. |
+
+Historical entries below are retained as audit history. Earlier statements that P1-A approval is pending, provider selection is open, or WorkOS/Auth0 are preferred/fallback are superseded by D-026 and the 2026-12-06 approval/closure record above.
 
 ## Completed
 
@@ -45,7 +59,7 @@
 | Phase | Status | Exit evidence |
 |---|---|---|
 | P0 — Product and technical baseline | <strong>Paused — user-directed freeze</strong> | Full verified architecture, feature, security, data and test baseline |
-| P1-A — Identity, tenant and server-side access-control architecture | <strong>Design in progress</strong> | Tenant/security/operations acceptance evidence |
+| P1-A — Identity, tenant and server-side access-control architecture | <strong>Design 1.0 approved / closed</strong> | Explicit product-owner approval; F0 remains an implementation-readiness gate |
 | P2 — Contract intelligence | Not started | Verified end-to-end contract intelligence workflows |
 | P3 — Contract lifecycle management | Not started | Governed lifecycle workflow acceptance |
 | P4 — Obligations and compliance | Not started | Source-linked obligations and evidence-backed controls |
@@ -2516,3 +2530,16 @@ The prior execution loop repeatedly requested local documentation output and upd
 **Authorisation boundary:** no package installation, application source changes, schema/migration changes, database access, provider connections, secret/environment changes, tests requiring a database, deployment or production operations are authorised by this approval. Separate explicit implementation authorisation is still required. P0 remains FROZEN.
 
 **Next programme status:** proceed to the next roadmap milestone only under its own documented scope and approval gates; do not treat P1-A design closure as implementation clearance.
+
+
+## P1-A Design 1.0 milestone closure — final progress report — 2026-12-06
+
+**Decision:** Product owner APPROVED the consolidated P1-A Identity, Tenant and Server-Side Access-Control Architecture Design 1.0.
+
+**Completed and committed:** D-026 reconciliation; preservation of approved policies and RA-01–RA-07; architecture consolidation; explicit approval record; roadmap milestone closure. The Master Roadmap and architecture, implementation-plan and progress-tracker records have been updated on `product/enterprise-platform-vision`.
+
+**Still open:** F0 is PARTIALLY VERIFIED / IMPLEMENTATION BLOCKED. Four local Next.js guides remain to be reviewed; exact Prisma 7.10.0 + PostgreSQL adapter transaction commit/rollback is not verified; isolated non-production DB/credentials are not established; adapter packaging/pin resolution remains outstanding; the migration/provider mismatch remains under P0 freeze. SCIM remains disabled until exact transaction acceptance.
+
+**Authorisation:** design approval is not implementation authorisation. No package installation, source changes, schema/migration changes, database access, provider connections, environment/secret changes, database-backed tests, deployment or production operations are authorised. P0 remains FROZEN. Overall P1 Enterprise Foundations remains IN PROGRESS.
+
+**Next bounded task:** finish the remaining read-only F0 documentation and source-evidence checks without reopening P0 or repeating the D-020 managed-provider comparison.
