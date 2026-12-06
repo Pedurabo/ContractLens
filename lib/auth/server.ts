@@ -1,0 +1,138 @@
+import "server-only";
+
+import { betterAuth } from "better-auth";
+import { prismaAdapter } from "better-auth/adapters/prisma";
+import { nextCookies } from "better-auth/next-js";
+import { prisma } from "@/lib/prisma";
+import { sendResendVerificationEmail } from "@/lib/auth/resend-email.mjs";
+
+function createAuth(
+  secret: string,
+  baseURL: string,
+  trustedOrigins: string[] | undefined,
+) {
+  return betterAuth({
+    appName: "ContractLens",
+    baseURL,
+    secret,
+    database: prismaAdapter(prisma, { provider: "postgresql" }),
+    trustedOrigins,
+    emailAndPassword: {
+      enabled: true,
+      disableSignUp: false,
+      autoSignIn: false,
+      requireEmailVerification: true,
+      minPasswordLength: 12,
+      maxPasswordLength: 128,
+      revokeSessionsOnPasswordReset: true,
+    },
+    emailVerification: {
+      sendVerificationEmail: async ({ user, url }) => {
+        await sendResendVerificationEmail({ user, url });
+      },
+      sendOnSignUp: true,
+      autoSignInAfterVerification: false,
+      expiresIn: verificationTokenLifetimeSeconds(),
+      afterEmailVerification: async (user) => {
+        await prisma.contractLensPrincipal.updateMany({
+          where: {
+            authUserId: user.id,
+            status: "PENDING_EMAIL_VERIFICATION",
+          },
+          data: { status: "ACTIVE" },
+        });
+      },
+    },
+    // Better Auth currently uses process-local rate-limit storage here.
+    // The resend ceiling is enforced per application instance until a shared
+    // rate-limit store is provisioned through an approved database migration.
+    rateLimit: {
+      customRules: {
+        "/send-verification-email": { window: 60, max: 3 },
+      },
+    },
+    session: {
+      expiresIn: 60 * 60,
+      updateAge: 60,
+      cookieCache: { enabled: false },
+    },
+    advanced: {
+      useSecureCookies: process.env.NODE_ENV === "production",
+      defaultCookieAttributes: {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: process.env.NODE_ENV === "production",
+      },
+    },
+    databaseHooks: {
+      user: {
+        create: {
+          after: async (user) => {
+            await prisma.contractLensPrincipal.upsert({
+              where: { authUserId: user.id },
+              create: {
+                id: user.id,
+                authUserId: user.id,
+                status: user.emailVerified ? "ACTIVE" : "PENDING_EMAIL_VERIFICATION",
+              },
+              update: {},
+            });
+          },
+        },
+        update: {
+          after: async (user) => {
+            // Activation is driven only by Better Auth's persisted verification state.
+            // No user-supplied sign-up field or client-side flag can activate a principal.
+            if (user.emailVerified) {
+              await prisma.contractLensPrincipal.updateMany({
+                where: {
+                  authUserId: user.id,
+                  status: "PENDING_EMAIL_VERIFICATION",
+                },
+                data: { status: "ACTIVE" },
+              });
+            }
+          },
+        },
+      },
+    },
+    plugins: [nextCookies()],
+  });
+}
+
+type AuthInstance = ReturnType<typeof createAuth>;
+
+let authInstance: AuthInstance | undefined;
+
+/**
+ * Lazily create Better Auth so build-time module evaluation does not require
+ * deployment secrets. Requests fail closed until both runtime settings exist.
+ */
+export function getAuth(): AuthInstance {
+  if (authInstance) return authInstance;
+
+  const secret = process.env.BETTER_AUTH_SECRET;
+  const baseURL = process.env.BETTER_AUTH_URL;
+
+  if (!secret || secret.length < 32) {
+    throw new Error("BETTER_AUTH_SECRET must be configured with at least 32 characters.");
+  }
+
+  if (!baseURL) {
+    throw new Error("BETTER_AUTH_URL must be configured explicitly.");
+  }
+
+  const trustedOrigins = (process.env.BETTER_AUTH_TRUSTED_ORIGINS ?? "")
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+
+  const instance = createAuth(
+    secret,
+    baseURL,
+    trustedOrigins.length > 0 ? trustedOrigins : undefined,
+  );
+
+  authInstance = instance;
+  return instance;
+}

@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "prisma generate && next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "node --test tests/auth/session-policy.test.mjs tests/auth/resend-email.test.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.24.0",
@@ -22,7 +23,9 @@
     "pg": "^8.23.0",
     "react": "19.2.8",
     "react-dom": "19.2.8",
-    "react-markdown": "^9.0.1"
+    "react-markdown": "^9.0.1",
+    "better-auth": "1.7.29",
+    "@better-auth/prisma-adapter": "1.7.29"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",

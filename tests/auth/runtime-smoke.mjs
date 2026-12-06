@@ -1,0 +1,463 @@
+import assert from "node:assert/strict";
+import { Client } from "pg";
+
+const baseUrl = process.env.CONTRACTLENS_BASE_URL ?? "http://127.0.0.1:3000";
+const secondaryBaseUrl = process.env.CONTRACTLENS_SECONDARY_BASE_URL ?? "http://127.0.0.1:3001";
+const databaseUrl = process.env.DATABASE_URL;
+assert.ok(databaseUrl, "DATABASE_URL must point to the disposable CI PostgreSQL service.");
+
+const db = new Client({ connectionString: databaseUrl });
+await db.connect();
+
+async function waitForApplication(url) {
+  const deadline = Date.now() + 60_000;
+  let lastError;
+  while (Date.now() < deadline) {
+    try {
+      const response = await fetch(`${url}/api/auth/get-session`);
+      if (response.ok) return;
+      lastError = new Error(`Readiness returned HTTP ${response.status} from ${url}`);
+    } catch (error) {
+      lastError = error;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 1_000));
+  }
+  throw new Error(`ContractLens did not become ready at ${url}: ${String(lastError)}`);
+}
+
+function sessionCookie(response) {
+  const lines = typeof response.headers.getSetCookie === "function"
+    ? response.headers.getSetCookie()
+    : [response.headers.get("set-cookie") ?? ""];
+  const line = lines.find((value) => /session_token=/i.test(value));
+  assert.ok(line, "Authentication response must set a session cookie.");
+  const pair = line.split(";", 1)[0];
+  assert.match(line, /HttpOnly/i, "Session cookie must be HttpOnly.");
+  assert.match(line, /SameSite=Lax/i, "Session cookie must use SameSite=Lax.");
+  assert.match(line, /Secure/i, "Production session cookie must be Secure.");
+  return pair;
+}
+
+async function requestAt(url, path, { method = "GET", cookie, body, origin = baseUrl, extraHeaders = {} } = {}) {
+  const headers = { origin, ...extraHeaders };
+  if (cookie) headers.cookie = cookie;
+  if (body !== undefined) headers["content-type"] = "application/json";
+  return fetch(`${url}${path}`, {
+    method,
+    headers,
+    body: body === undefined ? undefined : JSON.stringify(body),
+    redirect: "manual",
+  });
+}
+
+async function request(path, options) {
+  return requestAt(baseUrl, path, options);
+}
+
+async function assertUnauthenticatedRoute(method, path) {
+  const response = await request(path, {
+    method,
+    body: method === "GET" ? undefined : {},
+  });
+  assert.equal(response.status, 401, `${method} ${path} must reject an unauthenticated request.`);
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  const payload = await response.json();
+  assert.equal(payload.error, "Authentication required.");
+}
+
+try {
+  await Promise.all([waitForApplication(baseUrl), waitForApplication(secondaryBaseUrl)]);
+
+  // Each existing protected API route is independently checked before login.
+  const protectedRoutes = [
+    ["GET", "/api/documents"],
+    ["POST", "/api/documents"],
+    ["GET", "/api/documents/f1-runtime-nonexistent"],
+    ["DELETE", "/api/documents/f1-runtime-nonexistent"],
+    ["GET", "/api/documents/f1-runtime-nonexistent/chats"],
+    ["POST", "/api/chat"],
+    ["POST", "/api/chat/multi"],
+    ["POST", "/api/chat/stop"],
+    ["POST", "/api/compare"],
+    ["POST", "/api/research"],
+  ];
+  for (const [method, path] of protectedRoutes) {
+    await assertUnauthenticatedRoute(method, path);
+    console.log(`PASS unauthenticated denial: ${method} ${path}`);
+  }
+
+  const email = `f1-runtime-${Date.now()}@contractlens.invalid`;
+  const password = "ContractLens-F1-Test-Password-2026!";
+
+  // First-login CSRF: an untrusted browser origin must not create an account.
+  const rejectedSignupEmail = `f1-csrf-rejected-${Date.now()}@contractlens.invalid`;
+  const rejectedSignup = await request("/api/auth/sign-up/email", {
+    method: "POST",
+    origin: "https://attacker.invalid",
+    body: { name: "Rejected CSRF Signup", email: rejectedSignupEmail, password },
+  });
+  assert.equal(rejectedSignup.status, 403, "Sign-up from an untrusted Origin must be rejected.");
+  const rejectedSignupUser = await db.query('SELECT "id" FROM "user" WHERE "email" = $1', [rejectedSignupEmail]);
+  assert.equal(rejectedSignupUser.rowCount, 0, "Rejected first-login CSRF must not create a user.");
+  console.log("PASS first-login sign-up rejects an untrusted Origin without creating an account");
+
+  const signup = await request("/api/auth/sign-up/email", {
+    method: "POST",
+    body: { name: "F1 Runtime Test", email, password },
+  });
+  const signupText = await signup.text();
+  assert.equal(signup.status, 200, `Sign-up failed: ${signupText}`);
+  const signupPayload = JSON.parse(signupText);
+  assert.ok(signupPayload.user?.id, "Sign-up must return the created user.");
+  const userId = signupPayload.user.id;
+  const signupSetCookies = typeof signup.headers.getSetCookie === "function"
+    ? signup.headers.getSetCookie()
+    : [signup.headers.get("set-cookie") ?? ""];
+  assert.equal(
+    signupSetCookies.some((value) => /session_token=/i.test(value)),
+    false,
+    "Sign-up must not issue a session when autoSignIn is disabled.",
+  );
+
+  const principalResult = await db.query(
+    'SELECT "id", "status" FROM "contractlens_principal" WHERE "authUserId" = $1',
+    [userId],
+  );
+  assert.equal(principalResult.rowCount, 1, "New auth user must receive one ContractLens principal.");
+  assert.equal(principalResult.rows[0].status, "PENDING_EMAIL_VERIFICATION");
+  // Sign-up intentionally creates no session; authenticate explicitly before protected-route checks.
+  const firstSignin = await request("/api/auth/sign-in/email", {
+    method: "POST",
+    body: { email, password },
+  });
+  const firstSigninText = await firstSignin.text();
+  assert.equal(firstSignin.status, 200, `Sign-in failed: ${firstSigninText}`);
+  const firstSigninCookie = sessionCookie(firstSignin);
+  const firstSigninPayload = JSON.parse(firstSigninText);
+  assert.equal(firstSigninPayload.user.id, userId);
+  const firstSigninSessionResponse = await request("/api/auth/get-session", { cookie: firstSigninCookie });
+  assert.equal(firstSigninSessionResponse.status, 200);
+  const firstSigninSessionPayload = await firstSigninSessionResponse.json();
+  const firstSigninSessionId = firstSigninSessionPayload.session.id;
+  assert.ok(firstSigninSessionId);
+
+  const pendingAccess = await request("/api/documents", { cookie: firstSigninCookie });
+  assert.equal(pendingAccess.status, 401, "Unverified principal must not access application APIs.");
+  console.log("PASS sign-up creates a pending principal and unverified identity is denied application access");
+
+  // This isolated CI fixture simulates the persisted state after a successful
+  // verification event so the remaining session-policy tests can run.
+  // It does not substitute for a real email-delivery/verification integration test.
+  await db.query('UPDATE "user" SET "emailVerified" = TRUE WHERE "id" = $1', [userId]);
+  await db.query(
+    'UPDATE "contractlens_principal" SET "status" = \'ACTIVE\' WHERE "authUserId" = $1',
+    [userId],
+  );
+  console.log("PASS verified-account fixture enabled for subsequent session acceptance checks");
+
+
+  // Duplicate-email registration must be indistinguishable at the HTTP status
+  // boundary and must not create a second identity or issue a session.
+  const duplicateSignup = await request("/api/auth/sign-up/email", {
+    method: "POST",
+    body: { name: "Duplicate Attempt", email, password },
+  });
+  const duplicateSignupText = await duplicateSignup.text();
+  assert.equal(duplicateSignup.status, signup.status, "Duplicate sign-up must not expose account existence by status.");
+  const duplicateSignupPayload = JSON.parse(duplicateSignupText);
+  assert.equal(
+    Object.keys(duplicateSignupPayload).sort().join(","),
+    Object.keys(signupPayload).sort().join(","),
+    "Duplicate and first-time sign-up responses must have the same top-level shape.",
+  );
+  const duplicateUserCount = await db.query('SELECT COUNT(*)::int AS count FROM "user" WHERE "email" = $1', [email]);
+  assert.equal(duplicateUserCount.rows[0].count, 1, "Duplicate sign-up must not create another user.");
+  const duplicateSetCookies = typeof duplicateSignup.headers.getSetCookie === "function"
+    ? duplicateSignup.headers.getSetCookie()
+    : [duplicateSignup.headers.get("set-cookie") ?? ""];
+  assert.equal(duplicateSetCookies.some((value) => /session_token=/i.test(value)), false);
+  console.log("PASS duplicate-email sign-up uses the non-enumerating response path");
+
+  // Invalid credentials must use the same public response for an unknown
+  // email and a known email with an incorrect password.
+  const wrongPassword = await request("/api/auth/sign-in/email", {
+    method: "POST",
+    body: { email, password: "Definitely-Wrong-Password-2026!" },
+  });
+  const unknownEmail = await request("/api/auth/sign-in/email", {
+    method: "POST",
+    body: { email: `unknown-${Date.now()}@contractlens.invalid`, password },
+  });
+  assert.equal(wrongPassword.status, unknownEmail.status);
+  const wrongPasswordPayload = await wrongPassword.json();
+  const unknownEmailPayload = await unknownEmail.json();
+  assert.equal(wrongPasswordPayload.message, unknownEmailPayload.message);
+  assert.equal(wrongPasswordPayload.code, unknownEmailPayload.code);
+  console.log("PASS sign-in uses the same public error for unknown email and incorrect password");
+
+  // Better Auth permits three sign-in attempts per 10-second window.
+  // The preceding credential-enumeration checks consume that allowance, so
+  // let the test window expire before asserting the origin-protection result.
+  await new Promise((resolve) => setTimeout(resolve, 11_000));
+
+  // A valid credential submission from an untrusted Origin must be rejected
+  // before a session is created.
+  const sessionsBeforeRejectedSignin = await db.query('SELECT COUNT(*)::int AS count FROM "session" WHERE "userId" = $1', [userId]);
+  const rejectedSignin = await request("/api/auth/sign-in/email", {
+    method: "POST",
+    origin: "https://attacker.invalid",
+    body: { email, password },
+  });
+  assert.equal(rejectedSignin.status, 403, "Sign-in from an untrusted Origin must be rejected.");
+  const sessionsAfterRejectedSignin = await db.query('SELECT COUNT(*)::int AS count FROM "session" WHERE "userId" = $1', [userId]);
+  assert.equal(sessionsAfterRejectedSignin.rows[0].count, sessionsBeforeRejectedSignin.rows[0].count);
+  console.log("PASS sign-in rejects an untrusted Origin without creating a session");
+
+  // Authentication alone must never expose protected application data before F2.
+  const authenticatedButNotAuthorized = await request("/api/documents", { cookie: firstSigninCookie });
+  assert.equal(authenticatedButNotAuthorized.status, 503);
+  assert.equal(authenticatedButNotAuthorized.headers.get("cache-control"), "no-store");
+  assert.match((await authenticatedButNotAuthorized.json()).error, /resource authorization/i);
+
+  const guardedDocumentId = "f1-runtime-guard-document";
+  await db.query(
+    `INSERT INTO "Document"
+      ("id", "name", "originalName", "mimeType", "size", "extractedText", "status", "createdAt", "updatedAt")
+     VALUES ($1, 'F1 guard fixture', 'F1 guard fixture', 'application/pdf', 1, 'synthetic fixture', 'PROCESSED', NOW(), NOW())`,
+    [guardedDocumentId],
+  );
+  const documentCountBeforeUpload = await db.query('SELECT COUNT(*)::int AS count FROM "Document"');
+  const authenticatedUpload = await request("/api/documents", {
+    method: "POST",
+    cookie: firstSigninCookie,
+    body: {},
+  });
+  assert.equal(authenticatedUpload.status, 503, "Authenticated upload must remain blocked by the F2 gate.");
+  const documentCountAfterUpload = await db.query('SELECT COUNT(*)::int AS count FROM "Document"');
+  assert.equal(
+    documentCountAfterUpload.rows[0].count,
+    documentCountBeforeUpload.rows[0].count,
+    "Blocked authenticated upload must not create a document record.",
+  );
+
+  const authenticatedDelete = await request(`/api/documents/${guardedDocumentId}`, {
+    method: "DELETE",
+    cookie: firstSigninCookie,
+  });
+  assert.equal(authenticatedDelete.status, 503, "Authenticated delete must remain blocked by the F2 gate.");
+  const guardedFixture = await db.query('SELECT "id" FROM "Document" WHERE "id" = $1', [guardedDocumentId]);
+  assert.equal(guardedFixture.rowCount, 1, "Blocked authenticated delete must not remove the document.");
+  await db.query('DELETE FROM "Document" WHERE "id" = $1', [guardedDocumentId]);
+  console.log("PASS authenticated upload and delete methods fail closed without database side effects");
+  console.log("PASS authenticated request remains fail-closed pending F2 resource authorization");
+
+  // Until F2 implements tenant/resource authorization, exercise every remaining
+  // protected workflow entry point with a valid session and prove the gate runs
+  // before protected database work or external/model execution.
+  const protectedWorkflowMethods = [
+    ["GET", `/api/documents/${guardedDocumentId}`],
+    ["GET", `/api/documents/${guardedDocumentId}/chats`],
+    ["POST", "/api/chat"],
+    ["POST", "/api/chat/multi"],
+    ["POST", "/api/chat/stop"],
+    ["POST", "/api/compare"],
+    ["POST", "/api/research"],
+  ];
+  const protectedTableCounts = async () => {
+    const result = await db.query(`
+      SELECT
+        (SELECT COUNT(*)::int FROM "Document") AS documents,
+        (SELECT COUNT(*)::int FROM "Chat") AS chats,
+        (SELECT COUNT(*)::int FROM "Message") AS messages,
+        (SELECT COUNT(*)::int FROM "Citation") AS citations
+    `);
+    return result.rows[0];
+  };
+  const countsBeforeProtectedWorkflowChecks = await protectedTableCounts();
+  for (const [method, path] of protectedWorkflowMethods) {
+    const response = await request(path, {
+      method,
+      cookie: firstSigninCookie,
+      body: method === "GET" ? undefined : {},
+    });
+    assert.equal(
+      response.status,
+      503,
+      `Authenticated ${method} ${path} must remain blocked until F2 authorization exists.`,
+    );
+    assert.equal(response.headers.get("cache-control"), "no-store");
+    const payload = await response.json();
+    assert.match(payload.error, /resource authorization/i);
+    console.log(`PASS authenticated fail-closed gate: ${method} ${path}`);
+  }
+  const countsAfterProtectedWorkflowChecks = await protectedTableCounts();
+  assert.deepEqual(
+    countsAfterProtectedWorkflowChecks,
+    countsBeforeProtectedWorkflowChecks,
+    "Blocked authenticated workflow requests must not create or mutate protected database records.",
+  );
+  console.log("PASS authenticated protected-route matrix remains fail-closed without database side effects");
+
+  const rotatedSignin = await request("/api/auth/sign-in/email", {
+    method: "POST",
+    cookie: firstSigninCookie,
+    body: { email, password },
+  });
+  const rotatedSigninText = await rotatedSignin.text();
+  assert.equal(rotatedSignin.status, 200, `Session rotation sign-in failed: ${rotatedSigninText}`);
+  const signinCookie = sessionCookie(rotatedSignin);
+  const rotatedSigninPayload = JSON.parse(rotatedSigninText);
+  assert.equal(rotatedSigninPayload.user.id, userId);
+  const signinSessionResponse = await request("/api/auth/get-session", { cookie: signinCookie });
+  assert.equal(signinSessionResponse.status, 200);
+  const signinSessionPayload = await signinSessionResponse.json();
+  const sessionId = signinSessionPayload.session.id;
+  assert.ok(sessionId);
+  assert.notEqual(
+    sessionId,
+    firstSigninSessionId,
+    "A successful sign-in with the current browser session must issue a fresh session identifier.",
+  );
+  const oldIdentifierRequest = await request("/api/documents", { cookie: firstSigninCookie });
+  assert.equal(
+    oldIdentifierRequest.status,
+    401,
+    "The previous browser session identifier must no longer authenticate after sign-in.",
+  );
+  console.log("PASS sign-in rotates the current browser session and rejects its previous identifier");
+
+  // A rejected cross-site sign-out must not revoke the current valid session.
+  const rejectedSignout = await request("/api/auth/sign-out", {
+    method: "POST",
+    cookie: signinCookie,
+    origin: "https://attacker.invalid",
+    body: {},
+  });
+  assert.equal(rejectedSignout.status, 403, "Sign-out from an untrusted Origin must be rejected.");
+  const sessionAfterRejectedSignout = await request("/api/auth/get-session", { cookie: signinCookie });
+  assert.equal(sessionAfterRejectedSignout.status, 200);
+  assert.equal((await sessionAfterRejectedSignout.json()).session.id, sessionId);
+  console.log("PASS sign-out rejects an untrusted Origin and preserves the active session");
+
+  // A separate client that does not present the first client's cookie receives
+  // its own session without terminating the first client's active session.
+  const secondDeviceSignin = await request("/api/auth/sign-in/email", {
+    method: "POST",
+    body: { email, password },
+  });
+  const secondDeviceSigninText = await secondDeviceSignin.text();
+  assert.equal(secondDeviceSignin.status, 200, `Second-device sign-in failed: ${secondDeviceSigninText}`);
+  const secondDeviceCookie = sessionCookie(secondDeviceSignin);
+  const firstDeviceStillValid = await request("/api/auth/get-session", { cookie: signinCookie });
+  assert.equal(firstDeviceStillValid.status, 200);
+  const firstDevicePayload = await firstDeviceStillValid.json();
+  assert.equal(firstDevicePayload.session.id, sessionId);
+  const secondDeviceSession = await request("/api/auth/get-session", { cookie: secondDeviceCookie });
+  assert.equal(secondDeviceSession.status, 200);
+  const secondDevicePayload = await secondDeviceSession.json();
+  const secondDeviceSessionId = secondDevicePayload.session.id;
+  assert.ok(secondDeviceSessionId);
+  assert.notEqual(secondDeviceSessionId, sessionId);
+  console.log("PASS independent device sign-in preserves the first device's active session");
+
+  // A separately running application instance sharing only the same database
+  // must resolve the same opaque session before revocation.
+  const secondaryBeforeRevocation = await requestAt(
+    secondaryBaseUrl,
+    "/api/documents",
+    { cookie: secondDeviceCookie },
+  );
+  assert.equal(
+    secondaryBeforeRevocation.status,
+    503,
+    "The secondary instance must authenticate the shared session before revocation.",
+  );
+  console.log("PASS independent application instance resolves the shared active session");
+
+  // Better Auth inactivity expiry is enforced by the persisted expiresAt boundary.
+  await db.query(
+    'UPDATE "session" SET "expiresAt" = NOW() - INTERVAL \'1 minute\' WHERE "id" = $1',
+    [sessionId],
+  );
+  const inactiveSession = await request("/api/documents", { cookie: signinCookie });
+  assert.equal(inactiveSession.status, 401, "Expired inactivity session must be rejected.");
+  console.log("PASS expired inactivity session is rejected");
+
+  // Restore a future inactivity expiry but exceed the immutable 12-hour absolute age.
+  await db.query(
+    'UPDATE "session" SET "createdAt" = NOW() - INTERVAL \'13 hours\', "expiresAt" = NOW() + INTERVAL \'1 hour\' WHERE "id" = $1',
+    [sessionId],
+  );
+  const absoluteExpiredSession = await request("/api/documents", { cookie: signinCookie });
+  assert.equal(absoluteExpiredSession.status, 401, "Session older than 12 hours must be rejected.");
+  console.log("PASS 12-hour absolute session lifetime is enforced independently of rolling expiry");
+  const expiredSessionIntrospection = await request("/api/auth/get-session", {
+    cookie: signinCookie,
+  });
+  assert.equal(expiredSessionIntrospection.status, 200);
+  assert.equal(
+    await expiredSessionIntrospection.json(),
+    null,
+    "Better Auth session introspection must not report a session beyond the 12-hour absolute lifetime.",
+  );
+  console.log("PASS Better Auth session introspection rejects the expired absolute lifetime");
+
+  // Sign-out must revoke the server-side session, not merely clear browser state.
+  const signout = await request("/api/auth/sign-out", {
+    method: "POST",
+    cookie: signinCookie,
+    body: {},
+  });
+  const signoutText = await signout.text();
+  assert.equal(signout.status, 200, `Sign-out failed: ${signoutText}`);
+  const remainingSession = await db.query(
+    'SELECT "id" FROM "session" WHERE "id" = $1',
+    [sessionId],
+  );
+  assert.equal(remainingSession.rowCount, 0, "Sign-out must delete/revoke the persisted session.");
+  const afterSignout = await request("/api/documents", { cookie: signinCookie });
+  assert.equal(afterSignout.status, 401, "Signed-out session must no longer authenticate.");
+  console.log("PASS sign-out revokes the database session and subsequent protected requests return 401");
+
+  // Revoke a different, still-active device session on instance A, then prove
+  // instance B rejects that exact cookie immediately after the commit response.
+  const secondarySessionSignout = await request("/api/auth/sign-out", {
+    method: "POST",
+    cookie: secondDeviceCookie,
+    body: {},
+  });
+  const secondarySessionSignoutText = await secondarySessionSignout.text();
+  assert.equal(
+    secondarySessionSignout.status,
+    200,
+    `Cross-instance sign-out failed: ${secondarySessionSignoutText}`,
+  );
+  const revocationCommittedAt = Date.now();
+  const crossInstanceDenied = await requestAt(
+    secondaryBaseUrl,
+    "/api/documents",
+    { cookie: secondDeviceCookie },
+  );
+  const crossInstanceDenialMs = Date.now() - revocationCommittedAt;
+  assert.equal(
+    crossInstanceDenied.status,
+    401,
+    "The secondary application instance must deny the revoked session on its next protected request.",
+  );
+  assert.ok(
+    crossInstanceDenialMs <= 30_000,
+    `D-014 session denial exceeded 30 seconds: ${crossInstanceDenialMs}ms`,
+  );
+  const revokedSessionRow = await db.query(
+    'SELECT "id" FROM "session" WHERE "id" = $1',
+    [secondDeviceSessionId],
+  );
+  assert.equal(revokedSessionRow.rowCount, 0);
+  console.log(
+    `PASS D-014 cross-instance session revocation: second instance denied within ${crossInstanceDenialMs}ms after committed sign-out`,
+  );
+
+  console.log("F1 runtime authentication/session acceptance: PASS");
+} finally {
+  await db.end();
+}
