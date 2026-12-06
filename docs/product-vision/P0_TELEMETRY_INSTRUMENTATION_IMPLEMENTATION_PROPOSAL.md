@@ -1,7 +1,7 @@
 # ContractLens — Telemetry Instrumentation Implementation Proposal
 
 **Date:** 2026-12-06  
-**Status:** Proposed implementation scope; approval required before any source/configuration change  
+**Status:** I0–I3 implementation scope approved on 2026-12-06, conditional on I0 exit checks; no source/configuration change is authorised until I0 passes  
 **Parent design:** `P0_TELEMETRY_NONPRODUCTION_VALIDATION_DESIGN.md` (approved as design baseline on 2026-12-06)  
 **Authoritative application source:** `Pedurabo/ContractLens`, branch `main`, inspected source commit `9d1e4a5ff300920fcd28cf28b838cab795c88c8f`  
 **Planning branch:** `product/enterprise-platform-vision`
@@ -14,7 +14,7 @@ Use the hosting platform's existing runtime metrics as a separate evidence sourc
 
 The inspected source has no visible general application telemetry layer or AI token accounting. The document upload handler performs extraction, chunking and persistence synchronously within the request. Single-chat and multi-chat use streaming provider responses. The Gemini client is initialised in `lib/gemini.ts` from `GEMINI_API_KEY`, with `GEMINI_MODEL` defaulting to `gemini-2.5-flash`; the actual deployed model remains unverified.
 
-This is a design proposal only. No code has been changed and no tests have been run.
+The product owner approved I0–I3 as implementation scope, conditional on I0 exit checks. This approval does not permit implementation while I0 remains blocked. No code has been changed and no tests have been run.
 
 ## 2. Source baseline and target map
 
@@ -229,7 +229,7 @@ This proposal does not authorise:
 - Any Vercel dashboard-navigation/export attempt.
 - Any change to model selection, retries, fallback, timeouts or user-visible behaviour.
 
-**Current decision requested:** approve or revise this implementation proposal. If approved, a separate implementation authorisation must specify the exact stage(s), branch, environment and permitted changes. The recommended first implementation scope is I1–I3 only, with I4 held until SDK usage-metadata semantics are verified and separately accepted.
+**Decision recorded:** the product owner approved I0–I3 on 2026-12-06, conditional on I0 exit checks. I0 is read-only and remains blocked by the environment-isolation and operational safeguards recorded below. I1–I3 must not start until I0 passes. I4 remains outside scope pending SDK usage-metadata verification and separate approval.
 
 
 ## I0 preflight execution — 2026-12-06
