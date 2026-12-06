@@ -348,3 +348,27 @@ The statements in D-010 that grant modification and the complete revocation matr
 - Auth0 recovery and MFA reset: https://support.auth0.com/center/s/article/troubleshoot-auth0-multi-factor-authentication-issues
 - Auth0 data residency: https://support.auth0.com/center/s/article/Tenant-Creation-in-a-Specific-Sub-region
 - Auth0 pricing: https://auth0.com/pricing
+
+## D-021 — Approved MFA assurance policy
+
+**Date:** 2026-12-06  
+**Status:** Approved product/security policy; implementation not authorised
+
+**Decision:** Approve the ContractLens MFA assurance policy as drafted in P1-A Section 18, including the following requirements:
+
+1. **Assurance tiers:** A1 for ordinary authenticated access; A2 for sensitive actions; A3 for privileged actions. These are ContractLens policy tiers and must not be represented as NIST AAL designations or certifications.
+2. **MFA for human accounts:** require MFA for human ContractLens accounts. Prefer phishing-resistant passkeys using a correctly validated WebAuthn ceremony with user verification. Permit TOTP as an alternative for standard MFA and step-up where phishing-resistant authentication is unavailable. Enrolment alone is not proof of factor use. Email verification, remembered browsers and timestamps alone are insufficient.
+3. **Sensitive-action step-up (A2):** require fresh session-bound MFA, normally within 10 minutes, for external ShareGrant creation/modification/revocation, membership and delegated-permission changes, bulk extraction/export, material resource deletion, audit access where elevated assurance is required, and organisation security/retention/access-setting changes.
+4. **Privileged-action step-up (A3):** require fresh phishing-resistant verification where supported, normally within 5 minutes, for ownership transfer/recovery, another user's MFA reset/removal, high-impact security authority changes, exceptional account recovery and platform-support access. Existing Owner approvals, delegated authority, dual review and D-017 support controls remain independently mandatory.
+5. **SSO:** do not infer MFA from SSO success or an organisation's general MFA policy. Accept upstream assurance only from a specifically trusted configured connection, with verified signature, issuer, audience/recipient and validity, documented factor/authentication-context semantics, freshness and binding to the same ContractLens user, session and organisation. If acceptable assurance cannot be established, deny the protected action until a supported step-up is completed.
+6. **Session-bound evidence:** create a server-controlled, short-lived record only after successful server-side verification. Bind it to internal user, validated issuer/subject, provider session ID, environment, organisation, verified factor, assurance tier, challenge and timestamp, expiry, and action/resource scope where applicable. Protect against replay and client alteration; make high-impact challenges single-use and bind them to the intended operation and relevant parameters. Never store submitted OTP values as evidence.
+7. **Freshness and session limits:** adopt the proposed 12-hour absolute authenticated-session lifetime, one-hour inactivity timeout, 10-minute A2 freshness and 5-minute A3 freshness. Token refresh must not reset authentication or step-up freshness. These are ContractLens policy values, not NIST AAL labels.
+8. **Invalidation:** invalidate step-up evidence on application/provider session termination or revocation, factor reset/removal/compromise, account recovery or identity-link change, suspension/material change of membership or authority, and security-driven session invalidation. MFA reset itself is A3-controlled.
+9. **Recovery and governance:** D-018 remains controlling for sole-Owner recovery; MFA and provider recovery do not establish organisational authority. D-014 revocation, D-016 audit access, and D-017 platform-support boundaries remain independently mandatory. MFA does not grant tenant membership, resource permission, ShareGrant scope or support authority.
+10. **Audit and denial:** audit challenge/verification outcomes, step-up requests, factor changes/resets, recovery events, SSO assurance decisions and privileged-action outcomes. Capture actor, organisation, session reference, assurance method, action, result, timestamp and approval references without OTPs, authenticator secrets or unnecessary payloads. Fail closed when evidence is absent, invalid, stale or ambiguous; never silently downgrade assurance.
+
+**Scope and exclusions:** This approves product/security policy only. It does not select WorkOS, Auth0 or another provider; authorise provider accounts/connections, procurement, paid plans, source/dependency changes, schemas/migrations, secrets/environments, deployment, production access or implementation. P1-A remains a draft until its remaining architecture decisions and full design approval are complete. P0 remains in progress.
+
+**Provider-selection implication:** WorkOS remains the preferred candidate for further evaluation and Auth0 remains the fallback, subject to proving acceptable SSO assurance and the approved session-bound MFA policy. If WorkOS cannot satisfy those requirements, reassess Auth0 or another provider. Provider selection remains OPEN.
+
+**Reference basis:** NIST SP 800-63B-4 was used as a design reference for phishing resistance, multi-factor authentication and reauthentication concepts. The ContractLens A1/A2/A3 tiers and their freshness windows are application policy choices, not NIST assurance-level claims.
