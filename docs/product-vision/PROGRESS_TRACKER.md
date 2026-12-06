@@ -15,7 +15,7 @@
 | Current milestone | P0 baseline evidence work; parallel P1-A identity/security architecture design (no implementation) |
 | Overall completion | Not estimated; baseline evidence is insufficient |
 | Current blocker | Dependabot alerts DISABLED; code scanning NEEDS SETUP; dependency-graph and GitHub Actions enablement states not independently verified; no GitHub Actions workflows/runs found; Vercel project vulnerability/scan inventory remains UNKNOWN; Security Review public-beta entitlement is not available on the team's verified Hobby plan; Vercel rate-limit category/reset pending account-owner reply; monitoring/retention and backup/restore evidence; isolated build/lint; CL-P0-R10 project-specific librsvg/SVG mitigation and runtime evidence plus authoritative GitHub alert inventory |
-| Next authorised activity | Parallel P1-A task: review the completed D-020 WorkOS/Auth0 due-diligence assessment and explicitly decide whether to retain WorkOS as preferred candidate or elevate Auth0 for deeper comparison; provider selection remains OPEN. P0 continues independently: CL-P0-R10-D12 remains BLOCKED pending authoritative Vercel runtime/mitigation and GitHub alert-inventory evidence; preserve UNKNOWN and do not enable settings, change dependencies or retry deployments. D9B and D11 are complete; D10 remains partially complete; D4 remains BLOCKED |
+| Next authorised activity | P1-A design only: define the audit-event catalogue, required fields, integrity/access controls and retention policy, reconciling D-016 and approved MFA/step-up events. P0 continues independently with existing blockers; no production changes authorised. |
 | Production changes authorised by this roadmap | No |
 
 ## Completed
@@ -1776,3 +1776,21 @@ Review D-020's conditional WorkOS recommendation and explicitly decide whether t
 ### Next bounded task
 
 Obtain the user's explicit decision on the conditional WorkOS recommendation and whether to retain WorkOS as preferred candidate despite the custom MFA evidence and US data/backup constraints, or elevate Auth0 for a deeper final comparison. Do not connect or implement either provider.
+
+## MFA assurance policy approved — 2026-12-06
+
+**Decision:** D-021 approved the MFA assurance policy; see P1-A Section 18. Approved controls include A1/A2/A3 application assurance tiers; MFA for human accounts; preferred passkeys and permitted TOTP alternative; sensitive/privileged step-up; trusted SSO assurance requirements; server-controlled session-bound evidence; 12-hour absolute session lifetime; one-hour inactivity timeout; 10-minute A2 and five-minute A3 freshness; invalidation, audit and fail-closed requirements.
+
+**Verified documentation state:** D-021, P1-A Section 18, the roadmap update and this tracker update are recorded on the planning branch only after successful write and refetch verification.
+
+**Still open:** identity-provider selection; WorkOS SSO/session-bound MFA proof against D-021; data/backup residency and contractual DPA; pricing/support/SLA; exact Next.js/Vercel/token-validation and cache-isolation tests; end-to-end D-014 revocation proof; audit-event catalogue/retention; legacy-record ownership/tenant mapping; remaining route/service permission decisions and full P1-A design approval.
+
+**Scope:** This approval is policy-only. No provider selected or connected; no procurement, paid plan, source/dependency, schema/migration, environment/secret, deployment or production change authorised. P0 remains in progress and its blockers remain unchanged.
+
+### Next bounded P1-A task
+
+Define the audit-event catalogue, required fields, integrity/access controls and retention policy, reconciling D-016 and the approved MFA/step-up events. Keep this as design work only; do not implement audit storage or change schemas.
+
+### P0 hand-off
+
+Continue the existing blocked P0 evidence work independently. Preserve unknown alert inventories and deployment-specific mitigation status; do not change dependencies, enable account settings, retry blocked deployments or modify production resources.
