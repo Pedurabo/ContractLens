@@ -633,3 +633,38 @@ The CI PostgreSQL 17 service was disposable and removed at job completion. Schem
 6. **Database compatibility:** PostgreSQL runtime/schema versus SQLite migration-history inconsistency remains a separate deferred P0/CI-CD risk. No migration was generated or applied.
 
 **Updated disposition:** Core F1 authentication/session, verification-token mock lifecycle, concurrent multi-tab consistency, minimal session DTO, self-service revoke-all and protected-route fail-closed checks have passing evidence. P1-F1 remains **IN PROGRESS / NOT ACCEPTED** pending the integration/security items above. P1-F2 remains **BLOCKED**. Do not remove the 503 gate, merge or mark PR #1 ready, configure real Resend credentials, run migrations, use shared/production data, or deploy without separate authorization.
+
+
+## 22. Run #88 cache-header acceptance and bounded security review — 2026-12-06
+
+**Latest completed validation:** [Run #88](https://github.com/Pedurabo/ContractLens/actions/runs/47681081011) — SUCCESS; job `146182020861`; 1m 51s; source commit `4f15c2e6bd5bc969a92219e008205d79c2a87fcf`.
+
+### 22.1 No-store response acceptance
+
+- [x] Runtime test asserts `Cache-Control: no-store` on primary-instance session introspection after sign-in.
+- [x] Runtime test asserts `Cache-Control: no-store` on secondary-instance session introspection.
+- [x] Runtime test asserts `Cache-Control: no-store` on session introspection after session rotation.
+- [x] Complete two-instance runtime authentication/session suite passed; output ends `F1 runtime authentication/session acceptance: PASS`.
+- [x] Existing expiry, verification, cross-instance revocation, revoke-all and fail-closed protected-route regressions also passed in the same run.
+
+This verifies the tested session-introspection response headers. It does not prove CDN, browser, proxy, or every future response path is correctly configured in a deployed topology; F5 must validate the actual deployment/cache topology.
+
+### 22.2 Bounded source and CI security review
+
+- Current F1 workflow declares only `contents: read` permission, uses a disposable PostgreSQL 17 service, synthetic CI-only auth/Resend/Gemini values, no migrations, and runs the runtime test against two local application instances.
+- Current auth source disables Better Auth cookie cache; session resolution explicitly sets `disableCookieCache: true`, checks the 12-hour/one-hour session policy, checks persisted email verification and ACTIVE principal status, and does not introduce a positive application authorization-decision cache.
+- The browser session projection explicitly allowlists session and user fields. Runtime tests assert the DTO allowlist and no-store headers.
+- The sign-in handler rotates the presented browser session by deleting its prior persisted session after successful sign-in; other device sessions remain independent. Self-service revoke-all has separate two-instance acceptance.
+- Protected data handlers retain the F2 fail-closed gate. No stream/download is created before resource authorization; do not weaken this gate to manufacture an F1 stream test.
+- No comprehensive SAST, DAST, penetration test, dependency-advisory inventory or deployed multi-region/cache-node test is established by Runs #85–#88. GitHub security-alert endpoints were not available through the current inspection interface; their state is **UNKNOWN**, not zero.
+- Run #88 surfaced non-blocking warnings: Node.js 20 action-runtime deprecation notice for the pinned v4 GitHub actions (runner forced Node 24); Node dependency deprecations (`punycode`, legacy `url.parse()`); Node module-type warning for `lib/auth/session-policy.js`; and one unused `router` variable in the F1-owned home page.
+- The unused `router` import/declaration was removed in source commit `9ad42e62316d8b0495c782eee3d0d19daca415df`. Run #89 was triggered to validate this minimal cleanup and remains the current pending run at the time of this update. The remaining runtime/dependency/action warnings are tracked, not silently suppressed.
+
+### 22.3 Security assurance disposition
+
+1. **Accepted with CI evidence:** authentication/session boundary, email-verification mock lifecycle, session DTO allowlist, no-store session introspection, session expiry, session rotation, sign-out, multi-tab/cross-instance revocation, self-service revoke-all, and fail-closed protected routes.
+2. **Not established:** full SAST/DAST/penetration-test coverage; current dependency advisory inventory; GitHub Dependabot/code-scanning/secret-scanning alert inventory; live Resend delivery; multi-region/cache-node revocation propagation; active stream/download revalidation; functional authenticated F2 workflows.
+3. **Must remain open:** privilege-change rotation and administrator revocation until F2 supplies authoritative membership/role and administrative authorization boundaries; active stream/download tests until protected operations exist; PostgreSQL/SQLite migration-history reconciliation before any migration/release path.
+4. **No negative inference:** lack of alert visibility through the available GitHub inspection interface is not evidence that no alerts exist.
+
+**Disposition:** P1-F1 remains IN PROGRESS / NOT ACCEPTED; P1-F2 remains BLOCKED. No production deployment, live provider setup, migrations, shared/production database use, PR merge or PR-ready transition is authorized by this review.
