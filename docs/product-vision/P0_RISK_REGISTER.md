@@ -333,7 +333,7 @@ Production and Preview runtime-log groupings over the latest 30 minutes returned
 
 The initial connected query returned HTTP 400 due to malformed project scope. After correcting the scope to `{ type: "project", ownerId: teamId, projectIds: [projectId] }`, Vercel returned HTTP 402 `payment_required`, explicitly requiring Observability Plus for query execution on team `perdurabo`. Six requested Production metrics (request count, function invocation count by route, function duration p95, TTFB p95, external API count and external API duration p95) were rejected; no values were returned. The entitlement requirement is confirmed; the earlier 400 was not the final blocker.
 
-Do not upgrade the plan or change billing/settings, create monitors/drains, or add instrumentation under this evidence task. An existing standard-dashboard aggregate export from an already-authorised administrator may be used if available without changing plan or configuration. Otherwise traffic and latency metrics remain UNKNOWN.
+Do not upgrade the plan or change billing/settings, create monitors/drains, or add instrumentation under this evidence task. The standard-dashboard evidence route was subsequently attempted and closed by explicit user direction. Do not reopen dashboard navigation or pursue further exports under this task. Traffic and latency metrics remain UNKNOWN.
 
 **Disposition:** CL-P0-R09 and CL-P0-R12 remain OPEN. This query restriction is an evidence-access limitation, not proof of absent traffic or absence of observability data.
 
