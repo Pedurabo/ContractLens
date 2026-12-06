@@ -183,6 +183,11 @@ try {
   assert.equal(wrongPasswordPayload.code, unknownEmailPayload.code);
   console.log("PASS sign-in uses the same public error for unknown email and incorrect password");
 
+  // Better Auth permits three sign-in attempts per 10-second window.
+  // The preceding credential-enumeration checks consume that allowance, so
+  // let the test window expire before asserting the origin-protection result.
+  await new Promise((resolve) => setTimeout(resolve, 11_000));
+
   // A valid credential submission from an untrusted Origin must be rejected
   // before a session is created.
   const sessionsBeforeRejectedSignin = await db.query('SELECT COUNT(*)::int AS count FROM "session" WHERE "userId" = $1', [userId]);
