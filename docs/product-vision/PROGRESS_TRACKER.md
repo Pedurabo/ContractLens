@@ -1650,30 +1650,30 @@ Confirm whether to adopt the proposed 30-second global invalidation maximum and 
 
 Complete the remaining P1-A role/action boundaries for internal sharing, audit-log access and privileged support access, then reconcile all open decisions before requesting architecture approval.
 
-## P1-A internal sharing, audit and privileged support boundaries — proposed — 2026-12-06
+## P1-A internal sharing, audit and privileged support boundaries — approved — 2026-12-06
 
 ### Proposed policy for user approval
 
-- [ ] Retain D-009: Members may share only with colleagues who already have access in the same workspace; no new permission, membership or workspace entitlement is created.
-- [ ] Owners may manage internal document access for organisation members within workspace policy; Admins may manage it only within delegated organisation/workspace scope.
-- [ ] Reviewers and External Collaborators have no onward-sharing authority.
-- [ ] Owners may read all organisation audit events.
-- [ ] Admins have no default audit access; an Owner may separately delegate scoped `audit:read`, revocable and auditable, with no onward delegation.
-- [ ] Members, Reviewers and External Collaborators have no audit access by default.
-- [ ] Audit export is distinct from audit reading and reserved to Owners in the initial release; Admin audit-read delegation does not include export.
-- [ ] Platform support is a separate platform principal, not an organisation role; no standing access, impersonation or unrestricted browsing.
-- [ ] Support access is ticket/purpose/operator/tenant/resource-bound, just-in-time, dual-controlled and expires within 60 minutes unless freshly approved.
-- [ ] Operational metadata is the default support scope. Customer-confidential content requires named Owner approval plus a second platform approver, is read-only by default and excludes export/download/change/admin actions.
-- [ ] Exceptional access without prior Owner approval is limited to a separately governed legal or active-security-incident procedure, with two-person platform approval, recorded necessity, prompt notification where permissible and post-event review.
-- [ ] All support access and audit export activity is itself audited; expiry/revocation terminates access.
+- [x] Retain D-009: Members may share only with colleagues who already have access in the same workspace; no new permission, membership or workspace entitlement is created.
+- [x] Owners may manage internal document access for organisation members within workspace policy; Admins may manage it only within delegated organisation/workspace scope.
+- [x] Reviewers and External Collaborators have no onward-sharing authority.
+- [x] Owners may read all organisation audit events.
+- [x] Admins have no default audit access; an Owner may separately delegate scoped `audit:read`, revocable and auditable, with no onward delegation.
+- [x] Members, Reviewers and External Collaborators have no audit access by default.
+- [x] Audit export is distinct from audit reading and reserved to Owners in the initial release; Admin audit-read delegation does not include export.
+- [x] Platform support is a separate platform principal, not an organisation role; no standing access, impersonation or unrestricted browsing.
+- [x] Support access is ticket/purpose/operator/tenant/resource-bound, just-in-time, dual-controlled and expires within 60 minutes unless freshly approved.
+- [x] Operational metadata is the default support scope. Customer-confidential content requires named Owner approval plus a second platform approver, is read-only by default and excludes export/download/change/admin actions.
+- [x] Exceptional access without prior Owner approval is limited to a separately governed legal or active-security-incident procedure, with two-person platform approval, recorded necessity, prompt notification where permissible and post-event review.
+- [x] All support access and audit export activity is itself audited; expiry/revocation terminates access.
 
 ### Status and constraints
 
-- These are proposed policy boundaries awaiting explicit user approval; no new decision IDs have been recorded.
-- D-009 and D-014 remain the existing approved decisions.
+- User approved these policy boundaries on 2026-12-06. Decisions D-015, D-016 and D-017 are recorded in the Decision Log and reconciled into P1-A.
+- D-009 and D-014 remain approved; D-015 (internal sharing), D-016 (audit access/export) and D-017 (privileged platform support) are now approved.
 - P1-A remains a draft. No implementation, source, schema, migration, database, provider, environment, deployment or production changes are authorised.
 - P0 remains in progress; CL-P0-R10 remains OPEN / High priority, with D10 partially complete/blocked and D12 blocked.
 
 ### Next bounded action
 
-Approve or revise the proposed internal-sharing, audit-log and privileged-support boundaries. If approved, record the corresponding decisions and reconcile the P1-A open-decision list.
+Validate the approved permission boundaries against the complete route/service inventory, then continue the remaining P1-A identity-provider, owner-recovery, audit-event/retention and legacy-record decisions.
