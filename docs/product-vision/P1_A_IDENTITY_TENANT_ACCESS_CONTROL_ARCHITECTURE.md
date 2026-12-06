@@ -318,6 +318,40 @@ P1-A is not complete merely when a schema or login screen exists. Completion req
 
 **Resolved product-scope decision:** external counterparties are included in the initial enterprise release through controlled, document-level sharing. They are not automatically organisation members. P1-A defines the identity, invitation, share-grant, access-control and audit foundations; full negotiation and lifecycle collaboration remains in P3.
 
+### 12.1 Recommended baseline for review — not yet approved
+
+The following defaults are recommended to make the remaining decisions concrete. They are design recommendations only; none selects a vendor, creates a legal retention commitment or authorises implementation.
+
+| Decision area | Recommended initial-release baseline | Rationale and approval boundary |
+|---|---|---|
+| Identity provider and sessions | Use a managed OIDC-compatible identity provider behind a provider-neutral ContractLens identity/session adapter. Do not select a vendor until a short evaluation verifies issuer/subject stability, MFA, account recovery, invitation/account-linking, session revocation, Next.js compatibility, data-processing terms, region, support and total cost. Use server-side sessions with secure HttpOnly cookies for the browser unless a documented threat/architecture review supports another pattern. | Avoid provider lock-in and avoid choosing a service based only on framework convenience. Vendor selection remains open pending evidence and explicit approval. |
+| Workspace model | One default workspace per organisation at first launch, while retaining an organisation-to-many-workspaces model and enforcing workspace-aware resource scope from the beginning. Allow multiple workspaces to be enabled later without changing the tenant security boundary. | Keeps initial administration simple without baking a single-workspace assumption into ownership or access checks. Whether multi-workspace creation is enabled at launch remains a product decision. |
+| Roles and permissions | Start with four organisation roles: **Owner**, **Admin**, **Member**, and **Reviewer**. Use a separate, non-membership **External Collaborator** grant for counterparties. Owner controls ownership transfer and organisation-wide destructive/security settings; Admin manages day-to-day membership and workspace configuration but cannot transfer ownership or remove the final owner; Member works with resources permitted in their workspace; Reviewer receives read/review capabilities only. Every role is a permission bundle, not a bypass of resource-level checks. External sharing must be a separately granted permission (recommended for Owner and explicitly authorised Admin only), with per-resource action scopes. | Small understandable role set; least privilege; avoids making external users tenant members. Exact action matrix, whether Members can share internally, and whether Admin may invite counterparties require approval. Billing entitlements must remain separate from security roles. |
+| Owner recovery and support access | Require at least one active Owner at all times. Encourage two Owners for continuity, but do not block a small organisation from operating with one. Ownership transfer requires re-authentication, verified recipient acceptance and an auditable confirmation; recovery of a lost/locked sole-owner account uses a documented identity-provider recovery plus independently verified organisation authority, with dual review for exceptional platform-assisted recovery. Support access is just-in-time, time-bounded, ticket/reason-bound, least-privileged and audited; no standing support impersonation or silent access. | Prevents ownerless tenants and unilateral hidden support access. Exact evidence for corporate authority, escalation and dual-control rules require operational/legal approval. |
+| Audit and retention | Define a mandatory event catalogue and append-only, access-controlled audit trail for authentication/security events, membership/role changes, invitations/share grants, sensitive resource access, export/download, deletion, retention/legal-hold actions and privileged support. Capture actor, tenant, target, action, outcome, timestamp and correlation ID; exclude contract contents, tokens and secrets. Separate audit retention from document retention and make retention policy configurable by validated legal/customer requirements. Do not hard-code a duration until jurisdiction, customer commitments and legal-hold requirements are assessed. | Establishes traceability without inventing a universal retention period. Retention schedule, immutability controls, customer visibility and export obligations need approval. |
+| Legacy record ownership | Map existing records only from reliable, independently corroborated provenance (for example, verified uploader/account metadata or authoritative customer ownership records). Do not infer ownership from filenames, content, access history alone or “first user” logic. Records with ambiguous or missing ownership enter a restricted quarantine/reconciliation state: inaccessible to ordinary users and external collaborators until an authorised owner is verified. Preserve original IDs and relationships; record mapping evidence and reviewer. Require a reversible, independently validated backfill plan after P0-R02 production schema/history is resolved. | Protects customer confidentiality and avoids cross-tenant assignment. The final mapping method and quarantine/recovery workflow depend on actual production data evidence; no mapping is approved by this proposal. |
+
+#### Proposed initial permission boundaries
+
+| Capability | Owner | Admin | Member | Reviewer | External collaborator |
+|---|---|---|---|---|---|
+| Organisation security and ownership settings | Full | Limited; no ownership transfer or final-owner removal | None | None | None |
+| Invite/manage internal members | Full | Yes, except Owner transfer | No | No | No |
+| Create/manage workspaces | Full | Yes, within organisation policy | No | No | No |
+| Work with documents | All authorised tenant/workspace resources | All authorised tenant/workspace resources | Permitted workspace resources | Read/review only where granted | Only specifically shared documents and granted actions |
+| Q&A, comparison and research | Subject to resource scope | Subject to resource scope | Subject to resource scope | Read/review scope only; no write or broad discovery | Denied by default; separately granted only if a future explicit scope permits it |
+| Invite external counterparties | Yes | Only if explicit permission is granted | No by default | No | No |
+| Audit log and privileged support | Tenant audit access | Limited tenant audit access if granted | None | None | None |
+
+This is a candidate matrix. The final matrix must distinguish read, create, update, delete, export, share, manage-membership and manage-policy permissions, and must be validated against every route and resource family before implementation.
+
+#### Dependencies that prevent final closure today
+
+- Identity-provider selection requires a documented vendor comparison and confirmation of data-processing, regional and operational requirements.
+- Audit retention and owner-recovery evidence require legal/operational policy decisions; no retention period or support override is assumed here.
+- Legacy ownership cannot be finalised until P0-R02 production schema/history and actual record provenance are established.
+- The permission matrix must be reconciled with the full route/service inventory and the product's intended internal collaboration workflow.
+
 These decisions require product/operational input and must be resolved before implementation details are frozen.
 
 ## 13. P0 dependencies and explicit non-goals
