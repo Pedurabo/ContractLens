@@ -161,3 +161,7 @@ This log records durable product and programme decisions. Add new entries rather
 - Owners retain unconditional authority to revoke any external grant.
 - This is a product/authorization-design decision only; it does not authorise implementation, schema changes, migrations or production changes.
 
+## Decision-log clarification — 2026-12-06
+
+The statements in D-010 that grant modification and the complete revocation matrix remained open, and in D-011 that Admin revocation remained open, described the position when those decisions were first recorded. They were subsequently resolved by D-011 (grant modification) and D-012 (grant revocation). The current governing rules are the latest agreed decisions and the consolidated P1-A external-sharing lifecycle section. The invitation, grant-creation, grant-modification and grant-revocation permissions remain separate capabilities.
+
