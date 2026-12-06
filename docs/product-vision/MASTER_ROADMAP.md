@@ -26,7 +26,7 @@ Phases may overlap only where dependencies and risk are understood. The roadmap 
 
 ## P0 — Product and technical baseline
 
-<badge>ADMINISTRATIVELY COMPLETE / INDEFINITELY FROZEN — 2026-12-07</badge>
+**Status: ADMINISTRATIVELY COMPLETE / INDEFINITELY FROZEN — 2026-12-07**
 
 **Owner direction:** P0 is closed for programme tracking and remains indefinitely frozen until the product owner explicitly instructs otherwise. Do not resume P0 work, Vercel retries/settings changes, P0 source/dependency/schema/migration/environment/production changes, or P0 investigations while frozen. This is administrative closure, not a claim that every historical technical finding was repaired. Preserve the workstream details below as the historical P0 baseline only; they are not an active task list. P1-F2 proceeds independently under its approved scope.
 
