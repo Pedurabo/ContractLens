@@ -1994,7 +1994,7 @@ Continue existing blocked P0 evidence work independently. Preserve unknown alert
 - [x] Read-only runtime-log grouping over the latest 30 minutes returned no application log events for Production or Preview. This is not request traffic telemetry and must not be interpreted as zero requests.
 - [ ] Obtain Prisma Console database metrics and linked-resource billing allowance confirmation.
 - [ ] Obtain Google AI Studio usage, rate-limit and billing views for the project/key used by ContractLens, without disclosing API keys.
-- [ ] Review the standard Vercel project Observability dashboard for available function, external API and CDN aggregate metrics; retain the plan/access limitation for advanced latency/path analysis.
+- [x] Review available dashboard evidence supplied in this pass; close further UI navigation and retain unavailable metrics as UNKNOWN.
 
 
 ## Gemini usage and application resilience evidence — 2026-12-06
@@ -2027,7 +2027,7 @@ No application source, local working copy, instrumentation, dependencies, schema
 - [x] Corrected the initial project-scope shape and retried using `{ type: "project", ownerId: teamId, projectIds: [projectId] }`.
 - [x] Confirmed Vercel returns HTTP 402 `payment_required`: Observability Plus is required for Query API execution on team `perdurabo` (Pro/Enterprise). The earlier HTTP 400 was the malformed initial request, not the final blocker.
 - [x] Attempted six read-only Production metrics for 2026-11-08–2026-12-06 UTC: request count, function invocation count by route, function duration p95, TTFB p95, external API request count and external API duration p95. All were blocked; no metric values returned.
-- [ ] If available without changing plan/settings, obtain an existing standard-dashboard aggregate export from an already-authorised administrator. Otherwise leave these values UNKNOWN.
+- [x] Close further dashboard/export pursuit for this evidence task; leave unavailable traffic and latency values UNKNOWN.
 - [ ] Do not upgrade, purchase, alter settings, create drains/monitors, install CLI tools, or add instrumentation as part of this task.
 
 ### Seven-day Vercel runtime-warning scope follow-up — 2026-12-06
@@ -2052,4 +2052,12 @@ No application source, local working copy, instrumentation, dependencies, schema
 - [x] Capture Production → CDN Requests, Last 12 hours: chart says `No data in this time range`; Routes/Paths table nevertheless has entries.
 - [x] Record visible rows: `/favicon.ico` (`1`, `0%`), `/api/documents` (`1`, `0%`), multiple Next.js static assets (`1`, `100%`); table page 1 of 2.
 - [ ] Do not interpret numeric columns because their headings are absent from the text capture; do not treat partial rows as total request counts. Preserve chart/table discrepancy.
-- [ ] Still obtain unfiltered Functions overview and `/api/chat`, `/api/chat/multi` route details; CDN view does not establish Function invocations, concurrency or latency.
+- [x] Close further dashboard navigation; retain project-wide Function invocations, concurrency and latency as UNKNOWN / UNVERIFIED.
+
+
+### Vercel dashboard-navigation closure — 2026-12-06
+- [x] Closed the dashboard-navigation attempt after repeated return attempts left the Functions view filtered to `/api/documents`; no visible clear control was available. No further dashboard navigation or export chase is requested in this evidence task.
+- [x] Retained the confirmed `/api/documents` Production route-detail readings (Last 12 hours): Active CPU P75 320 ms; average memory 242 MB / 2.05 GB; CPU Throttle P75 5.2%; Cold Start 100% displayed; TTFB P75 label with no visible numeric value; External APIs panel shows no results for this route/window.
+- [x] Classified 320 ms as Active CPU P75, not request duration/TTFB. Cold-start sample size/interpretation remains unknown; no External APIs results does not prove zero external API calls.
+- [ ] Keep project-wide Function request volume, peak concurrency, overall latency/TTFB, `/api/chat` and `/api/chat/multi` route performance, external API activity and sustainable customer capacity UNKNOWN / UNVERIFIED. Do not infer zero traffic.
+- [x] No application/source, instrumentation, deployment, plan, billing or account-setting changes made.
