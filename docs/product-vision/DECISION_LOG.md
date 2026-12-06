@@ -132,3 +132,18 @@ This log records durable product and programme decisions. Add new entries rather
 - Reviewers and External Collaborators have no onward-sharing authority by default.
 - This decision concerns internal sharing only. It does not grant Members authority to invite external counterparties or create external share grants.
 - This is a product/authorization-design decision only; it does not authorise implementation, schema changes, migrations or production changes.
+
+## D-011 — Owner-controlled modification of external document-sharing grants
+
+**Date:** 2026-12-06  
+**Status:** Agreed product decision
+
+**Decision:** An Owner may modify any external document-sharing grant's permitted actions and expiry. An Admin may modify an existing external grant only after an Owner explicitly grants a separate external-share-modification permission, and only within the scope of that delegation. This permission is distinct from external-counterparty invitation and external-share-creation permissions.
+
+**Consequences:**
+- The Admin permission must be separately represented, explicitly granted, revocable by an Owner and auditable. An Admin cannot grant this permission to themselves or another Admin.
+- Modifications must preserve verified recipient identity, the specific document boundary and least privilege. They must not silently expose chats, messages, citations, other documents, downloads, exports or derived analysis.
+- Changes to permitted actions or expiry must be recorded in the audit trail with actor, target grant, prior/new values, outcome and timestamp, without logging document contents or secrets.
+- Owners retain ultimate authority to revoke external access. Whether an Admin may revoke grants under a separate delegated permission, and the detailed revocation matrix for other roles, remain open for review.
+- This is a product/authorization-design decision only; it does not authorise implementation, schema changes, migrations or production changes.
+
