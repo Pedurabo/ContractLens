@@ -280,6 +280,16 @@ try {
   const absoluteExpiredSession = await request("/api/documents", { cookie: signinCookie });
   assert.equal(absoluteExpiredSession.status, 401, "Session older than 12 hours must be rejected.");
   console.log("PASS 12-hour absolute session lifetime is enforced independently of rolling expiry");
+  const expiredSessionIntrospection = await request("/api/auth/get-session", {
+    cookie: signinCookie,
+  });
+  assert.equal(expiredSessionIntrospection.status, 200);
+  assert.equal(
+    await expiredSessionIntrospection.json(),
+    null,
+    "Better Auth session introspection must not report a session beyond the 12-hour absolute lifetime.",
+  );
+  console.log("PASS Better Auth session introspection rejects the expired absolute lifetime");
 
   // Sign-out must revoke the server-side session, not merely clear browser state.
   const signout = await request("/api/auth/sign-out", {
