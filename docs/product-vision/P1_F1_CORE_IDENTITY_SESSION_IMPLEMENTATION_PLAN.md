@@ -404,3 +404,28 @@ The complete workflow passed dependency/lockfile resolution, clean install, Pris
 **Cross-milestone D-014 remains open:** the two-instance test is not a substitute for five-second authorization-cache and active stream/download revalidation or complete cross-resource/cache-node/region acceptance under F1/F2/F5.
 
 **Disposition:** F1 remains IN PROGRESS. F2 remains blocked until F1 exit criteria are satisfied. Protected data routes continue returning the deliberate fail-closed 503 for authenticated callers until F2 resource authorization is implemented. No migration was generated or applied; no shared/production database, customer data, provider connection, deployment, or real secret was used. The PostgreSQL runtime/schema versus SQLite migration-history inconsistency remains unresolved and deferred to its separate CI/CD validation workstream.
+
+## 15. Protected-route method and no-side-effect acceptance — 2026-12-06
+
+**Source implementation:** `feature/p1-f1-core-identity-session`  
+**Validated source commit:** `06b5106b56dee9431b234237ce661609e9c228a8`  
+**CI run:** [#36 — upload and delete route-method acceptance](https://github.com/Pedurabo/ContractLens/actions/runs/47673042309) — SUCCESS.
+
+Run #36 passed the complete F1 workflow: exact dependency installation, Prisma Client generation, disposable PostgreSQL 17 schema provisioning, session-policy tests, Next.js type generation, TypeScript, F1-owned ESLint, production build, and runtime acceptance across two independent application processes.
+
+### 15.1 Added method-level checks
+
+- [x] Unauthenticated `POST /api/documents` returns HTTP 401.
+- [x] Unauthenticated `DELETE /api/documents/{id}` returns HTTP 401.
+- [x] Authenticated `POST /api/documents` remains deliberately fail-closed with HTTP 503 while F2 resource authorization is absent.
+- [x] Authenticated `DELETE /api/documents/{id}` remains deliberately fail-closed with HTTP 503 while F2 resource authorization is absent.
+- [x] A synthetic document fixture confirms the blocked upload creates no document row and the blocked delete does not delete the fixture.
+- [x] The fixture is removed by test cleanup; all data is synthetic and confined to the disposable CI database.
+
+These assertions extend the existing unauthenticated route-file coverage and preserve the F1/F2 boundary. They do not claim that authenticated document workflows are operational: data access intentionally remains blocked pending F2.
+
+### 15.2 Updated disposition
+
+The upload and delete HTTP-method/no-side-effect acceptance item is complete. Remaining F1 work is privilege-change rotation/re-authentication integration at the future F2 privilege-mutation boundary, existing-workflow compatibility regression within the fail-closed boundary, and final F1 security/acceptance review. Full D-014 stream/download, authorization-cache and cross-region acceptance remains a cross-milestone obligation.
+
+**Disposition:** F1 remains IN PROGRESS; F2 remains blocked. The PostgreSQL runtime/schema versus SQLite migration-history inconsistency remains unresolved and deferred. No migration was generated or applied; no shared/production database, customer data, provider connection, secret or deployment was touched.
