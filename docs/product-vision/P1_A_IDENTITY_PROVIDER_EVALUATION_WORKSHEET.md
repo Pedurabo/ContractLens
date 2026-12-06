@@ -764,3 +764,41 @@ Current official Auth0 support/documentation establishes:
 - Auth0 recovery-code re-enrollment limitation: https://support.auth0.com/center/s/article/Automatic-MFA-Re-Enrollment-if-User-Logs-in-with-Recovery-Code
 - Auth0 password-reset/local-session behaviour: https://support.auth0.com/center/s/article/Users-Do-Not-Appear-to-be-Logged-Out-After-Password-Reset
 - Auth0 dashboard administrator versus application end-user distinction: https://support.auth0.com/center/s/article/unable-to-log-in-to-the-auth0-dashboard-despite-changing-password
+
+
+## 9. D-020 evidence closure register — vendor responses versus ContractLens validation
+
+This register separates evidence that must come from the provider from evidence ContractLens must generate itself. Public documentation is useful background but cannot substitute for either written service-specific commitments or ContractLens acceptance tests.
+
+| Gate | Written provider response / contractual evidence still required | ContractLens-owned evidence still required | Current closure blocker |
+|---|---|---|---|
+| IDP-01 A1 token validation | Confirm supported token profiles, issuer modes, key-rotation/retirement behaviour and any plan-specific constraints | Exact configured issuer/client or API audience; positive and negative token tests; cross-environment rejection | OPEN pending exact configuration and tests |
+| IDP-02 A2 step-up | Clarify provider challenge/session semantics, factor-reset signals and supported SSO step-up paths | Same-user/session/tenant/action challenge binding, 10-minute freshness, replay and invalidation tests | PARTIAL; custom evidence path not proven |
+| IDP-03 A3 phishing-resistant proof | Confirm passkey/WebAuthn user-verification evidence and SSO assurance semantics; document any unsupported paths | Verify factor-specific user verification, 5-minute freshness, same-session/action binding, downgrade/replay rejection | PARTIAL; passkey/SSO proof not proven end-to-end |
+| IDP-04 SSO assurance | Written claim/attribute mapping support for OIDC and SAML, per-connection controls, upstream MFA semantics and limitations | Trust allowlist, issuer/connection mapping, claim validation and fail-closed tests for each supported SSO path | PARTIAL; upstream assurance and per-connection proof incomplete |
+| IDP-05 D-014 revocation | Event/API delivery guarantees, retry/order behaviour, revocation semantics, documented latency/SLA and token/session effects | Multi-instance local deny, 5-second cache/stream revalidation, 30-second global denial, delayed/duplicate/missing-event tests | OPEN; provider behaviour does not prove local D-014 |
+| IDP-06 Tenant/workspace isolation | Confirm organization/connection claim semantics, lifecycle behaviour and relevant org/SCIM limits | Authoritative internal membership mapping; cross-tenant/workspace substitution, stale claim, suspended membership and IDOR tests | OPEN; implementation mapping and negative tests absent |
+| IDP-07 Residency | Written primary/replica/backup/DR/failover/CDN/support/subprocessor locations and contractual region commitments | Map every ContractLens data class and processing path to the committed region/transfer schedule | PARTIAL; public statements do not establish full service-specific footprint |
+| IDP-08 DPA/subprocessors | Applicable executed DPA, current subprocessor list, processing purpose, AI/no-training position, transfer terms, incident/deletion obligations | Legal/privacy review and data-flow/retention control mapping | PARTIAL; execution and exact terms outstanding |
+| IDP-09 Backup/restore/portability | Written backup responsibility, frequency, RPO/RTO, restore assistance, export scope, credential/hash portability and deletion behaviour | Export/re-import and restore rehearsal; prove recovery objectives and document responsibility boundaries | OPEN; service-specific commitments and witnessed recovery absent |
+| IDP-10 Exact-stack compatibility | Written confirmation of supported SDK/runtime constraints where public docs are ambiguous | Bounded isolated test on Next.js 16.3.6/Vercel covering proxy, routes, Server Actions, cookies, streaming, previews, caching and failures | OPEN; exact topology untested |
+| IDP-11 Availability/support | Applicable SLA, support tier, incident severity response, escalation, maintenance and continuity terms | Operational runbook, alert routing, escalation rehearsal and service-dependency review | PARTIAL; no applicable written commitment |
+| IDP-12 Commercial fit | Like-for-like 12/36-month B2B quote including connections, MAU, MFA, logs, regions, support, add-ons and overages | Cost model against approved segment/workload assumptions and capacity envelope | OPEN; comparable quote and validated usage assumptions absent |
+| IDP-13 D-018 recovery compatibility | Written recovery identity-proofing, factor-reset authority, notification/audit, support escalation, recovery-event and plan limitations | Negative D-018 bypass, identity-link, owner-transfer and cross-tenant recovery tests | OPEN; provider recovery assurances and ContractLens tests absent |
+
+### Vendor-only questions to obtain in writing if outreach is later authorised
+
+1. **Assurance and SSO:** Which exact OIDC `amr`/assurance claims and SAML AuthnContext/attributes can be mapped, preserved and trusted per connection? What are the documented semantics for upstream MFA and phishing-resistant user verification, and which configurations are unsupported?
+2. **Recovery:** What identity proofing is required for factor reset, passkey deletion, recovery-code regeneration and support-assisted recovery? Which actions are self-service versus administrator/support-only, what events are emitted, and what notification/audit records are available?
+3. **Revocation:** What are the exact API/event delivery guarantees, retry semantics, ordering, latency commitments and behaviour for already-issued access/refresh tokens after password reset, factor reset, user disablement and session revocation?
+4. **Data location and processing:** Provide the exact service-specific locations for primary data, replicas, backups, DR/failover, CDN, telemetry, support access and each subprocessor, plus the contractual mechanism for location changes and transfers.
+5. **Backup and portability:** State backup frequency, retention, RPO/RTO, restore responsibility and assistance, exportable user/configuration fields, password-hash portability restrictions and deletion from replicas/backups.
+6. **Legal/security:** Supply the applicable DPA and subprocessor schedule; clarify AI/model-training use, support access, incident notification, deletion certification, retention exceptions and transfer mechanisms.
+7. **Service and commercial terms:** Supply the exact SLA/support tier, incident response commitments, availability exclusions, escalation route, and comparable 12-/36-month B2B pricing for the approved workload assumptions.
+8. **Plan/region restrictions:** Identify any feature, MFA/SSO, recovery, log, region, retention or support capability that changes by plan, deployment type or selected region.
+
+### Internal-only validation that cannot be delegated to a vendor
+
+ContractLens must independently prove token validation; assurance-record binding and freshness; tenant/workspace authorization; local revocation and stream/cache denial; D-018 separation; identity-link uniqueness; audit integrity; exact-stack behaviour; restore/export procedures; and operational readiness. A provider statement that a feature exists is not proof that ContractLens uses it safely.
+
+**Outreach boundary:** No vendor outreach is authorised by this register. It is a prepared question set only. Do not send questionnaires, emails, support tickets, sales requests or procurement enquiries without explicit user authorization. No staging tests or provider/account changes are authorised. D-020 remains OPEN.
