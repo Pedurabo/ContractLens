@@ -50,3 +50,17 @@ export function unauthenticatedResponse(): Response {
     },
   );
 }
+
+/**
+ * F1 authenticates the principal; F2 must add tenant/resource authorization.
+ * Keep protected data routes closed until that authorization layer is present.
+ */
+export function resourceAuthorizationPendingResponse(): Response {
+  return Response.json(
+    { error: "Resource access is not enabled until tenant and resource authorization is complete." },
+    {
+      status: 503,
+      headers: { "Cache-Control": "no-store" },
+    },
+  );
+}
