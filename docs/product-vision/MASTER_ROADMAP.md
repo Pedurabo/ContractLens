@@ -516,3 +516,17 @@ The Preview environment is not an acceptable isolated validation environment: th
 ## Vercel team ownership clarification — 2026-12-06
 
 A read-only Vercel team-membership query returned exactly one confirmed team member with the `OWNER` role. This establishes a project-team owner, but it does not establish a separately assigned telemetry-validation operator, monitoring coverage, provider-cost responsibility or explicit stop authority. The named operational operator requirement therefore remains **UNKNOWN / NOT SATISFIED** for I0. No member email, account identifier or secret was included in the planning record. No team membership or project settings were changed.
+
+## I0 extended connected-account evidence — 2026-12-06
+
+A further read-only Vercel API pass established:
+- The planning branch has no branch-specific environment-variable overrides; it inherits ordinary Preview targets.
+- Vercel AI Gateway returned no team, project, member or API-key budgets and no default-covered budgets. This is not a Gemini provider cap; the application uses the Google Gemini SDK directly.
+- Project connector and project connector-connection inventories both returned empty lists. No Google Cloud/Gemini provider account connector is available in the connected tool set, so provider project identity, tier, live quotas, billing state, usage and provider spend controls cannot be inspected from the currently connected accounts.
+- Separate Preview and Production GEMINI_API_KEY records remain present, but their underlying provider-project identity and credential distinctness are UNKNOWN. No secret was decrypted.
+- The Prisma integration configuration reports a Free plan. Its billing snapshot, timestamped 2026-12-06T01:09:33Z, reports 14 operations for the December period and $0.00 charges. This does not reconcile the earlier user-supplied 382-operation observation; retain both as source/time-specific evidence rather than treating 14 as a corrected total.
+- Prisma plan metadata conflicts on storage allowance (500 MB in vendor-plan metadata versus 2 GB in billing-plan metadata); the earlier 100,000-versus-200,000 monthly operation allowance discrepancy remains unresolved. These values are not safe test limits.
+
+Google Gemini documentation states that rate limits are applied per project, not per API key, and vary by model and usage tier. Limits include requests per minute, input tokens per minute and requests per day. Separate API-key entries therefore do not establish isolated Preview quotas; a separately governed Google provider project is required for independent quota boundaries.
+
+**I0 remains BLOCKED.** Preview and Production database-variable targets remain shared; provider-project separation and enforceable provider budget remain UNKNOWN; the Vercel AI Gateway budget inventory is empty but inapplicable to direct Gemini calls; and named operator/stop authority remains unverified. I1-I3 have not started. No secrets were decrypted, no source/configuration/database/deployment/test changes were made, and the modified local checkout remains untouched. Vercel dashboard-navigation/export remains closed.
