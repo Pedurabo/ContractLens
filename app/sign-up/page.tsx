@@ -34,7 +34,7 @@ export default function SignUpPage() {
         return;
       }
 
-      setSuccess("If the address is eligible for registration, you can now sign in. If you already have an account, use the sign-in page.");
+      setSuccess("Your account has been created in a pending-verification state. Application access will remain unavailable until your email address is verified. Email verification delivery is not yet enabled.");
       setPassword("");
     } catch {
       setError("Account creation is temporarily unavailable. Please try again.");
