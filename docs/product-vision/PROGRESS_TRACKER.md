@@ -2859,3 +2859,17 @@ Run #44's 429 was a test-order conflict with Better Auth's configured sign-in th
 
 **Status:** Policy decision accepted; implementation blocked pending provider approval. Do not enable required verification without a functioning delivery callback. F1 remains NOT ACCEPTED / IN PROGRESS; F2 remains BLOCKED.
 
+
+### Run #51 — pending email-verification enforcement — 2026-12-06
+
+- [x] Run #51 CI passed: https://github.com/Pedurabo/ContractLens/actions/runs/47676755086 (job 146168232255).
+- [x] Unverified registrations now create `PENDING_EMAIL_VERIFICATION` principals.
+- [x] Server-side principal resolution requires both `emailVerified=true` and principal `ACTIVE`.
+- [x] Runtime acceptance proves unverified identity is denied protected API access (401).
+- [x] Registration UI explains pending verification and that delivery is not yet enabled.
+- [ ] Approve email-delivery provider and operational ownership.
+- [ ] Implement/test actual verification email, safe resend, token expiry/reuse/cross-account rejection, and post-verification sign-in.
+- [ ] Do not enable Better Auth required-verification sign-in until delivery works.
+
+The runtime test uses a direct database update in disposable CI to simulate verified state; it is not end-to-end email verification acceptance. Run #51's disposable PostgreSQL 17 service/network were removed. F1 remains IN PROGRESS / NOT ACCEPTED; F2 remains BLOCKED.
+
