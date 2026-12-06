@@ -307,3 +307,12 @@ The user approved D-024 and P1-A Section 21. Existing records may become tenant-
 Reconciliation requires read-only inventory, evidence classification, mapping proposals, independent approval, a separately authorised dry run and separately authorised production migration. Preserve identifiers, timestamps and provenance; require referential-integrity checks, idempotency, source/destination reconciliation, audit history, backups and rollback criteria. No record becomes accessible merely because a migration assigns a tenant identifier.
 
 Design/policy approval only. No source, schema, migration, database, data, storage, dependency, provider, key, environment, deployment or production change is authorised. P1-A remains a draft and P0 remains in progress.
+
+
+## Initial role/action matrix and route-level enforcement approved — 2026-12-06
+
+The user approved D-025 and P1-A Section 22. The initial enterprise role/action matrix for Owner, Admin, Member, Reviewer and External Collaborator is approved, together with RM-01–RM-05: Members may create/upload documents and generate Q&A/comparison/research within authorised workspace scope; Reviewers remain read/review-only within assigned scope; contract-data export is Owner-controlled, with Admin export requiring separate explicit, revocable and audited Owner delegation; audit export remains Owner-only under D-016; and only the initiating user may stop their own active generation by default.
+
+The approved matrix is mapped to all ten inspected API handlers across eight route files. Enforcement requires verified server-derived principal and tenant/workspace context, object-level permission checks, parent-child relationship validation, complete multi-source authorisation before retrieval/provider invocation, D-014 revocation bounds, D-023 derived-artifact lineage, D-021 step-up and D-022 audit controls. External document-only grants do not confer chat, message, citation, derived-analysis, download or export access by implication.
+
+This is design/policy approval only. No source, schema, migration, database, data, storage, dependency, provider, key, environment, deployment, production, account or implementation changes are authorised. P1-A remains a draft pending remaining architecture decisions and full design approval; P0 remains in progress. D-020 identity-provider selection remains OPEN.
