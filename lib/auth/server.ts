@@ -5,6 +5,10 @@ import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
 import { prisma } from "@/lib/prisma";
 import { sendResendVerificationEmail } from "@/lib/auth/resend-email.mjs";
+import {
+  consumeEmailVerificationToken,
+  recordEmailVerificationToken,
+} from "@/lib/auth/verification-token.mjs";
 
 function createAuth(
   secret: string,
@@ -27,8 +31,14 @@ function createAuth(
       revokeSessionsOnPasswordReset: true,
     },
     emailVerification: {
-      sendVerificationEmail: async ({ user, url }) => {
+      sendVerificationEmail: async ({ user, url, token }) => {
+        const expiresIn = verificationTokenLifetimeSeconds();
+        await recordEmailVerificationToken(prisma, user.id, token, expiresIn);
         await sendResendVerificationEmail({ user, url });
+      },
+      beforeEmailVerification: async (user, request) => {
+        const token = new URL(request.url).searchParams.get("token");
+        await consumeEmailVerificationToken(prisma, user.id, token ?? "");
       },
       sendOnSignUp: true,
       autoSignInAfterVerification: false,
