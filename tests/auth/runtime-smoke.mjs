@@ -85,8 +85,9 @@ try {
     method: "POST",
     body: { name: "F1 Runtime Test", email, password },
   });
-  assert.equal(signup.status, 200, `Sign-up failed: ${await signup.text()}`);
-  const signupPayload = await signup.json();
+  const signupText = await signup.text();
+  assert.equal(signup.status, 200, `Sign-up failed: ${signupText}`);
+  const signupPayload = JSON.parse(signupText);
   assert.ok(signupPayload.user?.id, "Sign-up must return the created user.");
   const userId = signupPayload.user.id;
   const signupCookie = sessionCookie(signup);
