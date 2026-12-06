@@ -1,7 +1,7 @@
 # ContractLens Enterprise Programme — Progress Tracker
 
-**Last updated:** 2026-12-06  
-**Status:** P0 remains FROZEN. P1-A Design 1.0 is APPROVED / CLOSED (2026-12-06). F0 Compatibility and Repository Preflight is COMPLETE / CLOSED (2026-12-06). P1-F1 implementation is authorised on `feature/p1-f1-core-identity-session`; Run #46 passed, but the final bounded security/acceptance review found open exit criteria. P1-F1 is NOT ACCEPTED / IN PROGRESS; P1-F2 remains BLOCKED. The PostgreSQL runtime/schema versus SQLite migration inconsistency remains unresolved and deferred to isolated CI/CD validation.
+**Last updated:** 2026-12-07  
+**Status:** P0 remains FROZEN. P1-A Design 1.0 is APPROVED / CLOSED (2026-12-06). F0 Compatibility and Repository Preflight is COMPLETE / CLOSED (2026-12-06). P1-F1 Core Identity and Session Foundation is COMPLETE within its defined scope (2026-12-07), supported by CI run #103 and 13/13 local authentication tests. P1-F2 Tenant and Resource Authorization is NEXT; its scope baseline and acceptance criteria must be recorded before implementation. The PostgreSQL runtime/schema versus SQLite migration inconsistency remains unresolved and deferred to separately approved isolated CI/non-production validation.
 
 > This file is the persistent hand-off point between work sessions. Read it before proposing or starting the next ContractLens task. Update it whenever status changes.
 
@@ -11,12 +11,45 @@
 |---|---|
 | Programme | ContractLens Enterprise Platform |
 | Strategic decision | Expand into a full enterprise platform |
-| Current phase | P1 — Enterprise foundations; P1-A and F0 closed; P1-F1 implementation underway on dedicated feature branch |
-| Current milestone | P1-F1 — Core identity and session foundation: implementation IN PROGRESS / AUTHORISED. F0 remains COMPLETE / CLOSED. |
+| Current phase | P1 — Enterprise foundations; P1-A, F0 and P1-F1 closed; P1-F2 next |
+| Current milestone | P1-F2 — Tenant and Resource Authorization: scope baseline and acceptance criteria. Implementation has not started. |
 | Overall completion | Not estimated; baseline evidence is insufficient |
-| Current blocker | F1 validation is still open: run #35 passed F1-owned lint/build and two-instance session-level revocation (8 ms observed denial), while run #33 passed ordinary sign-in rotation. Privilege-change rotation, complete route/method and existing-workflow regression, and final review remain outstanding. Full D-014 cache/stream acceptance spans F1/F2/F5. The deferred PostgreSQL/SQLite migration validation is a later CI/CD work item; no claim is made that the underlying inconsistency is fixed. |
-| Next authorised activity | Complete protected-route method coverage, resolve the privilege-change session-rotation integration seam for F2, finish existing-workflow regression and F1 security review. Keep F2 resource authorization sequenced after F1; protected data routes remain fail-closed and no deployment is authorised. |
+| Current blocker | P1-F2 scope and acceptance criteria have not yet been baselined. Tenant/resource authorization is not implemented; protected application data routes must remain fail-closed (HTTP 503 for authenticated callers) until F2 is implemented, regression-tested and accepted. Administrator-driven revocation of another user's sessions and in-flight stream/download revocation semantics remain tracked boundaries. The PostgreSQL/SQLite migration-history inconsistency remains a separate unresolved deferred P0 risk. |
+| Next authorised activity | Baseline P1-F2 tenant/resource authorization scope, dependencies, threat cases, test matrix and exit criteria. Do not begin F2 implementation until that bounded specification is approved. Keep protected data routes fail-closed. |
 | Production changes authorised by this roadmap | No |
+
+
+## Latest session checkpoint — 2026-12-07
+
+### Completed and verified: P1-F1
+
+**Disposition: COMPLETE within the defined P1-F1 scope.** This is the current controlling status and supersedes older historical entries below that describe F1 as in progress or not accepted. Those entries remain preserved as the audit trail of earlier checkpoints.
+
+- Application branch: `feature/p1-f1-core-identity-session`.
+- Validated head: `a7373b0fdec7c0238875ecfe4e3221987b020a2f`.
+- CI: [run #103](https://github.com/Pedurabo/ContractLens/actions/runs/47699620857) — SUCCESS.
+- Local authentication test suite: **13 passed, 0 failed**.
+- CI covered lockfile reconciliation, exact dependency installation, Prisma generation, disposable CI PostgreSQL schema provisioning, authentication tests, Next.js type generation, TypeScript, F1-scoped ESLint, production build, and isolated Better Auth runtime/protected-route acceptance across two application instances.
+- PR #1: OPEN / DRAFT / NOT MERGED. Do not merge, mark ready, deploy or enable protected data access based solely on F1 completion.
+
+**F1 delivered:** verified-email gating; Better Auth/Prisma identity integration; verification-token lifecycle and delivery integration; session expiry, rotation and revocation; cross-instance revocation; self-service revoke-all; minimal browser-facing session DTO; and fail-closed protected routes.
+
+**F1 boundaries carried forward:** tenant/workspace and resource authorization belongs to F2; administrator-driven revocation of another user's sessions remains deferred pending the authorization boundary; in-flight stream/download expiry and revocation semantics remain an open cross-milestone acceptance item; live production email-provider/account validation remains separate; and the PostgreSQL runtime/schema versus SQLite migration-history inconsistency remains an unresolved deferred P0 risk. No migration, shared/production database operation or deployment was performed or authorized by this checkpoint.
+
+### Next milestone: P1-F2 — Tenant and Resource Authorization
+
+**Status: NEXT / NOT STARTED.** The next task is to baseline and approve the F2 specification, including tenant/workspace membership, role/permission evaluation, resource ownership, object-level authorization, external ShareGrant access where applicable, protected read/write coverage, cross-tenant negative tests, no-side-effect assertions, cache/privilege-change behaviour and explicit exit criteria.
+
+**Mandatory gate:** keep authenticated protected application data routes fail-closed (HTTP 503) until F2 is implemented, tested and accepted. Do not start a later milestone before F2 completion.
+
+### Session closeout
+
+- **Completed:** P1-F1 closed within scope; PR #1 description and milestone disposition updated; original programme documentation refreshed on the documentation branch.
+- **Verified:** CI #103 successful; local authentication tests 13/13.
+- **Not verified / deferred:** live production provider operation; F2 tenant/resource authorization; administrator revoke-other; active stream/download revocation semantics; PostgreSQL/SQLite migration-history validation; production readiness.
+- **Blockers:** none for the recorded F1 scope. F2 implementation awaits its approved scope baseline.
+- **Next task:** baseline P1-F2 scope and acceptance criteria.
+- **Do not touch:** PR merge/ready status; production deployment/configuration; shared/production databases or migrations; live provider credentials; F2 protected-route gate.
 
 ## Current controlling milestone position — 2026-12-06
 
@@ -26,8 +59,8 @@
 | Approved policy and authorization baseline reconciliation | **COMPLETE** | D-007–D-026 decisions applicable to the design, RA-01–RA-07, account-linking policy and data-classification/customer-content lifecycle policy retained. |
 | P1-A consolidated Design 1.0 | **APPROVED / CLOSED** | Explicit product-owner approval recorded 2026-12-06 in the architecture document. |
 | F0 — Compatibility and Repository Preflight | **COMPLETE / CLOSED** | Product-owner closure 2026-12-06. Includes Next.js docs 5/5, Better Auth adapter packaging resolution, isolated disposable PostgreSQL, and exact Prisma 7.10.0 interactive commit/rollback acceptance. Deferred PostgreSQL/SQLite migration inconsistency is tracked as a P0 risk for later CI/non-production validation. |
-| Authentication implementation / SCIM enablement | **NOT STARTED / NOT AUTHORISED** | Separate implementation authorisation and satisfied F0/P0 gates required. |
-| Overall P1 Enterprise Foundations | **IN PROGRESS** | P1-A design closure does not mean P1 phase exit criteria are met. |
+| P1-F1 — Core identity and session foundation | **COMPLETE WITHIN DEFINED SCOPE (2026-12-07)** | CI run #103 succeeded; local authentication tests 13/13 passed. PR #1 remains open/draft and unmerged. See latest checkpoint below. |
+| P1-F2 — Tenant and Resource Authorization | **NEXT / NOT STARTED** | Baseline and approve scope/acceptance criteria before implementation. Protected data routes remain fail-closed pending F2 acceptance. |
 | P0 | **FROZEN** | No migration/database/production work. |
 
 ## P1-F1 scope confirmation — 2026-12-06
