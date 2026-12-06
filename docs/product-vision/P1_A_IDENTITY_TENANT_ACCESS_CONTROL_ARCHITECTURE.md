@@ -1377,3 +1377,14 @@ Auth0 documents recovery-code login when enabled, Management API recovery-code r
 - Test recovery, reset, stale local sessions, outstanding tokens, replay, event delay/duplication and cross-tenant substitution in isolated staging before provider acceptance.
 
 The WorkOS and Auth0 public references, comparative findings and outstanding questions are recorded in the D-020 evaluation worksheet Section 8. IDP-02 and IDP-03 remain PARTIAL for both providers; IDP-05 and IDP-13 remain OPEN for both. No new provider choice or implementation approval is made by this section.
+
+
+## 17.20 D-020 evidence ownership and closure sequence
+
+D-020 closure requires two distinct evidence streams: (1) written provider evidence for contractual, regional, operational and provider-specific semantics; and (2) ContractLens-owned tests proving that the application enforces its own identity, assurance, tenant-isolation, recovery and revocation controls. Neither stream can substitute for the other.
+
+Provider-response topics include upstream OIDC/SAML assurance semantics; session/revocation event and token behaviour; factor-reset and support-assisted recovery proofing; exact data/backup/DR/support/subprocessor locations; DPA and AI-processing terms; backup/restore/portability commitments; SLA/support terms; and like-for-like commercial quotes. The complete question register is in the evaluation worksheet Section 9.
+
+ContractLens-owned tests include exact token issuer/audience/type validation; A2/A3 session/action binding and freshness; cross-tenant/workspace isolation; D-014 local denial and active-stream handling; D-018 recovery-bypass rejection; identity-link uniqueness; exact Next.js 16.3.6/Vercel compatibility; and restore/export validation. These tests require separate approval and an isolated environment; they are not authorised by this planning record.
+
+**Sequencing:** continue read-only public evidence review; reconcile the written-response questions and internal test matrix; obtain explicit authorisation before vendor outreach; obtain separate approval and isolation evidence before staging tests; evaluate all mandatory gates without weighted-score compensation; only then prepare a D-020 recommendation. No provider is selected and no implementation is authorised.
