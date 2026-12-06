@@ -2278,3 +2278,16 @@ Completed a design-level consolidation and cross-check of the approved RA-01–R
 - [ ] Complete P1-A Design 1.0 explicitly approved.
 
 **Current status:** Design 1.0 baseline consolidated; complete-design approval pending D-020. No implementation, tests, vendor outreach, staging connection or production changes authorised. P0 remains frozen.
+
+## P1-A D-020 consolidated provider-evidence closure register — 2026-12-06
+
+- [x] Reconciled all 13 IDP gates into one controlling provider worksheet Section 11 register, including evidence already reviewed, provider-written commitments, ContractLens-owned acceptance, decision owners and exit conditions.
+- [x] Reconciled provider-specific statuses: WorkOS 0 PASS / 6 PARTIAL / 7 OPEN; Auth0 0 PASS / 6 PARTIAL / 7 OPEN.
+- [x] Distinguished public documentation from contractual commitments and ContractLens integration/test evidence; public evidence alone does not pass a gate.
+- [x] Recorded D-020 closure sequence and explicit authorisation dependencies for vendor outreach, staging/provider connections and implementation.
+- [ ] Obtain product-owner approval of representative workload/segment assumptions for like-for-like commercial comparison.
+- [ ] Obtain separate explicit authorisation for vendor outreach before requesting written provider commitments, quotes or DPA clarifications.
+- [ ] Obtain separate explicit authorisation and isolated test plan before provider connections or staging acceptance tests.
+- [ ] Complete provider-owned and ContractLens-owned evidence, disposition every gate PASS/FAIL/accepted bounded exception, then present provider decision and complete P1-A Design 1.0 for explicit approval.
+
+**Current status:** D-020 remains OPEN; no provider selected; no gate PASS. The authorised next work is read-only public evidence and internal design/assumption preparation only. No vendor outreach, staging tests, provider/account changes, implementation or production changes. P0 remains frozen.
