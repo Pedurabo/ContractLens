@@ -1652,7 +1652,7 @@ Complete the remaining P1-A role/action boundaries for internal sharing, audit-l
 
 ## P1-A internal sharing, audit and privileged support boundaries — approved — 2026-12-06
 
-### Proposed policy for user approval
+### Approved policy decisions
 
 - [x] Retain D-009: Members may share only with colleagues who already have access in the same workspace; no new permission, membership or workspace entitlement is created.
 - [x] Owners may manage internal document access for organisation members within workspace policy; Admins may manage it only within delegated organisation/workspace scope.
