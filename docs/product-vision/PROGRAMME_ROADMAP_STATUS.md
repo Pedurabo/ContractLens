@@ -34,7 +34,7 @@ Completion is evidence-based. A design approval is not an implementation approva
 | P1 — Enterprise foundations | **IN PROGRESS** | P1-A design and F0 preflight are closed; implementation foundations remain. |
 | P1-A — Identity, tenant and server-side access-control Design 1.0 | **APPROVED / CLOSED** | Product-owner approval recorded 2026-12-06. |
 | F0 — Compatibility and Repository Preflight | **COMPLETE / CLOSED** | All F0 acceptance items completed and recorded 2026-12-06. |
-| P1-F1 — Core identity and session foundation | **IN PROGRESS** | Scope confirmed; file-level implementation plan and test matrix prepared; package/framework compatibility review is next. Application implementation still requires explicit go-ahead. |
+| P1-F1 — Core identity and session foundation | **IN PROGRESS** | Scope, file-level plan/test matrix, and free-only package/documented framework compatibility review complete; implementation still requires explicit go-ahead. |
 | P1-F2 — Tenant and resource authorization | **PLANNED** | Follows F1 and approved design; server-side enforcement and isolation tests. |
 | P1-F3 — Assurance, audit and recovery | **PLANNED** | MFA, audit, recovery and lifecycle controls. |
 | P1-F4 — Optional self-managed enterprise protocols | **DEFERRED / PLANNED** | OIDC/SAML/SCIM only after core foundations; SCIM disabled pending end-to-end validation. |
@@ -117,6 +117,8 @@ The runtime/schema configuration and migration lock/initial SQL history indicate
 
 **Prepared plan:** [P1-F1 File-Level Implementation Plan and Test Matrix](P1_F1_CORE_IDENTITY_SESSION_IMPLEMENTATION_PLAN.md).
 
+**Package/framework compatibility:** documented compatibility confirmed for Better Auth 1.7.29 and its Prisma adapter 1.7.29 with the locked Next.js 16.3.6, React 19.2.8 and Prisma 7.10.0 stack. End-to-end Better Auth runtime smoke tests remain part of implementation acceptance.
+
 **Scope confirmation — 2026-12-06:** The first F1 task is complete against the approved P1-A Design 1.0. F1 covers the free, self-hosted Better Auth core identity and application-session foundation; server-side session/principal resolution; authentication enforcement at every protected Route Handler and Server Action; server-only data-access patterns and minimal DTOs; session expiry, rotation and revocation foundations; and regression preservation of existing user workflows. ContractLens remains authoritative for internal identity links, organisation/workspace membership, roles, permissions, resource ownership, sharing grants, assurance, recovery, audit and revocation policy.
 
 **Normative controls:** use verified issuer + subject for federated identity linking; never auto-link by email, domain or display name. Never trust client-supplied user, tenant, workspace, role or permission claims. Use secure, HttpOnly, SameSite cookies and server-managed session state. Apply the approved 12-hour absolute session lifetime and one-hour inactivity timeout; rotate session identifiers after authentication and privilege changes. Implement local session denial/revocation without relying solely on provider logout. Preserve D-014's maximum five-second authorisation-cache lifetime, at-least-every-five-second in-flight stream/download revalidation and global denial within 30 seconds after committed revocation; full cross-resource acceptance remains dependent on F2/F5 coverage.
@@ -127,8 +129,7 @@ The runtime/schema configuration and migration lock/initial SQL history indicate
 
 - [x] Confirm implementation scope against approved P1-A Design 1.0.
 - [x] Prepare file-level implementation plan and test matrix.
-- [ ] Confirm free-only package versions and exact framework compatibility.
-- [ ] Confirm free-only package versions and exact framework compatibility.
+- [x] Confirm free-only package versions and exact framework compatibility (documented peer ranges and Next.js 16 compatibility confirmed; runtime auth smoke test remains pending implementation).
 - [ ] Implement authentication/session lifecycle only after explicit implementation go-ahead.
 - [ ] Enforce server-side authentication on every protected Route Handler and Server Action.
 - [ ] Use server-only data-access patterns and minimal DTOs.
@@ -236,7 +237,7 @@ The runtime/schema configuration and migration lock/initial SQL history indicate
 
 **Current completed milestone:** F0 — COMPLETE / CLOSED.  
 **Current approved design:** P1-A Design 1.0 — APPROVED / CLOSED.  
-**Current active milestone:** P1-F1 — Core identity and session foundation; scope confirmed and file-level plan/test matrix prepared. Next: package/version and exact framework compatibility review.  
+**Current active milestone:** P1-F1 — Core identity and session foundation; planning baseline complete. Next: obtain explicit F1 implementation go-ahead; schema/migration/database work remains separately gated by P0 validation and approval.  
 **Parallel prerequisite:** prepare RISK-P0-DB-01 isolated CI/non-production validation plan.  
 **Do not touch:** existing PostgreSQL service on port 5433; customer/Preview/Production data; migration history; application dependencies/source/schema; provider connections; environment secrets; deployment. Any change to these requires separate scoped approval.
 
