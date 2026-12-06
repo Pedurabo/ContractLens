@@ -914,3 +914,87 @@ A future migration design must preserve original IDs, timestamps and provenance;
 ### 21.7 Approval and exclusions
 
 D-024 is approved policy. It complements D-023 and does not relax D-006–D-014, D-016–D-018 or D-021–D-023. Approval is design-only: no source, schema, migration, database, data, storage, dependency, provider, key, environment, deployment, production or account changes are authorised. P1-A remains a draft pending remaining architecture decisions and full design approval; P0 remains in progress.
+
+
+## 22. Approved initial role/action matrix and route-level enforcement — D-025
+
+**Approval date:** 2026-12-06  
+**Status:** Approved product/security policy; implementation NOT STARTED and NOT AUTHORISED.
+
+The user approved the proposed initial enterprise role/action matrix and all five RM-01–RM-05 rules. This section is normative design policy for the initial enterprise release. It does not authorise implementation.
+
+### 22.1 Permission model
+
+Every operation requires a verified principal, active organisation membership (except separately governed external access), correct workspace context, resource-level authorisation and an explicit operation permission. Role membership is a permission bundle, never a tenant-isolation or object-authorisation bypass. Apply retention/legal-hold, audit, D-021 assurance, D-014 revocation and D-023 source-lineage controls independently.
+
+### 22.2 Approved initial role/action matrix
+
+| Capability | Owner | Admin | Member | Reviewer | External Collaborator |
+|---|---|---|---|---|---|
+| Read authorised documents | Yes | Yes | Permitted workspace | Explicit review assignment | Exact active grant only |
+| Create/upload documents | Yes | Yes | Yes, permitted workspace | No | No |
+| Update document metadata | Yes | Yes | No by default | No | No |
+| Delete documents | Yes, subject to retention/legal hold | Yes, subject to retention/legal hold | No | No | No |
+| Q&A, multi-document analysis, comparison and research | Yes, authorised sources | Yes, authorised sources | Yes, authorised workspace sources | No generation by default | No by default |
+| Contract-data export | Yes, with current source authorisation and A2 step-up | Separate explicit Owner delegation, with A2 step-up | No | No | Only if a separate explicit grant permits it |
+| Internal sharing | Yes, within organisation/workspace policy | Within delegated organisation/workspace policy | Only colleagues already authorised to the exact document in the same workspace | No | No onward sharing |
+| Invite external counterparties | Yes | Only separate Owner delegation | No | No | No |
+| Create external ShareGrants | Yes | Only separate Owner delegation | No | No | No |
+| Modify external ShareGrants | Yes | Only separate Owner delegation | No | No | No |
+| Revoke external ShareGrants | Yes | Only separate Owner delegation | No | No | No |
+| Manage internal membership | Yes | Yes, but no Owner transfer/final-Owner removal | No | No | No |
+| Manage workspace configuration | Yes | Within organisation policy | No | No | No |
+| Manage organisation security/ownership | Yes | Limited; no ownership transfer | No | No | No |
+| Read tenant audit records | Yes | Only separately delegated audit:read | No | No | No |
+| Export tenant audit records | Yes, subject to D-022 | No; Owner-only under D-016 | No | No | No |
+| Stop an active generation | Own generation; Owner authority remains subject to the same default initiator rule | Own generation; no default override | Own generation only | No generation to stop | No generation to stop |
+
+All external collaborator permissions are limited to the exact recipient-bound resource/action/expiry in a current ShareGrant. The table does not grant chat, message, citation, derived-analysis, download or export access by implication. Any additional external action must be separately specified in the grant and satisfy D-023.
+
+### 22.3 Approved resolutions RM-01–RM-05
+
+- **RM-01 — Member document creation:** Members may upload/create documents in their authorised workspace. The server derives tenant, workspace and creator from verified context; client-supplied identifiers are not proof of authority.
+- **RM-02 — Member analysis:** Members may generate Q&A, comparison and research outputs within their authorised workspace. Every source must be independently authorised before retrieval/provider invocation. All outputs and citations remain governed by D-023.
+- **RM-03 — Admin export:** Contract-data export is Owner-controlled by default. Admin export requires separate explicit, revocable and audited Owner delegation. A2 step-up, current source authorisation and D-023 lineage checks remain mandatory. Audit export remains Owner-only under D-016.
+- **RM-04 — Reviewer capability:** Reviewers may inspect explicitly assigned review material only. They cannot generate their own Q&A, research or analysis outputs under the initial baseline.
+- **RM-05 — Generation cancellation:** Only the initiating user may stop their own active generation by default. No general Owner/Admin override is included in the initial baseline. Any broader cancellation authority requires a separately approved policy.
+
+### 22.4 Route-level enforcement mapping
+
+Apply the role/action policy to the ten inspected API handlers across eight route files:
+
+| Handler | Permission and mandatory relationship checks |
+|---|---|
+| GET /api/documents | documents:read; tenant/workspace-scoped listing |
+| POST /api/documents | documents:create; derive tenant/workspace/creator from verified server context |
+| GET /api/documents/[id] | documents:read; authorise before returning document text/chunks |
+| DELETE /api/documents/[id] | documents:delete; enforce retention/legal hold and audit |
+| GET /api/documents/[id]/chats | chats:read; independently authorise chat, messages and citations; document-only external grants do not expose history |
+| POST /api/chat | chats:create or chats:continue; supplied chat must belong to the requested document and same authorised context |
+| POST /api/chat/multi | analysis:multi_document; authorise every source before retrieval or provider invocation and preserve full lineage |
+| POST /api/chat/stop | messages:stop; resolve message to parent chat and resource; caller must be generation initiator |
+| POST /api/compare | analysis:compare; authorise both documents and permitted common context |
+| POST /api/research | analysis:research; constrain every research round to authorised source scope and revalidate while streaming |
+
+Permission keys are conceptual policy identifiers, not an approved database schema or final API contract. Route and service implementation details remain subject to later design and separate implementation approval.
+
+### 22.5 Cross-cutting enforcement and acceptance
+
+1. Authentication and tenant/workspace context are server-derived; no client-supplied user, role, organisation or workspace value is trusted as proof.
+2. Every route uses service/data-access enforcement with tenant/resource predicates; middleware or UI checks alone are insufficient.
+3. Validate document→chat, chat→message and citation→message/document relationships.
+4. Authorise all multi-document sources before content retrieval or provider calls; derived content and citations retain source lineage.
+5. Revalidate citation access at open; enforce D-023 denial/invalidation when a required source becomes inaccessible.
+6. External collaborators resolve only the exact active ShareGrant; no implicit access to chat history, messages, citations, derived analysis, downloads or exports.
+7. Preserve D-014: maximum five-second authorisation cache lifetime, in-flight stream/download revalidation at least every five seconds, and global denial within 30 seconds after successful revocation commit.
+8. Preserve D-021 A2 step-up for contract-data export and all other sensitive actions; audit export remains Owner-only under D-016.
+9. Deletion must respect retention, legal holds and audit requirements; role authority cannot bypass these controls.
+10. Background work uses explicit service identity and tenant context; no global bypass.
+11. Test every handler for unauthenticated denial, cross-tenant and cross-workspace ID substitution, role/action denial, relationship mismatch, expired/revoked grants, source revocation during streaming, and preservation of existing authorised workflows.
+12. Generation stop must reject another user's message/generation by default, including attempts using a guessed message ID.
+
+### 22.6 Relationship to prior decisions and approval boundary
+
+D-025 complements and does not relax D-006–D-018 and D-021–D-024. In particular: D-014 controls revocation; D-016 audit read/export; D-017 support access; D-018 owner recovery; D-021 MFA; D-022 audit capture/retention; D-023 derived-source lineage; and D-024 legacy ownership.
+
+This is design approval only. No source, schema, migration, database, data, storage, dependency, provider, key, environment, deployment, production, account or implementation changes are authorised. P1-A remains a draft pending remaining architecture decisions and full design approval; P0 remains in progress.
