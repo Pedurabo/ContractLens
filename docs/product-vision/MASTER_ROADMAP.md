@@ -627,3 +627,9 @@ D-025 remains approved policy; these RA clarifications remain OPEN and block fin
 A complete proposed resolution package for RA-01 through RA-07 is recorded in architecture Section 17.23 and provider worksheet Section 12. It defines Admin membership boundaries, one-default-workspace membership, explicit document visibility, external document-read scope, non-transitive Owner delegation, just-in-time privileged support and narrowly controlled exceptional legal/incident access.
 
 The package preserves approved D-025 and related D-007, D-008, D-014–D-018 and D-021–D-023. These are proposed clarifications pending explicit user approval; do not treat them as approved policy or authorise implementation. After approval, consolidate into P1-A Design 1.0 and perform final consistency review. D-020 provider selection/evidence remains open. P0 remains frozen.
+
+## P1-A consolidated authorization model — final consistency review — 2026-12-06
+
+The consolidated authorization model and final consistency findings are recorded in architecture Section 17.24 and provider worksheet Section 13. The model is conditionally consistent with approved D-007, D-008, D-014–D-018, D-021–D-023 and D-025, subject to explicit approval of the RA-01–RA-07 clarification package. A3 phishing-resistant step-up for platform-support access is explicitly incorporated alongside separate platform dual control and Owner approval for customer content.
+
+This is a conditional authorization-architecture pass, not P1-A completion. D-020 provider selection/evidence gates remain OPEN; RA-01–RA-07 await approval; final Design 1.0 consolidation and approval remain outstanding. No implementation or tests were performed. P0 remains frozen.
