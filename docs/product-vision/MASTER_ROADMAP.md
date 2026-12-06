@@ -298,3 +298,12 @@ The user approved D-023 and P1-A Section 20. Derived artifacts require current a
 If a required source becomes inaccessible, the complete dependent artifact is denied by default; partial redaction/recomputation requires separate approval and verification. Revalidation applies to history, caches, exports and active streams, preserving D-014's five-second cache/stream checks and 30-second global denial bound. Exports require current source/artifact authorisation and controlled expiry; previously downloaded copies cannot reliably be recalled. D-022 audit coverage applies to lineage and access decisions. RL-01 through RL-10 are the acceptance criteria.
 
 This is design approval only. No implementation, source, schema/migration, storage, dependency, provider, key, environment, deployment or production changes are authorised. P1-A remains a draft pending remaining architecture decisions and full design approval; P0 remains in progress.
+
+
+## Legacy-record ownership and reconciliation policy approval — 2026-12-06
+
+The user approved D-024 and P1-A Section 21. Existing records may become tenant-accessible only after organisation/workspace ownership is established from independently verifiable evidence. E1 (verified) and E2 (corroborated) evidence may support controlled mapping subject to approval; E3 (indicative) is investigation-only; E4 (unknown/conflicting) is quarantined. Chunks, chats and messages inherit verified parent context; citations require independent lineage and source-scope validation. Orphaned, ambiguous, conflicting and inconsistent records are quarantined without destructive deletion or silent reassignment.
+
+Reconciliation requires read-only inventory, evidence classification, mapping proposals, independent approval, a separately authorised dry run and separately authorised production migration. Preserve identifiers, timestamps and provenance; require referential-integrity checks, idempotency, source/destination reconciliation, audit history, backups and rollback criteria. No record becomes accessible merely because a migration assigns a tenant identifier.
+
+Design/policy approval only. No source, schema, migration, database, data, storage, dependency, provider, key, environment, deployment or production change is authorised. P1-A remains a draft and P0 remains in progress.
