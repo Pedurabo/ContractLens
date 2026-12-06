@@ -295,3 +295,56 @@ The statements in D-010 that grant modification and the complete revocation matr
 - WorkOS pricing: https://workos.com/pricing
 - Auth0 Next.js custom session store: https://support.auth0.com/center/s/article/Next-js-SDK-cookie-size-is-too-high
 - Auth0 Next.js application/tenant session synchronization: https://support.auth0.com/center/s/article/Sync-session-with-Auth0-when-using-Next-js
+
+
+## D-020 — WorkOS/Auth0 identity-provider due-diligence assessment
+
+**Date:** 2026-12-06  
+**Status:** Assessment recorded; provider selection remains OPEN
+
+**Purpose:** Record the completed bounded comparison authorised under D-019. This assessment does not supersede the approved WorkOS candidate preference and does not constitute final provider selection.
+
+**WorkOS AuthKit — findings**
+- **MFA assurance:** Hosted AuthKit supports TOTP MFA and user-verified passkeys. Its environment-wide Required MFA setting does not apply to SSO sessions generally; organisation-specific requirements depend on the organisation's own SSO connection. AuthKit does not expose built-in `amr`, `acr` or a session-bound MFA-completion field in the access token/session object. `auth_time`, `iat`, factor enrollment and session timestamps are not proof that a particular session completed MFA. A ContractLens backend-controlled step-up challenge and short-lived verification record would be needed wherever session-bound MFA evidence is required. The record must bind to the validated environment, internal user, provider session ID, organisation and factor; it must expire and be invalidated on session termination or factor reset.
+- **Token validation:** Access tokens carry `iss`, `client_id` and `sid`, but no `aud` by default. Validate signatures, allowed algorithms, expiry and the exact preconfigured issuer; bind to the intended application by checking `client_id`, or configure and validate an explicit audience claim. Obtain issuer expectations from trusted environment configuration/provider discovery, never from an unverified token.
+- **Next.js 16/Vercel:** The current SDK documentation supports a root-level `proxy.ts` for Next.js 16 and provides composable proxy helpers. It also documents forwarding/cache protections for authenticated requests. This is positive compatibility evidence, not proof against ContractLens's exact Next.js 16.3.6, Vercel routing, API-handler, Server Action, preview-domain or CDN configuration. A staging compatibility and cache-isolation test remains mandatory.
+- **Provider revocation:** WorkOS exposes APIs to list active sessions and revoke an individual session; its documentation says a revoked session is rejected when it next makes an API request and also describes session-revoked events. This is useful but does not prove instantaneous invalidation of an already-issued token, a local application session, a cached authorisation result or an in-flight stream. ContractLens must keep authoritative server-side session state and independently meet D-014: authorisation cache no longer than five seconds, in-flight stream/download revalidation at least every five seconds, and global denial within 30 seconds after successful revocation commit.
+- **Recovery:** Hosted AuthKit provides password-reset and email-verification flows; administrators can reset a user's MFA enrollment. These are identity-provider account-recovery controls, not proof of authority to recover a ContractLens organisation or transfer Owner rights. D-018 remains application-governed and must restore the same verified identity; exceptional ownership recovery still requires independently verified organisational authority, two-person review, audit and the approved notification/challenge process.
+- **Data processing and location:** WorkOS's published security review states that AuthKit stores user records, sessions (including IP address/user agent) and MFA factors. It identifies AWS US East (us-east-1) as the customer-data region and US West (us-west-2) for replicated backups. The published DPA addresses subprocessors, cross-border transfers, security measures, incident notice and deletion; backup/archive deletion follows WorkOS's retention schedule. This is a material data-residency constraint for customers requiring non-US processing or backup. Obtain and review the executed DPA, current subprocessor list, SOC 2 Type II report, exact retention/deletion terms and any customer-specific commitments before selection.
+- **Support and availability:** Public WorkOS pricing distinguishes standard email/in-dashboard support, Scale support with guaranteed response SLAs and private Slack/video support, and Enterprise support with a dedicated account manager and 24x7x365 response SLAs. The annual-credit offer advertises a 99.99% uptime SLA. These public statements are not the negotiated contract. Obtain the applicable SLA, response/severity definitions, support hours, escalation, service credits, exclusions and incident-notification commitments in writing.
+- **Cost:** Public pricing states AuthKit is free up to 1 million monthly active users, then $2,500/month per additional million. Enterprise SSO and Directory Sync are priced per connection (published starting rate $125/connection/month for the first 15, with volume discounts); custom domain is published at $99/month. Audit Logs are listed at no monthly charge, while log streaming and event retention have separate charges. Production activation requires billing details; staging is free. These are indicative public prices and may change; quote and confirm scope, currency, taxes, billing unit and enterprise terms.
+
+**Auth0 — fallback findings**
+- **MFA evidence:** Auth0's MFA guidance describes checking the ID token's `amr` claim for `mfa` after successful MFA, and its Actions can add namespaced custom claims to ID and access tokens. This is a stronger documented starting point for session authentication-method evidence than AuthKit's hosted-token defaults. It is not yet proof that ContractLens APIs can rely on an appropriate access-token claim across every factor, SSO connection, refresh and step-up path. The selected flow must be tested; any access-token claim must be namespaced, derived only from trusted post-login/step-up state, bound to the same session and protected against inappropriate persistence on refresh.
+- **Next.js 16/Vercel:** Auth0 Next.js SDK v4 has documented Next.js 16 `proxy.ts` support and server-side session access. This makes Auth0 a technically plausible fallback for the current framework, subject to the same staging, route, cache and deployment compatibility tests.
+- **Revocation/session state:** Auth0's SDK exposes refresh-token revocation, which invalidates access tokens issued under the same authorization grant; the local application session cookie is not itself cleared by that call. ContractLens would still need to delete/revoke its own server-side session and meet D-014 independently, including stream/cache revalidation.
+- **Recovery:** Auth0 documents MFA recovery codes, administrator MFA reset and support-assisted reset paths. These recover an identity-provider account/factor; they do not determine organisational authority or replace D-018. Recovery must preserve the same verified identity and application ownership controls.
+- **Data location:** Auth0 offers public-cloud regional tenancy and private-cloud deployment options. Public-cloud subregion placement is not customer-selectable; private-cloud deployments provide more specific regional choice. The actual region, failover, backup, subprocessors and processing locations must be confirmed for the proposed tenant and commercial tier.
+- **Support, SLA and cost:** Auth0's public pricing page advertises a 99.99% SLA and enterprise administration/support for Enterprise, with custom pricing. Lower tiers have different MFA, organisation, support and feature limits; public pricing currently lists Free, Essentials and Professional tiers, but the exact B2B, MFA, enterprise-connection, log-retention and deployment requirements need a quote. Do not compare headline prices without matching active users, organisations, enterprise connections, MFA, regions, support and audit/log needs.
+
+**Comparative assessment and recommendation**
+- Retain WorkOS as the preferred candidate for the next stage because its AuthKit/B2B feature fit, Next.js integration, session APIs and published entry pricing are attractive. This is a **conditional recommendation to continue evaluation**, not a recommendation to select it unconditionally.
+- The key WorkOS condition is an explicitly designed and tested ContractLens-controlled session-bound MFA evidence mechanism, including SSO assurance handling. If that mechanism is unacceptable or cannot be implemented without undermining the desired hosted-auth model, Auth0 should be reassessed as the leading alternative because its documented `amr`/Actions capabilities provide a stronger starting point for token-carried MFA evidence.
+- Neither provider is yet approved for selection. Final selection requires: (1) agreement on the MFA assurance model; (2) written confirmation of required data/backup regions and contractual processing terms; (3) a complete cost/support/SLA quote for realistic customer scenarios; (4) staging proof of issuer/client/audience validation, Next.js 16.3.6/Vercel compatibility and cache isolation; and (5) an end-to-end revocation test meeting D-014.
+- ContractLens remains authoritative for internal identity mapping, tenant/workspace membership, authorisation, local sessions, external ShareGrants, audit and D-018 ownership recovery.
+
+**Scope:** Read-only vendor/documentation due diligence and planning-record updates only. No vendor account, connection, procurement, paid plan, application source/dependency, schema/migration, secret/environment, deployment or production change is authorised.
+
+**References reviewed:**
+- WorkOS MFA: https://workos.com/docs/authkit/mfa
+- WorkOS sessions and token claims: https://workos.com/docs/authkit/sessions
+- WorkOS session list/revocation API: https://workos.com/docs/reference/authkit/session
+- WorkOS Next.js SDK: https://workos.com/docs/sdks/authkit-nextjs
+- WorkOS Hosted UI recovery flows: https://workos.com/docs/authkit/hosted-ui
+- WorkOS MFA reset/member lifecycle: https://workos.com/docs/dashboard/members-and-roles
+- WorkOS security review/data location: https://workos.com/blog/workos-security-review
+- WorkOS DPA: https://workos.com/legal/data-processing-addendum
+- WorkOS pricing/support: https://workos.com/pricing
+- WorkOS staging/production separation: https://workos.com/docs/authkit/environments
+- Auth0 Next.js 16 SDK guidance: https://auth0.com/blog/handling-auth-nextjs16-with-server-actions-middleware/
+- Auth0 MFA and `amr` guidance: https://learning.auth0.com/path/secure-auth0-applications-with-mfa
+- Auth0 custom token claims: https://support.auth0.com/center/s/article/adding-custom-claims-to-tokens
+- Auth0 refresh-token revocation: https://auth0.github.io/nextjs-auth0/classes/server.Auth0Client.html
+- Auth0 recovery and MFA reset: https://support.auth0.com/center/s/article/troubleshoot-auth0-multi-factor-authentication-issues
+- Auth0 data residency: https://support.auth0.com/center/s/article/Tenant-Creation-in-a-Specific-Sub-region
+- Auth0 pricing: https://auth0.com/pricing
