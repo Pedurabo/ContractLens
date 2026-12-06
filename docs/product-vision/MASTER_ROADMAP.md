@@ -596,3 +596,10 @@ Public evidence review now covers provider password recovery, MFA recovery codes
 No provider recovery flow can replace ContractLens D-018 organisational ownership recovery. WorkOS documents password-reset revocation of active provider sessions but the reviewed public documentation does not establish a complete built-in lost-factor recovery-code journey. Auth0 documents recovery-code login, Management API recovery-code regeneration/full MFA reset and support-mediated reset; recovery-code login does not automatically re-enroll MFA, and password reset may not clear the ContractLens application session by itself.
 
 IDP-02 and IDP-03 remain PARTIAL for both candidates; IDP-05 and IDP-13 remain OPEN for both. D-020 remains OPEN and no provider is selected. Written provider answers and isolated staging evidence are still required. No vendor outreach, provider connection, implementation, account/contract change or staging test is authorised. P0 remains frozen.
+
+
+## P1-A D-020 evidence ownership and closure sequence — 2026-12-06
+
+D-020's remaining work is now split into provider-owned written commitments and ContractLens-owned validation. Provider responses are needed for SSO assurance semantics, recovery/factor-reset proofing, revocation and token behaviour, full data-location/subprocessor commitments, DPA/AI/deletion terms, backup/restore/portability, SLA/support and comparable B2B pricing. ContractLens must independently test A1/A2/A3, tenant isolation, D-014 local revocation, D-018 recovery separation, identity-link uniqueness, exact-stack compatibility and restore/export.
+
+The per-gate evidence register and vendor question set are in the P1-A Identity Provider Evaluation Worksheet Section 9; architecture Section 17.20 records the sequencing. Vendor outreach and staging tests remain unauthorised. No provider selected; D-020 remains OPEN. P0 remains frozen.
