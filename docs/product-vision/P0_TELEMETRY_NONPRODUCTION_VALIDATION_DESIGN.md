@@ -1,7 +1,7 @@
 # ContractLens — Telemetry and Non-Production Validation Design
 
 **Date:** 2026-12-06  
-**Status:** Proposed design for review; not approved for implementation or execution  
+**Status:** Approved design baseline (2026-12-06); implementation and execution remain separately unauthorised  
 **Scope:** P0 capacity evidence, telemetry requirements and isolated non-production validation  
 **Inputs:** `P0_CAPACITY_WORKLOAD_PROFILES.md`, `P0_CAPACITY_WORKLOAD_SCENARIOS.json`, `P0_CAPACITY_SENSITIVITY_ANALYSIS.md`, supplied Gemini/Prisma/Vercel observations, and read-only source review.
 
