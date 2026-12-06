@@ -1545,3 +1545,27 @@ Resolve external-share revocation authority: confirm whether Admins may revoke g
 ### Next bounded action
 
 Review the complete external-share lifecycle matrix for consistency and identify any remaining open role/action boundaries before P1-A is consolidated for design approval.
+
+## P1-A external-sharing lifecycle consistency review — 2026-12-06
+
+### Completed review
+
+- [x] Reconciled the external-sharing policy text with D-008 through D-012.
+- [x] Made invitation, grant creation, grant modification and grant revocation separate capabilities; none implies another.
+- [x] Reconciled the role matrix: Owner authority is unconditional for grant modification/revocation; Admin authority requires the corresponding separate Owner-delegated permission; Member, Reviewer and External Collaborator have no grant administration authority by default.
+- [x] Clarified that invitation authority does not itself grant document access or grant-management authority.
+- [x] Clarified grant lifecycle states, automatic expiry denial, fail-closed handling and access invalidation requirements.
+- [x] Added a decision-log clarification that older “open” statements in D-010/D-011 were superseded by the later agreed decisions.
+- [ ] Resolve whether an invitation is issued independently before grant creation or may reference a pre-authorised pending grant.
+- [ ] Set a measurable revocation/invalidation bound and define its verification criteria.
+- [ ] Complete remaining internal-sharing, audit-log and privileged-support permission boundaries.
+
+### Status and constraints
+
+- P1-A remains a draft pending the remaining decisions and explicit design approval. P1 implementation remains not started and unauthorised.
+- P0 remains in progress; CL-P0-R10 remains OPEN / High priority, with D10 partially complete/blocked and D12 blocked.
+- No application source, dependencies, manifests, schema, migrations, database, identity provider, environment, GitHub/Vercel settings, deployment or production resources were changed.
+
+### Next bounded action
+
+Resolve the invitation-to-grant relationship: should an external invitation be independent of a ShareGrant, or may it reference a pre-authorised pending grant, with access activating only after verified acceptance?
