@@ -727,3 +727,13 @@ This entry is the current controlling P1-A status and supersedes earlier histori
 - [ ] Obtain separate explicit implementation authorisation after F0/P0 gates are satisfied.
 
 **Current programme position:** P1-A Design 1.0 APPROVED / CLOSED; F0 PARTIALLY VERIFIED / IMPLEMENTATION BLOCKED; overall P1 Enterprise Foundations IN PROGRESS; P0 FROZEN. No implementation, migration, database, environment, provider-connection, deployment or production activity is authorised. The next bounded work is to complete the outstanding read-only F0 evidence without reopening P0 or repeating the historical managed-provider comparison.
+
+## Controlling F0 update — complete local Next.js 16.3.6 documentation review — 2026-12-06
+
+The complete local documentation collection has now been supplied and reviewed. It confirms Next.js 16.3.6 and all five requested files present: Authentication, Data Security, Route Handlers, Proxy guide and Proxy API reference. Collection time: 2026-12-06 17:16:56 +03:00; 3,405 lines; 124,988 bytes; SHA-256 bbde303c2cacdce3780788eb7ba2b00b2f0df60f1d5fbcfb7d5fab65e3c46df0. Detailed source-attributed findings are preserved in docs/product-vision/evidence/F0_NEXTJS_16_3_6_LOCAL_SECURITY_GUIDANCE_REVIEW_2026-12-06.md and implementation-plan Section 16.
+
+**Security direction reaffirmed:** server-only DAL and minimal DTOs; each Server Action and Route Handler independently authenticates and authorizes; validate client-controlled input and enforce tenant/resource ownership from trusted server-side identity; Proxy, layouts and client UI gates are not authoritative authorization controls. Approved D-026 self-hosted Better Auth direction and P1-A Design 1.0 remain unchanged.
+
+**Current controlling status:** P1-A Design 1.0 APPROVED / CLOSED. Local Next.js documentation preflight COMPLETE (5/5). Better Auth v1.7.29 adapter packaging RESOLVED. F0 remains PARTIALLY VERIFIED / IMPLEMENTATION BLOCKED by exact Prisma 7.10.0 + PostgreSQL adapter interactive transaction commit/rollback acceptance, unestablished isolated non-production DB/credentials, and PostgreSQL runtime/schema versus SQLite migration lock/initial SQL inconsistency under frozen P0 controls. SCIM remains disabled pending exact-stack transaction acceptance.
+
+This entry supersedes earlier roadmap wording that the four local guides remained outstanding or Proxy review was incomplete. Historical entries remain as history. No implementation, tests, package/lockfile, schema/migration, database, provider, environment/secret, deployment or production activity was performed or authorised. P0 remains FROZEN; design approval is not implementation authorisation.
