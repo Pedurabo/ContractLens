@@ -480,3 +480,34 @@ The runtime smoke test advances a session beyond the approved 12-hour absolute l
 **Scope limits:** this check does not delete the expired persisted session row; it establishes rejection/consistent introspection. It does not close privilege-change rotation at the future F2 mutation boundary, administrative revocation workflows, full D-014 cache/stream/download/multi-region obligations, or authenticated functional document workflows. The CI runner emitted a Node.js 20 deprecation warning for GitHub actions; the job still succeeded and the warning did not fail validation.
 
 **Updated disposition:** the session-introspection absolute-expiry regression is COMPLETE / PASS. P1-F1 remains IN PROGRESS pending final security/acceptance review and the specifically deferred integration items; P1-F2 remains blocked. Protected data routes remain fail-closed with HTTP 503 for authenticated callers until F2 resource authorization exists. No migration was generated/applied; no shared/production database, customer data, provider account, secret or deployment was touched. The PostgreSQL runtime/schema versus SQLite migration-history inconsistency remains unresolved and deferred to isolated CI/CD validation before migration or production rollout.
+
+## 18. Origin protection, registration/sign-in enumeration and consolidated F1 CI acceptance — Run #46 — 2026-12-06
+
+**Validated source commit:** `395e0b20d13ecb86c574e8981fbf512db06181e2` (includes test correction `7ee1a1ff40ff8f8fbd1f51f52afef69ad7b9c50c)).  
+**CI evidence:** [Run #46 — F1 authentication security acceptance](https://github.com/Pedurabo/ContractLens/actions/runs/47675704546) — SUCCESS; job `146164961413`; completed in 1m 37s.
+
+The complete workflow passed dependency installation, Prisma Client generation, disposable PostgreSQL 17 schema provisioning (no migrations), session-policy tests, Next.js route/layout type generation, TypeScript, F1-owned ESLint, production build, and isolated Better Auth runtime/protected-route acceptance across two application instances.
+
+### 18.1 Newly verified security regressions
+
+- [x] Untrusted-Origin sign-up is rejected without creating an account.
+- [x] Sign-up creates an active ContractLens principal without automatically issuing a session.
+- [x] Duplicate-email sign-up follows the non-enumerating public response path.
+- [x] Unknown-email and incorrect-password sign-in return the same public error.
+- [x] Untrusted-Origin sign-in is rejected without creating a session.
+- [x] Untrusted-Origin sign-out is rejected while preserving the active session.
+- [x] Existing browser session rotation, previous-session rejection, and independent-device session preservation continue to pass.
+- [x] Existing two-instance shared-session resolution and revocation checks continue to pass.
+- [x] Previously accepted unauthenticated denial, authenticated fail-closed protected-route matrix, and no-side-effect assertions continue to pass.
+
+The earlier Run #44 attempt reached the untrusted-origin sign-in assertion after consuming Better Auth's configured sign-in rate-limit allowance in preceding credential-enumeration checks. Run #46 includes an 11-second wait in the test sequence so the configured test window expires before the origin assertion. This is a test-order/timing correction only: production rate limits and authentication configuration were not weakened.
+
+### 18.2 Evidence boundaries and disposition
+
+This run establishes the specific Origin rejection and account-enumeration behaviors listed above. It is not a claim that every mutation endpoint or every CSRF scenario has been exhaustively tested. It also does not close privilege-change session rotation/re-authentication at the future F2 role/membership mutation boundary, administrative revocation workflows, D-014 authorization-cache lifetime/invalidation, in-flight stream/download revalidation, or broader cache-node/region acceptance.
+
+The authenticated protected data routes continue to return deliberate fail-closed HTTP 503 until F2 resource authorization is implemented. Runtime acceptance is not functional authenticated document/chat/compare/research workflow acceptance.
+
+The CI PostgreSQL 17 service was disposable and removed at job completion. Schema provisioning used `prisma db push` against that isolated database; no repository migration was generated or applied and migration-history consistency was not validated by this run. The PostgreSQL runtime/schema versus SQLite migration-history inconsistency remains unresolved and deferred to isolated CI/CD validation before migrations or production rollout. No shared/production database, customer data, provider account, real secret or deployment was used.
+
+**Disposition:** the Run #46 origin-protection/account-enumeration regression set is COMPLETE / PASS. P1-F1 remains IN PROGRESS pending final security/acceptance review and the remaining explicitly deferred integrations. P1-F2 remains blocked.
