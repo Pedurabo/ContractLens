@@ -648,3 +648,12 @@ Gate status remains: IDP-02 PARTIAL/PARTIAL; IDP-03 PARTIAL/PARTIAL; IDP-05 OPEN
 The evaluation now separates vendor-owned evidence from ContractLens-owned acceptance evidence. Written provider answers are required for upstream SSO assurance semantics, recovery proofing and factor-reset administration, revocation/event/token behaviour, exact residency and subprocessor locations, DPA/AI-processing/deletion terms, backup/restore/portability, SLA/support and comparable B2B pricing. ContractLens must separately test token validation, A2/A3 freshness and binding, tenant isolation, D-014 local denial, D-018 recovery separation, identity-link uniqueness, exact-stack compatibility and restore/export.
 
 The complete per-gate matrix and prepared vendor question set are in worksheet Section 9; architecture Section 17.20 records the closure sequence. This is preparation only: no vendor outreach, support ticket, sales/procurement enquiry, provider connection, staging test or implementation is authorised. D-020 remains OPEN and neither provider is selected.
+
+
+### P1-A tenant-isolation source traceability — 2026-12-06
+
+A read-only review of the authoritative `main` source baseline (`9d1e4a5ff300920fcd28cf28b838cab795c88c8f`) confirmed that the current Prisma schema contains only Document, DocumentChunk, Chat, Message and Citation, with no identity/tenant/workspace/membership/permission models. The eight API handlers in the P1-A enforcement map have no visible principal/session/membership/tenant/permission enforcement calls. Unscoped lookups/listing and writes are visible in document, chat, multi-document, stop, compare and research paths. The single-chat handler also does not explicitly verify that a supplied existing chat belongs to the requested document; Citation's independent Message and Document foreign keys do not establish source-context consistency.
+
+The source findings, route-by-route target controls and mandatory IDP-06 negative-test matrix are in architecture Section 17.21 and provider worksheet Section 10. This is source inspection, not a penetration test or proof of live production exposure; hosting-side controls remain unknown. IDP-06 remains OPEN for both providers. No tests or application changes were made.
+
+**Unresolved design item:** Section 4.3's optional `WorkspaceMembership` wording must be resolved before implementation. The architecture must state whether workspace membership is explicit or whether a documented inheritance policy applies; no implicit workspace access may be assumed.
