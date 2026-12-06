@@ -2022,3 +2022,10 @@ No application source, local working copy, instrumentation, dependencies, schema
 - [x] Queried Production and Preview runtime-log groupings for the latest 30 minutes: no rows returned. These are log events, not request totals; do not infer zero traffic.
 - [x] Attempted a read-only project request-count Observability query: HTTP 400, no metrics returned; cause unresolved.
 - [ ] Obtain an authorised aggregate export from standard Vercel Observability for request volume, Function duration/TTFB and External API activity. Keep all unavailable values UNKNOWN.
+
+### Vercel Observability entitlement confirmation — 2026-12-06
+- [x] Corrected the initial project-scope shape and retried using `{ type: "project", ownerId: teamId, projectIds: [projectId] }`.
+- [x] Confirmed Vercel returns HTTP 402 `payment_required`: Observability Plus is required for Query API execution on team `perdurabo` (Pro/Enterprise). The earlier HTTP 400 was the malformed initial request, not the final blocker.
+- [x] Attempted six read-only Production metrics for 2026-11-08–2026-12-06 UTC: request count, function invocation count by route, function duration p95, TTFB p95, external API request count and external API duration p95. All were blocked; no metric values returned.
+- [ ] If available without changing plan/settings, obtain an existing standard-dashboard aggregate export from an already-authorised administrator. Otherwise leave these values UNKNOWN.
+- [ ] Do not upgrade, purchase, alter settings, create drains/monitors, install CLI tools, or add instrumentation as part of this task.
