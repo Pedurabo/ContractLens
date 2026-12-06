@@ -54,7 +54,18 @@ All protected handlers currently call the F1 authentication boundary and the unc
 - The tracked application tree contains no separate background job, queue or storage service. Upload processing is performed inside the document POST request.
 - Chat, multi-chat, compare and research provider/stream work is performed within their route handlers.
 
-## 5. F2 implementation controls
+## 5. Initial F2 implementation delivered
+
+The F2 branch now contains:
+- `lib/authz/document-policy.mjs` — fail-closed document action policy.
+- `lib/authz/tenant-context.mjs` — exactly-one active membership and persisted default-workspace resolver.
+- Prisma models for Organization, Workspace, Membership, ResourceGrant and permissions, ShareGrant and permissions, ReviewerAssignment and permissions, and ChatDocumentSource.
+- Nullable tenant/creator columns and a default-true quarantine marker on legacy Document records. No legacy owner/tenant attribution or backfill was performed.
+- A CI-only PostgreSQL schema provisioning path using Prisma `db push`; it does not run or modify legacy migrations.
+
+[CI run #10](https://github.com/Pedurabo/ContractLens/actions/runs/47706474617) passed Prisma Client generation, disposable PostgreSQL schema provisioning, 63/63 tests and F2-scoped lint. The existing P0 migration lock and initial migration files were not changed.
+
+## 6. F2 implementation controls
 
 1. Introduce one server-only authorization context resolver and one central deny-by-default policy service.
 2. Require trusted context and explicit action on every repository/service method for protected models.
@@ -65,6 +76,6 @@ All protected handlers currently call the F1 authentication boundary and the unc
 7. Keep the F1 HTTP 503 gate until all protected paths are integrated and tested.
 8. Do not reopen P0. If a specific F2 change would require altering a frozen P0 artefact, isolate that change and seek explicit owner direction.
 
-## 6. Known gaps in this inventory
+## 7. Known gaps in this inventory
 
 This is a tracked-source inventory at one commit, not a runtime deployment audit. It does not establish Vercel project configuration, environment variables, deployed branch, database contents, external object stores, provider logs, or untracked local files. Those are outside the P1-F2 source-only inventory and must not trigger P0 work while P0 remains frozen.
