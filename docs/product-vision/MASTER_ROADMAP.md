@@ -289,3 +289,12 @@ The user explicitly approved D-022 and P1-A Section 19. The approved provider-ne
 Approved ContractLens default retention periods are seven years for tenant administrative/access-control/sharing/resource-governance and audit-access/export events; two years for authentication/MFA/session/security-decision events; seven years for platform-support and ownership-recovery events; and 90 days for operational telemetry outside the authoritative ledger. These are product-policy defaults, not statutory claims. Legal/privacy/customer-contract review before implementation and customer rollout must identify overriding obligations; deviations require documented approval and audit.
 
 D-016 remains controlling. D-017, D-018 and D-021 remain unchanged. This is design approval only; no storage technology, schema, migration, source change, dependency, key-management service, environment, provider, deployment or production change is authorised. P1-A remains a draft and P0 remains in progress.
+
+
+## Resource lineage and derived-analysis access policy approval — 2026-12-06
+
+The user approved D-023 and P1-A Section 20. Derived artifacts require current authorisation to their parent context and every required source, plus permission for the requested operation. Multi-document chat sources are independently authorised; comparison requires access to both documents; research/tool rounds remain within authorised scope; citations revalidate on open. Source ShareGrants do not automatically authorise sharing derived artifacts.
+
+If a required source becomes inaccessible, the complete dependent artifact is denied by default; partial redaction/recomputation requires separate approval and verification. Revalidation applies to history, caches, exports and active streams, preserving D-014's five-second cache/stream checks and 30-second global denial bound. Exports require current source/artifact authorisation and controlled expiry; previously downloaded copies cannot reliably be recalled. D-022 audit coverage applies to lineage and access decisions. RL-01 through RL-10 are the acceptance criteria.
+
+This is design approval only. No implementation, source, schema/migration, storage, dependency, provider, key, environment, deployment or production changes are authorised. P1-A remains a draft pending remaining architecture decisions and full design approval; P0 remains in progress.
