@@ -1112,3 +1112,47 @@ Auth0's official 25 August 2026 guidance states B2B Essentials starts at $150/mo
 The ContractLens MAU planning definition is not interchangeable with either provider's billable-MAU definition. WorkOS counts calendar-month user actions such as sign-up, sign-in or profile update; Auth0 counts unique user IDs that issue tokens under specified activity events. The 279 ContractLens MAU must not be treated as a guaranteed provider billable quantity.
 
 **Disposition:** read-only public price comparison prepared; WorkOS $625/month and Auth0 $150/month are non-equivalent indicative list-price references only. No like-for-like cost winner, weighted score, budget, TCO, quote or provider selection. IDP-12 and D-020 remain OPEN. No vendor outreach, quote request, provider connection, staging test, procurement, implementation or production activity authorised. P0 remains frozen.
+
+
+## 22. Product-owner free-only identity decision — 2026-12-06
+
+The product owner directed that only free packages/services may be used. Paid identity-provider plans, per-connection charges, paid infrastructure add-ons and upgrades are excluded. If a capability cannot be delivered safely without payment, defer it and continue product development without it.
+
+### 22.1 WorkOS/Auth0 managed-service disposition
+
+- **WorkOS:** AuthKit user management is free within the published MAU allowance and all staging connections are free. Production SSO and Directory Sync connections are billed per connection. The approved base case assumes three SSO-enabled organisations/connections and two SCIM-enabled organisations/connections; WorkOS therefore does not meet the free-only production requirement for the complete planned scope.
+- **Auth0:** the current Free plan lists 25,000 MAU, five organisations, one Enterprise Connection and SCIM. The approved base case contains seven organisations and three SSO connections. Auth0 Free is therefore not a complete fit for the approved cohort.
+- **Disposition:** neither WorkOS nor Auth0 managed production plan is selected. Their prior public pricing entries are retained as historical research only. No vendor outreach, quote request, account, paid plan, connection or upgrade is authorised.
+
+### 22.2 Free self-hosted alternative
+
+The free-only implementation path uses MIT-licensed open-source packages:
+
+| Package | Intended role | Evidence |
+|---|---|---|
+| `better-auth` | Core authentication, accounts and sessions | MIT package/repository |
+| `@better-auth/sso` | Self-managed OIDC/SAML 2.0 enterprise SSO | MIT npm package |
+| `@better-auth/scim` | Inbound SCIM 2.0 user/group provisioning | MIT npm package |
+| Better Auth Organization plugin | Organisation/membership primitives, subject to ContractLens policy mapping | Official plugin documentation |
+
+Sources: https://github.com/better-auth/better-auth ; https://www.npmjs.com/package/@better-auth/sso ; https://www.npmjs.com/package/@better-auth/scim ; https://better-auth.com/docs/plugins/sso ; https://better-auth.com/docs/plugins/scim ; https://better-auth.com/docs/adapters/prisma .
+
+This is a self-hosted library stack, not a managed identity provider. The SSO plugin supports operator-registered OIDC/SAML connections; SCIM supports multiple isolated provisioning connections. Self-service SSO onboarding and managed directory-sync services are excluded because Better Auth places self-service onboarding/managed features under its paid Better Auth Infrastructure offering. No Better Auth Infrastructure package/service may be used.
+
+### 22.3 Mandatory limitations and acceptance controls
+
+1. No paid plan or service is introduced. Package MIT licences do not eliminate hosting, database, email, support, backup or operations costs.
+2. Customer SSO connections are operator-managed only; self-service SSO setup is deferred.
+3. SCIM user/group provisioning never grants ContractLens access or role by itself. Membership, role projection, deprovisioning and session invalidation remain application-controlled.
+4. SCIM requires native interactive database transactions. Prove compatibility with the exact Prisma 7.10/PostgreSQL adapter before enabling the plugin.
+5. Better Auth's user/session/organisation model must be mapped to the approved ContractLens principal, tenant, membership and default-workspace design; do not let plugin defaults supersede RA-01–RA-07 or D-007–D-025.
+6. Revalidate issuer+subject identity binding, A1/A2/A3 evidence, SSO trust, D-014 revocation, D-018 recovery, D-022 audit, D-023 lineage and all tenant/resource isolation tests.
+7. If an enterprise customer's IdP or directory requires a paid plan on their side, that connection is deferred; ContractLens does not purchase it.
+
+### 22.4 Revised gate disposition
+
+D-020's WorkOS/Auth0 managed-provider selection is CLOSED FOR CURRENT RELEASE SCOPE AS DEFERRED / NO MANAGED PROVIDER SELECTED. This is not a PASS for any historical IDP-01–IDP-13 gate. The prior WorkOS/Auth0 gate matrix is retained as historical evidence, not as the active implementation acceptance matrix.
+
+The active next step is the read-only F0 compatibility preflight in `P1_A_FREE_ONLY_AUTHENTICATION_IMPLEMENTATION_PLAN.md`. No package installation, schema/migration, source change, test execution, provider connection, paid service, environment/secret change, deployment or production activity is claimed complete. P1-A revised complete-design approval remains outstanding; P0 remains frozen.
+
+**Disposition:** free-only Better Auth open-source path selected for detailed design/preflight; managed WorkOS/Auth0 not selected; Better Auth Infrastructure excluded; self-service SSO deferred.
