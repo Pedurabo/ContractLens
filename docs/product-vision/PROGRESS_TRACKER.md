@@ -2318,3 +2318,14 @@ Completed a design-level consolidation and cross-check of the approved RA-01–R
 - [ ] Obtain separate explicit authorisation before vendor outreach, quote requests, provider connections or staging tests.
 
 **Current status:** IDP-12 remains OPEN for both providers; no quote, cost model, budget, score or provider selection. D-020 remains OPEN; P0 remains frozen.
+
+## P1-A numeric commercial assumptions schedule — structure approved — 2026-12-06
+
+- [x] Product owner approved the blank numeric schedule structure and its evidence-provenance/quote-normalisation controls.
+- [x] Confirmed approval is limited to the template; no numeric quantities, forecasts, budgets, prices or capacity assumptions are approved.
+- [x] Kept synthetic P0 capacity scenarios excluded and P0 frozen.
+- [ ] Receive authorised evidence-backed or product-owner-supplied numeric inputs with definitions, units/windows, provenance and limitations.
+- [ ] Obtain separate explicit product-owner approval for each proposed numeric assumption before commercial modelling.
+- [ ] Obtain separate explicit authorisation before vendor outreach/quotes, provider connections or staging tests.
+
+**Current status:** schedule structure APPROVED; numeric inputs remain TBD; quote fields NOT REQUESTED; cost totals NOT CALCULATED; IDP-12 and D-020 remain OPEN. No customer-data extraction, vendor contact, provider connection, staging test, implementation or production activity is authorised. P0 remains frozen.
