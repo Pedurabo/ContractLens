@@ -566,3 +566,10 @@ The provider evaluation worksheet Section W now records current public pricing, 
 - Auth0 public-cloud backup/restore is customer-managed; Private Cloud restoration is a separate SKU. WorkOS service-specific backup/restore RPO/RTO also needs written confirmation.
 
 Current D-020 gate states: IDP-01 OPEN; IDP-02/03/04 PARTIAL for both; IDP-07 PARTIAL for both; IDP-08 PARTIAL for both; IDP-09 OPEN for both; IDP-11 PARTIAL for both; IDP-12 OPEN for both. No provider is selected, no ContractLens DPA is executed and no comparable B2B quote exists. Vendor outreach remains unauthorised.
+
+
+## P1-A account-linking policy approval — 2026-12-06
+
+The product owner explicitly approved P1-A Architecture Section 24 on 2026-12-06. Account-linking policy and its acceptance criteria are now APPROVED as design requirements. The policy prohibits email/domain-based automatic merging, requires an authenticated existing account and fresh A2 for linking, verifies the new identity using the selected provider's A1 contract, enforces unique issuer+subject mapping, audits/notifies link changes and prevents identity linking from transferring tenant membership or privileges. Conflicts and recovery follow D-018.
+
+**Remaining policy approval:** Section 25 data classification and customer-content lifecycle proposal remains pending. D-020 remains OPEN; no provider selected. P1-A Design 1.0 remains unapproved. P0 remains frozen under the user's direction.
