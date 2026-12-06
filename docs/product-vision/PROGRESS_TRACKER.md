@@ -1,7 +1,7 @@
 # ContractLens Enterprise Programme — Progress Tracker
 
 **Last updated:** 2026-12-06  
-**Status:** P0 remains FROZEN. P1-A Design 1.0 is APPROVED / CLOSED (2026-12-06). F0 exact Prisma/PostgreSQL interactive-transaction compatibility is COMPLETE / PASS; F0 implementation readiness remains PARTIALLY VERIFIED / BLOCKED solely by the PostgreSQL runtime/schema versus SQLite migration inconsistency under P0 controls. No implementation is authorised.
+**Status:** P0 remains FROZEN. P1-A Design 1.0 is APPROVED / CLOSED (2026-12-06). F0 Compatibility and Repository Preflight is formally COMPLETE / CLOSED (2026-12-06) by product-owner direction. The PostgreSQL runtime/schema versus SQLite migration inconsistency is a deferred P0 risk for isolated CI/non-production validation, not an open F0 milestone. Application implementation still requires a separate explicit go-ahead.
 
 > This file is the persistent hand-off point between work sessions. Read it before proposing or starting the next ContractLens task. Update it whenever status changes.
 
@@ -11,11 +11,11 @@
 |---|---|
 | Programme | ContractLens Enterprise Platform |
 | Strategic decision | Expand into a full enterprise platform |
-| Current phase | P1 — Enterprise foundations; P1-A Design 1.0 closed, F0 implementation-readiness remains blocked |
-| Current milestone | F0 exact-stack Prisma 7.10.0 / PostgreSQL interactive-transaction acceptance — COMPLETE / PASS. F0 implementation readiness remains blocked only by the frozen P0 migration/provider inconsistency; implementation remains unauthorised. |
+| Current phase | P1 — Enterprise foundations; P1-A Design 1.0 and F0 compatibility preflight closed; next planned milestone F1 — Core identity and session foundation |
+| Current milestone | F0 — Compatibility and Repository Preflight: COMPLETE / CLOSED. All F0 acceptance items are recorded in the implementation plan and evidence file. |
 | Overall completion | Not estimated; baseline evidence is insufficient |
-| Current blocker | The PostgreSQL runtime/schema versus SQLite migration lock/initial SQL inconsistency remains unresolved under frozen P0 controls. Exact Prisma 7.10.0 + @prisma/adapter-pg transaction commit/rollback and the isolated disposable PostgreSQL boundary are now verified; local Next.js docs (5/5) and Better Auth v1.7.29 adapter packaging are complete/resolved. |
-| Next authorised activity | No further F0 transaction testing is required. Keep P0 frozen; do not inspect or change migration history or access existing databases. Resume only if the product owner separately authorises a bounded P0 migration/provider reconciliation. Authentication implementation and SCIM remain unauthorised/disabled. |
+| Current blocker | Deferred P0 technical risk: PostgreSQL runtime/schema versus SQLite migration lock/initial SQL inconsistency. Carry into a separately scoped isolated CI/non-production migration-validation workstream before migration or production rollout. F0 is closed; no claim is made that the inconsistency is fixed. |
+| Next authorised activity | Prepare the bounded F1 Core Identity and Session Foundation implementation plan and the CI/non-production database compatibility validation plan for review. Do not install packages, modify application source/schema/migrations, access shared databases, enable SCIM or deploy until separate implementation and P0 approvals are explicit. |
 | Production changes authorised by this roadmap | No |
 
 ## Current controlling milestone position — 2026-12-06
@@ -25,7 +25,7 @@
 | D-026 free-only identity direction and provider-path reconciliation | **COMPLETE** | Self-hosted Better Auth selected for detailed design; managed WorkOS/Auth0 deferred/not selected. |
 | Approved policy and authorization baseline reconciliation | **COMPLETE** | D-007–D-026 decisions applicable to the design, RA-01–RA-07, account-linking policy and data-classification/customer-content lifecycle policy retained. |
 | P1-A consolidated Design 1.0 | **APPROVED / CLOSED** | Explicit product-owner approval recorded 2026-12-06 in the architecture document. |
-| F0 exact-stack transaction compatibility | **COMPLETE / PASS** | Prisma 7.10.0 + @prisma/adapter-pg 7.10.0 interactive commit/rollback passed against isolated disposable PostgreSQL 17; exit code 0; evidence committed. |
+| F0 — Compatibility and Repository Preflight | **COMPLETE / CLOSED** | Product-owner closure 2026-12-06. Includes Next.js docs 5/5, Better Auth adapter packaging resolution, isolated disposable PostgreSQL, and exact Prisma 7.10.0 interactive commit/rollback acceptance. Deferred PostgreSQL/SQLite migration inconsistency is tracked as a P0 risk for later CI/non-production validation. |
 | Authentication implementation / SCIM enablement | **NOT STARTED / NOT AUTHORISED** | Separate implementation authorisation and satisfied F0/P0 gates required. |
 | Overall P1 Enterprise Foundations | **IN PROGRESS** | P1-A design closure does not mean P1 phase exit criteria are met. |
 | P0 | **FROZEN** | No migration/database/production work. |
@@ -2627,3 +2627,25 @@ The complete local Next.js 16.3.6 documentation collection was reviewed and its 
 **Remaining blocker:** F0 implementation readiness remains PARTIALLY VERIFIED / IMPLEMENTATION BLOCKED solely by the PostgreSQL runtime/schema versus SQLite migration lock/initial SQL inconsistency under frozen P0 controls. Do not inspect customer records, touch the existing PostgreSQL service, reconcile/apply migrations, install packages, modify source/schema, change environments/secrets, connect providers, deploy or access production. A separate explicit authorisation is required before addressing the P0 migration issue or beginning implementation.
 
 P1-A Design 1.0 remains APPROVED / CLOSED. Overall P1 Enterprise Foundations remains IN PROGRESS. The exact-stack transaction milestone is closed; this does not close all F0 implementation readiness.
+
+
+## Formal F0 closure and next milestone — 2026-12-06
+
+**F0 — Compatibility and Repository Preflight: COMPLETE / CLOSED.** This is the product owner's explicit milestone disposition. Its acceptance record is:
+
+- [x] Local Next.js 16.3.6 security/request documentation review complete (5/5).
+- [x] Better Auth v1.7.29 Prisma adapter packaging/import convention resolved.
+- [x] ContractLens locked Prisma 7.10.0 / Prisma Client 7.10.0 / `@prisma/adapter-pg` 7.10.0 confirmed.
+- [x] Disposable PostgreSQL 17 test cluster isolated on `127.0.0.1:55432`; synthetic database used.
+- [x] Actual generated Prisma client connected through PrismaPg.
+- [x] Interactive transaction commit and rollback both passed.
+- [x] Follow-up query verified committed and rolled-back state.
+- [x] Probe cleanup passed; test process exit code 0.
+- [x] Durable evidence committed: `docs/product-vision/evidence/F0_PRISMA_7_10_0_POSTGRESQL_INTERACTIVE_TRANSACTION_ACCEPTANCE_2026-12-06.md`.
+- [x] F0 formal closure recorded in `P1_A_FREE_ONLY_AUTHENTICATION_IMPLEMENTATION_PLAN.md`, Section 19.
+
+**Deferred P0 risk (not an open F0 milestone):** PostgreSQL runtime/schema versus SQLite migration lock/initial SQL inconsistency. Carry this into an isolated CI/non-production validation plan. It remains unresolved and must be addressed before migration, schema rollout or production deployment. P0 remains frozen; do not inspect or alter migration history, touch existing database services or access customer/Preview/Production data.
+
+**Next planned milestone:** F1 — Core identity and session foundation. Prepare its bounded implementation plan and a separate CI/non-production database compatibility validation plan. No package installation, source/schema/migration changes, provider connection, SCIM enablement or deployment is authorised until the required separate implementation/P0 approvals are explicit.
+
+P1-A Design 1.0 remains APPROVED / CLOSED. Overall P1 Enterprise Foundations remains IN PROGRESS. F0 is closed; the overall programme is not complete.
