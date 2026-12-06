@@ -692,3 +692,24 @@ Inspection of the Run #88 lint output identified the actual unused variable at `
 The earlier Run #89 type-check regression is corrected: `app/page.tsx` retains its required router; only the genuinely unused sign-up router was removed. Run #91 is the validation evidence for both source corrections. The remaining Node/dependency/module deprecation warnings and GitHub Actions Node 20 runtime deprecation warning are non-blocking and remain tracked; no broad dependency or action upgrade is included in this change.
 
 **Disposition unchanged:** P1-F1 remains IN PROGRESS / NOT ACCEPTED; P1-F2 remains BLOCKED. This run closes the corrected-source CI validation only. Dependency advisory and GitHub security-alert inventories, comprehensive SAST/DAST/security-finding disposition, live Resend delivery, deferred F2 authorization-boundary integrations, D-014 stream/download and topology acceptance, and the separate PostgreSQL/SQLite migration-history risk remain open. Keep the 503 gate and draft PR #1 unchanged; no merge, provider setup, migration, shared/production data use or deployment is authorized.
+
+
+## 24. Final P1-F1 disposition — CI run #103 — 2026-12-07
+
+**Status: COMPLETE within the defined P1-F1 scope.** This dated disposition supersedes the earlier historical "IN PROGRESS / NOT ACCEPTED" dispositions in Sections 19, 21 and 23. Those records remain unchanged as an audit trail of intermediate reviews and are not the current milestone status.
+
+**Validated application source:** `a7373b0fdec7c0238875ecfe4e3221987b020a2f` on `feature/p1-f1-core-identity-session`.
+
+**Evidence:**
+- GitHub Actions [run #103](https://github.com/Pedurabo/ContractLens/actions/runs/47699620857) completed successfully.
+- The workflow passed exact dependency installation/lockfile reconciliation, Prisma Client generation, disposable CI PostgreSQL schema provisioning, authentication tests, Next.js type generation, TypeScript, F1-scoped ESLint, production build, and isolated Better Auth runtime/protected-route acceptance across two application instances.
+- The local authentication suite passed **13/13** tests.
+- PR #1 remains OPEN and DRAFT, not merged and not approved for deployment.
+
+**Accepted F1 scope:** verified-email gating; Better Auth/Prisma identity integration; verification-token lifecycle and delivery integration; session expiry and rotation; sign-out and self-service revoke-all; cross-instance session revocation; minimal browser-facing session data; and authentication at protected API entry points.
+
+**Explicit F1/F2 boundary:** F1 authenticates the principal but does not establish tenant/workspace membership, role/permission evaluation, resource ownership, object-level authorization, or external ShareGrant access. The shared `resourceAuthorizationGate()` in `lib/auth/session.ts` deliberately returns HTTP 503 with `Cache-Control: no-store`; protected application data routes remain closed for authenticated callers until F2 is implemented, regression-tested and accepted. This gate must not be weakened or removed as a standalone change.
+
+**Deferred integration obligations:** administrator-driven revocation of another user's sessions; D-014 active stream/download revalidation and supported-topology denial evidence; live production email-provider validation; comprehensive security-assurance inventory; and the PostgreSQL runtime/schema versus SQLite migration-history inconsistency. These remain visible follow-up/release boundaries and are not silently included in F1 completion.
+
+**Operational boundary:** no migration was generated or applied; no shared/production database, customer data, real provider credential, deployment setting or production environment was used. PR #1 remains a draft. F1 completion does not imply overall P1 completion or production readiness.
