@@ -269,3 +269,18 @@ The two illustrations are **not a like-for-like total-cost comparison**:
 5. Auth0 Support, “How Auth0 Calculates Monthly Active Users (MAU)” (updated 2 September 2026) — https://support.auth0.com/center/s/article/What-is-counted-in-Monthly-Active-Users-MAU
 
 **Disposition:** public list-price baseline prepared for internal planning only; no provider quote, approved budget, TCO, weighted score or provider selection. Vendor outreach remains unauthorised; D-020 / IDP-12 remain OPEN; P0 remains frozen.
+
+
+## 16. Product-owner free-only provider and package direction — 2026-12-06
+
+The product owner directed that only free packages/services may be used. No paid provider plans, per-connection charges, paid infrastructure add-ons, email/SMS services or plan upgrades may be purchased or activated. If a capability cannot be delivered safely without payment, defer it and continue development without that capability.
+
+The WorkOS and Auth0 public list-price illustrations in Section 15 are retained as historical evidence only. They are not an approved budget, procurement path, provider recommendation or authority to spend. Neither managed provider is selected:
+- WorkOS production SSO and Directory Sync connections are charged per connection.
+- Auth0 Free lists five organisations and one Enterprise Connection, below the approved seven-organisation/three-SSO base-case cohort.
+
+The selected free-software direction for detailed design/preflight is self-hosted Better Auth using MIT-licensed packages: `better-auth`, `@better-auth/sso` and `@better-auth/scim`. Better Auth Infrastructure is paid and excluded. Operator-managed OIDC/SAML configuration is the intended free SSO path; customer self-service SSO onboarding is deferred. SCIM is optional until native interactive transaction compatibility with the exact Prisma 7.10/PostgreSQL adapter is proven.
+
+**Cost boundary:** zero MIT package licence fee does not mean zero hosting, database, email, support, backup/recovery or operational cost. No new paid dependency/service or infrastructure upgrade is authorised. If a safe free capability is unavailable, mark it DEFERRED rather than assigning an assumed zero cost.
+
+**Current disposition:** free-only self-hosted package path selected for detailed design/preflight; WorkOS/Auth0 managed plans NOT SELECTED; quote fields NOT REQUESTED; paid provider pricing and total cost NOT CALCULATED; no provider connection or implementation claimed complete. See `P1_A_FREE_ONLY_AUTHENTICATION_IMPLEMENTATION_PLAN.md`. P1-A revised complete-design approval and F0 preflight remain outstanding; P0 remains frozen.
