@@ -1,0 +1,170 @@
+import assert from "node:assert/strict";
+import { Client } from "pg";
+
+const baseUrl = process.env.CONTRACTLENS_BASE_URL ?? "http://127.0.0.1:3000";
+const databaseUrl = process.env.DATABASE_URL;
+assert.ok(databaseUrl, "DATABASE_URL must point to the disposable CI PostgreSQL service.");
+
+const db = new Client({ connectionString: databaseUrl });
+await db.connect();
+
+async function waitForApplication() {
+  const deadline = Date.now() + 60_000;
+  let lastError;
+  while (Date.now() < deadline) {
+    try {
+      const response = await fetch(`${baseUrl}/api/auth/get-session`);
+      if (response.ok) return;
+      lastError = new Error(`Readiness returned HTTP ${response.status}`);
+    } catch (error) {
+      lastError = error;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 1_000));
+  }
+  throw new Error(`ContractLens did not become ready: ${String(lastError)}`);
+}
+
+function sessionCookie(response) {
+  const lines = typeof response.headers.getSetCookie === "function"
+    ? response.headers.getSetCookie()
+    : [response.headers.get("set-cookie") ?? ""];
+  const line = lines.find((value) => /session_token=/i.test(value));
+  assert.ok(line, "Authentication response must set a session cookie.");
+  const pair = line.split(";", 1)[0];
+  assert.match(line, /HttpOnly/i, "Session cookie must be HttpOnly.");
+  assert.match(line, /SameSite=Lax/i, "Session cookie must use SameSite=Lax.");
+  assert.match(line, /Secure/i, "Production session cookie must be Secure.");
+  return pair;
+}
+
+async function request(path, { method = "GET", cookie, body } = {}) {
+  const headers = { origin: baseUrl };
+  if (cookie) headers.cookie = cookie;
+  if (body !== undefined) headers["content-type"] = "application/json";
+  return fetch(`${baseUrl}${path}`, {
+    method,
+    headers,
+    body: body === undefined ? undefined : JSON.stringify(body),
+    redirect: "manual",
+  });
+}
+
+async function assertUnauthenticatedRoute(method, path) {
+  const response = await request(path, {
+    method,
+    body: method === "GET" ? undefined : {},
+  });
+  assert.equal(response.status, 401, `${method} ${path} must reject an unauthenticated request.`);
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  const payload = await response.json();
+  assert.equal(payload.error, "Authentication required.");
+}
+
+try {
+  await waitForApplication();
+
+  // Each existing protected API route is independently checked before login.
+  const protectedRoutes = [
+    ["GET", "/api/documents"],
+    ["GET", "/api/documents/f1-runtime-nonexistent"],
+    ["GET", "/api/documents/f1-runtime-nonexistent/chats"],
+    ["POST", "/api/chat"],
+    ["POST", "/api/chat/multi"],
+    ["POST", "/api/chat/stop"],
+    ["POST", "/api/compare"],
+    ["POST", "/api/research"],
+  ];
+  for (const [method, path] of protectedRoutes) {
+    await assertUnauthenticatedRoute(method, path);
+    console.log(`PASS unauthenticated denial: ${method} ${path}`);
+  }
+
+  const email = `f1-runtime-${Date.now()}@contractlens.invalid`;
+  const password = "ContractLens-F1-Test-Password-2026!";
+  const signup = await request("/api/auth/sign-up/email", {
+    method: "POST",
+    body: { name: "F1 Runtime Test", email, password },
+  });
+  assert.equal(signup.status, 200, `Sign-up failed: ${await signup.text()}`);
+  const signupPayload = await signup.json();
+  assert.ok(signupPayload.user?.id, "Sign-up must return the created user.");
+  const userId = signupPayload.user.id;
+  const signupCookie = sessionCookie(signup);
+
+  const principalResult = await db.query(
+    'SELECT "id", "status" FROM "contractlens_principal" WHERE "authUserId" = $1',
+    [userId],
+  );
+  assert.equal(principalResult.rowCount, 1, "New auth user must receive one ContractLens principal.");
+  assert.equal(principalResult.rows[0].status, "ACTIVE");
+  console.log("PASS sign-up creates an active ContractLens principal and secure session cookie");
+
+  const currentSession = await request("/api/auth/get-session", { cookie: signupCookie });
+  assert.equal(currentSession.status, 200);
+  const sessionPayload = await currentSession.json();
+  assert.equal(sessionPayload.user.id, userId);
+  assert.ok(sessionPayload.session.id);
+  console.log("PASS server-side session can be resolved after sign-up");
+
+  // Authentication alone must never expose protected application data before F2.
+  const authenticatedButNotAuthorized = await request("/api/documents", { cookie: signupCookie });
+  assert.equal(authenticatedButNotAuthorized.status, 503);
+  assert.equal(authenticatedButNotAuthorized.headers.get("cache-control"), "no-store");
+  assert.match((await authenticatedButNotAuthorized.json()).error, /resource authorization/i);
+  console.log("PASS authenticated request remains fail-closed pending F2 resource authorization");
+
+  const signin = await request("/api/auth/sign-in/email", {
+    method: "POST",
+    body: { email, password },
+  });
+  assert.equal(signin.status, 200, `Sign-in failed: ${await signin.text()}`);
+  const signinCookie = sessionCookie(signin);
+  const signinPayload = await signin.json();
+  assert.equal(signinPayload.user.id, userId);
+  console.log("PASS sign-in issues a new secure session cookie");
+
+  const sessionRows = await db.query(
+    'SELECT "id" FROM "session" WHERE "userId" = $1 ORDER BY "createdAt" DESC LIMIT 1',
+    [userId],
+  );
+  assert.equal(sessionRows.rowCount, 1, "Sign-in must persist a database-backed session.");
+  const sessionId = sessionRows.rows[0].id;
+
+  // Better Auth inactivity expiry is enforced by the persisted expiresAt boundary.
+  await db.query(
+    'UPDATE "session" SET "expiresAt" = NOW() - INTERVAL \'1 minute\' WHERE "id" = $1',
+    [sessionId],
+  );
+  const inactiveSession = await request("/api/documents", { cookie: signinCookie });
+  assert.equal(inactiveSession.status, 401, "Expired inactivity session must be rejected.");
+  console.log("PASS expired inactivity session is rejected");
+
+  // Restore a future inactivity expiry but exceed the immutable 12-hour absolute age.
+  await db.query(
+    'UPDATE "session" SET "createdAt" = NOW() - INTERVAL \'13 hours\', "expiresAt" = NOW() + INTERVAL \'1 hour\' WHERE "id" = $1',
+    [sessionId],
+  );
+  const absoluteExpiredSession = await request("/api/documents", { cookie: signinCookie });
+  assert.equal(absoluteExpiredSession.status, 401, "Session older than 12 hours must be rejected.");
+  console.log("PASS 12-hour absolute session lifetime is enforced independently of rolling expiry");
+
+  // Sign-out must revoke the server-side session, not merely clear browser state.
+  const signout = await request("/api/auth/sign-out", {
+    method: "POST",
+    cookie: signinCookie,
+    body: {},
+  });
+  assert.equal(signout.status, 200, `Sign-out failed: ${await signout.text()}`);
+  const remainingSession = await db.query(
+    'SELECT "id" FROM "session" WHERE "id" = $1',
+    [sessionId],
+  );
+  assert.equal(remainingSession.rowCount, 0, "Sign-out must delete/revoke the persisted session.");
+  const afterSignout = await request("/api/documents", { cookie: signinCookie });
+  assert.equal(afterSignout.status, 401, "Signed-out session must no longer authenticate.");
+  console.log("PASS sign-out revokes the database session and subsequent protected requests return 401");
+
+  console.log("F1 runtime authentication/session acceptance: PASS");
+} finally {
+  await db.end();
+}
