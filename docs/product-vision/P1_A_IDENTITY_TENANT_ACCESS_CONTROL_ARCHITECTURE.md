@@ -509,3 +509,32 @@ The chat, multi-chat and research handlers stream output. The chat routes poll a
 - **P0:** remains in progress. CL-P0-R01 and CL-P0-R02 remain open; CL-P0-R10 remains OPEN / High priority.
 - **Change boundary:** read-only source inspection only. No application source, dependencies, schema, migrations, database, environment, deployment or production settings were changed.
 
+
+
+## 16. Identity-provider candidate direction and due-diligence conditions — 2026-12-06
+
+### Approved candidate preference — D-019
+
+WorkOS AuthKit is the preferred candidate for the next due-diligence stage; Auth0 remains the fallback. This is a candidate preference only. No provider has been selected, connected or approved for implementation.
+
+The preference is based on documented AuthKit support for Next.js, organisation invitations/membership lifecycle, MFA and session listing/revocation. WorkOS documents that deactivating an organisation membership revokes active sessions, and exposes APIs to list and revoke individual user sessions. These provider capabilities are useful inputs, not substitutes for ContractLens's own application session, tenant and resource-authorisation controls.
+
+### Mandatory due-diligence findings and caveats
+
+- **MFA evidence:** Hosted AuthKit MFA does not add built-in `amr`, `acr` or a session-bound MFA-completion claim to its access token/session object. An environment-level MFA requirement is not proof to ContractLens that a particular session completed a particular factor, especially for SSO and existing/refreshed sessions. If a protected ContractLens action requires session-bound MFA evidence, the design must capture and bind a successful backend-verifiable challenge to the validated user, session ID, organisation and factor, with expiry and invalidation. This must be resolved before provider selection.
+- **Token validation:** AuthKit tokens do not include `aud` by default. The integration must follow the provider's documented client binding and exact expected issuer validation, or deliberately configure an audience claim and validate it. Expected issuer configuration must be trusted and pre-established; never bootstrap trust from an unverified token.
+- **Session architecture:** Continue to prefer an opaque browser session identifier in a Secure, HttpOnly, SameSite cookie, with authoritative server-side session state. Provider access/refresh tokens and secrets must not be exposed to browser JavaScript. Provider logout/revocation must be coordinated with local session invalidation. ContractLens must independently enforce the approved five-second authorisation-cache maximum and 30-second global external-share revocation bound.
+- **Next.js compatibility:** WorkOS documents its Next.js SDK integration using `proxy.ts` on Next.js 16. Validate compatibility with the current app routing, Vercel deployment and caching before any implementation proposal.
+- **Invitation separation:** WorkOS organisation invitation acceptance must not itself create ContractLens membership unless the application's own verified invitation rules permit it; it must never activate an external ShareGrant. D-013 remains controlling for external counterparties.
+- **Recovery:** D-018 remains the governing sole-Owner recovery policy. Provider recovery must restore the same verified identity and cannot transfer organisation ownership to a different identity.
+- **Commercial/legal/operational due diligence:** Obtain authoritative confirmation of data-processing terms, processing and backup regions, MFA assurance, recovery, support, service commitments, pricing and applicable enterprise terms before selection.
+
+### Comparative fallback
+
+Auth0 remains the fallback candidate. Its Next.js SDK documents custom server-side session storage, which can support an opaque-cookie/server-side-session design. Its separate Auth0 tenant session and Next.js application session require explicit synchronization and revocation analysis. No vendor-specific implementation decision is made here.
+
+### Provider-neutral architecture retained
+
+The application remains responsible for stable internal User IDs, verified `issuer + subject` identity links, application session lifecycle, organisation/workspace membership, role and resource authorisation, ShareGrant lifecycle, audit records and account-recovery governance. Provider organisation IDs, email addresses and provider role claims are not authoritative substitutes for ContractLens tenant records.
+
+**Status:** Candidate preference approved; provider selection OPEN; due diligence IN PROGRESS; implementation NOT STARTED and NOT AUTHORISED. P1-A remains a draft pending all remaining decisions and full design approval. P0 remains in progress.
