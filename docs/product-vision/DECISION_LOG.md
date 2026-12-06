@@ -701,7 +701,7 @@ D-025 remains approved and unchanged. RA-01–RA-07 clarify resource-access and 
 
 ## P1-A D-020 consolidated evidence closure register — 2026-12-06
 
-Provider worksheet Section 11 is now the controlling D-020 evidence closure register for all IDP-01–IDP-13 gates. It reconciles public documentation already reviewed, provider-owned written commitments still missing, ContractLens-owned validation still outstanding, product-owner/legal/operations decisions, exit criteria and the sequence of separate authorisations required.
+Provider worksheet Section 15 is now the controlling D-020 evidence closure register for all IDP-01–IDP-13 gates. It reconciles public documentation already reviewed, provider-owned written commitments still missing, ContractLens-owned validation still outstanding, product-owner/legal/operations decisions, exit criteria and the sequence of separate authorisations required.
 
 **Status reconciliation:** WorkOS and Auth0 each have 0 PASS, 6 PARTIAL (IDP-02, IDP-03, IDP-04, IDP-07, IDP-08 and IDP-11) and 7 OPEN (IDP-01, IDP-05, IDP-06, IDP-09, IDP-10, IDP-12 and IDP-13). No weighted score or final provider recommendation is permitted while mandatory gates remain unresolved. WorkOS remains conditional D-019 evaluation preference; Auth0 remains fallback; neither is selected.
 
