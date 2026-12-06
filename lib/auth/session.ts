@@ -1,0 +1,52 @@
+import "server-only";
+
+import { prisma } from "@/lib/prisma";
+import { getAuth } from "@/lib/auth/server";
+import { isSessionWithinPolicy } from "@/lib/auth/session-policy";
+
+export type AuthenticatedPrincipal = {
+  id: string;
+  authUserId: string;
+  sessionId: string;
+};
+
+/**
+ * Resolve identity only from a freshly validated Better Auth database session.
+ * Cookie caching is disabled in the auth configuration and bypassed here too,
+ * so a revoked database session cannot remain valid through a stale cookie.
+ */
+export async function getAuthenticatedPrincipal(
+  request: Request,
+): Promise<AuthenticatedPrincipal | null> {
+  const sessionResult = await getAuth().api.getSession({
+    headers: request.headers,
+    query: { disableCookieCache: true },
+  });
+
+  if (!sessionResult) return null;
+
+  if (!isSessionWithinPolicy(sessionResult.session)) return null;
+
+  const principal = await prisma.contractLensPrincipal.findUnique({
+    where: { authUserId: sessionResult.user.id },
+    select: { id: true, status: true },
+  });
+
+  if (!principal || principal.status !== "ACTIVE") return null;
+
+  return {
+    id: principal.id,
+    authUserId: sessionResult.user.id,
+    sessionId: sessionResult.session.id,
+  };
+}
+
+export function unauthenticatedResponse(): Response {
+  return Response.json(
+    { error: "Authentication required." },
+    {
+      status: 401,
+      headers: { "Cache-Control": "no-store" },
+    },
+  );
+}
