@@ -15,7 +15,7 @@
 | Current milestone | P0 baseline evidence work; parallel P1-A identity/security architecture design (no implementation) |
 | Overall completion | Not estimated; baseline evidence is insufficient |
 | Current blocker | Dependabot alerts DISABLED; code scanning NEEDS SETUP; dependency-graph and GitHub Actions enablement states not independently verified; no GitHub Actions workflows/runs found; Vercel project vulnerability/scan inventory remains UNKNOWN; Security Review public-beta entitlement is not available on the team's verified Hobby plan; Vercel rate-limit category/reset pending account-owner reply; monitoring/retention and backup/restore evidence; isolated build/lint; CL-P0-R10 project-specific librsvg/SVG mitigation and runtime evidence plus authoritative GitHub alert inventory |
-| Next authorised activity | Establish the internal ContractLens sizing/service scenario required for like-for-like provider quotations: MAU, customer organisations, SSO connections, Directory Sync/SCIM, MFA/passkey population, domains, audit/log volume, environments, support/SLA and region requirements. Do not infer these values from current traffic. Vendor outreach/staging connections require separate authorisation. D-020 remains OPEN. |
+| Next authorised activity | Develop and seek approval for numeric sizing scenarios separately for small law firms, mid-sized organisations (primary emphasis) and large enterprises (primary emphasis): MAU, organisation growth, SSO/SCIM, MFA/passkey, domains, audit/log volume, environments, support/SLA and region requirements. Segment priorities are clarified; numerical assumptions remain TBD. Vendor outreach/staging connections require separate authorisation. D-020 remains OPEN. |
 | Production changes authorised by this roadmap | No |
 
 ## Completed
@@ -1889,3 +1889,14 @@ Continue existing blocked P0 evidence work independently. Preserve unknown alert
 - [x] Cross-referenced worksheet from P1-A architecture and roadmap.
 
 **Next prerequisite:** Product owner must establish the internal ContractLens sizing/service scenario before comparable provider quotations can be meaningfully requested. No vendor outreach, account, contract, procurement, paid plan, staging connection, source, dependency, environment, deployment or production action is authorised. D-020 remains OPEN; no provider selected.
+
+
+## Target-market priority confirmed — 2026-12-06
+
+- [x] Confirmed combined target market: small law firms, mid-sized organisations and large enterprises.
+- [x] Recorded mid-sized organisations and large enterprises as the primary commercial/planning emphasis.
+- [x] Retained small law firms as an in-scope secondary segment.
+- [x] Added segment profiles and a separate sizing-input framework to the identity-provider evaluation worksheet.
+- [ ] Obtain approved numeric sizing assumptions for each segment; MAU, organisation counts/growth, SSO/SCIM, passkey/MFA adoption, domains, audit volume, support/SLA and region remain TBD.
+
+**Decision boundary:** Market priority is qualitative only. No numeric forecast, provider selection, vendor outreach, staging connection, procurement, implementation or production change is authorised. Common security and tenant-isolation requirements remain mandatory for all segments.
