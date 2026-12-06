@@ -189,7 +189,7 @@ Upstream source reviewed: `packages/better-auth/package.json`, `packages/prisma-
 | SCIM native transaction requirement | Explicitly documented |
 | Prisma adapter transaction implementation | Source-level `$transaction(callback)` path confirmed; option must be enabled |
 | Exact ContractLens Prisma 7.10.0 + PostgreSQL driver-adapter runtime transaction/rollback | NOT VERIFIED; isolated database gate blocks testing |
-| Correct adapter import/dependency packaging for pinned release | Requires final pin-level resolution; do not add duplicate adapter packages |
+| Correct adapter import/dependency packaging for pinned release | **RESOLVED** from v1.7.29 official source/docs; install convention and `better-auth/adapters/prisma` import recorded in Section 14 |
 | Locally installed Next.js 16.3.6 guides required by root `AGENTS.md` | PARTIALLY REVIEWED — cookies/headers/Server Actions excerpts reviewed; Authentication, Data Security, Route Handler and Proxy guides outstanding |
 | Migration/provider alignment | BLOCKED: PostgreSQL runtime/schema versus SQLite migration lock/initial SQL |
 | Isolated non-production database and independent credentials | NOT VERIFIED |
