@@ -2220,3 +2220,10 @@ Completed a public official-documentation review of WorkOS/AuthKit password reco
 Key distinction: provider credential recovery cannot grant or restore ContractLens tenant ownership, membership or authority. D-018 remains independent. WorkOS documents password-reset session revocation but its reviewed public docs do not establish a complete built-in lost-factor recovery-code journey; Auth0 documents recovery codes and support-mediated MFA reset, but recovery-code login does not automatically re-enroll MFA and password reset may leave the app-local session active unless ContractLens clears it.
 
 **Current affected gate statuses:** IDP-02 PARTIAL/PARTIAL; IDP-03 PARTIAL/PARTIAL; IDP-05 OPEN/OPEN; IDP-13 OPEN/OPEN. D-020 remains OPEN; no provider selected. Public evidence review is not a substitute for written provider commitments or isolated staging tests. Vendor outreach and staging tests remain unauthorised. P0 remains frozen.
+
+
+## P1-A D-020 evidence ownership and closure sequencing — 2026-12-06
+
+Consolidated the remaining D-020 work into a per-gate evidence ownership register. The worksheet now distinguishes provider-only written commitments (SSO assurance semantics, recovery/reset proofing, revocation/event/token behaviour, residency/subprocessors, DPA/AI/deletion terms, backup/restore/portability, SLA/support and comparable B2B pricing) from ContractLens-only acceptance tests (A1 token validation, A2/A3 binding/freshness, tenant isolation, D-014 local denial, D-018 bypass rejection, identity-link uniqueness, exact-stack compatibility and restore/export).
+
+A vendor question set and closure sequence are recorded in worksheet Section 9 and architecture Section 17.20. **No vendor outreach is authorised**; no questionnaires, emails, support tickets or procurement enquiries may be sent. Staging tests require separate approval and an isolated environment. D-020 remains OPEN; no provider selected. P0 remains frozen.
