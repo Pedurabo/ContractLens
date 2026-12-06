@@ -305,3 +305,14 @@ No values are assumed or quoted here. The eventual request must use the same sce
 - Access-token invalidation: https://support.auth0.com/center/s/article/Invalidate-the-API-token-after-user-logout
 - Disaster recovery: https://support.auth0.com/center/s/article/Disaster-Recovery-Plan-for-Auth0-CIC-CICPU
 - Pricing: https://auth0.com/pricing
+
+
+### G. Verified correction and observability entitlement — 2026-12-06
+
+**Correction to Section E / prior interim note:** The full Prisma Postgres resource response explicitly reports **2 GB total storage included** on the Free plan. Any earlier 500 MB storage figure is withdrawn and superseded. The same response confirms 100,000 monthly database operations, one linked ContractLens project, Preview and Production environment linkage, resource region `iad1`, and an active/available resource. The only returned usage item remains 14 operations on 2026-12-05 / 14 in the December billing period through the 2026-12-05 end-of-day snapshot.
+
+**Vercel observability access:** The team-scoped Observability Plus configuration endpoint returned `404: Observability Plus is not enabled`. The available query endpoint returned HTTP 400 for the attempted request. Therefore the current connected Vercel reporting path does not provide verified request/function metrics. Do not upgrade the team or enable a paid feature as part of this work; access changes require separate approval.
+
+**AI Gateway recheck:** A fresh project-scoped query for 2026-11-29 through 2026-12-07 UTC returned no rows or series. The application source uses the Google GenAI SDK directly, so this remains only an absence of Vercel AI Gateway records, not evidence of zero Gemini API calls or spend.
+
+**Outstanding provider evidence:** The available connected tools expose no Prisma database query/metrics interface and no Google AI Studio / Google Cloud billing or quota interface. Consequently database size-used, connections, latency, throughput, backup/restore timings and Gemini requests/tokens/model/quota/cost remain UNKNOWN. Obtain these from authoritative provider reporting exports or an explicitly authorised provider read-only integration; never request or expose secret values. No plan upgrade, provider connection, setting change, source change or production operation is authorised.
