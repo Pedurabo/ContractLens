@@ -19,6 +19,9 @@ function createAuth(
     emailAndPassword: {
       enabled: true,
       disableSignUp: false,
+      // Do not issue a session directly from sign-up. Better Auth then returns
+      // a non-enumerating response for duplicate-email registration attempts.
+      autoSignIn: false,
       minPasswordLength: 12,
       maxPasswordLength: 128,
       revokeSessionsOnPasswordReset: true,
