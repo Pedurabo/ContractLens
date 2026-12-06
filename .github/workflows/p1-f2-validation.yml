@@ -12,6 +12,8 @@ on:
       - "tests/authz/**"
       - "package.json"
       - "package-lock.json"
+      - "prisma/schema.prisma"
+      - "prisma7.config.ts"
       - ".github/workflows/p1-f2-validation.yml"
 
 permissions:
@@ -25,6 +27,22 @@ jobs:
   policy:
     name: Authorization policy regression and lint
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: contractlens
+          POSTGRES_PASSWORD: contractlens
+          POSTGRES_DB: contractlens_f2_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U contractlens -d contractlens_f2_ci"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://contractlens:contractlens@127.0.0.1:5432/contractlens_f2_ci
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -37,6 +55,12 @@ jobs:
 
       - name: Install exact locked dependencies
         run: npm ci --no-audit --no-fund
+
+      - name: Generate Prisma Client from F2 schema
+        run: npx prisma generate
+
+      - name: Provision schema in disposable CI PostgreSQL without migrations
+        run: npx prisma db push --config prisma7.config.ts
 
       - name: Run authorization and existing pure unit tests
         run: npm test
