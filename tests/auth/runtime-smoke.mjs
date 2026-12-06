@@ -29,6 +29,36 @@ async function waitForApplication(url) {
   throw new Error(`ContractLens did not become ready at ${url}: ${String(lastError)}`);
 }
 
+function assertNoSensitiveSessionFields(value, path = "response") {
+  const forbiddenKeys = new Set([
+    "token",
+    "password",
+    "accessToken",
+    "refreshToken",
+    "idToken",
+    "secret",
+    "apiKey",
+    "ipAddress",
+    "userAgent",
+    "verificationToken",
+  ]);
+
+  if (Array.isArray(value)) {
+    value.forEach((item, index) => assertNoSensitiveSessionFields(item, `${path}[${index}]`));
+    return;
+  }
+
+  if (!value || typeof value !== "object") return;
+
+  for (const [key, child] of Object.entries(value)) {
+    assert.ok(
+      !forbiddenKeys.has(key),
+      `${path} must not disclose sensitive field "${key}".`,
+    );
+    assertNoSensitiveSessionFields(child, `${path}.${key}`);
+  }
+}
+
 function sessionCookie(response) {
   const lines = typeof response.headers.getSetCookie === "function"
     ? response.headers.getSetCookie()
@@ -241,6 +271,11 @@ try {
   const firstSigninSessionResponse = await request("/api/auth/get-session", { cookie: firstSigninCookie });
   assert.equal(firstSigninSessionResponse.status, 200);
   const firstSigninSessionPayload = await firstSigninSessionResponse.json();
+  assertNoSensitiveSessionFields(firstSigninSessionPayload, "session introspection");
+  assert.ok(firstSigninSessionPayload.session?.id);
+  assert.ok(firstSigninSessionPayload.session?.expiresAt);
+  assert.ok(firstSigninSessionPayload.user?.id);
+  assert.ok(firstSigninSessionPayload.user?.email);
   const firstSigninSessionId = firstSigninSessionPayload.session.id;
   assert.ok(firstSigninSessionId);
   console.log("PASS verified account can sign in and establish a server-side session");
