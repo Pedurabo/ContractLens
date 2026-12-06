@@ -14,8 +14,8 @@
 | Current phase | P1 — Enterprise foundations; P1-A Design 1.0 closed, F0 implementation-readiness remains blocked |
 | Current milestone | P1-A Design 1.0 approval — COMPLETE / CLOSED. Next bounded milestone: finish remaining F0 implementation-readiness evidence; implementation remains unauthorised. |
 | Overall completion | Not estimated; baseline evidence is insufficient |
-| Current blocker | F0 implementation readiness only: local Authentication, Data Security, Route Handler and Proxy guides outstanding; exact Prisma 7.10.0/PostgreSQL adapter commit/rollback not verified; isolated non-production DB/credentials not verified; SQLite/PostgreSQL migration inconsistency remains under frozen P0 controls; exact adapter packaging/pin remains unresolved. These block implementation/SCIM, not the approved design milestone. |
-| Next authorised activity | Complete the remaining read-only F0 evidence within existing P0 restrictions: review the four remaining local Next.js guides and resolve adapter packaging/pin from source evidence. Do not run exact-stack DB tests until a genuinely isolated non-production DB and independent credentials are established and P0 permits it. No implementation, package installation, source/schema/migration change, database access, provider connection, environment/secret change, deployment or production operation. |
+| Current blocker | F0 implementation readiness: local Next.js 16.3.6 documentation preflight is COMPLETE (5/5) and Better Auth v1.7.29 adapter packaging/import convention is RESOLVED. Exact Prisma 7.10.0 + @prisma/adapter-pg + PostgreSQL interactive transaction commit/rollback remains unverified; independently isolated non-production database and credentials are not established; PostgreSQL/SQLite migration inconsistency remains blocked under frozen P0 controls. These block implementation/SCIM, not the approved design milestone. |
+| Next authorised activity | Preserve the completed documentation evidence and determine whether a genuinely isolated non-production PostgreSQL database with independent credentials can be established without touching P0/production. Until that boundary is independently proven and P0 permits testing, do not run database-backed transaction tests. No implementation, package installation, source/schema/migration change, database access, provider connection, environment/secret change, deployment or production operation. |
 | Production changes authorised by this roadmap | No |
 
 ## Current controlling milestone position — 2026-12-06
@@ -25,7 +25,7 @@
 | D-026 free-only identity direction and provider-path reconciliation | **COMPLETE** | Self-hosted Better Auth selected for detailed design; managed WorkOS/Auth0 deferred/not selected. |
 | Approved policy and authorization baseline reconciliation | **COMPLETE** | D-007–D-026 decisions applicable to the design, RA-01–RA-07, account-linking policy and data-classification/customer-content lifecycle policy retained. |
 | P1-A consolidated Design 1.0 | **APPROVED / CLOSED** | Explicit product-owner approval recorded 2026-12-06 in the architecture document. |
-| F0 compatibility preflight | **PARTIALLY VERIFIED / BLOCKED** | Cookies, headers and Server Actions guidance reviewed; four local Next.js guides outstanding; exact adapter transaction acceptance and isolated DB unverified. |
+| F0 compatibility preflight | **PARTIALLY VERIFIED / BLOCKED** | Local Next.js 16.3.6 docs complete (5/5; evidence committed); adapter packaging resolved; exact Prisma/PostgreSQL transaction acceptance and isolated DB unverified. |
 | Authentication implementation / SCIM enablement | **NOT STARTED / NOT AUTHORISED** | Separate implementation authorisation and satisfied F0/P0 gates required. |
 | Overall P1 Enterprise Foundations | **IN PROGRESS** | P1-A design closure does not mean P1 phase exit criteria are met. |
 | P0 | **FROZEN** | No migration/database/production work. |
@@ -2592,3 +2592,19 @@ The prior execution loop repeatedly requested local documentation output and upd
 **Current F0 status:** local Next.js documentation preflight COMPLETE (5/5). Better Auth adapter packaging RESOLVED. F0 overall remains PARTIALLY VERIFIED / IMPLEMENTATION BLOCKED by exact Prisma 7.10.0 + PostgreSQL adapter transaction commit/rollback acceptance, the unestablished isolated non-production DB/credentials, and the migration/provider inconsistency under P0 freeze. SCIM remains disabled pending exact-stack acceptance.
 
 No source, dependencies, lockfile, schema, migration, database, tests, provider, environment, secrets, deployment or production resources were changed. No implementation authorisation is granted. P0 remains FROZEN; P1-A Design 1.0 remains APPROVED / CLOSED. This entry supersedes earlier tracker statements that the local guides remained outstanding or Proxy review was partial.
+
+## F0 evidence reconciliation — authoritative status, 2026-12-06
+
+The complete local Next.js 16.3.6 documentation collection was reviewed and its findings/provenance are committed in `docs/product-vision/evidence/F0_NEXTJS_16_3_6_LOCAL_SECURITY_GUIDANCE_REVIEW_2026-12-06.md`.
+
+- [x] Authentication guide — complete file reviewed.
+- [x] Data Security guide — complete file reviewed.
+- [x] Route Handlers guide — complete file reviewed.
+- [x] Proxy guide — complete file reviewed.
+- [x] Proxy API reference — complete file reviewed.
+- [x] Earlier asynchronous cookies(), read-only headers() and Server Actions excerpts incorporated.
+- [x] Better Auth v1.7.29 Prisma adapter packaging/import convention resolved in implementation-plan Section 14.
+
+**Supersession:** earlier tracker text describing four local Next.js guides as outstanding, Proxy as partial-only, or adapter packaging as unresolved is historical and superseded by the evidence record and implementation-plan Section 16. The historical entries are retained for auditability.
+
+**Remaining F0 blockers:** exact ContractLens Prisma 7.10.0 + `@prisma/adapter-pg` + PostgreSQL interactive transaction commit/rollback acceptance; independently verified isolated non-production PostgreSQL database and credentials; and the PostgreSQL runtime/schema versus SQLite migration lock/initial SQL inconsistency under frozen P0 controls. No DB test is permitted until isolation and P0 permission are established. F0 remains PARTIALLY VERIFIED / IMPLEMENTATION BLOCKED. P0 remains FROZEN; P1-A Design 1.0 remains APPROVED / CLOSED; implementation remains NOT AUTHORISED.
