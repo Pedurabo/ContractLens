@@ -1,7 +1,7 @@
 # ContractLens Enterprise Programme — Progress Tracker
 
 **Last updated:** 2026-12-06  
-**Status:** P0 remains FROZEN. P1-A Design 1.0 is APPROVED / CLOSED (2026-12-06). F0 Compatibility and Repository Preflight is COMPLETE / CLOSED (2026-12-06). P1-F1 implementation is explicitly authorised and IN PROGRESS on `feature/p1-f1-core-identity-session`; CI run #35 passed the complete workflow, including sign-in session rotation and two-instance session-level revocation with 8 ms observed denial after sign-out. Privilege-change rotation, complete method/workflow regression and final security review remain outstanding. The PostgreSQL runtime/schema versus SQLite migration inconsistency is deferred to later CI/CD validation and does not block F1 code implementation; it is not claimed to be technically resolved.
+**Status:** P0 remains FROZEN. P1-A Design 1.0 is APPROVED / CLOSED (2026-12-06). F0 Compatibility and Repository Preflight is COMPLETE / CLOSED (2026-12-06). P1-F1 implementation is authorised on `feature/p1-f1-core-identity-session`; Run #46 passed, but the final bounded security/acceptance review found open exit criteria. P1-F1 is NOT ACCEPTED / IN PROGRESS; P1-F2 remains BLOCKED. The PostgreSQL runtime/schema versus SQLite migration inconsistency remains unresolved and deferred to isolated CI/CD validation.
 
 > This file is the persistent hand-off point between work sessions. Read it before proposing or starting the next ContractLens task. Update it whenever status changes.
 
@@ -2816,3 +2816,35 @@ Run #44's 429 was a test-order conflict with Better Auth's configured sign-in th
 **Limitations:** the test covers the listed Origin checks; it is not exhaustive CSRF coverage for every mutation endpoint. Privilege-change session rotation/re-authentication at the future F2 mutation boundary, administrative revocation workflows and full D-014 authorization-cache/stream/download/cache-node/region acceptance remain open. Authenticated protected data workflows remain fail-closed with HTTP 503 until F2 authorization is implemented.
 
 **Disposition:** Run #46's origin-protection/account-enumeration regression set is PASS. P1-F1 remains IN PROGRESS pending final security/acceptance review and remaining deferred integrations. P1-F2 remains blocked. The PostgreSQL runtime/schema versus SQLite migration-history inconsistency remains unresolved and deferred to isolated CI/CD validation. No migration, shared/production database, customer data, provider account, real secret or deployment was touched.
+ 
+## Final P1-F1 bounded security and acceptance review — 2026-12-06
+
+**Reviewed source head:** `395e0b20d13ecb86c574e8981fbf512db06181e2`.  
+**CI evidence:** [Run #46](https://github.com/Pedurabo/ContractLens/actions/runs/47675704546) — SUCCESS.
+
+### Confirmed passing
+- [x] Server-side Better Auth session and active ContractLens principal resolution.
+- [x] One-hour inactivity and twelve-hour absolute expiry, including session-introspection consistency.
+- [x] Production HttpOnly/Secure/SameSite=Lax cookie checks and disabled cookie cache.
+- [x] Independent unauthenticated denial across all eight protected route families/methods.
+- [x] Authenticated protected routes remain fail-closed with 503/no-store; tested synthetic DB records remain unchanged.
+- [x] Tested Origin rejection for sign-up/sign-in/sign-out and account-enumeration response consistency.
+- [x] Ordinary sign-in session rotation, old identifier rejection, independent-device preservation and sign-out revocation.
+- [x] Two-instance session-level revocation denial.
+- [x] Run #46 complete CI workflow: dependency install, Prisma generation, disposable PostgreSQL 17 schema provisioning, session-policy tests, Next.js type generation, TypeScript, F1-owned lint, production build and runtime acceptance.
+
+### F1 exit gaps
+- [ ] Privilege-change rotation/re-authentication at the F2 role/membership mutation boundary.
+- [ ] Administrative and account-security all-session revocation.
+- [ ] Browser refresh, multi-tab and concurrent request consistency.
+- [ ] Active stream/download expiry and revocation revalidation.
+- [ ] Explicit minimal DTO and sensitive-field non-disclosure regression.
+- [ ] Resolve email-verification/account-bootstrap policy. Current sign-up creates an ACTIVE principal while `emailVerified=false`; no required verification workflow is accepted.
+- [ ] Existing workflow compatibility: current authenticated document/chat/compare/research requests are deliberately 503 pending F2, so functional compatibility has not been proven. Keep the gate closed; obtain explicit approval before moving the functional regression gate to F2.
+- [ ] Record comprehensive security finding disposition; Run #46 is not a full SAST/DAST/penetration test.
+- [ ] Federated identity-link tests are deferred to F4 and must remain gated; no provider flow is enabled.
+
+**Cross-milestone:** full D-014 authorization-cache, in-flight stream/download and cache-node/region acceptance remains F1/F2/F5. The PostgreSQL runtime/schema versus SQLite migration-history inconsistency remains unresolved and deferred; disposable schema provisioning did not validate migration history.
+
+**Final disposition: P1-F1 NOT ACCEPTED / IN PROGRESS. P1-F2 BLOCKED.** Do not remove the protected-route 503 gate, merge PR #1, or proceed to F2 based on CI success alone. No migration, shared/production database, customer data, provider account, real secret or deployment was used or authorized.
+
