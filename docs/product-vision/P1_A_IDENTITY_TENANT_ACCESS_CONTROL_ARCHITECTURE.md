@@ -1884,8 +1884,11 @@ The controlling per-gate D-020 register is provider worksheet Section 15. It rec
 
 ## 28. P1-A no-numbers provider commercial workload assumptions baseline — 2026-12-06
 
-The internal qualitative provider commercial workload baseline is maintained in `docs/product-vision/P1_A_PROVIDER_COMMERCIAL_WORKLOAD_ASSUMPTIONS.md`. It provides one provider-neutral comparison frame for the approved segment priorities: mid-sized organisations and large enterprises are primary; small law firms remain secondary.
+The internal qualitative provider commercial workload baseline is maintained in `docs/product-vision/P1_A_PROVIDER_COMMERCIAL_WORKLOAD_ASSUMPTIONS.md` and was approved by the product owner on 2026-12-06. It provides one provider-neutral comparison frame for the approved segment priorities: mid-sized organisations and large enterprises are primary; small law firms remain secondary.
 
 The baseline defines tenant/identity populations, authentication and session patterns, SAML/OIDC federation, Directory Sync/SCIM, MFA/passkeys/A2/A3, domains/environments, audit/logging, residency/DPA, support/SLA, backup/recovery/portability, qualitative routine/peak event patterns and quote-normalisation rules. It deliberately contains no numeric workload quantities, budget, forecast, capacity ceiling or customer commitment.
 
-Existing P0 capacity scenarios are synthetic and unvalidated; they are not silently adopted as P1-A commercial quantities. Any numeric schedule requires separate evidence provenance and explicit product-owner approval. IDP-12 remains OPEN for WorkOS and Auth0. No vendor outreach, quote request, provider connection, staging test, procurement, implementation or production activity is authorised. D-020 remains OPEN; P0 remains frozen.
+Existing P0 capacity scenarios are synthetic and unvalidated; they are not silently adopted as P1-A commercial quantities. The blank numeric input template is `docs/product-vision/P1_A_PROVIDER_COMMERCIAL_NUMERIC_ASSUMPTIONS_SCHEDULE.md`; any numeric entry requires separate evidence provenance and explicit product-owner approval. IDP-12 remains OPEN for WorkOS and Auth0. No vendor outreach, quote request, provider connection, staging test, procurement, implementation or production activity is authorised. D-020 remains OPEN; P0 remains frozen.
+
+
+**Approval clarification:** Product-owner approval covers the qualitative workload baseline only. No numeric workload, budget, forecast, capacity or provider pricing assumptions are approved. The blank controlled numeric schedule is a documentation template, not an instruction to populate unsupported values.
