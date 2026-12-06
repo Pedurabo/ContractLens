@@ -2847,4 +2847,15 @@ Run #44's 429 was a test-order conflict with Better Auth's configured sign-in th
 **Cross-milestone:** full D-014 authorization-cache, in-flight stream/download and cache-node/region acceptance remains F1/F2/F5. The PostgreSQL runtime/schema versus SQLite migration-history inconsistency remains unresolved and deferred; disposable schema provisioning did not validate migration history.
 
 **Final disposition: P1-F1 NOT ACCEPTED / IN PROGRESS. P1-F2 BLOCKED.** Do not remove the protected-route 503 gate, merge PR #1, or proceed to F2 based on CI success alone. No migration, shared/production database, customer data, provider account, real secret or deployment was used or authorized.
+ 
+### Email verification policy — 2026-12-06
+
+- [x] Product/security policy decided: email verification is required before application authentication and active-principal status.
+- [ ] Email-delivery provider and operational ownership approved.
+- [ ] Verification sender, sign-up/sign-in delivery, resend controls and verification UX implemented.
+- [ ] Principal activation after verified email implemented safely and idempotently.
+- [ ] Verification token lifecycle, Origin, throttling, enumeration and post-verification sign-in regression passed.
+- [ ] Current mismatch corrected: sign-up currently creates an ACTIVE principal while `emailVerified=false`.
+
+**Status:** Policy decision accepted; implementation blocked pending provider approval. Do not enable required verification without a functioning delivery callback. F1 remains NOT ACCEPTED / IN PROGRESS; F2 remains BLOCKED.
 
