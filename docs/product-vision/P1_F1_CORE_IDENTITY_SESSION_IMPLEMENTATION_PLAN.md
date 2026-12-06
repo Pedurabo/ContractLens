@@ -357,3 +357,50 @@ GitHub Actions run [#30](https://github.com/Pedurabo/ContractLens/actions/runs/4
 **F1 work not yet accepted:** session identifier rotation after authentication and privilege changes; administrative/multi-instance revocation and D-014 global-denial timing; complete route/method and existing-workflow regression; final security review. The runtime test is bounded and does not imply full production readiness or F1 closure.
 
 **Disposition:** F1 remains IN PROGRESS. Do not proceed to F2 until remaining F1 acceptance is completed. Keep protected data routes fail-closed. The PostgreSQL runtime/schema versus SQLite migration-history inconsistency remains a deferred open P0 risk; this disposable schema push is not migration-history validation. No shared/production database, customer data, provider connection, secret or deployment was touched.
+
+
+---
+
+## 14. Session rotation and cross-instance revocation evidence — 2026-12-06
+
+**Source implementation:** `feature/p1-f1-core-identity-session`  
+**Validated source commit:** `6bec4a6d4dd939224a132b46a2400d2da9cf84ed`  
+**CI run:** [#35 — two-instance session revocation acceptance](https://github.com/Pedurabo/ContractLens/actions/runs/47672792286) — SUCCESS.
+
+### 14.1 Authentication session-identifier rotation
+
+CI run [#33](https://github.com/Pedurabo/ContractLens/actions/runs/47672425598) passed the runtime assertions that:
+- A successful sign-in while presenting an existing browser session issues a different session identifier.
+- The previously presented identifier no longer authenticates after the sign-in completes.
+- A sign-in from a separate client does not revoke the first client's active session.
+
+This closes the ordinary sign-in rotation acceptance case. It does not yet prove rotation after a privilege change; the F2 membership/role mutation path does not exist in F1 and must integrate an approved session-rotation/re-authentication operation when implemented.
+
+### 14.2 Session-level multi-instance revocation
+
+Run #35 passed a bounded two-instance test against the same disposable PostgreSQL 17 database:
+- Two separately started Next.js production application processes used the same CI-only auth configuration and disposable database.
+- Instance B authenticated a session created through instance A.
+- Instance A completed sign-out for that session.
+- The next protected request to instance B returned HTTP 401.
+- The measured denial occurred **8 ms after the successful sign-out response**, well within the 30-second D-014 session-level target.
+
+The test demonstrates shared-database session revocation across two application processes with cookie caching disabled. It is a session-level primitive test only. It does not prove multi-region/cache-node invalidation, the maximum five-second authorization-cache lifetime, active stream/download revalidation, administrative revocation workflows, or the complete D-014 cross-resource acceptance. Those remain F1/F2/F5 integration and release-acceptance obligations as applicable.
+
+### 14.3 Run #35 full CI result
+
+The complete workflow passed dependency/lockfile resolution, clean install, Prisma Client generation, disposable PostgreSQL schema provisioning, session-policy tests, Next.js type generation, TypeScript, F1-owned ESLint, production build, and the two-instance runtime acceptance. The disposable database service was removed after the job.
+
+### 14.4 Updated F1 disposition
+
+**Completed evidence:** ordinary sign-in session rotation and same-browser old-identifier rejection; independent-device session preservation; session-level cross-instance revocation with 8 ms observed denial after commit; prior sign-up/sign-in, cookie, expiry, sign-out and protected-route denial evidence.
+
+**Still open before F1 closure:**
+1. Integrate and test session rotation/re-authentication after privilege changes when the F2 privilege mutation boundary is introduced. Do not invent a role-management endpoint in F1.
+2. Complete the protected-route HTTP method matrix, including document upload (POST) and document deletion (DELETE), and verify each method independently authenticates before any protected side effect.
+3. Complete existing-workflow compatibility regression to the extent possible while all protected data remains deliberately blocked pending F2; do not weaken the fail-closed gate to make tests pass.
+4. Complete the final F1 security and acceptance review.
+
+**Cross-milestone D-014 remains open:** the two-instance test is not a substitute for five-second authorization-cache and active stream/download revalidation or complete cross-resource/cache-node/region acceptance under F1/F2/F5.
+
+**Disposition:** F1 remains IN PROGRESS. F2 remains blocked until F1 exit criteria are satisfied. Protected data routes continue returning the deliberate fail-closed 503 for authenticated callers until F2 resource authorization is implemented. No migration was generated or applied; no shared/production database, customer data, provider connection, deployment, or real secret was used. The PostgreSQL runtime/schema versus SQLite migration-history inconsistency remains unresolved and deferred to its separate CI/CD validation workstream.
