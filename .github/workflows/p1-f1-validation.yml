@@ -18,6 +18,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       DATABASE_URL: postgresql://contractlens:contractlens@127.0.0.1:5432/contractlens_ci
+      # Build-time placeholder only; CI never calls the Gemini API.
+      GEMINI_API_KEY: contractlens-ci-build-placeholder
     steps:
       - name: Check out source
         uses: actions/checkout@v4
