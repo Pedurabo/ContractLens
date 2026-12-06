@@ -125,20 +125,6 @@ try {
   );
   assert.equal(principalResult.rowCount, 1, "New auth user must receive one ContractLens principal.");
   assert.equal(principalResult.rows[0].status, "PENDING_EMAIL_VERIFICATION");
-  const pendingAccess = await request("/api/documents", { cookie: firstSigninCookie });
-  assert.equal(pendingAccess.status, 401, "Unverified principal must not access application APIs.");
-  console.log("PASS sign-up creates a pending principal and unverified identity is denied application access");
-
-  // This isolated CI fixture simulates the persisted state after a successful
-  // verification event so the remaining session-policy tests can run.
-  // It does not substitute for a real email-delivery/verification integration test.
-  await db.query('UPDATE "user" SET "emailVerified" = TRUE WHERE "id" = $1', [userId]);
-  await db.query(
-    'UPDATE "contractlens_principal" SET "status" = \'ACTIVE\' WHERE "authUserId" = $1',
-    [userId],
-  );
-  console.log("PASS verified-account fixture enabled for subsequent session acceptance checks");
-
   // Sign-up intentionally creates no session; authenticate explicitly before protected-route checks.
   const firstSignin = await request("/api/auth/sign-in/email", {
     method: "POST",
@@ -154,6 +140,20 @@ try {
   const firstSigninSessionPayload = await firstSigninSessionResponse.json();
   const firstSigninSessionId = firstSigninSessionPayload.session.id;
   assert.ok(firstSigninSessionId);
+
+  const pendingAccess = await request("/api/documents", { cookie: firstSigninCookie });
+  assert.equal(pendingAccess.status, 401, "Unverified principal must not access application APIs.");
+  console.log("PASS sign-up creates a pending principal and unverified identity is denied application access");
+
+  // This isolated CI fixture simulates the persisted state after a successful
+  // verification event so the remaining session-policy tests can run.
+  // It does not substitute for a real email-delivery/verification integration test.
+  await db.query('UPDATE "user" SET "emailVerified" = TRUE WHERE "id" = $1', [userId]);
+  await db.query(
+    'UPDATE "contractlens_principal" SET "status" = \'ACTIVE\' WHERE "authUserId" = $1',
+    [userId],
+  );
+  console.log("PASS verified-account fixture enabled for subsequent session acceptance checks");
 
 
   // Duplicate-email registration must be indistinguishable at the HTTP status
