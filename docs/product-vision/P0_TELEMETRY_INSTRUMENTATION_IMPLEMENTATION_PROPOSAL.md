@@ -267,3 +267,28 @@ Read-only lifecycle review completed against source commit `9d1e4a5ff300920fcd28
 - Acceptance includes no-op/disabled operation, exporter failure isolation, privacy allowlists, bounded labels, and distinct terminal outcomes for normal completion, provider failure, stop endpoint, request abort and failed stream write. No tests were run in this review.
 
 **I0 disposition:** local runtime/docs and source lifecycle/compatibility/rollback review complete. I0 remains BLOCKED pending verified dedicated non-production environment and data boundary, approved provider/resource budget and named operator. I1–I3 remain unstarted. No source, dependency, configuration, database, environment, test, deployment or production changes occurred; local checkout untouched.
+
+
+## Vercel remote environment and runtime evidence — 2026-12-06
+
+Read-only Vercel project API inspection was performed for the linked project `contract-lens` under the existing team scope. No decrypted environment values were requested, and no project settings, environment variables, deployments or resources were changed.
+
+### Project, deployment and runtime observations
+- The project metadata reports the project Node.js setting as `24.x`. The local PowerShell inspection reported Node.js `v22.17.0`; these are not the same major version. The source `package.json` has no `engines` override, and the inspected Next.js 16.3.6 package declares Node.js `>=20.9.0`. Vercel's official supported-version documentation lists Node.js 24.x as available/default. This establishes project-level runtime selection, not the exact Node.js patch used by a particular deployed function. The implementation compatibility review must account for Node 24.x; no runtime switch or test was performed.
+- The Vercel deployment API returned READY records in the Preview-filtered query associated with branch `product/enterprise-platform-vision`, and READY Production records associated with `main`. Preview deployment existence is therefore evidenced. It does not establish data isolation.
+- The project reports zero custom environments. The built-in Preview environment exists, but it is not presently evidenced as a dedicated isolated test environment.
+
+### Environment-variable metadata (decrypted values not requested)
+The metadata inventory returned separate Preview and Production entries for `GEMINI_API_KEY`; whether their underlying credential values differ is UNKNOWN. `GEMINI_MODEL` has a Production entry only. Three integration-managed database variables—`DATABASE_URL`, `POSTGRES_URL` and `PRISMA_DATABASE_URL`—each have a single environment-variable record targeting both Preview and Production. This means the same configured value for each variable is assigned to both deployment environments; there is no separate Preview database value evidenced. The integration metadata identifies these as integration-managed secrets. No database connection or value comparison was performed.
+
+### I0 implications and remaining gates
+- **Preview deployment:** EXISTS.
+- **Preview/Production database isolation:** NOT ESTABLISHED; current Vercel metadata shows shared database variable records across both targets. Treat Preview as capable of reaching the Production database until a separate data resource and separate Preview values are established and verified.
+- **Gemini credential separation:** UNKNOWN; separate environment entries exist, but secret values were not and must not be exposed for comparison.
+- **Provider/resource budget:** UNKNOWN. The application source uses the Google Gemini SDK directly; a Vercel AI Gateway budget would not cap those direct Gemini API calls. A provider-side cap must be confirmed by an eligible account owner/administrator through an authorised provider account.
+- **Responsible operator:** UNKNOWN. Environment-variable editor metadata is not evidence of an assigned operational owner, monitoring responsibility or stop authority.
+- **Node runtime:** Vercel project setting is 24.x; local runtime is 22.17.0. Preserve both facts and validate implementation compatibility against the Vercel-selected major before code changes.
+
+**Disposition: I0 REMAINS BLOCKED.** The Preview environment is not acceptable for telemetry implementation or test execution while it shares database configuration with Production. Required next evidence is a genuinely separate non-production database/resource and credentials, confirmed distinct Gemini Preview credentials or an approved isolated provider project, explicit aggregate provider/resource caps and stop thresholds, and a named responsible operator. No code, dependency, environment, database, test, deployment or production changes were made. The local modified checkout remains untouched. Vercel dashboard-navigation/export remains closed.
+
+Official runtime reference: https://vercel.com/docs/functions/runtimes/node-js/node-js-versions
