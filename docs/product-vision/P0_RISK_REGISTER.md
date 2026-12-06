@@ -408,3 +408,8 @@ A design-only proposal is recorded in `P0_TELEMETRY_NONPRODUCTION_VALIDATION_DES
 ## Telemetry design approval and implementation proposal — 2026-12-06
 
 The telemetry/non-production validation design has been approved as a design baseline. A staged source-specific implementation proposal is recorded in `P0_TELEMETRY_INSTRUMENTATION_IMPLEMENTATION_PROPOSAL.md`. This approval does not authorise instrumentation or testing. CL-P0-R05, CL-P0-R07 and CL-P0-R12 remain OPEN; existing unknowns around provider usage, document processing, runtime/database performance, privacy/retention and operational capacity remain. No code, dependency, schema, database, provider, environment, deployment or test changes were made. Separate stage-specific implementation and execution approvals remain mandatory.
+
+
+## Telemetry implementation I0 preflight blocker — 2026-12-06
+
+The design is approved and I0–I3 are authorised in scope, conditional on I0 exit checks. I0 is partially complete from read-only GitHub source/configuration inspection. It is blocked because the exact local Next.js 16.3.6 guide under `node_modules/next/dist/docs/` (required by root `AGENTS.md`), exact installed Node runtime and non-production isolation/provider-budget/operator evidence cannot be verified through GitHub-only access. Do not begin source changes until these checks are satisfied. This is a process/compatibility gate, not a confirmed application defect. No implementation, deployment or test execution occurred.
