@@ -237,7 +237,7 @@ The detailed design and decision recommendations are recorded in `P1_F2_TENANT_R
 
 **Current disposition:** APPROVED SCOPE; DETAILED DESIGN PENDING DECISION REVIEW. No F2 implementation, dependency installation, schema/DDL change, migration, test execution, provider setup, environment change, production access, deployment, PR merge or PR-ready transition is authorised by this document.
 
-On approval, record the exact approved scope and resolved decisions. Any change to the approved RA-01–RA-07 role/visibility policy, D-014 revocation limits, D-023 lineage requirements or the F1/F2/F3 milestone boundary requires a separate explicit product-owner decision.
+The scope approval is recorded in D-027. Record the ten detailed-design decisions separately before implementation. Any change to the approved RA-01–RA-07 role/visibility policy, D-014 revocation limits, D-023 lineage requirements or the F1/F2/F3 milestone boundary requires a separate explicit product-owner decision.
 
 **Controlling references:**
 - `VISION_BOARD.md`
