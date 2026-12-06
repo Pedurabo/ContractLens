@@ -147,11 +147,11 @@ The repository root `AGENTS.md` requires reading the locally installed, version-
 | Existing Prisma adapter shape | PostgreSQL driver adapter confirmed in source |
 | Prisma migration provider alignment | **BLOCKED** — migration lock says SQLite |
 | SCIM native interactive transaction support on this exact runtime | **NOT VERIFIED** — no test run |
-| Locally installed Next.js 16.3.6 integration/security guides required by root `AGENTS.md` | **NOT VERIFIED** — GitHub source review cannot substitute for the required local installed documentation |
+| Locally installed Next.js 16.3.6 integration/security guides required by root `AGENTS.md` | **PARTIALLY REVIEWED** — supplied cookies, headers and Server Actions excerpts reviewed; Authentication, Data Security, Route Handler and Proxy guides remain outstanding |
 | Isolated non-production database and independent credentials | **NOT VERIFIED** |
 | Package installation/schema migration/source change | **NOT PERFORMED** |
 
-**F0 disposition:** PARTIAL / BLOCKED. The existing PostgreSQL runtime does match Better Auth's documented Prisma 7/PostgreSQL integration pattern, but that is not proof of this exact adapter's SCIM transaction behaviour or safe migration readiness. Do not install packages or generate/apply migrations until the SQLite/PostgreSQL migration inconsistency, local Next.js guide requirement and isolated non-production database boundary are resolved. P0 remains frozen.
+**F0 disposition:** PARTIAL / BLOCKED. Better Auth upstream source confirms a Prisma interactive-transaction code path, but exact Prisma 7.10.0 + `@prisma/adapter-pg` + PostgreSQL commit/rollback remains unverified. The supplied local Next.js cookies/headers/Server Actions excerpts are partially reviewed; Authentication, Data Security, Route Handler and Proxy guides remain outstanding. The SQLite/PostgreSQL migration inconsistency and isolated non-production database boundary remain blocked under P0. These are implementation gates, not reasons to reopen the managed WorkOS/Auth0 decision.
 
 
 ## 10. F0 public-source compatibility evidence update — 2026-12-06
@@ -190,11 +190,11 @@ Upstream source reviewed: `packages/better-auth/package.json`, `packages/prisma-
 | Prisma adapter transaction implementation | Source-level `$transaction(callback)` path confirmed; option must be enabled |
 | Exact ContractLens Prisma 7.10.0 + PostgreSQL driver-adapter runtime transaction/rollback | NOT VERIFIED; isolated database gate blocks testing |
 | Correct adapter import/dependency packaging for pinned release | Requires final pin-level resolution; do not add duplicate adapter packages |
-| Locally installed Next.js 16.3.6 guides required by root `AGENTS.md` | NOT INSPECTED |
+| Locally installed Next.js 16.3.6 guides required by root `AGENTS.md` | PARTIALLY REVIEWED — cookies/headers/Server Actions excerpts reviewed; Authentication, Data Security, Route Handler and Proxy guides outstanding |
 | Migration/provider alignment | BLOCKED: PostgreSQL runtime/schema versus SQLite migration lock/initial SQL |
 | Isolated non-production database and independent credentials | NOT VERIFIED |
 
-**F0 remains PARTIAL / BLOCKED.** Public upstream code evidence is not a substitute for local Next.js guidance, exact-stack transaction acceptance, isolated database evidence or migration reconciliation. P0 remains frozen. No package installation, test execution, source/schema/migration change, database access, provider connection, environment/secret change, deployment or production operation has occurred or is authorised.
+**F0 remains PARTIAL / BLOCKED.** Public upstream code evidence and the supplied local Next.js excerpts have been recorded. Four local guides remain unreviewed; exact-stack transaction acceptance and isolated database evidence are blocked; migration reconciliation remains under P0 freeze. This does not reopen D-026's managed-provider deferral. P0 remains frozen. No package installation, test execution, source/schema/migration change, database access, provider connection, environment/secret change, deployment or production operation has occurred or is authorised.
 
 
 ## 11. Local Next.js 16.3.6 security and request API guidance — 2026-12-06
@@ -220,3 +220,14 @@ These findings support the P1-A design requirement for server-side session verif
 The supplied output also identifies the local Route Handler, Proxy, Authentication and Data Security guides, but their substantive contents have not yet been reviewed in the evidence supplied for this update. Those remain open F0 preflight items. Do not infer their detailed contracts from filenames.
 
 **Status:** local Next.js guidance is PARTIALLY REVIEWED. F0 remains PARTIAL / BLOCKED. No application source, dependencies, database, schema, migrations, environment, provider configuration or deployment were changed. P0 restrictions remain in force.
+
+
+## 12. Revised F0 disposition and D-026 reconciliation — 2026-12-06
+
+D-026 is the controlling provider direction: self-hosted Better Auth is selected as the free application authentication framework; WorkOS/Auth0 managed plans are deferred/not selected, not failed or passed through the historical D-020 gate matrix. Better Auth Infrastructure and paid services remain excluded.
+
+The supplied local Next.js 16.3.6 excerpts establish asynchronous `cookies()`, asynchronous read-only `headers()`, cookie mutation context, and the requirement to treat Server Actions as directly reachable untrusted POST entry points with independent authentication, authorization, validation and constrained return values. The local Authentication, Data Security, Route Handler and Proxy guides remain outstanding. F0 is PARTIAL / BLOCKED.
+
+Upstream Better Auth source confirms Prisma interactive-transaction support when explicitly enabled. Exact ContractLens Prisma 7.10.0 + `@prisma/adapter-pg` + PostgreSQL commit/rollback remains unverified because an isolated non-production database and independent credentials are not established. The PostgreSQL runtime/schema versus SQLite migration lock/initial SQL mismatch remains under frozen P0 controls. Do not test against Preview or Production, inspect customer records, or modify migrations/database.
+
+This F0 status does not block presenting the revised architecture for design review, but it blocks implementation and SCIM enablement. No packages, source, schema, migrations, database, environment, provider connections or deployments were changed.
