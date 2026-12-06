@@ -773,3 +773,26 @@ A read-only review of current official public pricing was completed against the 
 These figures are non-equivalent public list-price illustrations, not a like-for-like comparison, provider recommendation, approved budget or provider selection. No weighted score or TCO is calculated. IDP-12 remains OPEN for both providers pending provider-specific billing/entitlement reconciliation and comparable written 12/36-month B2B pricing. Vendor outreach and quote requests require separate explicit authorisation. No provider connection, staging test, procurement, implementation or production activity is authorised. P0 remains frozen.
 
 **Disposition:** read-only public list-price baseline recorded; no quote, budget, TCO, weighted score or provider selection.
+
+
+## D-026 — Free-only authentication and managed identity-provider deferral — 2026-12-06
+
+**Decision:** The product owner directed that only free packages/services may be used. Do not purchase or activate paid identity-provider plans, per-connection charges, managed infrastructure add-ons, paid email/SMS services or infrastructure upgrades. If a capability cannot be delivered safely without payment, defer that capability and continue development without it.
+
+**Managed provider disposition:** WorkOS managed production SSO and Directory Sync are not free at the planned connection count. Auth0 Free publishes five organisations and one Enterprise Connection, below the approved seven-organisation/three-SSO base-case cohort. WorkOS and Auth0 managed plans are NOT SELECTED for the current release scope. Their prior public pricing comparison remains historical evidence only. D-020 managed-provider selection is CLOSED FOR CURRENT RELEASE SCOPE AS DEFERRED / NO MANAGED PROVIDER SELECTED; this is not a PASS of historical WorkOS/Auth0 gates.
+
+**Selected free-software direction:** use self-hosted MIT-licensed Better Auth packages for the application authentication foundation, subject to F0 compatibility/security preflight:
+- `better-auth` core authentication/session framework;
+- `@better-auth/sso` for operator-managed OIDC/SAML customer connections;
+- `@better-auth/scim` for inbound SCIM 2.0 provisioning;
+- Better Auth Organization plugin only after mapping its semantics to the approved ContractLens tenant/workspace model.
+
+**Explicit exclusions:** Better Auth Infrastructure is paid and is not selected. Customer self-service SSO onboarding is deferred. No managed directory-sync, paid dashboard/security/messaging service, vendor account, paid provider connection, quote, contract, procurement or upgrade is authorised. If a customer requires a paid IdP/directory feature on its side, defer that connection rather than paying for it.
+
+**Security conditions:** D-007–D-025 and RA-01–RA-07 remain unchanged. ContractLens owns principal/tenant/membership/workspace/role/permission decisions. SSO identity binding uses issuer plus subject, never email/domain auto-merge. SCIM provisioning does not grant application access; deprovisioning must trigger membership/authorization/session invalidation. SSO registration is operator-controlled and audited. SCIM must not be enabled until native interactive transaction support is proven for the exact Prisma 7.10/PostgreSQL adapter. A1/A2/A3, D-014 revocation, D-018 recovery, D-022 audit, D-023 lineage and route-level tenant-isolation tests remain mandatory.
+
+**Implementation sequence:** F0 read-only compatibility preflight; F1 core identity/session; F2 tenant/resource authorization; F3 assurance/audit/recovery; F4 optional operator-managed SSO/SCIM; F5 release acceptance. See `P1_A_FREE_ONLY_AUTHENTICATION_IMPLEMENTATION_PLAN.md`.
+
+**Approval boundary:** This decision selects the free-only architecture direction and authorises the read-only preflight/design path. It does not claim package installation or implementation. Source/schema/migration changes remain gated by revised P1-A Design 1.0 approval, root `AGENTS.md` local Next.js guide inspection, safe database/migration reconciliation and isolated non-production environment. P0 remains frozen.
+
+**Disposition:** free-only Better Auth open-source path selected for detailed design/preflight; managed WorkOS/Auth0 NOT SELECTED; paid Better Auth Infrastructure NOT USED; self-service SSO DEFERRED.
