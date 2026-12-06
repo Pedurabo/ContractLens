@@ -1,6 +1,6 @@
 # ContractLens — P1-A Provider Commercial Workload Assumptions Baseline
 
-**Status:** Internal qualitative planning baseline; no numeric workload values approved  
+**Status:** Qualitative baseline APPROVED by product owner on 2026-12-06; no numeric workload values approved  
 **Date:** 2026-12-06  
 **Project:** ContractLens  
 **Decision context:** D-020 / IDP-12 Commercial Fit  
@@ -340,7 +340,7 @@ Unknown does not mean zero, not required or included in a base plan. Record the 
 
 ## 10. Current disposition and authorisation boundary
 
-**Baseline status:** Prepared for internal review; no numeric workload values have been assigned or approved.
+**Baseline status:** Qualitative assumptions approved by product owner on 2026-12-06. No numeric workload values have been assigned or approved.
 
 **D-020 / IDP-12:** OPEN for both WorkOS and Auth0. No comparable quote exists. No commercial score, total-cost estimate, budget, forecast or provider selection is produced.
 
@@ -349,3 +349,12 @@ Unknown does not mean zero, not required or included in a base plan. Record the 
 **Not authorised:** Vendor outreach, quote requests, provider accounts/connections, staging tests, customer data collection outside existing authorised channels, procurement, contract negotiation/execution, source/schema/dependency changes, telemetry implementation, infrastructure or environment changes, deployment or production operations.
 
 P0 remains frozen. The existing synthetic numeric P0 capacity model remains separate and unvalidated; it is not silently adopted as a commercial forecast or provider quote input.
+
+
+## 11. Product-owner approval — 2026-12-06
+
+The product owner explicitly approved the qualitative workload assumptions baseline. Approval confirms the segment priorities, qualitative workload patterns, shared identity/provider comparison dimensions, unknowns discipline and quote-normalisation rules recorded in this document.
+
+**Approval scope limitation:** This approval does not approve any numeric customer counts, MAU, SSO/SCIM connection counts, event volumes, adoption rates, budgets, prices, forecasts, capacity ceilings or staffing assumptions. It does not approve vendor outreach, quote requests, provider connections, staging tests, procurement, implementation or production changes.
+
+The blank controlled input schedule is maintained separately at `docs/product-vision/P1_A_PROVIDER_COMMERCIAL_NUMERIC_ASSUMPTIONS_SCHEDULE.md`. Numeric entries require evidence provenance and separate explicit product-owner approval. D-020 and IDP-12 remain OPEN; no provider is selected. P0 remains frozen.
