@@ -262,3 +262,36 @@ The statements in D-010 that grant modification and the complete revocation matr
 - If organisational authority cannot be independently established, recovery is denied and the organisation's data remains protected. No ownership may be inferred from document contents, filenames or usage history.
 
 **Scope:** Approves product/security policy only. The evidence standard, authoritative registries/sources, recovery operator roles, emergency procedure and applicable legal/contractual requirements must be operationally documented before use. This decision does not authorise implementation, identity-provider selection, schema changes, migrations, database changes, environment changes, deployment or production access.
+
+
+## D-019 — Preferred identity-provider candidate for due diligence
+
+**Date:** 2026-12-06  
+**Status:** Approved candidate preference; provider selection remains OPEN
+
+**Decision:** WorkOS AuthKit is the preferred candidate for the next bounded due-diligence stage. Auth0 remains the fallback candidate for comparative evaluation. This records a preference for investigation only; it is not a final identity-provider selection, procurement decision, account connection or implementation approval.
+
+**Rationale:** WorkOS provides a documented Next.js integration, organisation invitation and membership lifecycle, MFA capabilities, and APIs to list and revoke user sessions. Its organisation-membership deactivation documentation states that active sessions are revoked. These capabilities align with ContractLens's B2B identity and session requirements and make it a suitable first candidate to investigate.
+
+**Conditions and limitations to resolve before any final selection:**
+- AuthKit access tokens do not include built-in `amr`, `acr` or a session-bound MFA-completion claim. The documented Hosted AuthKit MFA requirement is not, by itself, a backend-verifiable record of the factor completed by a particular session. If ContractLens requires session-bound MFA evidence, the design must include a backend-controlled verification record or an appropriately controlled custom MFA flow.
+- AuthKit access tokens do not include an `aud` claim by default. The integration must follow WorkOS's documented client binding/issuer validation requirements or explicitly configure and validate an audience claim. Issuer configuration must come from trusted discovery/configuration, never from an unverified token.
+- The WorkOS Next.js SDK documents a `proxy.ts` integration for Next.js 16. Compatibility with the current ContractLens deployment, routing and caching behaviour must be validated before adoption.
+- Provider session revocation does not replace ContractLens's own server-side session state, tenant membership checks, resource authorisation or D-014's maximum five-second decision-cache and 30-second revocation requirements. End-to-end revocation behaviour must be proven rather than inferred from provider API availability.
+- WorkOS organisation invitations and membership are not ContractLens ShareInvitations or ShareGrants. D-013 recipient binding and grant activation rules remain exclusively application-governed.
+- Confirm contractual data-processing terms, data location/backup regions, support commitments, service availability, MFA assurance, account recovery, pricing and applicable enterprise terms directly with the provider.
+- D-018 sole-Owner recovery remains a ContractLens governance process. Provider recovery must restore the same verified identity and must not independently transfer organisational ownership.
+
+**Fallback:** Auth0 remains the alternative for due diligence, particularly its documented Next.js custom session-store support. Its separate identity-provider and application-session lifecycles require explicit synchronization and revocation analysis.
+
+**Scope:** This decision authorises documentation and further read-only due diligence only. It does not select a provider, authorise vendor account creation/connection, procurement, paid plans, source or dependency changes, schema/migrations, environment/secret changes, deployment or production access.
+
+**Reference documentation reviewed:**
+- WorkOS AuthKit sessions and token claims: https://workos.com/docs/authkit/sessions
+- WorkOS session list/revocation API: https://workos.com/docs/reference/authkit/session
+- WorkOS MFA limitations and backend verification: https://workos.com/docs/authkit/mfa
+- WorkOS Next.js SDK / Next.js 16 proxy integration: https://workos.com/docs/sdks/authkit-nextjs
+- WorkOS invitation flow: https://workos.com/docs/authkit/invitations
+- WorkOS pricing: https://workos.com/pricing
+- Auth0 Next.js custom session store: https://support.auth0.com/center/s/article/Next-js-SDK-cookie-size-is-too-high
+- Auth0 Next.js application/tenant session synchronization: https://support.auth0.com/center/s/article/Sync-session-with-Auth0-when-using-Next-js
