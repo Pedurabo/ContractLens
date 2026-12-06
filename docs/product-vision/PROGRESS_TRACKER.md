@@ -2573,3 +2573,22 @@ The prior execution loop repeatedly requested local documentation output and upd
 **Disposition:** Proxy guidance is PARTIALLY REVIEWED from the supplied excerpt. F0 remains PARTIAL / BLOCKED. Exact-stack Prisma/PostgreSQL transaction acceptance and isolated non-production database proof remain unverified; migration/provider reconciliation remains blocked under P0 freeze. No implementation or database activity is authorised. P0 remains FROZEN.
 
 **Next bounded task:** continue the remaining local Next.js 16.3.6 documentation review, read-only.
+
+## Complete local Next.js 16.3.6 documentation review — 2026-12-06
+
+**Evidence source:** owner-supplied F0-NextJS-Documentation-Evidence-20261206-171656.txt, collected 2026-12-06 17:16:56 +03:00 from the local ContractLens-Current installation. Next.js 16.3.6; 5 requested files collected, 0 missing; 3,405 lines; 124,988 bytes; SHA-256 bbde303c2cacdce3780788eb7ba2b00b2f0df60f1d5fbcfb7d5fab65e3c46df0.
+
+- [x] Complete local Authentication guide review.
+- [x] Complete local Data Security guide review.
+- [x] Complete local Route Handlers guide review.
+- [x] Complete local Proxy guide review.
+- [x] Complete local Proxy API reference review.
+- [x] Reconcile earlier cookies/headers/Server Actions excerpts.
+- [x] Record source-attributed findings and ContractLens implications in docs/product-vision/evidence/F0_NEXTJS_16_3_6_LOCAL_SECURITY_GUIDANCE_REVIEW_2026-12-06.md.
+- [x] Update the controlled implementation plan and roadmap status; retain earlier entries as historical audit trail.
+
+**Key controls reaffirmed:** server-only DAL authorization and minimal DTOs; independently authenticate/authorize every Server Action and Route Handler; validate client-controlled inputs and derive tenant/resource ownership from trusted server identity; Proxy, layouts and UI gating are not authoritative authorization boundaries; framework Origin/Host and action-ID protections are defense-in-depth. Full findings are in the evidence record and implementation-plan Section 16.
+
+**Current F0 status:** local Next.js documentation preflight COMPLETE (5/5). Better Auth adapter packaging RESOLVED. F0 overall remains PARTIALLY VERIFIED / IMPLEMENTATION BLOCKED by exact Prisma 7.10.0 + PostgreSQL adapter transaction commit/rollback acceptance, the unestablished isolated non-production DB/credentials, and the migration/provider inconsistency under P0 freeze. SCIM remains disabled pending exact-stack acceptance.
+
+No source, dependencies, lockfile, schema, migration, database, tests, provider, environment, secrets, deployment or production resources were changed. No implementation authorisation is granted. P0 remains FROZEN; P1-A Design 1.0 remains APPROVED / CLOSED. This entry supersedes earlier tracker statements that the local guides remained outstanding or Proxy review was partial.
