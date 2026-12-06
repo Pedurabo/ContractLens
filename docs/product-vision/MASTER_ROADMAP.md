@@ -243,3 +243,18 @@ Every implementation milestone must have:
 ## Roadmap change control
 
 The roadmap may evolve as repository evidence, customer discovery, legal requirements and technical constraints emerge. Changes must be recorded in [Decision Log](DECISION_LOG.md), and the progress tracker must identify the revised next step.
+
+
+## Execution update — 2026-12-06
+
+P0 remains the programme's current baseline phase and is **not complete**. Its outstanding evidence and blockers remain active, including CL-P0-R10 and the other baseline/operational exit items. P1-A security and identity architecture design may proceed **in parallel** with P0 evidence work where dependencies are understood; this does not waive P0 gates or authorise implementation.
+
+### P1-A identity-provider direction
+
+- WorkOS AuthKit is the approved preferred candidate for further due diligence; Auth0 is the fallback candidate (D-019).
+- Provider selection remains OPEN. This is not procurement, account connection, a paid-plan decision or implementation approval.
+- Continue with a provider-neutral identity adapter and server-side application-session architecture. ContractLens remains authoritative for internal identity mapping, tenant/workspace membership, permissions, resource grants, audit and account recovery.
+- Resolve WorkOS's session-bound MFA evidence and default token audience limitations, Next.js 16 proxy compatibility, data-processing/region/support/pricing terms, and end-to-end revocation behaviour before asking for final provider selection.
+- Do not implement authentication, add dependencies, change schemas/migrations, connect a provider, alter environments or deploy until P1-A design approval and separate implementation authorisation.
+
+The Progress Tracker is the authoritative session hand-off for the active P0 and parallel P1-A tasks. Each meaningful work session must update it with completed evidence, unresolved blockers and one next bounded task.
