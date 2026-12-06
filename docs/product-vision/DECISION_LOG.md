@@ -245,3 +245,20 @@ The statements in D-010 that grant modification and the complete revocation matr
 
 **Scope:** Establishes product/security governance requirements, not current operational capability or legal emergency authority. The exceptional legal/incident procedure must be separately documented and approved before it is operationalised. This decision does not authorise implementation, source changes, schema changes, migrations, environment changes, deployment or production access.
 
+
+## D-018 — Approved sole-Owner account recovery and ownership continuity
+
+**Date:** 2026-12-06  
+**Status:** Approved product/security governance requirement
+
+**Decision:**
+- Every organisation must retain at least one active Owner. Organisations may operate with one Owner; a second Owner is encouraged for continuity but is not mandatory.
+- Normal recovery must use the identity provider's documented account-recovery process and restore the same verified identity. Recovery must not create a different identity that automatically inherits organisation ownership.
+- Exceptional sole-Owner recovery may be considered only when normal identity-provider recovery has failed or is unavailable and the claimant's authority to represent the organisation can be independently verified against an authoritative organisational source. Email possession, document contents, filenames, usage history or uncorroborated claimant statements are insufficient on their own.
+- Exceptional recovery requires a documented case, evidence record, two-person review by authorised recovery personnel, a recorded decision and audit trail. Where available, notify previously registered organisational contact channels and allow a **48-hour notification and challenge period** before ownership transfer.
+- Any exceptional emergency route that cannot observe the 48-hour period must be separately governed and approved before operational use; it requires documented urgency, two-person approval, notification as soon as legally and operationally permissible and mandatory post-event review. It must not become a routine bypass.
+- Recovery must establish a new verified Owner identity through a controlled ownership-recovery action, preserve organisation resources/history, revoke obsolete sessions and recovery credentials, and record the actor, reviewers, evidence references, outcome, timestamps and affected organisation.
+- Recovery authority does not grant platform support access to contract contents. Support access remains governed independently by D-017; no silent impersonation, standing access or authorisation bypass is permitted.
+- If organisational authority cannot be independently established, recovery is denied and the organisation's data remains protected. No ownership may be inferred from document contents, filenames or usage history.
+
+**Scope:** Approves product/security policy only. The evidence standard, authoritative registries/sources, recovery operator roles, emergency procedure and applicable legal/contractual requirements must be operationally documented before use. This decision does not authorise implementation, identity-provider selection, schema changes, migrations, database changes, environment changes, deployment or production access.
