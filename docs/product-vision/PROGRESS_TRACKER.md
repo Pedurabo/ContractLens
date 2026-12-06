@@ -50,7 +50,9 @@
 
 **Code started:** Better Auth server/client modules, Prisma auth and internal-principal models, server-side session/absolute-lifetime policy, auth endpoint, sign-in/sign-up UI, session-aware home controls, and authentication guards on all eight protected API route files. Those data routes fail closed until F2 tenant/resource authorization is implemented.
 
-**Next:** regenerate package-lock, generate Prisma Client, run focused tests, type-check, lint and build; then finish session lifecycle acceptance. The deferred provider/migration validation is a later CI/CD work item, not a blocker to F1 coding. No production deployment or shared database action is authorised by this record.
+**Initial CI evidence:** lockfile resolution, clean npm install, Prisma Client generation and session-policy tests PASSED. The first TypeScript check FAILED; corrective commits are on the feature branch. The corrected type-check has not yet been rerun; lint/build were skipped. The generated package-lock is artifact 15996165300 and is not yet committed.
+
+**Next:** commit the generated package-lock, rerun CI against the corrected branch head, resolve any remaining type/lint/build failures, then finish runtime session lifecycle acceptance. The deferred provider/migration validation is a later CI/CD work item, not a blocker to F1 coding. No production deployment or shared database action is authorised by this record.
 
 ---
 
