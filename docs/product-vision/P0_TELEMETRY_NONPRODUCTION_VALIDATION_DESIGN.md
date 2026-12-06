@@ -182,7 +182,7 @@ This proposal is ready for product-owner review when:
 
 This proposal does not authorise telemetry or audit implementation, source edits, dependency installation, schema/migration changes, queue/worker introduction, database access or changes, provider/identity connections, secret access, quota or plan changes, billing changes, vendor outreach, procurement, infrastructure provisioning, production configuration, deployment, production load testing or non-production test execution.
 
-**Current disposition:** design proposed; approval pending. No instrumentation or load test has been performed.
+**Current disposition:** approved design baseline (2026-12-06); implementation and execution remain separately gated. No instrumentation or load test has been performed.
 
 
 ## Remote environment readiness evidence update — 2026-12-06
