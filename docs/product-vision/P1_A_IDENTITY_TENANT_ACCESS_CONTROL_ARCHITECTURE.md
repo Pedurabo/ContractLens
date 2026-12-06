@@ -1184,3 +1184,67 @@ The provider-specific A1 validation contract and negative acceptance cases are r
 **Normative provider-neutral rule:** token purpose, issuer and intended application/API must be selected from trusted environment configuration. Validate keys only from the trusted JWKS endpoint; enforce algorithm allowlists, expiry/not-before/time sanity, callback state/nonce/PKCE, token-type separation and stable issuer/subject mapping. Provider organisation and role claims are context only. Negative tests must reject wrong issuer/client/audience/type, invalid or unsigned signatures, disallowed algorithms, unknown keys, expired/not-yet-valid tokens, cross-environment tokens, replayed callbacks and mismatched state/nonce/PKCE. Token refresh must not extend D-021 assurance freshness or replace D-014 local revocation.
 
 **Disposition:** IDP-01 remains OPEN for both providers. The provider contracts are documented, but exact ContractLens environment configuration, selected token profile, key rotation and negative staging tests have not been performed. No provider selected and no implementation authorised.
+
+
+## 24. Proposed account-linking policy — awaiting product-owner approval
+
+**Status:** Proposal only; not approved. This section closes the design gap identified in Section 12 for review. It does not authorise implementation.
+
+### 24.1 Identity-link model
+
+- ContractLens owns one stable internal `User.id`. Provider identities are separate verified identity links, uniquely identified by the exact configured issuer plus immutable provider subject (`issuer + sub`).
+- One provider identity may link to exactly one internal user. An internal user may have more than one verified identity link only after completing the controlled linking process below.
+- Email address, email domain, display name, phone number, organisation name and matching profile attributes are not identity keys and do not establish account equivalence.
+- A verified email is a contact/profile attribute. It does not prove that two provider subjects belong to the same ContractLens user.
+- Provider organisation IDs, group claims, roles and permissions do not create or merge ContractLens users, organisations, memberships or workspaces.
+
+### 24.2 Registration and sign-in
+
+1. Validate the provider response and token under the selected provider's approved A1 contract.
+2. Resolve the identity by exact trusted `issuer + sub`.
+3. If the identity is already linked, authenticate the existing internal user subject to account and membership state.
+4. If the identity is not linked, create a new internal user through the approved registration flow. Do not automatically merge it with an existing account because an email address or domain matches.
+5. If the submitted email may already be associated with another account, use a generic response that does not disclose account existence. Direct the person to the approved existing-account sign-in or D-018 recovery path; do not silently merge identities.
+
+### 24.3 Linking a second identity
+
+- Linking must be initiated from an already authenticated ContractLens account. A user cannot nominate another internal user ID or link an identity to an account they do not control.
+- Require fresh A2 step-up under D-021 before starting the link transaction.
+- Create a server-side, single-use link attempt bound to the current internal user, current ContractLens session, expected provider/issuer, nonce/state/PKCE transaction, creation time and short expiry. Do not place the internal user ID or authority decision in client-controlled callback state.
+- Require a complete authentication transaction with the new identity provider. Validate the callback, issuer, application/client binding, token purpose, nonce/state/PKCE and immutable subject using the approved A1 rules.
+- Link only the verified `issuer + sub`. Do not use email equality, domain membership, name similarity or provider organisation membership as a substitute.
+- Enforce uniqueness atomically. If the identity is already linked to a different internal user, deny the link; do not merge users, transfer memberships or reassign resources.
+- On success, record the actor, old and new identity-link references, provider/issuer, verification time, session, outcome and correlation ID in the D-022 audit ledger. Notify existing verified contact channels, rotate the ContractLens session identifier and require a fresh authentication state before continuing sensitive work.
+- Identity linking does not create, transfer or broaden organisation membership, workspace membership, Owner status, permissions or ShareGrants.
+
+### 24.4 Unlinking, conflicts and recovery
+
+- Require fresh A2 and an audit event before unlinking an identity.
+- Do not permit removal of the last usable authentication identity. The user must first add and verify a replacement identity, or follow the approved recovery process.
+- After unlinking, invalidate sessions and assurance records that depend on the removed identity; notify the remaining verified contact channels.
+- If an identity is linked to another internal user, treat it as a security conflict. Do not allow self-service merge or administrator reassignment.
+- If the user cannot authenticate to the existing internal account, follow D-018 recovery and its independent organisational-authority, two-person review and notification requirements. Support staff must not bypass the process by manually linking identities.
+- A provider account recovery or email-address change does not transfer ContractLens identity ownership.
+
+### 24.5 Account-linking acceptance criteria
+
+| Case | Expected result |
+|---|---|
+| New provider identity with no existing link | Create a new internal user through registration; do not merge by email |
+| New identity has same verified email as an existing user | No automatic merge; generic response and existing-account recovery/sign-in route |
+| Link initiated without authenticated existing session | Deny |
+| Link initiated without fresh A2 | Deny |
+| Link callback has wrong issuer/client/audience/token purpose or invalid signature | Deny and audit |
+| Link callback has mismatched, expired or replayed state/nonce/PKCE | Deny and audit |
+| Identity already linked to same internal user | Idempotent safe result; do not create duplicate link |
+| Identity already linked to another internal user | Deny; no merge or ownership transfer |
+| Client submits a different internal user ID | Ignore client identity claims; use server-bound link attempt |
+| User attempts to unlink last usable identity | Deny until a replacement is verified or D-018 recovery is completed |
+| Identity is unlinked | Invalidate dependent sessions/assurance; audit and notify |
+| Provider email changes but issuer+subject remains stable | Preserve identity link; update contact attribute only after verification |
+| Provider account recovery occurs | Restore the same verified identity; do not transfer ContractLens ownership |
+| Identity linking completes | No automatic organisation/workspace membership, role, Owner or ShareGrant change |
+
+### 24.6 Approval boundary
+
+This proposal is intentionally conservative and avoids email-based account takeover/merging. It remains unapproved until the product owner explicitly accepts or revises it. It does not resolve D-020, select an identity provider, or authorise source/schema/dependency, account, provider, environment, deployment or production changes.
