@@ -507,19 +507,32 @@ try {
   await assertVerificationRejected(secondReplay, "Replayed resent verification token");
   console.log("PASS resend replaces old tokens, enforces resend throttling, rejects tampering, and verifies once");
 
-  // A separately running application instance sharing only the same database
-  // must resolve the same opaque session before revocation.
-  const secondaryBeforeRevocation = await requestAt(
-    secondaryBaseUrl,
-    "/api/documents",
-    { cookie: secondDeviceCookie },
+  // Two browser tabs share one cookie. Concurrent introspection and protected
+  // requests across both app instances must resolve the same active session.
+  const concurrentTabChecks = await Promise.all(
+    Array.from({ length: 8 }, (_, index) => {
+      const target = index % 2 === 0 ? baseUrl : secondaryBaseUrl;
+      return requestAt(target, "/api/auth/get-session", { cookie: secondDeviceCookie });
+    }),
   );
-  assert.equal(
-    secondaryBeforeRevocation.status,
-    503,
-    "The secondary instance must authenticate the shared session before revocation.",
+  const concurrentTabPayloads = await Promise.all(
+    concurrentTabChecks.map(async (response) => {
+      assert.equal(response.status, 200, "Concurrent tabs must resolve the active session.");
+      return response.json();
+    }),
   );
-  console.log("PASS independent application instance resolves the shared active session");
+  for (const payload of concurrentTabPayloads) {
+    assert.equal(payload.session.id, secondDeviceSessionId, "Concurrent tabs must resolve one shared session identifier.");
+  }
+  const concurrentProtectedChecks = await Promise.all(
+    [baseUrl, secondaryBaseUrl, baseUrl, secondaryBaseUrl].map((target) =>
+      requestAt(target, "/api/documents", { cookie: secondDeviceCookie }),
+    ),
+  );
+  for (const response of concurrentProtectedChecks) {
+    assert.equal(response.status, 503, "Both instances must authenticate the session before the F2 authorization gate.");
+  }
+  console.log("PASS concurrent multi-tab requests across two instances resolve one shared active session");
 
   // Better Auth inactivity expiry is enforced by the persisted expiresAt boundary.
   await db.query(
@@ -566,8 +579,8 @@ try {
   assert.equal(afterSignout.status, 401, "Signed-out session must no longer authenticate.");
   console.log("PASS sign-out revokes the database session and subsequent protected requests return 401");
 
-  // Revoke a different, still-active device session on instance A, then prove
-  // instance B rejects that exact cookie immediately after the commit response.
+  // Sign out from one tab on instance A. Every concurrent tab request on
+  // both instances must observe revocation from the shared database.
   const secondarySessionSignout = await request("/api/auth/sign-out", {
     method: "POST",
     cookie: secondDeviceCookie,
@@ -580,17 +593,23 @@ try {
     `Cross-instance sign-out failed: ${secondarySessionSignoutText}`,
   );
   const revocationCommittedAt = Date.now();
-  const crossInstanceDenied = await requestAt(
-    secondaryBaseUrl,
-    "/api/documents",
-    { cookie: secondDeviceCookie },
+  const concurrentAfterSignout = await Promise.all(
+    Array.from({ length: 8 }, (_, index) => {
+      const target = index % 2 === 0 ? baseUrl : secondaryBaseUrl;
+      const path = index % 2 === 0 ? "/api/documents" : "/api/auth/get-session";
+      return requestAt(target, path, { cookie: secondDeviceCookie });
+    }),
   );
   const crossInstanceDenialMs = Date.now() - revocationCommittedAt;
-  assert.equal(
-    crossInstanceDenied.status,
-    401,
-    "The secondary application instance must deny the revoked session on its next protected request.",
-  );
+  for (let index = 0; index < concurrentAfterSignout.length; index += 1) {
+    const response = concurrentAfterSignout[index];
+    if (index % 2 === 0) {
+      assert.equal(response.status, 401, "Every tab's protected request must reject the revoked session.");
+    } else {
+      assert.equal(response.status, 200, "Session introspection should return a normal unauthenticated response.");
+      assert.equal(await response.json(), null, "Every tab must observe the session as revoked.");
+    }
+  }
   assert.ok(
     crossInstanceDenialMs <= 30_000,
     `D-014 session denial exceeded 30 seconds: ${crossInstanceDenialMs}ms`,
@@ -601,7 +620,7 @@ try {
   );
   assert.equal(revokedSessionRow.rowCount, 0);
   console.log(
-    `PASS D-014 cross-instance session revocation: second instance denied within ${crossInstanceDenialMs}ms after committed sign-out`,
+    `PASS multi-tab and cross-instance revocation: all concurrent tabs denied within ${crossInstanceDenialMs}ms after committed sign-out`,
   );
 
   // Force the persisted one-hour token record past expiry in the disposable
