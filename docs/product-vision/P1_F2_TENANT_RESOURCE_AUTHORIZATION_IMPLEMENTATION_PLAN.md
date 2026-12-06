@@ -238,7 +238,11 @@ The approved P1-A policies are normative. These are remaining implementation cho
 
 ## 11. Approval and change boundary
 
-**Current disposition:** DRAFT FOR REVIEW. No F2 implementation, dependency installation, schema/DDL change, migration, test execution, provider setup, environment change, production access, deployment, PR merge or PR-ready transition is authorised by this document.
+**Scope disposition: APPROVED on 2026-12-07.** The product owner approved the bounded F2 scope and acceptance baseline. Approval is limited to scope and design progression; it does not approve the ten implementation choices or authorise code, dependency, schema/DDL, migration, database, provider, environment, production, deployment, PR merge or PR-ready changes.
+
+The detailed design and decision recommendations are recorded in `P1_F2_TENANT_RESOURCE_AUTHORIZATION_DETAILED_DESIGN.md`. Explicit resolution of those decisions and the separate P0 database/migration prerequisite are required before implementation.
+
+**Current disposition:** APPROVED SCOPE; DETAILED DESIGN PENDING DECISION REVIEW. No F2 implementation, dependency installation, schema/DDL change, migration, test execution, provider setup, environment change, production access, deployment, PR merge or PR-ready transition is authorised by this document.
 
 On approval, record the exact approved scope and resolved decisions. Any change to the approved RA-01–RA-07 role/visibility policy, D-014 revocation limits, D-023 lineage requirements or the F1/F2/F3 milestone boundary requires a separate explicit product-owner decision.
 
