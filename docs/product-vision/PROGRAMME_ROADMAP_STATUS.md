@@ -371,3 +371,21 @@ This closes the previously recorded ACTIVE-on-unverified-principal mismatch in t
 
 F1 remains IN PROGRESS / NOT ACCEPTED; F2 remains BLOCKED. Provider approval and end-to-end verification delivery remain open. Other F1 acceptance gaps and the separate PostgreSQL/SQLite migration-history gate remain unresolved.
 
+
+
+## 14. P1-F1 status reconciliation — Runs #78–#87 — 2026-12-06
+
+**Current active milestone:** P1-F1 — Core identity and session foundation.  
+**Application branch:** `feature/p1-f1-core-identity-session`.  
+**Latest validated source commit:** `316f1f3f02002409c6510e32d9a5cec536e6fb2a`.  
+**Latest CI:** [Run #87](https://github.com/Pedurabo/ContractLens/actions/runs/47680516766) — SUCCESS.
+
+Run #87 closes self-service revoke-all acceptance across two application instances, including persisted session deletion, rejection of every device session, null introspection, protected-route denial and initiating-cookie clearing. Runs #78/#80 close the mocked verification-token lifecycle; Run #81 closes concurrent multi-tab/session consistency; Run #85 closes the explicit minimal session DTO/sensitive-field regression.
+
+**D-014 status:** current F1 source disables Better Auth cookie caching and performs fresh server-side session resolution; no positive application authorization-decision cache is implemented. Two-process session revocation is evidenced, but cache-node/region-wide propagation is not. Protected chat/research handlers encounter the F2 fail-closed gate before stream creation, and there is no separate document-download Route Handler in the current API tree. Active stream/download expiry and revocation revalidation therefore remain an F2/F5 integration test: revalidate at intervals no greater than five seconds and terminate on expiry/revocation. Keep the existing 503 gate closed.
+
+**Remaining F1 blockers:** privilege-change rotation at the F2 role/membership mutation boundary; administrator revocation of another user's sessions until the F2 authorization boundary exists; live Resend delivery/account setup; functional authenticated workflow regression at the F2 integration gate; comprehensive security testing/finding disposition; and the separate deferred PostgreSQL/SQLite migration-history validation.
+
+**Disposition:** P1-F1 remains IN PROGRESS / NOT ACCEPTED; P1-F2 remains BLOCKED. Do not remove the 503 gate, merge/ready PR #1, create provider credentials, run migrations, touch shared/production data or deploy without separate authorization.
+
+**Next bounded action:** complete the remaining F1-owned security/source review and record the security-finding disposition; do not attempt active-stream/download acceptance until F2 resource authorization can safely create those protected operations.
