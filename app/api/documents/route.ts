@@ -6,8 +6,7 @@ import { chunkText } from "../../../lib/chunking";
 
 export async function GET(request: NextRequest) {
   try {
-    const principal = await getAuthenticatedPrincipal(request);
-    if (!principal) return unauthenticatedResponse();
+    if (!(await getAuthenticatedPrincipal(request))) return unauthenticatedResponse();
     const documents = await prisma.document.findMany({
       select: {
         id: true,
@@ -39,8 +38,7 @@ export async function POST(request: NextRequest) {
   let createdDocumentId: string | null = null;
 
   try {
-    const principal = await getAuthenticatedPrincipal(request);
-    if (!principal) return unauthenticatedResponse();
+    if (!(await getAuthenticatedPrincipal(request))) return unauthenticatedResponse();
     const formData = await request.formData();
     const file = formData.get("file") as File | null;
 
