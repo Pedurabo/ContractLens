@@ -1163,7 +1163,7 @@ The design checklist in Section 11 distinguishes specification from execution. P
 
 P1-A Design 1.0 is ready for complete-design approval only after:
 1. D-020 is resolved or the product owner explicitly accepts a documented, bounded provider limitation and revised provider decision.
-2. All policy decisions, including account linking, data classification/customer-content lifecycle and RA-01–RA-07, are explicitly approved.
+2. All policy decisions, including account linking, data classification/customer-content lifecycle and RA-01–RA-07, remain incorporated as approved policy.
 3. The architecture, decision log, evaluation worksheet, progress tracker and master roadmap are reconciled with no contradictory open/approved statuses.
 4. All acceptance criteria are traceable to a decision, architecture section and future verification case.
 5. All P0 dependencies are clearly separated from P1-A design approval; P0-R02 may block implementation/backfill without silently reopening or changing approved D-024 policy.
@@ -1568,9 +1568,9 @@ The approved D-025 role/action matrix is not being changed by this review. The f
 - **RA-06:** Support grant object/lifecycle, customer-facing audit visibility and D-023 treatment of derived artifacts.
 - **RA-07:** Separate legal/active-incident exceptional-support procedure; D-017 prohibits operationalising the exception before this is approved.
 
-**Conclusion:** No contradiction requires reversing the approved Owner/Member/Reviewer/External Collaborator role principles. There is, however, a direct wording conflict between broad Admin "membership management" in D-025 and D-015's exclusion of implied membership creation. The conservative interpretation is to exclude membership creation by default until RA-01 is explicitly resolved. The other RA items are material specification gaps, not permissions to infer. D-025 remains approved as policy; P1-A Design 1.0 remains not ready for final approval. No source, schema, database, provider, environment, support account, deployment or production changes were made. P0 remains frozen.
+**Conclusion:** No contradiction required reversing the approved Owner/Member/Reviewer/External Collaborator role principles. The Admin wording conflict and RA-02–RA-07 specification gaps were resolved by product-owner approval of RA-01–RA-07 in Section 17.23. Section 17.22 remains the historical evidence record; its open-item disposition is superseded by approved Section 17.23. D-025 remains approved and unchanged. No source, schema, database, provider, environment, support account, deployment or production changes were made. P0 remains frozen.
 
-## 17.23 RA-01–RA-07 proposed resolutions and consolidated authorization policy
+## 17.23 Approved RA-01–RA-07 resolutions and consolidated authorization policy
 
 **Date:** 2026-12-06  
 **Status:** APPROVED by explicit product-owner approval on 2026-12-06. RA-01–RA-07 are normative clarifications to D-025 and D-007–D-023; D-025 remains unchanged. Implementation NOT AUTHORISED.  
@@ -1598,7 +1598,7 @@ This is a narrow interpretation of existing D-025 authority, not a new permissio
 
 ### 17.23.2 RA-02 — Initial workspace membership and selection
 
-**Resolution proposed:** For the D-007 initial release, each active organisation membership is associated with exactly one server-resolved default workspace for that organisation. This association is derived from active organisation membership or maintained automatically by its lifecycle; it is not a user-selectable entitlement and cannot be self-created by a client.
+**Approved resolution:** For the D-007 initial release, each active organisation membership is associated with exactly one server-resolved default workspace for that organisation. This association is derived from active organisation membership or maintained automatically by its lifecycle; it is not a user-selectable entitlement and cannot be self-created by a client.
 
 - The organisation is the security tenant boundary; the default workspace is a collaboration/resource partition inside it.
 - A user with multiple organisation memberships receives a separate server-resolved default workspace context for each organisation. Membership in one organisation never implies membership in another.
@@ -1610,7 +1610,7 @@ This resolves the Section 4.3 optional WorkspaceMembership ambiguity for the ini
 
 ### 17.23.3 RA-03 — Workspace boundary and document visibility
 
-**Resolution proposed:** Workspace membership is an eligibility and isolation boundary, not a blanket grant to read every document in that workspace. Document access is default-deny and resource-specific.
+**Approved resolution:** Workspace membership is an eligibility and isolation boundary, not a blanket grant to read every document in that workspace. Document access is default-deny and resource-specific.
 
 Initial-release document-read policy:
 - The organisation Owner may read documents within the organisation's default workspace for governance and continuity, subject to tenant isolation, retention/legal holds, audit and D-021 where the operation is sensitive.
@@ -1625,11 +1625,11 @@ An internal document grant must identify recipient, organisation, workspace, exa
 
 **Precedence:** deny if identity, organisation membership, workspace eligibility, resource relationship, operation permission, grant validity, retention/legal hold, assurance or source lineage fails. An explicit resource grant can supply the resource-level allow for an eligible principal; it cannot override a higher-level deny. Membership revocation, workspace/organisation suspension, grant revocation and source access loss trigger D-014 revalidation and D-023 dependent-artifact invalidation.
 
-This is a proposed initial-release visibility rule and requires approval because D-025 did not explicitly settle the default read rights of Owner/Admin/creator versus other members.
+This initial-release visibility rule is approved. It does not alter D-025's role/action catalogue; it defines the resource-level enforcement needed to apply it.
 
 ### 17.23.4 RA-04 — External document-read content envelope
 
-**Resolution proposed:** In the initial release, a ShareGrant action document:read authorises in-application viewing of the exact granted document, including the minimum metadata needed to identify it and its rendered page/content representation, extracted text and chunks necessary to provide that view.
+**Approved resolution:** In the initial release, a ShareGrant action document:read authorises in-application viewing of the exact granted document, including the minimum metadata needed to identify it and its rendered page/content representation, extracted text and chunks necessary to provide that view.
 
 It does not authorise:
 - Retrieval or download of the original uploaded binary/source file.
@@ -1642,7 +1642,7 @@ The viewer must not expose hidden surrounding passages, other documents, ungrant
 
 ### 17.23.5 RA-05 — Owner delegation lifecycle and non-transitivity
 
-**Resolution proposed:** Use one provider-neutral, server-authoritative delegation lifecycle for every D-025 capability separately delegated to an Admin.
+**Approved resolution:** Use one provider-neutral, server-authoritative delegation lifecycle for every D-025 capability separately delegated to an Admin.
 
 Each delegation records:
 - Unique delegation ID and exact capability/action key; never a generic unrestricted Admin override.
@@ -1665,7 +1665,7 @@ D-008, D-016 and D-025 continue to define which capabilities may be delegated. T
 
 ### 17.23.6 RA-06 — Privileged support grant, audit visibility and derived resources
 
-**Resolution proposed:** Implement D-017 as a distinct just-in-time SupportAccessGrant domain. It never creates an organisation membership, customer role, customer session or impersonated identity.
+**Approved resolution:** Implement D-017 as a distinct just-in-time SupportAccessGrant domain. It never creates an organisation membership, customer role, customer session or impersonated identity.
 
 A grant binds the named platform operator, a different authorised platform approver, verified ticket, documented purpose, exact tenant, exact resources and actions, customer Owner approval where required, approval evidence, start time, expiry no later than 60 minutes, status and revocation state. Routine renewal requires fresh approvals and a new audit event. The named support operator must complete fresh A3 phishing-resistant step-up, normally within five minutes, bound to the support grant, tenant, resources and intended actions; platform approvers must separately satisfy the privileged approval controls. Support access is denied by default and checked on every request; expiry/revocation terminates active support sessions and dependent access under D-014.
 
@@ -1679,7 +1679,7 @@ A grant binds the named platform operator, a different authorised platform appro
 
 ### 17.23.7 RA-07 — Exceptional legal/active-incident support procedure
 
-**Resolution proposed:** Exceptional access without prior customer Owner approval is permitted only under a separately governed, documented legal-compulsion or active-security-incident procedure. It is not a general break-glass support feature and cannot be used for convenience, ordinary troubleshooting, customer delay or provider support requests.
+**Approved resolution:** Exceptional access without prior customer Owner approval is permitted only under a separately governed, documented legal-compulsion or active-security-incident procedure. It is not a general break-glass support feature and cannot be used for convenience, ordinary troubleshooting, customer delay or provider support requests.
 
 Minimum procedure:
 1. Record the legal instrument/obligation or active incident, necessity, urgency, affected tenant, exact resources, exact actions, expected harm avoided, alternatives considered and why prior Owner approval cannot be obtained without violating law or materially compromising the incident response.
@@ -1691,7 +1691,7 @@ Minimum procedure:
 7. Complete an independent post-event review, including necessity, scope, actions, notification, data accessed, policy deviations and corrective actions. The review must be recorded and attributable to personnel other than the requesting operator.
 8. If the legal basis, active-incident necessity, approvers, scope or audit capability cannot be established, deny access and escalate through the approved legal/security governance route.
 
-This procedure is a proposed policy resolution, not a statement that ContractLens currently has legal authority, operational capability or an approved incident-response process to perform exceptional access. It must receive explicit approval and be reconciled with applicable law and customer contracts before it can be operationalised.
+This procedure is approved as a design requirement, not a statement that ContractLens currently has legal authority, operational capability or a validated incident-response process to perform exceptional access. It must be reconciled with applicable law and customer contracts before operationalisation.
 
 ### 17.23.8 Consolidated authorization decision rule
 
@@ -1805,11 +1805,11 @@ Every capability is checked at use time and is limited by principal, tenant, wor
 |---|---|---|
 | Principal and identity binding | Consistent at design level | Provider identity maps to internal principal; provider roles/claims do not grant tenant access |
 | Organisation/tenant boundary | Consistent at design level | Tenant is authoritative; client identifiers are selectors only |
-| Workspace model | Consistent under proposed RA-02 | One server-resolved default workspace per active organisation membership; multi-workspace deferred |
-| Role/action matrix | Consistent under proposed RA-01/03 | Capability separation and bounded Admin; document visibility defaults still require approval |
-| External collaborator | Consistent under proposed RA-04 | Exact recipient/resource/action grant; no implied tenant or derived access |
-| Delegated Admin authority | Consistent under proposed RA-05 | Owner-issued, scoped, expiring, A2-protected, non-transitive and revocable |
-| Privileged support | Consistent under proposed RA-06/07 | Separate platform principal/grant, dual control, Owner approval for content, A3, time limit and audit |
+| Workspace model | Consistent under approved RA-02 | One server-resolved default workspace per active organisation membership; multi-workspace deferred |
+| Role/action matrix | Consistent under approved RA-01/03 | Capability separation and bounded Admin; document visibility defaults are now approved |
+| External collaborator | Consistent under approved RA-04 | Exact recipient/resource/action grant; no implied tenant or derived access |
+| Delegated Admin authority | Consistent under approved RA-05 | Owner-issued, scoped, expiring, A2-protected, non-transitive and revocable |
+| Privileged support | Consistent under approved RA-06/07 | Separate platform principal/grant, dual control, Owner approval for content, A3, time limit and audit |
 | Derived-resource lineage | Consistent | D-023 intersects parent and all required sources; applies to external and support paths |
 | Audit and governance | Consistent | D-016/D-022 preserve tenant visibility, export separation, integrity and retention |
 | Recovery and ownership | Consistent | D-018 remains separate; neither Admin nor support can assume ownership |
@@ -1818,11 +1818,11 @@ Every capability is checked at use time and is limited by principal, tenant, wor
 
 ### 17.24.6 Final P1-A disposition
 
-**Authorization architecture:** Final design-policy consistency pass. No unresolved contradiction has been identified between the proposed RA-01–RA-07 policy and the approved D-007–D-025 controls, provided the clarification package is explicitly approved and incorporated without weakening the existing controls.
+**Authorization architecture:** Final design-policy consistency pass. No unresolved contradiction has been identified between the approved RA-01–RA-07 policy and the approved D-007–D-025 controls.
 
 **Approval dependency:** RA-01–RA-07 were explicitly approved by the product owner on 2026-12-06 and are incorporated as normative policy without changing D-025's role/action catalogue.
 
-**P1-A overall:** NOT COMPLETE. D-020 identity-provider selection and evidence gates remain open; the final Design 1.0 consolidation and explicit approval remain outstanding. This review does not mark provider gates PASS, certify legal/privacy compliance or claim implementation readiness.
+**P1-A overall:** Design 1.0 baseline consolidated; complete-design approval remains outstanding. D-020 identity-provider selection and evidence gates remain OPEN. No provider is selected. This review does not mark provider gates PASS, certify legal/privacy compliance or claim implementation readiness.
 
 **Implementation boundary:** No source/schema/database changes, tests, staging connections, vendor outreach, provider/account/environment changes, deployment or production access were performed or authorised. P0 remains frozen.
 
