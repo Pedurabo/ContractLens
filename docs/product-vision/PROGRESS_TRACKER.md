@@ -15,7 +15,7 @@
 | Current milestone | P0 baseline evidence work; parallel P1-A identity/security architecture design (no implementation) |
 | Overall completion | Not estimated; baseline evidence is insufficient |
 | Current blocker | Dependabot alerts DISABLED; code scanning NEEDS SETUP; dependency-graph and GitHub Actions enablement states not independently verified; no GitHub Actions workflows/runs found; Vercel project vulnerability/scan inventory remains UNKNOWN; Security Review public-beta entitlement is not available on the team's verified Hobby plan; Vercel rate-limit category/reset pending account-owner reply; monitoring/retention and backup/restore evidence; isolated build/lint; CL-P0-R10 project-specific librsvg/SVG mitigation and runtime evidence plus authoritative GitHub alert inventory |
-| Next authorised activity | Develop and seek approval for numeric sizing scenarios separately for small law firms, mid-sized organisations (primary emphasis) and large enterprises (primary emphasis): MAU, organisation growth, SSO/SCIM, MFA/passkey, domains, audit/log volume, environments, support/SLA and region requirements. Segment priorities are clarified; numerical assumptions remain TBD. Vendor outreach/staging connections require separate authorisation. D-020 remains OPEN. |
+| Next authorised activity | Define the sustainable-capacity measurement model and evidence plan; inventory read-only architecture/quotas/observability/cost inputs, then design representative segment workloads. Numeric targets remain blocked on measured capacity, support throughput, recovery/security acceptance and approved unit economics. Isolated load testing requires separate explicit authorisation. D-020 remains OPEN. |
 | Production changes authorised by this roadmap | No |
 
 ## Completed
@@ -1911,3 +1911,18 @@ Continue existing blocked P0 evidence work independently. Preserve unknown alert
 - [ ] Calculate segment-specific base/peak profiles, identify the binding bottleneck and include operational headroom.
 
 **Status:** Direction approved; numeric capacity remains NOT SET. “The most it can” is not an unlimited-capacity claim, numeric forecast, revenue projection or authorisation to increase infrastructure spend, procure services, contact vendors, connect staging providers or change production. D-020 remains OPEN; no identity provider selected.
+
+
+## Sustainable-capacity measurement plan — 2026-12-06
+
+- [x] Added separate low/typical/peak workload profiles for small law firms, mid-sized organisations and large enterprises.
+- [x] Defined required measurement dimensions: application/API, database, document processing, AI/provider quotas, identity/SSO/SCIM, storage/egress, audit, onboarding, support, resilience/security and unit economics.
+- [x] Defined the ceiling as the tightest binding technical, operational or financial constraint, validated against a combined mixed-segment workload and an explicitly approved headroom reserve.
+- [x] Separated technical, operational, financial ceilings and the proposed 12-month acquisition target.
+- [x] Added a staged evidence sequence and required exit evidence; unavailable plan/usage/monitoring values remain UNKNOWN.
+- [ ] Complete read-only architecture, quota, observability and cost inventory.
+- [ ] Approve representative segment workload assumptions.
+- [ ] Obtain separate authorisation before any isolated load test or test-environment changes.
+- [ ] Produce measured bottleneck/capacity report and obtain product-owner approval of numerical target.
+
+**Status:** Design/evidence plan recorded. No numeric capacity or headroom is invented. No production load test, quota increase, plan upgrade, vendor outreach, procurement, infrastructure or application change authorised. D-020 remains OPEN.
