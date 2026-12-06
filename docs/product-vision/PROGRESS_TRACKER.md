@@ -2781,3 +2781,18 @@ GitHub Actions run [#37](https://github.com/Pedurabo/ContractLens/actions/runs/4
 **Still open:** privilege-change session rotation/re-authentication at the future F2 mutation boundary and final F1 security/acceptance review. Full D-014 authorization-cache, active stream/download and broader cache-node/region acceptance remains a cross-milestone obligation.
 
 **Disposition:** P1-F1 remains IN PROGRESS; P1-F2 remains blocked. The PostgreSQL runtime/schema versus SQLite migration-history inconsistency remains unresolved and deferred. No migration, shared/production database, customer data, provider connection, secret or deployment was touched.
+
+
+## F1 absolute-expiry session-introspection consistency — Run #39 — 2026-12-06
+
+**CI:** [GitHub Actions run #39](https://github.com/Pedurabo/ContractLens/actions/runs/47673897555) — SUCCESS in 1m 23s; job `146159148200`; head commit `dbc45b040712d7b2fbedaa4acc0d1978bf8b5eda`.
+
+- [x] Protected API session resolution enforces the 12-hour absolute lifetime.
+- [x] `GET /api/auth/get-session` now enforces the same application absolute-lifetime policy and disables cookie-cache ambiguity for the introspection check.
+- [x] Runtime test ages a session past 12 hours while rolling expiry remains in the future and verifies HTTP 200 with JSON `null` from session introspection.
+- [x] Full workflow passed: dependency installation, Prisma generation, disposable PostgreSQL 17 provisioning, session-policy tests, Next.js type generation, TypeScript, F1-owned lint, production build and two-instance runtime acceptance.
+- [x] Disposable PostgreSQL service and network were removed at job completion.
+
+**Evidence boundary:** this confirms consistent expiry rejection/introspection; it does not delete the persisted expired row. The non-fatal Node.js 20 deprecation warning from GitHub Actions dependencies did not affect the successful run. Privilege-change rotation at the future F2 mutation boundary, administrative revocation workflows, full D-014 cache/stream/download/multi-region obligations and functional authenticated data workflows remain open.
+
+**Disposition:** P1-F1 remains IN PROGRESS pending final security/acceptance review and the remaining deferred integrations. P1-F2 remains blocked. Protected data routes remain fail-closed with HTTP 503 until F2 resource authorization exists. The PostgreSQL runtime/schema versus SQLite migration-history inconsistency remains unresolved and deferred to isolated CI/CD validation. No migration, shared/production database, customer data, provider account, secret or deployment was touched.
