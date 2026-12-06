@@ -679,3 +679,16 @@ IDP-12 and D-020 remain OPEN; no provider is selected and no quote or cost model
 The product owner approved the evidence-intake and validation framework for future commercial workload quantities. Each proposed value must carry a precise definition, unit/measurement period, segment applicability, source/date, calculation method where derived, limitations/confidence, named owner and separate explicit approval. Missing values remain TBD, not zero; conflicting evidence must be reconciled. Synthetic P0 capacity scenarios remain excluded and P0 remains frozen.
 
 This approval covers the intake process only. It does not approve numeric quantities, authorise customer-data extraction, P0 work, vendor outreach, quote requests, provider connections, staging tests, procurement, implementation or production changes. IDP-12 and D-020 remain OPEN; no provider is selected.
+
+
+## P1-A free-only authentication decision and revised development path — 2026-12-06
+
+The product owner directed that only free packages/services may be used. Paid identity-provider plans, per-connection charges, paid infrastructure add-ons and upgrades are excluded; capabilities that cannot be delivered safely without payment must be deferred.
+
+The WorkOS managed production SSO/Directory Sync model is not free at the planned connection count. Auth0 Free publishes five organisations and one Enterprise Connection, below the approved base case of seven organisations and three SSO connections. Neither managed provider is selected. The prior public-price comparison remains historical research only.
+
+The revised free-software path is self-hosted Better Auth using MIT-licensed `better-auth`, `@better-auth/sso` and `@better-auth/scim`. Better Auth Infrastructure is paid and excluded. SSO provider registration will be operator-managed; self-service SSO onboarding is deferred. SCIM remains gated on native interactive transaction support in the exact Prisma 7.10/PostgreSQL adapter. Application-owned tenant membership, authorization, A1/A2/A3 assurance, revocation, recovery, audit and lineage requirements remain unchanged.
+
+The implementation sequence and acceptance criteria are recorded in `P1_A_FREE_ONLY_AUTHENTICATION_IMPLEMENTATION_PLAN.md`. The managed WorkOS/Auth0 D-020 selection is closed for the current release scope as DEFERRED / NO MANAGED PROVIDER SELECTED; this is not a PASS of the historical provider gates.
+
+**Next development gate:** F0 read-only compatibility preflight and revised P1-A design consolidation. Main source inspection shows no authentication/session or tenant membership model, so authentication and tenant/resource authorization remain critical prerequisites before multi-customer development. Do not bypass the existing database/migration inconsistency, root `AGENTS.md` local Next.js documentation requirement, isolated non-production database requirement or P0 freeze. No package installation, source/schema/migration, test, environment, provider, deployment or production changes have been performed by this planning update.
