@@ -801,3 +801,53 @@ Never place passwords, OTP values, authenticator seeds, private keys, access/ref
 The user explicitly approved this catalogue, integrity model, access boundaries and default retention schedule on 2026-12-06. D-016 access boundaries remain approved and controlling; D-022 does not alter them. Legal/privacy/customer-contract review remains a pre-implementation and customer-rollout control for identifying overriding obligations and documenting any approved deviations.
 
 No source code, schema, migration, database, storage service, dependency, key, environment, provider, deployment or production resource is selected or changed. Implementation remains unauthorised.
+
+
+## 20. Resource lineage and derived-analysis access policy (D-023)
+
+### 20.1 Core rule and lineage
+
+A derived artifact must never become an alternate access path to a source resource. Access to a complete derived artifact requires current authorisation to its parent artifact and every required source resource, plus permission for the requested operation. Effective access is the intersection of those permissions; derived artifacts never grant broader access than their sources.
+
+Every derived artifact must retain stable, explicit provenance to its parent context and all substantively used sources. This applies to multi-document chat answers, comparison outputs, research results and tool outputs, citations, exports, reports and generated artifacts. Document chunks link to their parent document; messages link to their chat and analysis context; citations link to the message, source document and verified passage. Mentioning an identifier in generated text is not lineage. Source membership and relationship integrity require server-side validation.
+
+### 20.2 Workflow-specific enforcement
+
+- **Multi-document chat:** independently authorise every selected source; all sources must belong to a permitted common organisation/workspace context. Preserve the source set used for each resulting answer.
+- **Comparison:** independently authorise both documents. Access to only one side is insufficient to reveal the complete comparison or its evidence.
+- **Research:** preserve lineage for every execution and tool invocation. Subsequent rounds remain within the authorised source scope; inaccessible or failed lookups must not be represented as proof that a clause or fact does not exist.
+- **Citations:** opening a citation or source highlight performs fresh authorisation. A previously generated quotation is not continuing permission to view its source; restricted surrounding content must not be exposed.
+
+### 20.3 Revocation and fail-closed behaviour
+
+If any required source becomes inaccessible, deny access to the complete dependent artifact by default. Partial redaction or recomputation is not permitted without a separately approved and verified design. Re-evaluate affected chats, messages, comparisons, research outputs, citations, caches, exports and active streams after source permission, membership, suspension, deletion or ShareGrant changes. Previously generated content in memory or history is not exempt.
+
+Preserve D-014: authorisation caches no longer than five seconds; in-flight streams/downloads revalidate at least every five seconds; global denial within 30 seconds after successful revocation commit. A derived artifact, cache or stream must not bypass these bounds.
+
+### 20.4 Sharing derived artifacts
+
+Source ShareGrants do not automatically authorise derived-artifact sharing. Derived artifacts are private to their authorised tenant/workspace by default. Sharing requires a separate scoped grant identifying recipient, artifact, permitted actions and expiry, plus current access to every required source. Revocation of the derived-artifact grant independently removes recipient access. No membership, unrelated chat/document/citation, comparison, research or administrative permission is implied.
+
+### 20.5 Deletion, exports and temporary artifacts
+
+Source deletion triggers dependency evaluation. Export creation requires current authorisation to the artifact and all relevant sources. Download artifacts/links must be scoped, access-controlled, short-lived and revocable where supported. Previously downloaded copies cannot reliably be recalled; this limitation must be disclosed in the export workflow. Caches, temporary research data and generated exports must not become alternate access paths. Audit retention preserves appropriate event references without retaining unnecessary source content.
+
+### 20.6 Audit and acceptance criteria
+
+Apply D-022 to record analysis creation/access, source selection, comparison/research execution, tool invocations, citation access/source-opening attempts, derived-artifact sharing/revocation, source-driven denial/invalidation, export creation/download/expiry, background cancellation/invalidation and lineage/scope changes. Capture stable resource references and outcomes; do not copy contract contents, full prompts/responses, credentials or tokens into the audit ledger.
+
+Acceptance criteria:
+- **RL-01:** No cross-tenant source enters an analysis.
+- **RL-02:** Every multi-document source is independently authorised.
+- **RL-03:** Comparison requires access to both documents.
+- **RL-04:** Research execution remains within authorised scope.
+- **RL-05:** Citations revalidate access when opened.
+- **RL-06:** Source revocation invalidates dependent artifacts.
+- **RL-07:** Caches and active streams cannot bypass revocation.
+- **RL-08:** Derived-artifact sharing requires explicit permission.
+- **RL-09:** Exports cannot outlive the authorised access window.
+- **RL-10:** Security-relevant lineage and access decisions are auditable.
+
+### 20.7 Approval and exclusions
+
+The user explicitly approved D-023 and this Section 20 policy on 2026-12-06. D-006–D-014, D-016–D-018 and D-021–D-022 remain independently controlling. Design approval only: no source, schema/migration, database, storage, dependency, provider, key, environment, deployment, production change or implementation is authorised. P1-A remains a draft pending its remaining architecture decisions and full design approval.
