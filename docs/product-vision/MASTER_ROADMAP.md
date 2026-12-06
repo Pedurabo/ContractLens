@@ -603,3 +603,12 @@ IDP-02 and IDP-03 remain PARTIAL for both candidates; IDP-05 and IDP-13 remain O
 D-020's remaining work is now split into provider-owned written commitments and ContractLens-owned validation. Provider responses are needed for SSO assurance semantics, recovery/factor-reset proofing, revocation and token behaviour, full data-location/subprocessor commitments, DPA/AI/deletion terms, backup/restore/portability, SLA/support and comparable B2B pricing. ContractLens must independently test A1/A2/A3, tenant isolation, D-014 local revocation, D-018 recovery separation, identity-link uniqueness, exact-stack compatibility and restore/export.
 
 The per-gate evidence register and vendor question set are in the P1-A Identity Provider Evaluation Worksheet Section 9; architecture Section 17.20 records the sequencing. Vendor outreach and staging tests remain unauthorised. No provider selected; D-020 remains OPEN. P0 remains frozen.
+
+
+## P1-A tenant/workspace isolation source review — 2026-12-06
+
+A read-only source traceability review against `main` confirmed that the current Prisma schema has no identity, organisation, workspace, membership or permission models, and the eight API handlers in the P1-A enforcement map have no visible principal/session/tenant authorization checks. Document operations are unscoped; chat generation and stop do not prove the full document/chat/message ownership chain; multi-document and comparison paths do not establish one common authorized scope; research resolves documents by ID; and Citation's independent foreign keys do not prove source-context consistency. The single-chat route also lacks an explicit check that a supplied chat belongs to the requested document.
+
+The route-by-route evidence, target invariants and IDP-06 negative acceptance matrix are recorded in architecture Section 17.21 and provider worksheet Section 10. These are source-level findings, not a penetration test or proof of live production exposure; hosting-side controls remain unknown. IDP-06 remains OPEN for both providers. No tests or implementation changes were made.
+
+An unresolved design point is the initial-release workspace access model: explicit WorkspaceMembership versus a documented organisation-membership inheritance rule. Resolve this before implementation; do not infer implicit access. P0 remains frozen.
