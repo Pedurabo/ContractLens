@@ -741,3 +741,21 @@ The product owner approved the evidence-intake and validation framework for futu
 This approval authorises only the documented intake/validation process. It does not approve numeric values, customer-data extraction, P0 evidence work, vendor outreach, quote requests, provider connections, staging tests, procurement, implementation or production changes. Synthetic P0 capacity scenarios remain excluded.
 
 **Disposition:** framework APPROVED; numeric values NOT APPROVED; IDP-12 and D-020 remain OPEN; P0 remains frozen.
+
+
+## P1-A approval — generated customer and identity-population forecast base case — 2026-12-06
+
+Because the repository contained no verified customer acquisition pipeline, signed customer commitments, measured customer identity population or validated conversion rates, a generated 12-month planning forecast was prepared with explicit assumptions, segment mix, per-organisation identity sizing, MAU definitions, acquisition phasing, calculations, readiness constraints and evidence limitations. The forecast is recorded in `P1_A_CUSTOMER_AND_IDENTITY_POPULATION_FORECAST_DRAFT.md`.
+
+The product owner explicitly approved the base case for internal commercial planning:
+
+- 7 new customer organisations: 2 small law firms, 4 mid-sized organisations and 1 large enterprise.
+- Month-12 new-customer cohort: 506 provisioned human identities and 279 ContractLens-defined MAU.
+- Provisional attachment assumptions: 3 SSO-enabled customer organisations/production connections and 2 SCIM-enabled customer organisations/production connections.
+- Segment-level sizing and calculation assumptions as recorded in the forecast and controlled numeric assumptions schedule.
+
+The approved values are generated planning assumptions, not observed customer facts, signed commitments, verified pipeline, market benchmarks or provider-billable quantities. Confidence remains LOW / UNVALIDATED. Existing customer and identity population remains UNKNOWN, not zero. Sustainable customer capacity remains NOT ESTABLISHED. Conservative and stretch scenarios remain unapproved sensitivities.
+
+The approved base case is recorded in `P1_A_PROVIDER_COMMERCIAL_NUMERIC_ASSUMPTIONS_SCHEDULE.md`. This approval does not authorise revenue/budget modelling, vendor outreach, quote requests, provider connections, staging tests, procurement, implementation, infrastructure/environment changes or production activity. Provider quote fields remain NOT REQUESTED; total cost is NOT CALCULATED. D-020 / IDP-12 remain OPEN for both WorkOS and Auth0; neither provider is selected. P0 remains frozen and its synthetic scenarios remain excluded.
+
+**Disposition:** base-case customer and identity planning assumptions APPROVED 2026-12-06; sensitivities NOT APPROVED; remaining numeric inputs TBD; provider selection NOT MADE.
