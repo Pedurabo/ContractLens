@@ -1,6 +1,6 @@
-# P1-A — Identity, Tenant and Server-Side Access-Control Architecture
+# P1-A Design 1.0 — Identity, Tenant and Server-Side Access-Control Architecture
 
-**Document status:** Design proposal — pending user approval  
+**Document status:** Consolidated Design 1.0 baseline — individual policy decisions including RA-01–RA-07 are approved; complete P1-A Design 1.0 approval remains pending D-020 closure or explicit acceptance of a bounded provider limitation.  
 **Milestone:** P1-A — Enterprise identity and tenant security foundation  
 **Prepared:** 2026-12-06  
 **Authoritative application baseline:** `Pedurabo/ContractLens`, `main`, commit `9d1e4a5ff300920fcd28cf28b838cab795c88c8f`  
@@ -60,7 +60,7 @@ The following is a logical target model, not approved database DDL.
 - Lifecycle state: active, suspended or deactivated.
 - Created/updated timestamps.
 
-The internal User ID must not be derived from mutable email or display name. External identity subject and issuer should be stored as a verified identity link, with uniqueness across issuer + subject. The exact identity-provider integration and account-linking rules remain an open decision.
+The internal User ID must not be derived from mutable email or display name. External identity subject and issuer should be stored as a verified identity link, with uniqueness across issuer + subject. The provider-specific integration remains subject to D-020; the provider-neutral account-linking policy is approved in Section 24.
 
 ### 4.2 Organisation and workspace tenancy
 
@@ -271,7 +271,7 @@ P1-A is ready for implementation planning only when the design is approved and t
 ### Authentication
 - [ ] Final identity provider and protocol selected with documented rationale (D-020 remains OPEN).
 - [x] Provider-neutral server-side session/token verification, trusted issuer/client binding, expiry, revocation, CSRF and secure-cookie controls specified; exact provider-specific validation and staging proof remain outstanding.
-- [x] Invitation, membership suspension, recovery and logout requirements specified; account-linking policy remains OPEN for product-owner approval.
+- [x] Invitation, membership suspension, recovery, logout and account-linking policy specified and approved; provider-specific identity integration remains subject to D-020.
 - [x] No client-controlled identity, role, organisation or workspace claims accepted.
 
 ### Tenant and membership
@@ -323,8 +323,8 @@ P1-A is not complete merely when a schema or login screen exists. Completion req
 The approved decisions below supersede the earlier draft questions. The remaining design decisions and dependencies are:
 
 1. **D-020 — final identity-provider selection:** WorkOS AuthKit remains the conditional preferred candidate for evaluation and Auth0 the fallback under D-019. Neither is selected. Final selection remains dependent on A1/A2/A3 and SSO assurance proof, exact token/session validation, residency and contractual commitments, recovery/backup obligations, exact-stack compatibility, support/SLA and like-for-like commercial evidence.
-2. **Account linking — OPEN:** the identity model specifies stable internal User IDs and unique verified `issuer + subject` links, but does not yet approve how an already authenticated user links a second provider identity, how duplicate links are prevented, or how an account is recovered when the original identity is unavailable. Proposed safe default for review: never auto-link by email, domain or display name; require an already authenticated existing account, fresh A2, successful authentication of the new identity, uniqueness checks, audit and notification to existing verified channels. If the existing identity cannot be used, follow D-018 recovery rather than manual support linking.
-3. **Data classification and customer-content lifecycle — OPEN:** D-022 approves audit-event integrity and audit-retention defaults, but does not establish the full classification and retention policy for customer contracts, extracted text, chats, citations, derived analysis, exports and personal data. Proposed classification for review: Public, Internal, Confidential and Restricted; customer contract content and derived artifacts default to Confidential; credentials, tokens, authenticator secrets and recovery secrets are Restricted. Define handling, access, encryption, third-party processing, retention, legal hold, export and deletion rules before implementation.
+2. **Account linking — APPROVED:** the provider-neutral policy is approved in Section 24. Never auto-link by email, domain or display name; require an authenticated existing account, fresh A2, authentication of the new identity, issuer+subject uniqueness, audit and notification. Conflicts and unavailable-identity recovery follow D-018. Exact provider integration remains a D-020 gate.
+3. **Data classification and customer-content lifecycle — APPROVED:** Section 25 is approved. Exact retention periods, processor-specific guarantees, region, export/deletion SLAs and backup-expiry details remain legal/vendor/implementation inputs, not unapproved policy.
 4. **P0-R02 production schema/history dependency:** D-024's evidence-first ownership and quarantine policy is approved. Actual legacy-record ownership mapping, relationship reconciliation and any backfill design cannot be completed until the frozen P0 database/schema/history evidence work resumes and authoritative production schema/history is established. No production database access or migration is authorised by P1-A.
 
 ### Resolved and approved decisions
@@ -435,15 +435,15 @@ This milestone does **not** include:
 
 ## 14. Review outcome
 
-**Review status:** P1-A design review substantially advanced; full Design 1.0 approval NOT YET REQUESTED.  
+**Review status:** P1-A Design 1.0 baseline consolidated; complete-design approval remains pending D-020 provider selection/evidence closure or explicit product-owner acceptance of a documented bounded provider limitation.  
 **Approved design decisions:** D-007, D-015–D-018 and D-021–D-025 are approved product/security policies. D-019 records a conditional candidate preference only. D-020 remains OPEN.  
-**Remaining P1-A design gaps:** final provider selection and provider evidence (D-020); account-linking policy; data classification and customer contract/document-content lifecycle policy.  
+**Remaining P1-A design gate:** D-020 provider selection and mandatory provider evidence. P0-R02 legacy mapping is a separate implementation dependency, not an unapproved P1-A policy.  
 **External dependency:** D-024's ownership/quarantine policy is approved, but actual legacy-record mapping/backfill depends on authoritative P0-R02 production schema/history evidence.  
 **Route/acceptance review:** ten inspected API handlers across eight route files have a route-level enforcement and negative-test mapping in D-025. The acceptance plan is specified; no implementation or test execution is claimed.  
 **Implementation status:** NOT STARTED and NOT AUTHORISED.  
 **P0 status:** temporarily FROZEN by user direction until the agreed Vercel 30-hour waiting period expires.
 
-**Next bounded task:** close the remaining provider assurance and token-validation evidence, then resolve the account-linking and data-classification/customer-content lifecycle proposals. After those decisions, run the final consistency review, consolidate P1-A Design 1.0 and present the complete design for explicit user approval. Do not start implementation or resume P0 before the user's stated conditions are met.
+**Next bounded task:** continue the D-020 evidence closure sequence within existing authorisations. Vendor outreach and staging tests remain unauthorised; do not select/connect/procure a provider or implement until separately approved. Do not resume P0 while its freeze remains in effect.
 
 ## 15. Read-only route and service permission-boundary validation — 2026-12-06
 
@@ -1151,7 +1151,7 @@ The following product/security decision set is approved and forms the normative 
 | Item | Current state | Closure evidence |
 |---|---|---|
 | D-020 final identity provider | OPEN | Mandatory A1/A2/A3 and SSO gates; exact token/session validation; contractual residency/DPA; backup/recovery; support/SLA; like-for-like 12-/36-month quotes; exact-stack proof |
-| Account linking | OPEN | Approved no-auto-link and authenticated linking/recovery policy; uniqueness, audit, notification and negative acceptance cases |
+| Account linking | APPROVED | Section 24 policy and acceptance criteria approved; provider-specific A1 integration remains under D-020 |
 | Data classification/customer content lifecycle | APPROVED (design policy) | Exact retention periods, processor-specific terms, region, export/deletion SLAs and backup-expiry details remain implementation/legal inputs |
 | Legacy-record implementation mapping | BLOCKED by P0-R02 evidence | Authoritative production schema/history and independently reviewed provenance; D-024 policy remains approved |
 
@@ -1161,14 +1161,14 @@ The design checklist in Section 11 distinguishes specification from execution. P
 
 ### 23.4 Design 1.0 exit conditions
 
-P1-A Design 1.0 may be presented for approval only after:
+P1-A Design 1.0 is ready for complete-design approval only after:
 1. D-020 is resolved or the product owner explicitly accepts a documented, bounded provider limitation and revised provider decision.
-2. Account linking and data classification/customer-content lifecycle policy are approved.
+2. All policy decisions, including account linking, data classification/customer-content lifecycle and RA-01–RA-07, are explicitly approved.
 3. The architecture, decision log, evaluation worksheet, progress tracker and master roadmap are reconciled with no contradictory open/approved statuses.
 4. All acceptance criteria are traceable to a decision, architecture section and future verification case.
 5. All P0 dependencies are clearly separated from P1-A design approval; P0-R02 may block implementation/backfill without silently reopening or changing approved D-024 policy.
 
-Formal P1-A Design 1.0 approval must be obtained explicitly from the user. Approval of individual decisions does not imply approval of the complete P1-A design.
+Formal P1-A Design 1.0 approval must be obtained explicitly from the user. Approval of individual decisions, including RA-01–RA-07, does not by itself approve the complete design.
 
 **Implementation boundary:** No source, dependency, schema, migration, database, storage, provider, key, environment, deployment, production or implementation action is authorised. P0 remains frozen under the user's direction.
 
@@ -1573,12 +1573,12 @@ The approved D-025 role/action matrix is not being changed by this review. The f
 ## 17.23 RA-01–RA-07 proposed resolutions and consolidated authorization policy
 
 **Date:** 2026-12-06  
-**Status:** Complete proposed resolution package; explicit user approval required before these clarifications become approved policy. D-025 and D-007–D-023 remain unchanged.  
+**Status:** APPROVED by explicit product-owner approval on 2026-12-06. RA-01–RA-07 are normative clarifications to D-025 and D-007–D-023; D-025 remains unchanged. Implementation NOT AUTHORISED.  
 **Scope:** Resolves the seven specification gaps identified in Section 17.22 and consolidates their interaction with identity, tenant/workspace/resource authorization, sharing, delegation, support, audit, MFA and revocation. Design only; no implementation is authorised.
 
 ### 17.23.1 RA-01 — Admin membership boundary
 
-**Resolution proposed:** Interpret Admin's D-025 phrase "manage membership" as administration of existing non-Owner membership records only, within the Admin's organisation scope and applicable workspace policy.
+**Approved resolution:** Interpret Admin's D-025 phrase "manage membership" as administration of existing non-Owner membership records only, within the Admin's organisation scope and applicable workspace policy.
 
 Admin may:
 - View the organisation's existing membership roster and permitted membership status fields.
@@ -1732,12 +1732,12 @@ Any missing, ambiguous, stale, inconsistent or failed condition results in denia
 
 RA-01 through RA-07 now have complete proposed resolution text. They are not silently marked as approved: the user must explicitly approve this clarification package before it becomes normative policy. Once approved, the package should be incorporated into the complete P1-A Design 1.0 baseline and the older Section 17.22 open-item wording should be marked superseded by this resolution, not deleted from history.
 
-The proposed policy is internally consistent with D-007, D-008, D-014–D-018, D-021–D-023 and D-025, subject to the final review and explicit approval. It does not resolve D-020 provider selection or its evidence gates, and does not authorise implementation, schema changes, tests, vendor outreach, accounts, environments, deployment or production access. P0 remains frozen.
+The approved policy is internally consistent with D-007, D-008, D-014–D-018, D-021–D-023 and D-025, subject to the final review and explicit approval. It does not resolve D-020 provider selection or its evidence gates, and does not authorise implementation, schema changes, tests, vendor outreach, accounts, environments, deployment or production access. P0 remains frozen.
 
 ## 17.24 Consolidated authorization model and final P1-A consistency review
 
 **Review date:** 2026-12-06  
-**Review status:** Conditional architectural consistency pass; RA-01–RA-07 clarification package awaits explicit user approval. P1-A Design 1.0 is not approved and is not ready for final approval while D-020 and other evidence gates remain open.  
+**Review status:** Final authorization-policy consistency review completed after explicit approval of RA-01–RA-07 on 2026-12-06. No direct policy contradiction remains across the approved D-007–D-025 baseline. P1-A Design 1.0 remains pending complete-design approval because D-020 provider selection/evidence gates remain OPEN.  
 **Review scope:** D-007–D-025, architecture Sections 4, 6–9, 17.15–17.23 and the D-025 role/action matrix. No implementation or test execution.
 
 ### 17.24.1 Consolidated authorization model
@@ -1818,10 +1818,30 @@ Every capability is checked at use time and is limited by principal, tenant, wor
 
 ### 17.24.6 Final P1-A disposition
 
-**Authorization architecture:** Conditional consistency pass. No unresolved contradiction has been identified between the proposed RA-01–RA-07 policy and the approved D-007–D-025 controls, provided the clarification package is explicitly approved and incorporated without weakening the existing controls.
+**Authorization architecture:** Final design-policy consistency pass. No unresolved contradiction has been identified between the proposed RA-01–RA-07 policy and the approved D-007–D-025 controls, provided the clarification package is explicitly approved and incorporated without weakening the existing controls.
 
-**Approval dependency:** RA-01–RA-07 are documented proposed resolutions, not approved amendments. The user must explicitly approve the complete clarification package before it becomes normative.
+**Approval dependency:** RA-01–RA-07 were explicitly approved by the product owner on 2026-12-06 and are incorporated as normative policy without changing D-025's role/action catalogue.
 
 **P1-A overall:** NOT COMPLETE. D-020 identity-provider selection and evidence gates remain open; the final Design 1.0 consolidation and explicit approval remain outstanding. This review does not mark provider gates PASS, certify legal/privacy compliance or claim implementation readiness.
 
 **Implementation boundary:** No source/schema/database changes, tests, staging connections, vendor outreach, provider/account/environment changes, deployment or production access were performed or authorised. P0 remains frozen.
+
+
+## 26. P1-A Design 1.0 consolidation and RA-01–RA-07 approval record — 2026-12-06
+
+**Baseline status:** Consolidated Design 1.0 baseline; complete-design approval remains pending.  
+**Product-owner approval:** RA-01 through RA-07 explicitly approved on 2026-12-06. Sections 17.23 and 17.24 are normative policy and the final authorization-policy consistency record. D-025 remains approved and unchanged; the clarifications define its resource-access and privileged-authority enforcement semantics.
+
+### 26.1 Normative approved policy set
+
+The consolidated P1-A baseline includes D-007–D-008 and D-014–D-025, with D-019 limited to a conditional provider-candidate preference and D-020 still open; D-021 authentication assurance; D-022 audit-event catalogue, integrity and retention; D-023 resource lineage; D-024 legacy-record ownership/reconciliation; D-025 initial role/action matrix; Section 24 account linking; Section 25 data classification/customer-content lifecycle; and Sections 17.23–17.24 approved RA-01–RA-07 clarifications and consolidated authorization model.
+
+### 26.2 Remaining P1-A gates
+
+D-020 remains OPEN. No provider is selected. Mandatory provider gates include exact A1 token/session validation, A2/A3 factor-specific evidence, enterprise SSO assurance, D-014 revocation behaviour, tenant-isolation evidence, exact Next.js 16.3.6/Vercel compatibility, residency, DPA/subprocessors, backup/restore/portability, support/SLA, recovery compatibility and comparable commercial evidence. Public documentation is not staging acceptance or contractual proof. Vendor outreach, provider accounts, procurement, contracts, paid plans and staging tests remain unauthorised unless separately approved.
+
+The route-level positive/negative acceptance matrix is specified but not executed. No technical control is claimed as implemented or verified. P0 remains frozen; P0-R02 is an implementation/backfill dependency and must not be reopened as part of this design-only consolidation.
+
+### 26.3 Complete-design approval boundary
+
+This consolidated Design 1.0 baseline is ready for product-owner review, but it is not approved as a complete P1-A design until the D-020 selection/evidence gate is resolved or the product owner explicitly accepts a documented bounded provider limitation and revised decision, and then explicitly approves the complete Design 1.0. No implementation, schema/migration, database, source, dependency, provider, account, environment, secret, deployment or production changes are authorised.
