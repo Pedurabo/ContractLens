@@ -71,7 +71,9 @@ try {
   // Each existing protected API route is independently checked before login.
   const protectedRoutes = [
     ["GET", "/api/documents"],
+    ["POST", "/api/documents"],
     ["GET", "/api/documents/f1-runtime-nonexistent"],
+    ["DELETE", "/api/documents/f1-runtime-nonexistent"],
     ["GET", "/api/documents/f1-runtime-nonexistent/chats"],
     ["POST", "/api/chat"],
     ["POST", "/api/chat/multi"],
@@ -118,6 +120,37 @@ try {
   assert.equal(authenticatedButNotAuthorized.status, 503);
   assert.equal(authenticatedButNotAuthorized.headers.get("cache-control"), "no-store");
   assert.match((await authenticatedButNotAuthorized.json()).error, /resource authorization/i);
+
+  const guardedDocumentId = "f1-runtime-guard-document";
+  await db.query(
+    `INSERT INTO "Document"
+      ("id", "name", "originalName", "mimeType", "size", "extractedText", "status", "createdAt", "updatedAt")
+     VALUES ($1, 'F1 guard fixture', 'F1 guard fixture', 'application/pdf', 1, 'synthetic fixture', 'PROCESSED', NOW(), NOW())`,
+    [guardedDocumentId],
+  );
+  const documentCountBeforeUpload = await db.query('SELECT COUNT(*)::int AS count FROM "Document"');
+  const authenticatedUpload = await request("/api/documents", {
+    method: "POST",
+    cookie: signupCookie,
+    body: {},
+  });
+  assert.equal(authenticatedUpload.status, 503, "Authenticated upload must remain blocked by the F2 gate.");
+  const documentCountAfterUpload = await db.query('SELECT COUNT(*)::int AS count FROM "Document"');
+  assert.equal(
+    documentCountAfterUpload.rows[0].count,
+    documentCountBeforeUpload.rows[0].count,
+    "Blocked authenticated upload must not create a document record.",
+  );
+
+  const authenticatedDelete = await request(`/api/documents/${guardedDocumentId}`, {
+    method: "DELETE",
+    cookie: signupCookie,
+  });
+  assert.equal(authenticatedDelete.status, 503, "Authenticated delete must remain blocked by the F2 gate.");
+  const guardedFixture = await db.query('SELECT "id" FROM "Document" WHERE "id" = $1', [guardedDocumentId]);
+  assert.equal(guardedFixture.rowCount, 1, "Blocked authenticated delete must not remove the document.");
+  await db.query('DELETE FROM "Document" WHERE "id" = $1', [guardedDocumentId]);
+  console.log("PASS authenticated upload and delete methods fail closed without database side effects");
   console.log("PASS authenticated request remains fail-closed pending F2 resource authorization");
 
   const signin = await request("/api/auth/sign-in/email", {
