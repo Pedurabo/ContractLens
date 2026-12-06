@@ -342,3 +342,9 @@ Do not upgrade the plan or change billing/settings, create monitors/drains, or a
 A fresh read-only seven-day query returned one PostgreSQL `pg-connection-string` SSL-mode compatibility warning group: 23 occurrences, 5 affected users, routes `/api/chat`, `/api/chat/multi` and `/api/documents`; first seen `2026-09-24T14:57:26Z`, last seen `2026-12-05T22:37:13Z`. This is a future major-version SSL-mode semantics warning, not confirmed request failure. Production and Preview 30-minute runtime-log queries returned no rows; neither result establishes zero traffic or complete logging coverage.
 
 Do not change connection-string settings or inspect secrets under this evidence task. This finding adds affected-route scope but does not establish throughput, latency, concurrency or a capacity ceiling. Existing P0 risk dispositions remain open.
+
+## Production Functions dashboard evidence — 2026-12-06
+
+A user-provided Vercel Production → Functions screenshot (Last 12 hours) displays Compute Model Fluid; Active CPU P75 320 ms; average memory 242 MB / 2.05 GB; CPU Throttle P75 5.2%; and one matching route entry under the `/api/documents` filter. A separate 320 ms route-result value is visible, but its column heading is unclear in the text capture and must not be labelled as duration or TTFB. The copied layout also contains `Cold Start % 100%`, but the association of label and value is ambiguous; do not treat it as a verified cold-start rate.
+
+Evidence is limited to this filtered route and 12-hour window. It does not establish project-wide traffic, peak concurrency, all-route latency, external API activity or a sustainable customer ceiling. No upgrade, setting, code or production change was made.
