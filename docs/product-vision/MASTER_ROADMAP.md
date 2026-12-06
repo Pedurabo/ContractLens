@@ -365,3 +365,12 @@ The next evidence step is read-only inventory of architecture, quotas, observabi
 Read-only inspection identified Prisma Postgres as the connected database provider (Free plan, 100,000 operations/month and 500 MB storage included; region iad1) and Google Gemini as the direct AI provider through the Google GenAI SDK. A dated Prisma usage snapshot reports 14 operations through 2026-12-05; this is not extrapolated. Environment-variable names and deployment targets were inspected with decryption disabled; no values were retrieved.
 
 The available Vercel AI Gateway query returned no rows, but the application calls Gemini directly, so direct AI usage and costs remain unknown. Vercel request/function observability queries returned HTTP 400 and the Vercel billing-charge endpoint returned costs_not_found. Database storage-used, connections, latency, throughput, restore performance, Gemini quota/token/cost usage, and live application traffic remain unknown. No numerical customer ceiling or acquisition target is approved.
+
+
+## Provider evidence correction — 2026-12-06
+
+The full Prisma Postgres resource metadata confirms the Free-plan allowance is 2 GB total database storage (not the earlier 500 MB interim figure) and 100,000 monthly database operations. The resource is active/available in iad1 and linked to ContractLens Preview and Production. The only usage observation is 14 operations for 2026-12-05 and the December period through the 2026-12-05 snapshot.
+
+A fresh project-scoped Vercel AI Gateway query for 2026-11-29 through 2026-12-07 UTC returned no rows/series; this does not measure direct Google Gemini calls. Vercel reports Observability Plus is not enabled for the team; the attempted request/function metric query returned HTTP 400. No paid feature will be enabled under this scope.
+
+Actual database storage-used, connections, query latency/throughput, recovery performance, direct Gemini requests/tokens/quotas/cost, and application traffic remain UNKNOWN. The next activity is to obtain authoritative non-secret provider reporting evidence through already-authorised read-only surfaces or owner-supplied reports. No secrets, paid features, provider connections, source, settings or production resources were changed.
