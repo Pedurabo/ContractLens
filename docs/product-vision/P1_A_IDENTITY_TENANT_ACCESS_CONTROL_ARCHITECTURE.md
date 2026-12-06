@@ -45,7 +45,7 @@ The architecture map and capability matrix also record no current user/tenant mo
 7. **Separate authentication from authorisation.** An identity provider proves who the principal is; ContractLens decides which organisation, workspace, action and resource the principal may access.
 8. **Keep privileged operations narrow and auditable.** Platform support access, organisation administration, membership changes, exports and deletion require explicit permissions and audit events.
 9. **Preserve evidence and existing workflows.** Security refactoring must retain document upload, extraction, Q&A, streaming, stop-generation, multi-document analysis, comparison, research, citations and navigation.
-10. **Do not silently create a cross-tenant sharing model.** External-counterparty collaboration is a later, explicitly scoped capability with separate invitation and resource-sharing controls.
+10. **Support governed external-counterparty access in the initial enterprise release.** External users are not automatically members of the inviting organisation; they receive only explicit, resource-scoped grants through verified invitations, with expiry, revocation and audit controls. Full negotiation and lifecycle collaboration remains a separate P3 workflow.
 
 ## 4. Proposed domain model
 
@@ -116,6 +116,19 @@ The preferred logical shape is:
 
 A later implementation design must decide which tenant keys are denormalised and which are derived, and enforce relationship consistency with database constraints where the selected provider supports them.
 
+### 4.5 External counterparties and controlled sharing
+
+External counterparties are included in the initial enterprise release, but they do **not** become members of the inviting organisation merely by accepting an invitation. The target model should include the following logical concepts (not approved DDL):
+
+- **ExternalIdentity / GuestIdentity:** a verified external person identity linked to a stable internal principal; issuer + subject is preferred where federated identity is available. Email verification alone must not silently establish organisational membership.
+- **ShareGrant:** an explicit grant from an authorised organisation member to a named external principal, scoped to one or more specifically identified documents and only the minimum permitted actions.
+- **ShareInvitation:** a single-use or otherwise replay-resistant invitation with a cryptographically strong opaque token, stored safely (for example, as a hash), expiry, inviter, recipient binding, intended resources and status. Token delivery must not expose document contents.
+- **ShareGrant lifecycle:** pending, active, expired, revoked or declined, with actor and timestamp provenance. Grant changes must invalidate or re-check active sessions and cached access decisions within a documented bound.
+
+Initial-release external access is limited to explicitly shared documents and the minimum supporting view needed to review those documents. It does not grant organisation or workspace membership, tenant-wide search, document-library listing, access to unrelated chats, comparison across unshared documents, administrative functions, audit-log access or access to other tenant resources. Whether a shared document's existing analysis history is exposed must be separately permissioned; default is no access to pre-existing internal chats or messages.
+
+The full counterparty negotiation workspace, redlining, workflow tasks, approval routing and lifecycle collaboration remain in P3. P1 provides the secure identity, invitation, resource-grant and audit substrate only.
+
 ## 5. Authentication and session boundary
 
 The identity-provider choice is **not decided** by this proposal. Selection must compare managed OIDC-compatible providers and any existing Vercel/Next.js integration against:
@@ -173,6 +186,19 @@ This catalogue is a starting point for review, not a final permission contract. 
 - Background jobs execute under an explicit service identity and tenant context; no implicit global bypass.
 - Administrative support access is separate from normal tenant roles, time-bounded, least-privileged and audited.
 
+### 6.2 External sharing authorisation
+
+- A share grant must identify the inviting organisation, resource, recipient principal, permitted actions, grantor, creation time, expiry and current status.
+- Only an organisation member with an explicit sharing permission may invite an external party or extend/revoke a grant. Default roles must not implicitly permit external sharing until the role matrix is approved.
+- Invitation acceptance must verify recipient binding and establish an authenticated external principal. Forwarded, expired, revoked, replayed or recipient-mismatched invitations must fail closed.
+- Authorisation must evaluate the grant on every protected request (or through a bounded cache with prompt revocation semantics); possession of a URL or document ID is never sufficient.
+- External principals may access only explicitly granted resources and actions. No tenant-wide listing, search, counts, analytics, membership, workspace or audit access is inherited.
+- External access to chats, messages, citations, exports, downloads and derived analysis is denied unless each capability is explicitly included in the grant and its data-disclosure implications are approved. Default access is the shared document's controlled viewer only.
+- Multi-document Q&A, comparison and research must reject mixed internal/external scopes unless a later, explicit cross-party workflow authorises the exact resource set. Never broaden access because one document is shared.
+- Revocation, expiry, recipient identity changes and organisation suspension must prevent subsequent access and invalidate active grants/sessions within a defined bound. Long-running streams must re-check grant validity at safe checkpoints and on subsequent requests.
+- Share links must not be publicly indexable, guessable, reusable after revocation or treated as bearer access without recipient verification.
+- External access must be isolated from internal tenant membership and must not reveal the existence or metadata of unshared records.
+
 ## 7. API enforcement map
 
 | Current endpoint | Required target enforcement |
@@ -203,7 +229,7 @@ The final implementation inventory must be reconciled against the complete route
 
 ## 9. Audit, privacy and lifecycle requirements
 
-Security-relevant events should include successful and denied access to sensitive resources, document upload/read/delete/export, membership and role changes, invitation lifecycle, session revocation, organisation/workspace administration, privileged support access and retention/deletion actions.
+Security-relevant events should include successful and denied access to sensitive resources, document upload/read/delete/export, membership and role changes, invitation lifecycle, external share creation/acceptance/access/expiry/revocation, recipient verification failures, session revocation, organisation/workspace administration, privileged support access and retention/deletion actions.
 
 Audit records should be append-oriented and access-controlled. Record actor, tenant, action, target, timestamp, outcome, request/correlation ID and relevant reason/metadata; do not log contract contents, credentials, session tokens or unnecessary personal data.
 
@@ -260,6 +286,15 @@ P1-A is ready for implementation planning only when the design is approved and t
 - [ ] Data classification, retention, deletion, legal hold and export policies specified.
 - [ ] Logging excludes document contents, secrets and session credentials.
 
+### External-counterparty access
+- [ ] External identity is distinct from organisation membership and cannot self-assign tenant membership.
+- [ ] Invitation recipient binding, expiry, replay resistance, acceptance and revocation are specified.
+- [ ] Share grants are resource- and action-scoped, least-privileged and auditable.
+- [ ] External users cannot enumerate or infer unshared tenant resources.
+- [ ] Chats, messages, citations, exports, downloads and derived analysis are denied unless explicitly authorised.
+- [ ] Revocation and expiry are enforced for active sessions and long-running operations.
+- [ ] Cross-tenant negative tests cover guessed IDs, forwarded invitations, expired/revoked grants, unshared documents and mixed-scope requests.
+
 ### Verification plan
 - [ ] Unit tests for policy decisions and role matrices.
 - [ ] Integration tests for every protected endpoint.
@@ -276,11 +311,12 @@ P1-A is not complete merely when a schema or login screen exists. Completion req
 
 1. Which identity provider and OIDC/session architecture should be selected?
 2. Is the initial customer model organisation-only with one default workspace, or must multiple workspaces be available at first tenant launch?
-3. Are external counterparties in the first enterprise release, or deferred until a separate external-sharing design?
-4. Which default roles and exact permission semantics should be approved?
-5. What owner recovery and support-access governance is acceptable?
-6. Which audit events and retention periods are mandatory for the initial customer segment?
-7. Which existing records can be reliably mapped to an owner/tenant, and what is the approved handling for records that cannot?
+3. Which default roles and exact permission semantics should be approved, including which roles may invite external counterparties?
+4. What owner recovery and support-access governance is acceptable?
+5. Which audit events and retention periods are mandatory for the initial customer segment?
+6. Which existing records can be reliably mapped to an owner/tenant, and what is the approved handling for records that cannot?
+
+**Resolved product-scope decision:** external counterparties are included in the initial enterprise release through controlled, document-level sharing. They are not automatically organisation members. P1-A defines the identity, invitation, share-grant, access-control and audit foundations; full negotiation and lifecycle collaboration remains in P3.
 
 These decisions require product/operational input and must be resolved before implementation details are frozen.
 
@@ -295,7 +331,7 @@ P1-A design can proceed while P0 evidence work continues. It does not close or w
 - CL-P0-R11/R12: provider/secret governance and logging/auditability gaps.
 
 This milestone does **not** include:
-- Implementing login, sessions, roles, tenants or access-control middleware.
+- Implementing login, sessions, roles, tenants, external invitations, share grants or access-control middleware.
 - Selecting or connecting an identity provider.
 - Editing Prisma schema or migration files.
 - Running database commands, migrations, backfills or production queries.
@@ -312,4 +348,4 @@ This milestone does **not** include:
 **Implementation status:** Not started; no implementation authorised.  
 **P0 status:** Remains in progress; CL-P0-R10 remains OPEN / High priority.
 
-**Next bounded task after review:** resolve the open identity/tenant product decisions and issue P1-A Design 1.0 for explicit approval. Only after design approval and separate implementation authorisation should an implementation plan be prepared.
+**Next bounded task after review:** resolve the remaining identity-provider, workspace, role, owner-recovery, audit/retention and legacy-record decisions; then issue P1-A Design 1.0 for explicit approval. Only after design approval and separate implementation authorisation should an implementation plan be prepared.
