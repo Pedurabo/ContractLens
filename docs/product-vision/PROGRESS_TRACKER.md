@@ -2926,3 +2926,21 @@ Run #88 produced non-blocking Node action-runtime/dependency/module warnings and
 Run #89 failed type-check because an attempted cleanup removed `router` from `app/page.tsx`, where it is still used by three navigation paths. The failure was a test-detected regression; the runtime stage did not run. The router import/declaration was restored in commit `8be4bad45e2e337714b3e79e0baaeff3097e6f78`.
 
 Inspection of the Run #88 lint output identified the actual unused variable at `app/sign-up/page.tsx`, not `app/page.tsx`. The unused sign-up router import/declaration was removed in commit `6ea1c7f6047f7a637716621c0f07e6b497a9ba35`. Run #90 was cancelled by the subsequent push; Run #91 is the active validation for the corrected source. Do not mark the lint warning resolved until Run #91 passes the F1-owned lint stage.
+
+
+## F1 acceptance update — corrected-source Run #91 — 2026-12-06
+
+- [x] [Run #91](https://github.com/Pedurabo/ContractLens/actions/runs/47681589944) passed in 1m 56s for source head `6ea1c7f6047f7a637716621c0f07e6b497a9ba35`; all 31 job steps completed successfully.
+- [x] Dependency installation, Prisma generation, disposable PostgreSQL 17 schema provisioning, 13 session-policy tests (0 failures), Next.js type generation, TypeScript, F1-owned lint, production build and two-instance runtime acceptance passed.
+- [x] The sign-up unused-router lint warning is absent. The required home-page router remains intact; the Run #89 type-check regression is corrected.
+- [x] Runtime acceptance again passed verification, session expiry, cross-instance revocation, self-service revoke-all, no-store and protected-route fail-closed/no-side-effect cases.
+- [ ] Dependency advisory inventory and GitHub Dependabot/code-scanning/secret-scanning alert inventory remain outstanding; GitHub alert state is UNKNOWN, not zero.
+- [ ] Comprehensive SAST/DAST/penetration-test and security-finding disposition remain outstanding.
+- [ ] Live Resend delivery/account setup remains an owner-operated prerequisite.
+- [ ] D-014 active stream/download revalidation (≤5 seconds) and global cache-node/region denial (≤30 seconds) remain F2/F5 integration acceptance.
+- [ ] Privilege-change rotation and administrator revocation await F2's authoritative membership/role authorization boundary.
+- [ ] PostgreSQL runtime/schema versus SQLite migration-history inconsistency remains a separate open P0 risk.
+
+Non-blocking Node/dependency/module deprecation warnings and the GitHub Actions Node 20 runtime deprecation warning remain tracked. No broad upgrade was made. Run #91 validates source commit `6ea1c7f6047f7a637716621c0f07e6b497a9ba35`; Run #89's failed cleanup is not counted as a pass.
+
+**Disposition:** F1 remains IN PROGRESS / NOT ACCEPTED; F2 remains BLOCKED. Keep the HTTP 503 protected-resource gate and draft PR #1 unchanged.
