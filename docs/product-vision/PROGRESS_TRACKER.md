@@ -1900,3 +1900,14 @@ Continue existing blocked P0 evidence work independently. Preserve unknown alert
 - [ ] Obtain approved numeric sizing assumptions for each segment; MAU, organisation counts/growth, SSO/SCIM, passkey/MFA adoption, domains, audit volume, support/SLA and region remain TBD.
 
 **Decision boundary:** Market priority is qualitative only. No numeric forecast, provider selection, vendor outreach, staging connection, procurement, implementation or production change is authorised. Common security and tenant-isolation requirements remain mandatory for all segments.
+
+
+## Capacity-led 12-month customer target — 2026-12-06
+
+- [x] Product owner directed ContractLens to target the greatest customer volume it can sustainably support rather than choosing an arbitrary fixed organisation-count cap.
+- [x] Preserved the approved segment mix: small law firms remain in scope; mid-sized organisations and large enterprises are the primary commercial emphasis.
+- [x] Defined the target as a measured sustainable operating envelope, constrained by peak/concurrent MAU, tenant/identity limits, onboarding throughput, support capacity, database/storage/document/AI throughput and cost, audit obligations, security/privacy, availability, recovery and regional requirements.
+- [ ] Establish numeric 12-month organisation and MAU ceilings from measured capacity, peak-load tests, operating budget, service commitments and approved unit economics.
+- [ ] Calculate segment-specific base/peak profiles, identify the binding bottleneck and include operational headroom.
+
+**Status:** Direction approved; numeric capacity remains NOT SET. “The most it can” is not an unlimited-capacity claim, numeric forecast, revenue projection or authorisation to increase infrastructure spend, procure services, contact vendors, connect staging providers or change production. D-020 remains OPEN; no identity provider selected.
