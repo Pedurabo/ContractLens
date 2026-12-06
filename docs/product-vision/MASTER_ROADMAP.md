@@ -672,3 +672,10 @@ The product owner approved the blank controlled numeric assumptions schedule as 
 The synthetic P0 capacity scenarios remain excluded and P0 remains frozen. The next bounded step is to receive authorised evidence-backed or product-owner-supplied numeric inputs, document units/windows and provenance, and obtain separate explicit approval for each proposed assumption. This does not authorise customer-data extraction, P0 work, vendor outreach, quote requests, provider connections, staging tests, procurement, implementation or production changes.
 
 IDP-12 and D-020 remain OPEN; no provider is selected and no quote or cost model exists.
+
+
+## P1-A numeric evidence-intake framework approved — 2026-12-06
+
+The product owner approved the evidence-intake and validation framework for future commercial workload quantities. Each proposed value must carry a precise definition, unit/measurement period, segment applicability, source/date, calculation method where derived, limitations/confidence, named owner and separate explicit approval. Missing values remain TBD, not zero; conflicting evidence must be reconciled. Synthetic P0 capacity scenarios remain excluded and P0 remains frozen.
+
+This approval covers the intake process only. It does not approve numeric quantities, authorise customer-data extraction, P0 work, vendor outreach, quote requests, provider connections, staging tests, procurement, implementation or production changes. IDP-12 and D-020 remain OPEN; no provider is selected.
