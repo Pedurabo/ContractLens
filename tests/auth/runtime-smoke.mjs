@@ -210,6 +210,10 @@ try {
   assert.ok(firstSigninSessionId);
   console.log("PASS verified account can sign in and establish a server-side session");
 
+  // The unverified and verified sign-in attempts above consume the default
+  // three-attempt Better Auth window before the credential-enumeration checks.
+  await new Promise((resolve) => setTimeout(resolve, 11_000));
+
   // Duplicate-email registration must be indistinguishable at the HTTP status
   // boundary and must not create a second identity or issue a session.
   const duplicateSignup = await request("/api/auth/sign-up/email", {
