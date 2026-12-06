@@ -348,3 +348,9 @@ Do not change connection-string settings or inspect secrets under this evidence 
 A user-provided Vercel Production → Functions screenshot (Last 12 hours) displays Compute Model Fluid; Active CPU P75 320 ms; average memory 242 MB / 2.05 GB; CPU Throttle P75 5.2%; and one matching route entry under the `/api/documents` filter. A separate 320 ms route-result value is visible, but its column heading is unclear in the text capture and must not be labelled as duration or TTFB. The copied layout also contains `Cold Start % 100%`, but the association of label and value is ambiguous; do not treat it as a verified cold-start rate.
 
 Evidence is limited to this filtered route and 12-hour window. It does not establish project-wide traffic, peak concurrency, all-route latency, external API activity or a sustainable customer ceiling. No upgrade, setting, code or production change was made.
+
+## `/api/documents` route-detail clarification — 2026-12-06
+
+A clearer user-provided Vercel Production route-detail screenshot (Last 12 hours) resolves the 320 ms reading as Active CPU P75, not request duration or TTFB. The view displays average memory 242 MB / 2.05 GB, CPU Throttle P75 5.2%, Cold Start 100%, and a Time to First Byte P75 label without a visible numeric value. External APIs reports no data/results for this selected route/window; do not interpret that as proof of zero external API calls. Cold-start sample size and precise interpretation are not visible. An isolated `9m` string has no reliably associated label and is not classified.
+
+Route-specific, short-window evidence only; no request volume, peak concurrency, overall latency distribution or sustainable ceiling can be inferred.
