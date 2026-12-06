@@ -1186,9 +1186,9 @@ The provider-specific A1 validation contract and negative acceptance cases are r
 **Disposition:** IDP-01 remains OPEN for both providers. The provider contracts are documented, but exact ContractLens environment configuration, selected token profile, key rotation and negative staging tests have not been performed. No provider selected and no implementation authorised.
 
 
-## 24. Proposed account-linking policy — awaiting product-owner approval
+## 24. Approved account-linking policy — product-owner approval recorded 2026-12-06
 
-**Status:** Proposal only; not approved. This section closes the design gap identified in Section 12 for review. It does not authorise implementation.
+**Status:** APPROVED by explicit product-owner decision on 2026-12-06. This approval closes the account-linking policy design decision for P1-A. It approves the policy and acceptance criteria below only; it does not authorise implementation.
 
 ### 24.1 Identity-link model
 
@@ -1247,7 +1247,7 @@ The provider-specific A1 validation contract and negative acceptance cases are r
 
 ### 24.6 Approval boundary
 
-This proposal is intentionally conservative and avoids email-based account takeover/merging. It remains unapproved until the product owner explicitly accepts or revises it. It does not resolve D-020, select an identity provider, or authorise source/schema/dependency, account, provider, environment, deployment or production changes.
+This approved policy is intentionally conservative and avoids email-based account takeover/merging. Product-owner approval closes the account-linking design gap. It does not resolve D-020, select an identity provider, or authorise source/schema/dependency, account, provider, environment, deployment or production changes.
 
 
 ## 25. Proposed data classification and customer-content lifecycle policy — awaiting product-owner approval
