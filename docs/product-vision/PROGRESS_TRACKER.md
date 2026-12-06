@@ -1479,3 +1479,26 @@ Review the complete role/action matrix, starting with internal sharing and resou
 ### Next bounded action
 
 Resolve external-share grant lifecycle authority: who may create a document-level external grant, who may modify its scope or expiry, and who may revoke it. Keep counterparty invitation permission distinct from share administration.
+
+## P1-A external document-sharing grant decision — 2026-12-06
+
+### Agreed product decision
+
+- [x] Confirmed an Owner may create an external document-sharing grant.
+- [x] Confirmed an Admin may create an external grant only after an Owner explicitly grants a separate external-share-creation permission; this is distinct from external-counterparty invitation authority.
+- [x] Confirmed Members, Reviewers and External Collaborators cannot create external grants by default.
+- [x] Confirmed each grant is bound to a verified recipient, a specific document and explicitly permitted actions; expiry must be supported and governed by policy.
+- [x] Confirmed external access does not implicitly include chats, messages, citations, other documents, downloads, exports or derived analysis.
+- [x] Confirmed Owner revocation authority and recorded D-010. Updated the P1-A permission matrix and external-sharing safeguards.
+
+### Status and constraints
+
+- Admin delegation must be explicit, separately represented, revocable by an Owner and auditable. It does not permit self-elevation or unilateral expansion of an existing grant's scope.
+- The detailed authority to modify grant scope/expiry and the complete revocation matrix remain open for review.
+- P1-A remains a draft pending remaining decisions and explicit design approval. P1 implementation remains not started and unauthorised.
+- P0 remains in progress; CL-P0-R10 remains OPEN / High priority, with D10 partially complete/blocked and D12 blocked.
+- No application source, dependencies, manifests, schema, migrations, database, identity provider, environment, GitHub/Vercel settings, deployment or production resources were changed.
+
+### Next bounded action
+
+Resolve external-share lifecycle controls: who may modify an existing grant's permitted actions/expiry, and the complete revocation authority matrix, preserving the Owner's ultimate ability to revoke external access.
