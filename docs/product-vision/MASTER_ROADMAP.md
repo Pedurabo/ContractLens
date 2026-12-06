@@ -381,3 +381,14 @@ Actual database storage-used, connections, query latency/throughput, recovery pe
 Read-only inspection of the main-branch Prisma client, Gemini client, upload and AI routes, and package scripts found no structured capacity telemetry for request/database duration, concurrency, workload size or Gemini token usage. Prisma's inspected adapter construction sets only the connection string; effective pool defaults remain unknown. Document extraction/chunking/database persistence execute synchronously in the upload request path, with no durable queue/worker evidenced in that handler.
 
 This means provider billing/usage exports will not alone establish representative segment workloads. Existing source telemetry is insufficient for p95/p99 latency, concurrency, per-document processing time, database saturation and Gemini token/cost distributions. A separate telemetry implementation proposal would be needed if owner-supplied provider and existing Vercel reports cannot fill those gaps. No instrumentation, source, dependency, pool, queue or production changes are authorised by this evidence review.
+
+
+## Provider dashboard access and plan reconciliation — 2026-12-06
+
+Prisma's current public documentation identifies Console database metrics for average query duration, response size, egress, operations and cache utilization. It describes a general Free allowance of 200,000 operations/month, while the live Vercel Marketplace resource record for ContractLens reports 100,000/month and 2 GB storage. Preserve 100,000 as the observed resource metadata and flag the discrepancy for confirmation in the linked billing view.
+
+Google AI Studio documents direct API usage at Dashboard > Usage, with separate rate-limit and billing views for request/token/error/model/cost monitoring where available. The actual ContractLens project mapping is not established.
+
+Correct the Vercel access interpretation: basic Observability is available on all plans; Observability Plus adds advanced metrics/query engine, higher limits and retention. The connected Plus configuration check reports Plus is not enabled, but this does not mean standard Observability is unavailable. A 30-minute runtime-log query returned no log events for Production and Preview; these are application log events, not request totals, and cannot establish zero traffic. Standard project Observability dashboard inspection is the next evidence route; advanced query/latency/path detail remains constrained.
+
+No account connections, settings, upgrades, credential access or production changes were made.
