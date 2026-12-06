@@ -309,3 +309,12 @@ These corrections are committed, but a successful rerun against the corrected br
 **Still outstanding:** run #24 final result; production build; Better Auth runtime smoke tests for auth initialization, Prisma adapter startup, sign-up/sign-in, session read, logout, cookie attributes, absolute/inactivity expiry and revocation; route-level denial/no-data-disclosure tests; and F2 resource authorization before any protected data route is enabled. No migration was generated or applied; no shared/production database, provider account, environment secret or deployment was touched.
 
 **Disposition:** F1 remains IN PROGRESS. TypeScript and session-policy unit tests are verified PASS in run #23. Do not close F1 or proceed to F2 until the remaining F1 runtime/session and route acceptance evidence is recorded. F0 remains COMPLETE / CLOSED. The PostgreSQL runtime/schema versus SQLite migration inconsistency remains deferred and unresolved; it does not block F1 coding but must be validated through separately approved isolated CI/non-production work before migration or production rollout.
+
+
+## 11. CI build environment correction — 2026-12-06
+
+Run #24 ([GitHub Actions](https://github.com/Pedurabo/ContractLens/actions/runs/47669673476)) passed dependency installation, Prisma generation, session-policy tests, Next.js type generation, TypeScript and the F1-owned ESLint command. The Next.js production build failed while collecting `/api/chat/multi` because the pre-existing `lib/gemini.ts` throws at module import when `GEMINI_API_KEY` is absent. This is a build-environment requirement; the failure did not indicate an authentication implementation error and no Gemini API request was made.
+
+Commit `22e2453` adds `GEMINI_API_KEY: contractlens-ci-build-placeholder` only to the GitHub Actions job environment, with an explicit comment that it is a build-time placeholder and CI never calls the Gemini API. It is not a real provider credential, is not stored as a secret, and must never be used outside the isolated CI build. Run #25 is executing against this correction.
+
+**Current disposition:** F1 remains IN PROGRESS. F1-owned lint passed in run #24. Production build is pending run #25. Better Auth runtime/session lifecycle acceptance and protected-route no-data-disclosure regression evidence remain outstanding. Repository-wide legacy lint debt remains separately tracked; no ESLint rules were disabled. No migration, shared/production database, provider connection, secret or deployment was touched.
