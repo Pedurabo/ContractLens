@@ -41,6 +41,39 @@ export default function SignInPage() {
     }
   }
 
+  async function handleResendVerification() {
+    setResendMessage("");
+    if (!email.trim()) {
+      setResendMessage("Enter your email address first.");
+      return;
+    }
+
+    setResendBusy(true);
+    try {
+      const result = await authClient.sendVerificationEmail({
+        email: email.trim(),
+        callbackURL: "/",
+      });
+      if (result.error) {
+        setResendMessage(
+          result.error.status === 429
+            ? "Too many requests. Wait before requesting another verification email."
+            : "The request could not be completed. Please try again later.",
+        );
+        return;
+      }
+      setResendMessage(
+        "If this address belongs to an account that needs verification, a message will be sent. Check your inbox and spam folder.",
+      );
+    } catch {
+      setResendMessage(
+        "The request could not be completed. If you requested a link recently, wait before trying again.",
+      );
+    } finally {
+      setResendBusy(false);
+    }
+  }
+
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center px-6 py-12">
       <div className="rounded-2xl border border-neutral-200 bg-white p-8 shadow-sm dark:border-neutral-800 dark:bg-neutral-950">
@@ -86,6 +119,18 @@ export default function SignInPage() {
             {busy ? "Signing in…" : "Sign in"}
           </button>
         </form>
+
+        <div className="mt-4 space-y-2">
+          <button
+            type="button"
+            onClick={handleResendVerification}
+            disabled={resendBusy}
+            className="text-sm font-medium text-neutral-700 underline disabled:opacity-60 dark:text-neutral-300"
+          >
+            {resendBusy ? "Requesting verification email…" : "Resend verification email"}
+          </button>
+          {resendMessage ? <p role="status" className="text-sm text-neutral-600 dark:text-neutral-400">{resendMessage}</p> : null}
+        </div>
 
         <p className="mt-6 text-sm text-neutral-600 dark:text-neutral-400">
           New to ContractLens? <Link className="font-medium text-neutral-900 underline dark:text-white" href="/sign-up">Create an account</Link>
