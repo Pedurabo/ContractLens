@@ -2873,3 +2873,31 @@ Run #44's 429 was a test-order conflict with Better Auth's configured sign-in th
 
 The runtime test uses a direct database update in disposable CI to simulate verified state; it is not end-to-end email verification acceptance. Run #51's disposable PostgreSQL 17 service/network were removed. F1 remains IN PROGRESS / NOT ACCEPTED; F2 remains BLOCKED.
 
+
+
+## F1 acceptance reconciliation — Runs #78–#87 — 2026-12-06
+
+Latest validated source commit: `316f1f3f02002409c6510e32d9a5cec536e6fb2a`.  
+Latest complete CI: [Run #87](https://github.com/Pedurabo/ContractLens/actions/runs/47680516766) — SUCCESS; job `146180233803`; 2m 5s.
+
+### Newly closed evidence items
+- [x] Runs #78/#80: email verification through a local Resend-compatible mock; pending-to-active principal transition; post-verification sign-in; resend throttling; token expiry, replay/reuse and tampering rejection; SHA-256 token storage; raw token and complete verification URL absent from app logs. Live Resend delivery is not proven.
+- [x] Run #81: eight concurrent session-introspection requests across two app instances; consistent session DTO/state; concurrent protected-route denial and null introspection after sign-out; persisted session removed.
+- [x] Run #85: exact browser session DTO allowlists and sensitive-field exclusion on both app instances.
+- [x] Run #87: self-service revoke-all invalidates every device across both app instances, deletes persisted session rows, denies both sessions, returns null introspection/401 protected-route responses, and clears the initiating cookie. Full install, session tests, type-check, F1 lint, production build and runtime acceptance all passed.
+
+### D-014 review
+- Better Auth cookie cache is disabled; session lookup uses `disableCookieCache: true`; current F1 has no positive application authorization-decision cache.
+- Two-process shared-PostgreSQL session revocation is evidenced (Run #35 observed 8 ms; Run #81 concurrent denial; Run #87 revoke-all). This is not proof of multi-region/cache-node propagation.
+- Chat/research stream handlers encounter the fail-closed F2 authorization gate before request-body processing/model work/stream creation. No separate document-download Route Handler is present in the current API tree. Active stream/download expiry and revocation therefore cannot yet be exercised; implement periodic revalidation and termination with F2/F5 when the protected workflow exists.
+- Five-second active stream/download revalidation and global denial across supported cache-node/region topology remain open cross-milestone acceptance.
+
+### Remaining blockers
+- Privilege-change rotation/re-authentication at the future F2 membership/role mutation boundary.
+- Administrator revocation of another user's sessions until F2 establishes the role/membership authorization boundary. Self-service revoke-all is accepted.
+- Real Resend delivery requires the user's Resend account, verified sender domain, credential and environment setup; no live credentials/account were configured.
+- Functional authenticated document/chat/compare/research workflows remain deferred by the HTTP 503 gate; existing tests prove fail-closed safety, not functional workflow compatibility.
+- Comprehensive SAST/DAST/penetration-test disposition is not established by this CI workflow.
+- PostgreSQL runtime/schema versus SQLite migration-history inconsistency remains deferred to isolated P0 CI/CD validation.
+
+**Disposition:** P1-F1 remains IN PROGRESS / NOT ACCEPTED. P1-F2 remains BLOCKED. Keep protected data routes fail-closed with HTTP 503; do not merge/ready PR #1, configure provider secrets, migrate, touch shared/production data or deploy without separate authorization.
