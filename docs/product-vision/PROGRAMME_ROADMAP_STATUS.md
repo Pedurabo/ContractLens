@@ -7,7 +7,7 @@
 **Programme direction:** Full enterprise platform  
 **Current phase:** P1 — Enterprise foundations  
 **Current closed milestone:** F0 — Compatibility and Repository Preflight  
-**Current active milestone:** P1-F1 — Core identity and session foundation (implementation authorised; CI run #35 passed session rotation and two-instance session revocation; method/workflow regression and final review remain open)
+**Current active milestone:** P1-F1 — Core identity and session foundation (Run #46 passed; final bounded review completed with open exit criteria; P1-F1 NOT ACCEPTED and P1-F2 BLOCKED)
 
 > This is the concise, operational tracking view. The [Master Roadmap](MASTER_ROADMAP.md) remains the authoritative scope and phase-exit definition; the [Progress Tracker](PROGRESS_TRACKER.md) is the session hand-off record; the [Decision Log](DECISION_LOG.md) remains authoritative for product decisions.
 
@@ -34,7 +34,7 @@ Completion is evidence-based. A design approval is not an implementation approva
 | P1 — Enterprise foundations | **IN PROGRESS** | P1-A design and F0 preflight are closed; implementation foundations remain. |
 | P1-A — Identity, tenant and server-side access-control Design 1.0 | **APPROVED / CLOSED** | Product-owner approval recorded 2026-12-06. |
 | F0 — Compatibility and Repository Preflight | **COMPLETE / CLOSED** | All F0 acceptance items completed and recorded 2026-12-06. |
-| P1-F1 — Core identity and session foundation | **IN PROGRESS** | Runs #33 and #35 passed ordinary sign-in session rotation, old-identifier rejection, independent-device preservation, and session-level revocation across two app instances (8 ms observed denial after sign-out response). Privilege-change rotation, complete method/workflow regression and final security review remain open. Full D-014 cache/stream acceptance spans F1/F2/F5. |
+| P1-F1 — Core identity and session foundation | **IN PROGRESS / NOT ACCEPTED** | Run #46 passed the consolidated authentication/security regression workflow. Final bounded review records unresolved privilege-change rotation, admin/all-session revocation, concurrency/stream handling, DTO disclosure, email-verification policy and functional workflow compatibility. P1-F2 remains blocked. Full D-014 cache/stream acceptance spans F1/F2/F5. |
 | P1-F2 — Tenant and resource authorization | **PLANNED** | Follows F1 and approved design; server-side enforcement and isolation tests. |
 | P1-F3 — Assurance, audit and recovery | **PLANNED** | MFA, audit, recovery and lifecycle controls. |
 | P1-F4 — Optional self-managed enterprise protocols | **DEFERRED / PLANNED** | OIDC/SAML/SCIM only after core foundations; SCIM disabled pending end-to-end validation. |
@@ -337,3 +337,24 @@ The workflow provisioned a fresh disposable PostgreSQL 17 service and synchroniz
 - The workflow also passed dependency installation, Prisma generation, disposable PostgreSQL 17 schema provisioning, session-policy tests, Next.js type generation, TypeScript, F1-owned lint and production build. The disposable database service/network were removed at job completion.
 - Scope limits: this verifies the named Origin and enumeration cases, not exhaustive CSRF coverage for every mutation endpoint. It does not close privilege-change rotation at the future F2 mutation boundary or D-014 cache/stream/download/multi-region obligations. Authenticated protected data workflows remain intentionally blocked by the 503 F2 gate.
 - **Disposition:** Run #46 origin-protection/account-enumeration regression set is PASS. P1-F1 remains IN PROGRESS pending final security/acceptance review and remaining deferred integrations; P1-F2 remains blocked. The PostgreSQL runtime/schema versus SQLite migration-history inconsistency remains unresolved and deferred. No migrations, shared/production database, customer data, provider account, real secret or deployment were used.
+ 
+### P1-F1 final bounded security and acceptance review — 2026-12-06
+
+**Reviewed head:** `395e0b20d13ecb86c574e8981fbf512db06181e2`.  
+**CI:** [Run #46](https://github.com/Pedurabo/ContractLens/actions/runs/47675704546) — SUCCESS.
+
+The bounded source/test/CI reconciliation confirms the core authentication/session and fail-closed controls: independent route authentication, active principal resolution, 1-hour inactivity and 12-hour absolute expiry, production cookie attributes, Origin rejection, tested account-enumeration resistance, ordinary sign-in rotation, sign-out revocation, two-instance session denial, and no-side-effect protected-route checks. Run #46 also passed install, Prisma generation, disposable PostgreSQL 17 schema provisioning, session tests, type generation, TypeScript, F1-owned lint and production build.
+
+**F1 exit is NOT ACCEPTED yet.** Open/unevidenced criteria:
+- Privilege-change session rotation/re-authentication at the F2 membership/role mutation boundary.
+- Administrative and all-session revocation for account-security events.
+- Multi-tab/concurrent session consistency and active stream/download expiry/revocation revalidation.
+- Explicit minimal DTO and sensitive-field non-disclosure tests.
+- Resolution of the required email-verification/account-bootstrap policy; current sign-up creates an ACTIVE principal while `emailVerified` remains false and no required verification workflow is accepted.
+- Existing functional workflow compatibility is not demonstrated: authenticated document/chat/compare/research endpoints are deliberately 503 until F2. Keep the gate closed and obtain explicit approval to move functional regression to the first F2 integration gate if that is the chosen dependency resolution.
+- No comprehensive SAST/DAST/penetration-testing or high-severity finding disposition is established by the F1 CI workflow alone.
+
+Federated identity-linking tests remain deferred to the separately gated F4 federation scope; no provider flow is enabled. Full D-014 authorization-cache, active stream/download and cache-node/region acceptance remains a cross-milestone F1/F2/F5 obligation.
+
+**Disposition:** P1-F1 remains IN PROGRESS / NOT ACCEPTED. P1-F2 remains BLOCKED. Protected data routes continue returning deliberate no-store HTTP 503 for authenticated callers. PR #1 remains draft; no merge/ready-for-review action is authorized by this review. The PostgreSQL runtime/schema versus SQLite migration-history inconsistency remains unresolved and deferred; no migrations or shared/production database were used.
+
