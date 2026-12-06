@@ -298,3 +298,23 @@ This narrows ordinary application-triggered image-optimization evidence but does
 The Vercel production build log confirms dependency installation and execution of `prisma generate && next build`; Prisma config is loaded and Prisma Client generation completes. The same log contains no ESLint/lint command. The authoritative lockfile places cross-spawn and fast-uri under Prisma/CLI-related ancestry, deepmerge-ts and effect under `@prisma/config`, mysql2 under Prisma, minimatch under TypeScript-ESLint, and zod under ESLint plugin ancestry. The build evidence confirms Prisma CLI/config execution, but does not establish each package's vulnerable API call path or attacker-controlled preconditions. ESLint execution was not shown. Production-tree findings remain as previously assessed: Next.js, optional sharp, source-map-js and ws.
 
 **Disposition:** D11 COMPLETE for bounded build-execution classification. Keep all 33 advisory/package records open as dependency exposures until their specific applicability and mitigation are established; do not count transitive findings as confirmed production request vulnerabilities or dismiss build-time risks as harmless. CL-P0-R10 remains OPEN, High priority. See `DEPENDENCY_RISK_RECORD.md`, Section 12. No dependency, source, workflow, deployment or account setting was changed.
+
+## AI usage and resilience evidence update — 2026-12-06
+
+### CL-P0-R07 — AI cost and abuse controls
+
+A supplied 28-day Gemini API dashboard snapshot for ContractLens reports Free tier, 15 requests, 9,842 input tokens, 4,595 output tokens and Gemini 3.5 Flash Lite in the model panels. The API Errors panel reports “No data available”; do not interpret this as zero errors. These aggregate totals evidence some direct API consumption but do not establish peak demand, quota headroom, cost, per-user usage, abuse controls or a customer-capacity ceiling.
+
+Read-only inspection of 22 tracked TypeScript/JavaScript files and targeted Gemini route sections found no application token accounting (usageMetadata or equivalent), structured request-duration telemetry, per-feature cost records, or metrics/counters/histograms. The only Date.now() match in the scan is a 15-second duplicate-generation guard, not request timing. No application-level rate limits, per-user quotas, concurrency controls or spend budgets were established by this bounded inspection; previously recorded source-level gap remains open.
+
+Fallback behaviour is inconsistent across workflows. Single-chat allows one attempt per model and immediately tries the next fallback for 429/500/502/503/504; multi-chat similarly tries fallbacks for those statuses; research uses a 20-second timeout race and fallback models, but cancellation of the underlying request is not evidenced; the inspected comparison call has no visible fallback/timeout wrapper. The configured source fallback gemini-2.5-flash is not reconciled with the dashboard model report Gemini 3.5 Flash Lite or the deployed Production model value.
+
+**Disposition:** CL-P0-R07 remains OPEN / High. Usage volume is PARTIALLY evidenced; application-level metering, peak quota use, provider cost, identity-aware limits, concurrency and abuse controls remain unverified. Do not infer a sustainable customer ceiling from the low observed request count.
+
+### CL-P0-R12 — error handling, stream outcomes and operational observability
+
+The inspected source logs Gemini stream errors and route errors but does not emit structured per-request latency, token, retry, selected-model, outcome or cost measurements. The dashboard's “No data available” error series is not a zero-error finding.
+
+A source-level stream-persistence inconsistency was identified. Single-chat proceeds to update the pre-created assistant message with accumulated content or an interruption marker after a stream exception unless the persisted user-stop flag is set. Multi-chat sets isStopped in its stream catch and returns before the normal assistant-message update, potentially leaving the pre-created assistant message empty. This is a code-path concern, not evidence of an observed production incident.
+
+**Disposition:** CL-P0-R12 remains OPEN / Medium. Structured telemetry, log redaction/retention, alert coverage and consistent terminal-state persistence require separate design and verification. No source change or instrumentation was authorised or performed.
