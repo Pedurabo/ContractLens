@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { authClient } from "@/lib/auth/client";
 
@@ -16,6 +17,7 @@ interface Document {
 }
 
 export default function Home() {
+  const router = useRouter();
   const { data: session, isPending: isSessionPending } = authClient.useSession();
 
   const fileInputRef = useRef<HTMLInputElement>(null);
