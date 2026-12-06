@@ -135,7 +135,31 @@ The evaluation should be designed primarily around mid-sized and large-enterpris
 
 Do not calculate weighted provider scores until mandatory eligibility gates IDP-01 through IDP-13 are passed or formally dispositioned. A lower-cost provider cannot compensate for failure of D-021 A3, D-014 revocation, tenant isolation, contractual data handling or required recovery obligations.
 
-**Sizing status:** Segment priorities are approved; numeric customer counts, MAU bands, growth rates, connection counts, event volumes, support levels and region requirements remain TBD pending product-owner approval. No market sizing or revenue forecast is implied.
+**12-month capacity direction (product-owner instruction, 2026-12-06):** Do not impose an arbitrary fixed cap on the number of customer organisations. The objective is to acquire and serve the greatest number the platform can sustainably support, with primary emphasis on mid-sized organisations and large enterprises and small law firms remaining in scope. This is a capacity-led ambition, not a claim of unlimited capacity or a numeric forecast.
+
+The 12-month planning target must therefore be calculated as the maximum sustainable operating envelope demonstrated by evidence, constrained by (at minimum): tested concurrent and peak MAU; tenant and identity-connection limits; onboarding and implementation throughput; support and incident-response capacity; database, storage, document-processing and AI-provider throughput/quotas; network and regional constraints; backup/restore and recovery objectives; security, privacy and audit obligations; availability targets; and fully loaded unit economics. The model must include headroom for peaks, growth and incidents rather than planning at theoretical saturation. If constraints differ by segment, model them separately and state the bottleneck.
+
+**Sizing status:** Segment priorities and the capacity-led objective are approved. Numeric organisation counts, MAU bands, growth rates, connection counts, event volumes, support levels, region requirements, infrastructure budgets and sustainable capacity remain unmeasured/TBD. Do not convert “the most it can” into an invented number or revenue forecast.
+
+
+## 7.5 Capacity-led 12-month sizing rule
+
+The product-owner instruction is to target the **maximum sustainable customer volume ContractLens can support**, not an arbitrary organisation-count ceiling. The commercial emphasis remains mid-sized organisations and large enterprises; small law firms remain in scope.
+
+This must be treated as an engineering-and-operations capacity question, not a promise of unlimited scale. Establish a defensible ceiling only after measuring or validating:
+- Peak and sustained MAU/concurrency, request rates and tenant isolation overhead.
+- Per-tenant and aggregate SSO/SCIM connection, directory-sync and identity-provider limits.
+- Customer onboarding, configuration, migration and implementation throughput.
+- Support staffing, response commitments, incident handling and escalation capacity.
+- Database connections/throughput, storage, document ingestion, extraction, search and AI-provider quotas/costs.
+- Audit-event write/query/export volume and approved retention obligations.
+- Availability, backup/restore, disaster recovery, residency and regional constraints.
+- Security and privacy controls that remain mandatory at every customer count.
+- Fully loaded variable and fixed cost per organisation/user and sustainable gross-margin assumptions.
+
+For each segment, calculate a base and peak-load profile, identify the binding bottleneck, include operational headroom, and derive a maximum sustainable organisation count and MAU envelope. The overall 12-month ceiling is the lowest supported capacity across critical bottlenecks, not the sum of independent maxima. Recalculate as measured evidence improves. Do not set a numeric target until the required assumptions, test evidence, operating budget and service commitments are approved.
+
+**Current numeric target:** NOT SET — capacity evidence and cost envelope are not yet established. This does not block continued design work, but it blocks a defensible numerical 12-month forecast and like-for-like vendor quote scenario.
 
 ## 7. Like-for-like commercial assumptions
 
