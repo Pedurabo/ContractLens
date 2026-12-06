@@ -280,9 +280,18 @@ Additional safeguards:
 - test the repository boundary with cross-tenant fixtures and direct negative query cases;
 - keep migrations and runtime database provisioning separate from policy implementation.
 
-### 7.2 P0 gate
+### 7.2 P0 gate and read-only preflight finding
 
-The PostgreSQL runtime/schema versus SQLite migration-history inconsistency remains a separate unresolved P0 blocker. F2 must not generate or apply migrations, edit migration history, backfill records or access shared/production databases until the owner-approved P0 resolution and isolated database/migration plan exist.
+The read-only inspection of the F1 source branch confirmed a concrete provider mismatch:
+
+- `prisma/schema.prisma` declares `datasource db { provider = "postgresql" }`.
+- `prisma/migrations/migration_lock.toml` declares `provider = "sqlite"`.
+- `package.json` declares both `@prisma/adapter-pg` and `@prisma/adapter-better-sqlite3`, alongside Prisma/Client 7.10.1.
+- The application singleton in `lib/prisma.ts` instantiates `PrismaPg` from `DATABASE_URL`.
+
+This confirms that the checked-in schema/runtime direction and migration-lock provider do not agree. It does not establish which historical migration files are authoritative, whether the migration directory is complete, or what any shared/production database currently contains. The migration-file inventory and database state remain unverified; no inference or repair is authorised from this mismatch alone.
+
+F2 must not generate or apply migrations, edit migration history, backfill records or access shared/production databases until the owner-approved P0 resolution and isolated database/migration plan exist.
 
 Before any F2 persistence implementation, require:
 1. read-only inventory of `prisma/schema.prisma`, all migration directories and lock files on the actual source branch;
