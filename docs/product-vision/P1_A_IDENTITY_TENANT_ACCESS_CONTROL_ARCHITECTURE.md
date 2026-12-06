@@ -1733,3 +1733,95 @@ Any missing, ambiguous, stale, inconsistent or failed condition results in denia
 RA-01 through RA-07 now have complete proposed resolution text. They are not silently marked as approved: the user must explicitly approve this clarification package before it becomes normative policy. Once approved, the package should be incorporated into the complete P1-A Design 1.0 baseline and the older Section 17.22 open-item wording should be marked superseded by this resolution, not deleted from history.
 
 The proposed policy is internally consistent with D-007, D-008, D-014–D-018, D-021–D-023 and D-025, subject to the final review and explicit approval. It does not resolve D-020 provider selection or its evidence gates, and does not authorise implementation, schema changes, tests, vendor outreach, accounts, environments, deployment or production access. P0 remains frozen.
+
+## 17.24 Consolidated authorization model and final P1-A consistency review
+
+**Review date:** 2026-12-06  
+**Review status:** Conditional architectural consistency pass; RA-01–RA-07 clarification package awaits explicit user approval. P1-A Design 1.0 is not approved and is not ready for final approval while D-020 and other evidence gates remain open.  
+**Review scope:** D-007–D-025, architecture Sections 4, 6–9, 17.15–17.23 and the D-025 role/action matrix. No implementation or test execution.
+
+### 17.24.1 Consolidated authorization model
+
+The authorization design is a deny-by-default intersection of principal, tenant, workspace, resource, operation, grant/delegation, lifecycle, lineage, assurance and revocation controls. It is not a role-only decision.
+
+**Request evaluation sequence:**
+1. Validate the session and token against the configured issuer, client/audience policy, signature, algorithm, expiry and environment. Resolve the immutable provider issuer/subject to one internal ContractLens principal.
+2. Establish the principal type: ordinary customer user, external collaborator with a ShareGrant, or platform support operator with a SupportAccessGrant. These principal domains do not substitute for one another.
+3. Resolve the active organisation from trusted server-side context and verify active membership. Client tenant/workspace/resource identifiers are selectors only.
+4. Resolve the organisation's single default workspace for the initial D-007 release. The client cannot create, choose or substitute a workspace outside the principal's active organisation context.
+5. Resolve the resource through a tenant/workspace-scoped query and validate every parent-child relationship (Document→Chunk, Document→Chat, Chat→Message, Message→Citation and derived artifact→all required sources).
+6. Evaluate the role's operation permission and any separately required resource grant or Owner delegation. No capability implies another.
+7. Check recipient identity, grant/delegation scope, status, expiry and revocation; apply document visibility, resource state, retention and legal-hold constraints.
+8. For derived resources, enforce D-023 against the parent and every required source. A missing source permission denies the complete dependent artifact.
+9. Require D-021 A2/A3 step-up, freshness, factor and operation/resource binding for sensitive/privileged actions.
+10. Apply D-014 revocation and revalidation to sessions, grants, delegations, caches, streams, downloads and active work.
+11. For platform support, require the independent support grant and D-017 approvals; never fall back to customer role or impersonation.
+12. Commit required D-022 audit events for security-critical changes and record relevant allow/deny outcomes without copying customer content or secrets.
+
+Any absent, invalid, stale, ambiguous or inconsistent condition denies the request. The decision must be enforced at shared service/data-access boundaries, not only in UI, middleware or route-specific role checks.
+
+### 17.24.2 Consolidated principal and role boundaries
+
+| Principal/role | Baseline authority | Explicit exclusions and independent conditions |
+|---|---|---|
+| Organisation Owner | Organisation governance and membership; read tenant documents within its default workspace; manage internal resource grants; approved external invitations and ShareGrants; tenant audit read/export; contract-data export | D-014, D-021, D-023, D-022, retention/legal hold and D-018 always apply; cannot use Owner role to bypass evidence or recovery controls |
+| Admin | Read authorised resources; create documents; workspace configuration and bounded membership administration; internal resource-sharing administration within policy | No Owner transfer/final-Owner removal, member creation/invitation, role elevation, self-grant or onward delegation by implication; external invitation, each ShareGrant lifecycle action, contract export and audit:read require separate Owner delegation; audit export remains Owner-only |
+| Member | Create/upload documents; read own created documents and other documents with explicit resource access; Q&A/comparison/research only over independently authorised sources; notify/link colleagues already authorised for the exact document | No new access grant, membership/policy administration, metadata update by default, delete, export or external sharing |
+| Reviewer | Read/review exact assigned resources and permitted review actions | No general workspace discovery, upload, metadata update, deletion, message generation, sharing, audit or onward access by default |
+| External Collaborator | In-app read of exact document content under a current recipient-bound ShareGrant, as defined by RA-04 | No membership, tenant/workspace discovery, binary download/export, chat/message/citation/analysis/research, derived artifact or onward sharing by implication |
+| Platform support operator | Exact operational metadata or approved read-only customer-content scope under a time-limited SupportAccessGrant | Separate platform principal; no customer role, impersonation, standing access, write/export/delete/share/membership/policy actions; A3 step-up and D-017 approvals mandatory |
+
+The Owner and creator read defaults in this table are proposed RA-03 semantics and remain subject to explicit approval. Admin's ability to administer an ACL does not itself confer read access to the governed document.
+
+### 17.24.3 Capability and grant separation
+
+The following are separate authorization capabilities or grant types and must never be inferred from one another:
+
+- Internal membership read/administration versus membership creation/invitation and role/privilege assignment.
+- External-counterparty invitation.
+- External ShareGrant creation, modification and revocation.
+- Internal document read grant versus document update/delete.
+- Contract-data export versus audit read and audit export.
+- Audit read versus audit export; D-016 reserves export to Owner.
+- External in-app document read versus original-file download/export.
+- Derived-artifact access versus source-document access; D-023 requires independent lineage checks.
+- Owner delegation versus customer membership or platform support authority.
+- Routine SupportAccessGrant versus exceptional legal/active-incident SupportAccessGrant.
+- Ownership recovery under D-018 versus provider credential recovery or support access.
+
+Every capability is checked at use time and is limited by principal, tenant, workspace, resource, operation, expiry and revocation state.
+
+### 17.24.4 Step-up and revocation consistency
+
+- A2: fresh session-bound MFA, normally within ten minutes, for sensitive actions including external ShareGrant lifecycle, membership/delegation changes, export and organisation security/access changes.
+- A3: fresh phishing-resistant verification, normally within five minutes, for privileged actions including ownership transfer/recovery, MFA reset/removal, high-impact security authority changes, exceptional account recovery and platform-support access.
+- Support operator A3 is bound to the exact SupportAccessGrant, tenant, resources and intended action scope. Platform approvals are separate and independently authenticated; Owner approval for customer content remains an additional requirement, not a substitute for A3 or platform dual control.
+- Invalidate assurance on session termination/revocation, factor reset/removal/compromise, recovery, identity-link change, membership/authority suspension or material security change.
+- D-014 remains controlling: authorization caches no longer than five seconds, active streams/downloads revalidate at least every five seconds, and global denial within 30 seconds after successful revocation commit. No provider event or token expiry alone substitutes for local denial enforcement.
+
+### 17.24.5 Final consistency findings
+
+| Review dimension | Result | Reason |
+|---|---|---|
+| Principal and identity binding | Consistent at design level | Provider identity maps to internal principal; provider roles/claims do not grant tenant access |
+| Organisation/tenant boundary | Consistent at design level | Tenant is authoritative; client identifiers are selectors only |
+| Workspace model | Consistent under proposed RA-02 | One server-resolved default workspace per active organisation membership; multi-workspace deferred |
+| Role/action matrix | Consistent under proposed RA-01/03 | Capability separation and bounded Admin; document visibility defaults still require approval |
+| External collaborator | Consistent under proposed RA-04 | Exact recipient/resource/action grant; no implied tenant or derived access |
+| Delegated Admin authority | Consistent under proposed RA-05 | Owner-issued, scoped, expiring, A2-protected, non-transitive and revocable |
+| Privileged support | Consistent under proposed RA-06/07 | Separate platform principal/grant, dual control, Owner approval for content, A3, time limit and audit |
+| Derived-resource lineage | Consistent | D-023 intersects parent and all required sources; applies to external and support paths |
+| Audit and governance | Consistent | D-016/D-022 preserve tenant visibility, export separation, integrity and retention |
+| Recovery and ownership | Consistent | D-018 remains separate; neither Admin nor support can assume ownership |
+| Provider-specific identity assurance | Not yet proven | D-020 remains OPEN; token, SSO, MFA, recovery, revocation, residency, contract and operational gates remain incomplete |
+| Implementation evidence | Not yet proven | Route-level negative/positive tests, exact-stack integration, data-model enforcement and production-independent evidence remain outstanding |
+
+### 17.24.6 Final P1-A disposition
+
+**Authorization architecture:** Conditional consistency pass. No unresolved contradiction has been identified between the proposed RA-01–RA-07 policy and the approved D-007–D-025 controls, provided the clarification package is explicitly approved and incorporated without weakening the existing controls.
+
+**Approval dependency:** RA-01–RA-07 are documented proposed resolutions, not approved amendments. The user must explicitly approve the complete clarification package before it becomes normative.
+
+**P1-A overall:** NOT COMPLETE. D-020 identity-provider selection and evidence gates remain open; the final Design 1.0 consolidation and explicit approval remain outstanding. This review does not mark provider gates PASS, certify legal/privacy compliance or claim implementation readiness.
+
+**Implementation boundary:** No source/schema/database changes, tests, staging connections, vendor outreach, provider/account/environment changes, deployment or production access were performed or authorised. P0 remains frozen.
