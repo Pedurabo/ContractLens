@@ -548,3 +548,12 @@ A further review of current official Auth0 support documentation identifies two 
 - WorkOS AuthKit passkeys: https://workos.com/docs/authkit/passkeys
 - WorkOS MFA backend evidence: https://workos.com/docs/authkit/mfa
 
+
+
+### D-020 evaluation worksheet created — 2026-12-06
+
+Created the vendor-neutral evaluation worksheet at `docs/product-vision/P1_A_IDENTITY_PROVIDER_EVALUATION_WORKSHEET.md`. It consolidates mandatory eligibility gates, evidence owners/reviewers, WorkOS/Auth0 public-documentation baseline, D-021 A1/A2/A3 negative and positive test cases, D-014 multi-instance revocation acceptance cases, like-for-like quote inputs, decision method and current blockers.
+
+The worksheet explicitly prohibits treating absent evidence as a pass and separates provider selection from implementation authorisation. It is a planning artefact only. No vendor outreach, account creation, contract acceptance, procurement, paid plan, staging connection, SDK/dependency, source, schema, environment, secret, deployment or production action was performed or authorised.
+
+**Disposition:** D-020 remains OPEN; no provider selected.
