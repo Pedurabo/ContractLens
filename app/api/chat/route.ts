@@ -83,7 +83,8 @@ function rankChunks(chunks: any[], question: string): any[] {
 export async function POST(request: NextRequest) {
   try {
     if (!(await getAuthenticatedPrincipal(request))) return unauthenticatedResponse();
-    return resourceAuthorizationPendingResponse();
+    const authorizationGate = resourceAuthorizationGate();
+    if (!authorizationGate.allowed) return authorizationGate.response;
     const body = await request.json();
     const { documentId, question, chatId } = body;
 
