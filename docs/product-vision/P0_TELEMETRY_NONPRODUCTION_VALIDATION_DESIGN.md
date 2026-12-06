@@ -183,3 +183,10 @@ This proposal is ready for product-owner review when:
 This proposal does not authorise telemetry or audit implementation, source edits, dependency installation, schema/migration changes, queue/worker introduction, database access or changes, provider/identity connections, secret access, quota or plan changes, billing changes, vendor outreach, procurement, infrastructure provisioning, production configuration, deployment, production load testing or non-production test execution.
 
 **Current disposition:** design proposed; approval pending. No instrumentation or load test has been performed.
+
+
+## Remote environment readiness evidence update — 2026-12-06
+
+Read-only Vercel project inspection found READY Preview deployments and READY Production deployments, but the Preview environment is not presently isolated from Production. The integration-managed `DATABASE_URL`, `POSTGRES_URL` and `PRISMA_DATABASE_URL` entries each target both Preview and Production. No separate Preview database value is evidenced, and the project has no custom environments. Therefore the design's isolated non-production prerequisite is NOT MET. No telemetry test, synthetic traffic or instrumentation work may run in this Preview environment until a separate database/resource and Preview credentials are established and verified.
+
+Separate Preview and Production `GEMINI_API_KEY` entries exist; distinct secret values remain UNKNOWN and were not decrypted. The application calls the Gemini SDK directly, so Vercel AI Gateway budgets do not impose a provider cap on these requests. Provider-side usage/spend limits and an accountable operator with stop authority remain required. Vercel project Node.js selection is `24.x`; local runtime is `22.17.0`; implementation compatibility must account for this difference. This is an evidence update only and does not alter the approved design or authorise infrastructure, environment, provider, test or deployment changes.
