@@ -310,3 +310,33 @@ Section 16 and the committed evidence record `docs/product-vision/evidence/F0_NE
 Earlier statements in Sections 10, 12–15 that the four guides remain outstanding, Proxy is only partially reviewed, or adapter packaging remains unresolved are retained as historical snapshots and are superseded by Sections 16–17.
 
 The only remaining technical F0 gates are exact ContractLens Prisma 7.10.0 + `@prisma/adapter-pg` + PostgreSQL interactive transaction commit/rollback acceptance, establishment of an independently verified isolated non-production database and credentials, and safe resolution of the PostgreSQL runtime/schema versus SQLite migration lock/initial SQL inconsistency under the P0 freeze. No database test, migration, implementation, package installation or production change is authorised by this reconciliation.
+
+
+## 18. Exact Prisma 7.10.0 / PostgreSQL interactive-transaction acceptance — 2026-12-06
+
+**Result: PASS / COMPLETE.** The exact ContractLens-installed Prisma 7.10.0 + `@prisma/adapter-pg` 7.10.0 stack was executed against an independently isolated disposable PostgreSQL 17 database. The owner ran the test from PowerShell in `D:\\2026 projects\\ContractLens-Current` using the actual generated Prisma client and `PrismaPg` adapter.
+
+Acceptance evidence is preserved in `docs/product-vision/evidence/F0_PRISMA_7_10_0_POSTGRESQL_INTERACTIVE_TRANSACTION_ACCEPTANCE_2026-12-06.md`.
+
+### 18.1 Verified results
+
+- [x] Disposable PostgreSQL 17 cluster was independently established with a loopback-only listener at `127.0.0.1:55432`; synthetic database `contractlens_f0_tx_test`.
+- [x] The exact locked Prisma 7.10.0 / Prisma Client 7.10.0 / PostgreSQL adapter 7.10.0 stack connected and completed database-backed operations.
+- [x] Prisma interactive transaction commit succeeded.
+- [x] A second Prisma interactive transaction deliberately threw and rolled back.
+- [x] A subsequent query returned exactly the committed row and confirmed the rolled-back row was absent.
+- [x] Disposable probe table cleanup succeeded.
+- [x] Test process exited with code 0.
+- [x] Existing PostgreSQL Windows service on port 5433 was not used or modified; no customer, Preview or Production database was accessed.
+
+**Controlling conclusion:** the exact-stack native interactive-transaction compatibility gate is COMPLETE / PASS. This verifies the Prisma driver-adapter transaction capability required by the Better Auth Prisma adapter/SCIM path. It is not an end-to-end Better Auth or SCIM test and does not enable SCIM.
+
+### 18.2 F0 status after transaction acceptance
+
+The local Next.js 16.3.6 documentation preflight remains COMPLETE (5/5), and Better Auth v1.7.29 Prisma adapter packaging/import convention remains RESOLVED. The isolated disposable PostgreSQL boundary and exact Prisma interactive transaction commit/rollback are now VERIFIED.
+
+**F0 overall remains PARTIALLY VERIFIED / IMPLEMENTATION BLOCKED** because the PostgreSQL runtime/schema versus SQLite migration lock/initial SQL inconsistency remains unresolved under frozen P0 controls. This is now the sole recorded technical F0/P0 blocker; the exact-stack transaction and isolated-database gates are no longer outstanding.
+
+SCIM remains disabled and authentication implementation remains NOT AUTHORISED until the migration/provider inconsistency is safely resolved under P0 governance and separate explicit implementation authorisation is granted. Do not access customer records or the existing PostgreSQL service, inspect or modify migration history, run migrations, install packages, change source/schema, alter environments/secrets, connect providers, deploy or touch production resources as part of this acceptance.
+
+P1-A Design 1.0 remains APPROVED / CLOSED. Overall P1 Enterprise Foundations remains IN PROGRESS. This section closes the F0 exact-stack transaction-compatibility milestone only; it does not close F0 implementation readiness or grant implementation permission.
