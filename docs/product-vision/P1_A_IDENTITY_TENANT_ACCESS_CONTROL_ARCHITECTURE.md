@@ -1845,3 +1845,39 @@ The route-level positive/negative acceptance matrix is specified but not execute
 ### 26.3 Complete-design approval boundary
 
 This consolidated Design 1.0 baseline is ready for product-owner review, but it is not approved as a complete P1-A design until the D-020 selection/evidence gate is resolved or the product owner explicitly accepts a documented bounded provider limitation and revised decision, and then explicitly approves the complete Design 1.0. No implementation, schema/migration, database, source, dependency, provider, account, environment, secret, deployment or production changes are authorised.
+
+## 27. D-020 consolidated provider-evidence closure register and decision boundary — 2026-12-06
+
+The controlling per-gate D-020 register is provider worksheet Section 11. It reconciles all 13 IDP gates, WorkOS/Auth0 evidence, evidence ownership, exit conditions and authorisation dependencies. No gate is PASS for either provider: each candidate has six PARTIAL gates (IDP-02, IDP-03, IDP-04, IDP-07, IDP-08, IDP-11) and seven OPEN gates (IDP-01, IDP-05, IDP-06, IDP-09, IDP-10, IDP-12, IDP-13).
+
+### 27.1 Gate ownership
+
+- **Provider-owned written evidence:** IDP-01 token/issuer and key behaviour where public docs are ambiguous; IDP-02/03 factor and recovery semantics; IDP-04 per-connection SSO assurance; IDP-05 event/revocation semantics and applicable commitments; IDP-07 full processing/residency footprint; IDP-08 executed DPA, subprocessors, AI/deletion/transfer terms; IDP-09 backup/restore/portability commitments; IDP-11 applicable SLA/support; IDP-12 comparable B2B quotes; IDP-13 recovery proofing/reset/support semantics.
+- **ContractLens-owned evidence:** IDP-01 exact token configuration and negative validation; IDP-02/03 assurance-record binding/freshness/replay/invalidation; IDP-04 trusted per-connection claim mapping; IDP-05 local deny/cache/stream/global revocation; IDP-06 tenant/workspace authorization and route/data isolation; IDP-09 export/restore rehearsal; IDP-10 exact Next.js 16.3.6/Vercel compatibility; IDP-13 D-018 separation and recovery-bypass rejection.
+- **Product-owner/legal/operations decisions:** IDP-07 data-location acceptance; IDP-08 DPA and processor risk acceptance; IDP-11 operational SLA/support fit; IDP-12 workload assumptions and cost acceptance; final residual-risk disposition and provider selection.
+
+### 27.2 Gate status
+
+| Gate family | WorkOS | Auth0 | Current disposition |
+|---|---|---|---|
+| A1 token validation (IDP-01) | OPEN | OPEN | Public token profiles documented; exact ContractLens configuration and negative tests absent |
+| A2/A3 and SSO (IDP-02–04) | PARTIAL | PARTIAL | Mechanisms documented; factor-specific, session/action-bound and per-connection proof absent |
+| D-014 revocation (IDP-05) | OPEN | OPEN | Provider mechanisms documented; local denial and latency acceptance absent |
+| Tenant/workspace isolation (IDP-06) | OPEN | OPEN | Source review and target matrix exist; no implementation or tests |
+| Residency/DPA (IDP-07/08) | PARTIAL | PARTIAL | Public materials reviewed; binding service-specific commitments and acceptance absent |
+| Backup/restore/portability (IDP-09) | OPEN | OPEN | Responsibility, RPO/RTO and restore evidence incomplete |
+| Exact-stack compatibility (IDP-10) | OPEN | OPEN | Next.js 16 documentation exists; ContractLens exact-stack staging test not performed |
+| SLA/support (IDP-11) | PARTIAL | PARTIAL | Public tier descriptions only; applicable order-form commitments absent |
+| Commercial fit (IDP-12) | OPEN | OPEN | No approved workload assumptions or comparable 12/36-month B2B quote |
+| D-018 recovery compatibility (IDP-13) | OPEN | OPEN | Public recovery behaviour reviewed; written assurances and ContractLens bypass tests absent |
+
+### 27.3 D-020 closure order and authorisation boundary
+
+1. Continue only read-only public-evidence reconciliation and internal design/assumption preparation.
+2. Obtain product-owner approval of representative workload/segment assumptions before quote comparison.
+3. Obtain separate explicit authorisation before any vendor outreach, support/sales request, quote request, DPA negotiation or procurement communication.
+4. Obtain separate explicit authorisation and an isolated test plan before provider account/connection creation or staging tests.
+5. Obtain separate implementation authorisation before source/schema/dependency/secret/environment/deployment changes.
+6. Only after evidence review, mark each gate PASS, FAIL or a formally accepted bounded exception with rationale, owner, compensating controls and review date. Then present the provider-selection decision and complete P1-A Design 1.0 for explicit approval.
+
+**Current result:** D-020 remains OPEN; no provider is selected; no IDP gate is PASS. This register does not authorise vendor outreach, staging, provider accounts/connections, implementation, procurement, contract execution or production changes. P0 remains frozen.
