@@ -6,7 +6,7 @@
 **Application source branch:** `feature/p1-f1-core-identity-session`  
 **Read-only source baseline:** `9d1e4a5ff300920fcd28cf28b838cab795c88c8f`  
 **Governing design:** Approved P1-A Identity, Tenant and Server-Side Access-Control Architecture Design 1.0  
-**Implementation status:** IN PROGRESS — implementation was explicitly authorised on 2026-12-06 and is committed on `feature/p1-f1-core-identity-session`; latest CI run #39 passed, with final F1 acceptance review still open.
+**Implementation status:** IN PROGRESS / NOT ACCEPTED — implementation was explicitly authorised on 2026-12-06; latest consolidated CI run #46 passed, but the final bounded acceptance review records open exit criteria in Section 19.
 
 ---
 
@@ -511,3 +511,55 @@ The authenticated protected data routes continue to return deliberate fail-close
 The CI PostgreSQL 17 service was disposable and removed at job completion. Schema provisioning used `prisma db push` against that isolated database; no repository migration was generated or applied and migration-history consistency was not validated by this run. The PostgreSQL runtime/schema versus SQLite migration-history inconsistency remains unresolved and deferred to isolated CI/CD validation before migrations or production rollout. No shared/production database, customer data, provider account, real secret or deployment was used.
 
 **Disposition:** the Run #46 origin-protection/account-enumeration regression set is COMPLETE / PASS. P1-F1 remains IN PROGRESS pending final security/acceptance review and the remaining explicitly deferred integrations. P1-F2 remains blocked.
+ 
+## 19. Final bounded F1 security and acceptance review — 2026-12-06
+
+**Reviewed source head:** `395e0b20d13ecb86c574e8981fbf512db06181e2` on `feature/p1-f1-core-identity-session`.  
+**CI evidence:** [Run #46](https://github.com/Pedurabo/ContractLens/actions/runs/47675704546) — SUCCESS; job `146164961413`; 1m 37s.  
+**Review type:** bounded source/configuration, test-matrix and CI-evidence reconciliation. This is not an independent penetration test, formal security certification, or production acceptance.
+
+### 19.1 Criteria with sufficient evidence
+
+- [x] Server-only Better Auth configuration uses the Prisma adapter and server-only module boundary.
+- [x] Internal ContractLens principal is created and resolved from the validated Better Auth user/session; inactive or missing principal fails closed.
+- [x] One-hour inactivity expiry and separate 12-hour absolute lifetime are enforced by protected-route resolution and session introspection.
+- [x] Production cookie attributes (HttpOnly, Secure, SameSite=Lax) are checked in runtime acceptance; cookie session cache is disabled.
+- [x] Unauthenticated requests to all eight existing protected route families/methods tested return 401/no-store.
+- [x] Each protected handler independently calls the server-side principal resolver and fail-closed resource gate before parsing request bodies or performing protected data/model work.
+- [x] Authenticated protected-route matrix returns no-store 503 while F2 is absent; synthetic DB assertions show no mutation in the tested tables and upload/delete fixture checks show no side effects.
+- [x] Sign-up does not auto-issue a session; duplicate registration and unknown-account versus wrong-password public responses follow the tested non-enumerating paths.
+- [x] Untrusted-Origin sign-up, sign-in and sign-out cases pass; rejected operations do not create accounts/sessions or revoke the active session in the tested scenarios.
+- [x] Ordinary same-browser sign-in rotates the session identifier and rejects the old identifier; separate-device sign-in preserves the other device's session.
+- [x] Sign-out revokes the persisted session; a second application instance rejects the revoked session on its next protected request. The observed denial in Run #35 was 8 ms; Run #46 continued to pass the two-instance suite.
+- [x] Exact pinned dependencies, Prisma generation, disposable PostgreSQL 17 schema provisioning, session-policy tests, Next.js type generation, TypeScript, F1-owned lint and production build pass in CI.
+
+### 19.2 Open or only partially evidenced F1 criteria
+
+| Criterion | Review result | Required disposition |
+|---|---|---|
+| Session rotation after privilege changes (F1-SESSION-04) | **OPEN** — no F2 membership/role mutation boundary exists yet; only ordinary sign-in rotation is tested. | Implement and test rotation/re-authentication atomically at the future F2 privilege mutation boundary before that boundary can change privileges. |
+| Administrative/user-triggered and all-session security-event revocation (F1-SESSION-06/07) | **PARTIAL / OPEN** — current runtime evidence covers user sign-out and cross-instance denial, not admin revocation or account-security all-session revocation. | Define authorized revocation operation and test single/all-session revocation; preserve F3 audit ownership. |
+| Browser refresh, multiple tabs and concurrent session requests (F1-SESSION-08) | **NOT EVIDENCED**. | Add bounded concurrency and browser-session consistency tests. |
+| Expiry/revocation during active streams or downloads (F1-SESSION-09) | **NOT EVIDENCED**. | Implement and test periodic revalidation/termination with the F2/F5 resource authorization boundary. |
+| Minimal session/profile DTO and sensitive-field non-disclosure (F1-DAL-02/03) | **PARTIAL** — server-only module and successful build provide boundary evidence, but no explicit DTO/token/password-hash/provider-secret serialization regression is recorded. | Add explicit response-shape and sensitive-field exclusion tests before claiming DTO acceptance. |
+| Protected data-access boundary without a principal (F1-DAL-01) | **PARTIAL** — route-level denial is evidenced; there is no separately tested reusable protected DAL API in the reviewed implementation. | Confirm whether F1 requires a shared DAL abstraction; if so, implement and test it, otherwise record an approved scope clarification. |
+| Existing workflow compatibility (F1-REG-01–10) | **NOT ACCEPTED / DEFERRED BY GATE** — authenticated document/chat/compare/research workflows deliberately return 503 until F2. The current tests prove fail-closed safety, not functional compatibility. | Keep the gate closed. Obtain explicit milestone-owner approval to move functional workflow regression to the first F2 integration gate, then test with authorized synthetic fixtures. |
+| Email verification/account bootstrap decision | **OPEN DESIGN DECISION** — the plan required an explicit verification decision; current implementation permits sign-up and creates an ACTIVE principal while the schema default leaves `emailVerified=false`. No verification delivery/required-verification flow is implemented or accepted in this evidence set. | Resolve and document the product/security policy before enabling real user onboarding; do not infer verification policy from framework defaults. |
+| Federated identity-linking cases (F1-LINK-01–05) | **NOT APPLICABLE TO CURRENT PASSWORD-ONLY FLOW / FUTURE F4** — no federated provider flow is enabled; verified issuer+subject linking remains a future requirement and email-based auto-linking must remain prohibited. | Preserve the explicit F4 gate and add link tests when federation is separately approved. |
+| High-severity security finding disposition | **NOT ESTABLISHED** — the F1 workflow is not a comprehensive dependency/SAST/DAST/penetration-testing programme. | Do not claim that no high-severity finding exists solely from this CI workflow; complete the approved security review/scanning scope and record findings/risk acceptance. |
+
+### 19.3 Cross-milestone obligations and evidence boundaries
+
+- The two-instance sign-out test demonstrates session-level denial on the next protected request within the 30-second bound. It does not prove authorization-cache lifetime/invalidation, in-flight stream/download revalidation every five seconds, administrative revocation, or all cache-node/region behaviour.
+- D-014's full five-second authorization-cache and stream/download requirements and broader global-denial acceptance remain F1/F2/F5 integration and release obligations.
+- The current F2 resource-authorization gate must remain fail-closed. No F1 acceptance decision permits removing or bypassing it.
+- Run #46's 11-second delay is test sequencing only; production rate limits were not weakened.
+- CI used only disposable PostgreSQL 17 and schema synchronization via `prisma db push`; it did not validate migration history. The PostgreSQL runtime/schema versus SQLite migration-history inconsistency remains unresolved/deferred.
+- PR #1 remains a draft with no submitted reviews recorded at the time of this review. Do not merge or mark ready on the strength of CI alone.
+
+### 19.4 Final F1 disposition
+
+**P1-F1 is NOT ACCEPTED / remains IN PROGRESS.** The core authentication/session foundation and the tested fail-closed security boundary have strong passing evidence, but the open criteria in Section 19.2 prevent a defensible F1 exit decision. In particular, privilege-change rotation, administrative/all-session revocation, session concurrency/active-stream handling, DTO disclosure tests, the email-verification policy, and an approved disposition for functional workflow regression remain unresolved or unevidenced.
+
+**P1-F2 remains BLOCKED.** Do not begin tenant/resource authorization implementation until the F1 exit criteria are closed or the product owner explicitly approves a documented scope/dependency change. Keep all authenticated protected data routes at the deliberate no-store HTTP 503 gate. No migration, shared/production database, customer data, provider account, real secret or deployment was used or authorized by this review.
+
