@@ -579,3 +579,14 @@ The current official-documentation review is recorded in `P1_A_IDENTITY_PROVIDER
 **Design direction:** ContractLens must normalise accepted assurance into a short-lived server-side record bound to provider issuer/subject/session, internal user, application session, tenant, exact protected operation, factor, verification time, expiry and replay state. A2 remains limited to 10 minutes; A3 requires a verified phishing-resistant passkey/WebAuthn ceremony with user verification within five minutes. Missing, ambiguous, stale, mismatched or replayed evidence is denied. SSO assurance is trusted per connection only; unsupported upstream assurance requires a separate step-up. Token refresh, session reuse, tenant/action changes, factor reset, logout, suspension and recovery do not extend or transfer evidence.
 
 **Updated dispositions:** IDP-02 WorkOS PARTIAL / Auth0 PARTIAL; IDP-03 WorkOS PARTIAL / Auth0 PARTIAL; IDP-04 WorkOS PARTIAL / Auth0 PARTIAL. No gate passes from public documentation alone. D-020 remains OPEN; D-019's conditional WorkOS evaluation preference and Auth0 fallback remain unchanged. No provider selected and no vendor/account/procurement/contract/implementation/environment/deployment action authorised.
+
+
+## D-020 addendum — A1 token-validation contract review — 2026-12-06
+
+The provider-specific A1 evidence and negative acceptance cases are recorded in `P1_A_IDENTITY_PROVIDER_EVALUATION_WORKSHEET.md`, Section T, and synchronised to P1-A Architecture Section 17.16.
+
+WorkOS AuthKit access tokens are JWTs verified against trusted discovery/JWKS metadata. The exact environment issuer must be configured; alternate/legacy issuer modes may require an expected issuer separate from the default discovery issuer. Default AuthKit tokens omit `aud`, so enforce exact application `client_id` binding or configure and validate an explicit audience. Do not equate the discovery issuer with the application Client ID, and do not use provider `org_id`, role or permissions as ContractLens authorisation.
+
+Auth0 access tokens may be opaque or JWT depending on resource. ContractLens APIs must request a JWT for a registered custom API and validate issuer, API audience, signature, algorithm, expiry/time claims and scopes. ID tokens are separately validated for client audience and nonce and must not be used as API access tokens. Management API tokens are not user API credentials.
+
+**Disposition:** IDP-01 remains OPEN for both providers pending exact ContractLens configuration and negative staging tests. No provider selected. No account, procurement, contract, paid plan, SDK/dependency, source, schema, environment, secret, deployment or production action authorised.
