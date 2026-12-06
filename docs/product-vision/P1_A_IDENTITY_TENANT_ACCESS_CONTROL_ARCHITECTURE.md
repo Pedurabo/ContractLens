@@ -585,3 +585,112 @@ Continue to prefer WorkOS for evaluation, subject to an approved and tested back
 **Selection gate:** (1) agree the required MFA assurance model, including SSO; (2) accept the provider's data/backup regions and contractual DPA; (3) review written pricing/support/SLA; (4) pass exact Next.js 16.3.6/Vercel and token-validation tests; and (5) demonstrate D-014 revocation across local sessions, caches, streams and instances.
 
 **Status:** D-020 assessment recorded; WorkOS remains preferred candidate; Auth0 remains fallback; provider selection OPEN; P1-A remains draft; implementation NOT STARTED and NOT AUTHORISED.
+
+## 18. Approved MFA assurance policy — D-021
+
+**Approval date:** 2026-12-06  
+**Status:** Approved product/security policy; implementation NOT STARTED and NOT AUTHORISED
+
+### 18.1 Assurance tiers
+
+ContractLens defines three application policy tiers. They are not NIST AAL designations or certifications.
+
+| Tier | Use | Requirement |
+|---|---|---|
+| A1 — Standard authenticated session | Routine access by Owners, Admins, Members, Reviewers and External Collaborators | MFA completed; application session, tenant membership and resource permissions independently validated |
+| A2 — Sensitive-action step-up | Sharing, exports, membership/security changes and other sensitive operations | Fresh MFA verification bound to the current session and organisation, normally within the preceding 10 minutes |
+| A3 — Privileged-action step-up | Ownership/security recovery, MFA resets, high-impact authority changes and platform-support access | Fresh phishing-resistant verification where supported, normally within the preceding 5 minutes, plus all applicable approval controls |
+
+### 18.2 Accepted factors and evidence
+
+- Require MFA for human ContractLens accounts.
+- Prefer passkeys using a correctly validated WebAuthn ceremony with user verification. Server verification must cover the challenge, origin, relying-party ID, signature and user-verification result.
+- Permit TOTP as an alternative for standard MFA and step-up when phishing-resistant authentication is unavailable.
+- Owners, Admins and platform-support personnel should enrol at least one phishing-resistant authenticator. A fallback factor must not silently downgrade a required phishing-resistant check.
+- Factor enrolment alone does not prove factor use in the current authentication event.
+- Email verification, remembered browsers, auth_time, iat, factor-enrolment state and provider session timestamps are not sufficient MFA evidence by themselves.
+
+### 18.3 Actions requiring step-up
+
+**A2 — sensitive actions**
+- Creating, modifying or revoking an external ShareGrant.
+- Adding/removing organisation members or changing delegated permissions.
+- Bulk download, export or other high-volume extraction of organisation data.
+- Deleting documents or other material organisation resources.
+- Reading/exporting audit records where elevated assurance is required.
+- Changing organisation security, retention or access settings.
+
+**A3 — privileged actions**
+- Transferring or recovering organisation ownership.
+- Resetting/removing another user's MFA factors.
+- Changing Owner/Admin authority or other high-impact security controls.
+- Performing exceptional account-recovery actions.
+- Initiating platform-support access or accessing customer-confidential content through that support process.
+
+MFA does not replace Owner approval, delegated authority, two-person review, or the D-017 ticket-bound support controls.
+
+### 18.4 SSO and federated assurance
+
+SSO success alone is not proof of MFA. Accept upstream assurance only when the assertion comes from the specifically configured trusted identity-provider connection and its signature, issuer, audience/recipient and validity are verified. The authentication context/method must have documented semantics, be sufficiently recent for the action, and be bound to the same ContractLens user, session and organisation.
+
+For A2/A3, require fresh verifiable assurance. If the upstream provider cannot supply trustworthy usable evidence, deny the protected action until an acceptable step-up mechanism is completed. Do not infer MFA from an organisation-wide policy or from SSO session existence.
+
+**Provider-selection consequence:** WorkOS Hosted AuthKit's documented SSO and session-bound MFA evidence limitations remain a material selection gate. The integration must prove that every required SSO path can meet this policy. If not, reassess Auth0 or another provider. WorkOS remains preferred for evaluation only; provider selection is OPEN.
+
+### 18.5 Session-bound verification records
+
+After successful server-side verification, create a short-lived application-controlled evidence record containing:
+- Internal ContractLens user ID.
+- Validated provider issuer and subject.
+- Validated provider session ID.
+- Environment and organisation.
+- Verified factor and assurance tier.
+- Challenge identifier and verification timestamp.
+- Permitted action class and, where applicable, resource binding.
+- Expiry and invalidation status.
+
+The record must be server-created, bound to the authenticated session and organisation, protected against replay/client alteration, and rejected if missing, expired, mismatched or invalidated. High-impact challenges must be single-use and bound to the intended operation and relevant parameters. Never store submitted OTP values as verification evidence.
+
+### 18.6 Session and freshness limits
+
+| Control | Approved policy value |
+|---|---:|
+| Absolute authenticated session lifetime | 12 hours |
+| Inactivity timeout | 1 hour |
+| A2 step-up freshness | 10 minutes |
+| A3 step-up freshness | 5 minutes |
+
+Refreshing a provider token must not reset authentication or step-up freshness. These are ContractLens application policy values, not NIST AAL labels.
+
+### 18.7 Invalidation and recovery
+
+Invalidate outstanding step-up evidence when:
+- The application session ends or is revoked.
+- The provider session is revoked or replaced.
+- An MFA factor is reset, removed or reported compromised.
+- Account recovery or identity-link changes occur.
+- Organisation membership or relevant authority is suspended or materially changed.
+- A security incident requires session invalidation.
+
+MFA reset is itself an A3-controlled action. D-018 remains authoritative for sole-Owner recovery: normal recovery restores the same verified identity; exceptional recovery requires independently verified organisational authority, two-person review, audit and the approved notification/challenge controls. Provider recovery does not grant organisational ownership or support access.
+
+### 18.8 Relationship to existing decisions
+
+- **D-014:** retain the maximum five-second authorisation-cache lifetime, at-least-every-five-second in-flight stream/download revalidation and global denial within 30 seconds after successful revocation commit.
+- **D-016:** audit-read and audit-export permissions remain distinct.
+- **D-017:** retain named operator, ticket-bound scope, two-person platform approval, Owner approval for confidential content, read-only default and maximum 60-minute support grant.
+- **D-018:** sole-Owner recovery remains an independently governed ContractLens process.
+
+MFA verification does not grant tenant membership, document permissions, ShareGrant scope or platform-support authority.
+
+### 18.9 Audit and fail-closed behaviour
+
+Audit successful/failed MFA challenges, step-up requests, factor changes/resets, recovery events, SSO assurance decisions and privileged-action outcomes. Record actor, organisation, session reference, assurance method, action, result, timestamp and approval references. Do not record OTP values, authenticator secrets or unnecessary authentication payloads.
+
+Deny the protected action when evidence is absent, invalid, stale or ambiguous. Never silently downgrade assurance.
+
+### 18.10 Approval and implementation boundary
+
+D-021 records explicit user approval of this policy on 2026-12-06. This is a product/security design approval only. It does not approve an identity provider, procurement, vendor account/connection, paid plan, source/dependency changes, schema/migrations, secrets/environment changes, deployment, production access or implementation.
+
+P1-A remains a draft pending its other architecture decisions and full design approval. P0 remains in progress. WorkOS remains the preferred candidate for continued evaluation and Auth0 the fallback; provider selection remains OPEN.
