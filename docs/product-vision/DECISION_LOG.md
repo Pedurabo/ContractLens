@@ -61,3 +61,18 @@ This log records durable product and programme decisions. Add new entries rather
 **Consequences:**
 - Such actions require separate explicit authorisation.
 - Implementation tasks must define scope, tests and recovery considerations.
+
+
+## D-006 — Include governed external-counterparty access in the initial enterprise release
+
+**Date:** 2026-12-06  
+**Status:** Agreed product-scope direction; detailed design pending approval
+
+**Decision:** External counterparties are included in the initial enterprise release. They must not be excluded from the initial release or treated as ordinary members of the inviting organisation. Access is granted through verified, explicit, resource-scoped sharing.
+
+**Consequences:**
+- P1-A must define external identity, recipient-bound invitations, least-privilege document share grants, expiry, revocation, session/cache invalidation and audit events.
+- External users receive no organisation/workspace membership or tenant-wide discovery by default.
+- Access to chats, messages, citations, downloads, exports and derived analysis must be separately authorised; the default is controlled viewing of the specifically shared document only.
+- Full negotiation, redlining, approval routing and counterparty lifecycle collaboration remain in P3; P1 supplies the secure access-control foundation.
+- This is a product-scope decision, not implementation or production authorisation. P0 remains in progress.
