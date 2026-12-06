@@ -37,7 +37,7 @@ export function getAuth(): AuthInstance {
     baseURL,
     secret,
     database: prismaAdapter(prisma, { provider: "postgresql" }),
-    trustedOrigins,
+    trustedOrigins: trustedOrigins.length > 0 ? trustedOrigins : undefined,
     emailAndPassword: {
       enabled: true,
       disableSignUp: false,
