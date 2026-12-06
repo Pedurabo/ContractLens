@@ -389,3 +389,16 @@ Run #87 closes self-service revoke-all acceptance across two application instanc
 **Disposition:** P1-F1 remains IN PROGRESS / NOT ACCEPTED; P1-F2 remains BLOCKED. Do not remove the 503 gate, merge/ready PR #1, create provider credentials, run migrations, touch shared/production data or deploy without separate authorization.
 
 **Next bounded action:** complete the remaining F1-owned security/source review and record the security-finding disposition; do not attempt active-stream/download acceptance until F2 resource authorization can safely create those protected operations.
+
+
+## 15. P1-F1 Run #88 and security review update — 2026-12-06
+
+[Run #88](https://github.com/Pedurabo/ContractLens/actions/runs/47681081011) passed the full P1-F1 workflow. It adds runtime assertions that session-introspection responses carry `Cache-Control: no-store` on both application instances and after session rotation. The broader runtime suite also passed email-verification, session expiry, cross-instance revocation, self-service revoke-all and protected-route fail-closed checks.
+
+The bounded source review confirms disabled Better Auth cookie caching, fresh server-side session resolution, explicit verified-email/ACTIVE-principal checks, minimal browser session DTO and no positive application authorization-decision cache in F1.
+
+**Security assurance remains incomplete:** comprehensive SAST/DAST/penetration testing, current dependency advisory inventory and GitHub security-alert inventory are not evidenced. GitHub security-alert state remains UNKNOWN where the inspection interface could not retrieve it; no zero-finding claim is made. Run #88 warnings include action-runtime/dependency/module deprecations and one unused F1 home-page variable; the unused variable was removed in commit `9ad42e62316d8b0495c782eee3d0d19daca415df`, with Run #89 pending.
+
+**D-014 remains partly open:** active stream/download revalidation and global cache-node/region propagation cannot be validated while F2 protected operations remain behind the 503 gate. Privilege-change rotation and administrative revocation likewise await F2's role/membership authorization boundary.
+
+**Disposition:** P1-F1 remains IN PROGRESS / NOT ACCEPTED; P1-F2 remains BLOCKED. No merge/PR-ready transition, gate removal, live provider setup, migration, shared/production data use or deployment.
