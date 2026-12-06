@@ -2291,3 +2291,17 @@ Completed a design-level consolidation and cross-check of the approved RA-01–R
 - [ ] Complete provider-owned and ContractLens-owned evidence, disposition every gate PASS/FAIL/accepted bounded exception, then present provider decision and complete P1-A Design 1.0 for explicit approval.
 
 **Current status:** D-020 remains OPEN; no provider selected; no gate PASS. The authorised next work is read-only public evidence and internal design/assumption preparation only. No vendor outreach, staging tests, provider/account changes, implementation or production changes. P0 remains frozen.
+
+## P1-A no-numbers provider commercial workload baseline — 2026-12-06
+
+- [x] Created `docs/product-vision/P1_A_PROVIDER_COMMERCIAL_WORKLOAD_ASSUMPTIONS.md` as the common qualitative WorkOS/Auth0 comparison baseline.
+- [x] Preserved approved segment priority: mid-sized organisations and large enterprises primary; small law firms secondary.
+- [x] Defined shared identity, tenant, authentication/session, SSO, SCIM, MFA/passkey/A2/A3, domain/environment, audit, residency, support, recovery and portability assumptions.
+- [x] Added qualitative routine/peak event patterns and like-for-like quote-normalisation rules.
+- [x] Kept all numeric workload quantities, customer counts, MAU, connection counts, percentages, prices, budgets, forecasts and capacity ceilings unassigned.
+- [x] Explicitly separated the existing unvalidated synthetic P0 numeric capacity scenarios from approved P1-A commercial assumptions.
+- [ ] Obtain explicit product-owner review/approval of this qualitative baseline.
+- [ ] Only after approval and supporting evidence, prepare a separately versioned numeric commercial assumptions schedule.
+- [ ] Obtain separate explicit authorisation before vendor outreach, quote requests, provider connections or staging tests.
+
+**Current status:** IDP-12 remains OPEN for both providers; no quote, cost model, budget, score or provider selection. No vendor outreach, staging, provider/account changes, procurement, implementation or production activity. D-020 remains OPEN; P0 remains frozen.
