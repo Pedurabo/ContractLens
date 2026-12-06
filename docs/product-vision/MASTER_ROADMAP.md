@@ -5,7 +5,7 @@
 
 ## Latest P1-F2 checkpoint — 2026-12-07
 
-P0 is administratively closed and indefinitely frozen by owner instruction; no P0 investigation or remediation may resume until explicitly unfrozen. This administrative status does not assert that historical P0 technical findings were fixed. P1-F2 is ACTIVE and proceeds under its approved bounded scope and source-aware detailed design at `P1_F2_TENANT_RESOURCE_AUTHORIZATION_DETAILED_DESIGN.md`. Implement F2 in bounded, testable slices; retain the F1 HTTP 503 resource gate until F2 is implemented, verified and accepted. Do not reopen P0 as part of F2.
+P0 is administratively closed and indefinitely frozen by owner instruction; no P0 investigation or remediation may resume until explicitly unfrozen. This administrative status does not assert that historical P0 technical findings were fixed. P1-F2 is ACTIVE and proceeds under its approved bounded scope and source-aware detailed design at `P1_F2_TENANT_RESOURCE_AUTHORIZATION_DETAILED_DESIGN.md`. The read-only source inventory is recorded at `P1_F2_PROTECTED_DATA_ACCESS_SOURCE_INVENTORY.md`. The first policy-engine slice is implemented on `feature/p1-f2-tenant-resource-authorization`; CI run #2 passed 48/48 tests and F2-scoped lint. This evidence is limited to the pure policy layer; persistence, repository enforcement and route integration remain outstanding. Retain the F1 HTTP 503 resource gate until F2 is implemented, verified and accepted. Do not reopen P0 as part of F2.
 
 ## Roadmap overview
 
