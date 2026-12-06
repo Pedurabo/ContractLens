@@ -695,10 +695,10 @@ D-021 records explicit user approval of this policy on 2026-12-06. This is a pro
 
 P1-A remains a draft pending its other architecture decisions and full design approval. P0 remains in progress. WorkOS remains the preferred candidate for continued evaluation and Auth0 the fallback; provider selection remains OPEN.
 
-## 19. Audit-event catalogue, integrity and retention — D-022 draft for approval
+## 19. Audit-event catalogue, integrity and retention — approved D-022 policy
 
 **Date:** 2026-12-06  
-**Status:** Design proposal; user approval pending; implementation NOT STARTED and NOT AUTHORISED
+**Status:** Approved product/security policy (2026-12-06); implementation NOT STARTED and NOT AUTHORISED
 
 ### 19.1 Objectives and boundaries
 
@@ -771,9 +771,9 @@ D-016 remains authoritative:
 
 Every audit query/view and export attempt must itself generate an audit event. Record the requesting principal, tenant, event categories, filters/time range, outcome, result count and export artifact reference. Do not recursively include the newly generated query event in its own result snapshot; define a deterministic snapshot boundary and record its watermark. Tenant views and exports must exclude other tenants and platform-internal secrets. Platform support is a separate principal domain governed by D-017 and does not gain tenant audit access by implication.
 
-### 19.6 Retention proposal — provisional, not approved
+### 19.6 Approved default retention schedule
 
-The following schedule is a proposed starting point for legal, privacy and customer-contract review. These values are not yet adopted and must not be represented as statutory requirements.
+The user approved the following ContractLens default retention schedule on 2026-12-06. These periods are product-policy defaults, not representations of statutory minima or maxima. Before implementation and customer rollout, legal/privacy and customer-contract review must identify any applicable requirement that supersedes a default; any deviation must be documented, scoped, approved and auditable.
 
 | Record class | Proposed retention | Start point |
 |---|---:|---|
@@ -782,7 +782,7 @@ The following schedule is a proposed starting point for legal, privacy and custo
 | Platform-support and ownership-recovery events | 7 years | Case closure or event time, whichever is later |
 | Operational diagnostics/telemetry outside the authoritative audit ledger | 90 days | Record time |
 
-Before approval, confirm applicable legal/regulatory obligations, customer contracts, limitation periods, data residency, privacy principles and the need for shorter/longer category-specific periods. A documented policy may vary by lawful customer/sector requirement, but no operator may silently shorten a mandatory period or retain personal data longer without an approved purpose.
+Where applicable legal/regulatory obligations, customer contracts, limitation periods, data residency or privacy requirements demand a different period, use a formally approved, documented category-specific policy. No operator may silently shorten a mandatory period or retain personal data longer without an approved purpose.
 
 Legal holds must suspend scheduled deletion only for the scoped records and documented matter. The final policy must also define tenant termination, export-artifact expiry, backup expiry, deletion verification, exceptions and evidence of completed deletion. Expired records must not remain indefinitely in replicas, indexes or backups beyond the explicitly approved backup-expiry process.
 
@@ -798,6 +798,6 @@ Never place passwords, OTP values, authenticator seeds, private keys, access/ref
 
 ### 19.9 Approval status and exclusions
 
-This catalogue, integrity model and retention schedule are a design proposal pending user approval. D-016 access boundaries remain approved and controlling; this proposal does not alter them. Retention periods remain OPEN until explicitly approved after legal/privacy/customer-contract review.
+The user explicitly approved this catalogue, integrity model, access boundaries and default retention schedule on 2026-12-06. D-016 access boundaries remain approved and controlling; D-022 does not alter them. Legal/privacy/customer-contract review remains a pre-implementation and customer-rollout control for identifying overriding obligations and documenting any approved deviations.
 
 No source code, schema, migration, database, storage service, dependency, key, environment, provider, deployment or production resource is selected or changed. Implementation remains unauthorised.
