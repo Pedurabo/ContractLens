@@ -1,0 +1,232 @@
+# ContractLens Enterprise Platform — Consolidated Programme Roadmap and Status
+
+**Status date:** 2026-12-06  
+**Repository:** `Pedurabo/ContractLens`  
+**Documentation branch:** `product/enterprise-platform-vision`  
+**Application source branch:** `main`  
+**Programme direction:** Full enterprise platform  
+**Current phase:** P1 — Enterprise foundations  
+**Current closed milestone:** F0 — Compatibility and Repository Preflight  
+**Next planned milestone:** P1-F1 — Core identity and session foundation
+
+> This is the concise, operational tracking view. The [Master Roadmap](MASTER_ROADMAP.md) remains the authoritative scope and phase-exit definition; the [Progress Tracker](PROGRESS_TRACKER.md) is the session hand-off record; the [Decision Log](DECISION_LOG.md) remains authoritative for product decisions.
+
+## 1. Status legend and governance
+
+| Status | Meaning |
+|---|---|
+| **COMPLETE / CLOSED** | Explicitly accepted with supporting evidence. |
+| **APPROVED / CLOSED** | Design or policy approved; does not imply implementation. |
+| **IN PROGRESS** | Work is active and has a bounded next action. |
+| **PLANNED** | Sequenced but not started. |
+| **DEFERRED** | Deliberately postponed; retained as a tracked item. |
+| **BLOCKED** | Cannot proceed until a named dependency or decision is resolved. |
+| **NOT STARTED** | No accepted implementation or completion evidence yet. |
+| **FROZEN** | No work or changes permitted until separately released. |
+
+Completion is evidence-based. A design approval is not an implementation approval. A local test is not production acceptance. A deferred risk must remain visible and must not be described as technically resolved.
+
+## 2. Programme dashboard
+
+| Phase / milestone | Status | Current disposition |
+|---|---|---|
+| P0 — Product and technical baseline | **FROZEN** | User-directed freeze remains in force. Existing database and migration history are not to be changed. |
+| P1 — Enterprise foundations | **IN PROGRESS** | P1-A design and F0 preflight are closed; implementation foundations remain. |
+| P1-A — Identity, tenant and server-side access-control Design 1.0 | **APPROVED / CLOSED** | Product-owner approval recorded 2026-12-06. |
+| F0 — Compatibility and Repository Preflight | **COMPLETE / CLOSED** | All F0 acceptance items completed and recorded 2026-12-06. |
+| P1-F1 — Core identity and session foundation | **PLANNED** | Next bounded milestone; implementation requires separate explicit go-ahead. |
+| P1-F2 — Tenant and resource authorization | **PLANNED** | Follows F1 and approved design; server-side enforcement and isolation tests. |
+| P1-F3 — Assurance, audit and recovery | **PLANNED** | MFA, audit, recovery and lifecycle controls. |
+| P1-F4 — Optional self-managed enterprise protocols | **DEFERRED / PLANNED** | OIDC/SAML/SCIM only after core foundations; SCIM disabled pending end-to-end validation. |
+| P1-F5 — Release acceptance | **PLANNED** | Security, isolation, operational and user acceptance. |
+| P2 — Contract intelligence | **NOT STARTED** | Starts after required P1 foundations and dependencies. |
+| P3 — Contract lifecycle management | **NOT STARTED** | Governed request-to-execution lifecycle. |
+| P4 — Obligation and compliance management | **NOT STARTED** | Source-linked obligations, controls and evidence. |
+| P5 — Specialist intelligence | **NOT STARTED** | Validated specialist workflows and provenance. |
+| P6 — Integrations and commercialisation | **NOT STARTED** | Billing, entitlements, integrations and customer operations. |
+| P7 — Hardening and acceptance | **NOT STARTED** | Programme-level release and enterprise acceptance. |
+
+## 3. Closed milestones and evidence
+
+### 3.1 Product direction and programme baseline
+
+- [x] Full enterprise-platform direction established.
+- [x] Twelve target capability domains and phased P0–P7 roadmap established.
+- [x] Evidence-based milestone status and change-control rules established.
+- [x] Authoritative repository and documentation/application branch roles recorded.
+- [x] P0 freeze and exclusions recorded.
+
+### 3.2 P1-A — Identity, tenant and server-side access-control Design 1.0
+
+- [x] D-026 free-only identity direction approved: self-hosted Better Auth selected for detailed design; managed WorkOS/Auth0 paid plans deferred/not selected.
+- [x] Approved policy and authorization baseline reconciled.
+- [x] RA-01–RA-07 authorization resolutions recorded.
+- [x] Account-linking and data-classification/customer-content lifecycle policies retained.
+- [x] Consolidated Identity, Tenant and Server-Side Access-Control Design 1.0 explicitly approved 2026-12-06.
+- [x] P1-A Design 1.0 marked APPROVED / CLOSED.
+
+**Boundary:** P1-A approval is design approval. It does not by itself authorise application implementation, package installation, database/schema/migration changes or deployment.
+
+### 3.3 F0 — Compatibility and Repository Preflight
+
+<badge color="success">COMPLETE / CLOSED — 2026-12-06</badge>
+
+- [x] ContractLens locked Prisma 7.10.0, Prisma Client 7.10.0, `@prisma/adapter-pg` 7.10.0 and `pg` 8.23.0 identified.
+- [x] Better Auth v1.7.29 Prisma adapter packaging/import convention resolved.
+- [x] Local Next.js 16.3.6 Authentication, Data Security, Route Handlers, Proxy guide and Proxy API reference reviewed (5/5).
+- [x] Disposable PostgreSQL 17 cluster established separately from the existing PostgreSQL service.
+- [x] Disposable cluster bound to `127.0.0.1:55432`; synthetic database `contractlens_f0_tx_test`.
+- [x] Actual generated Prisma client loaded with the installed PrismaPg adapter.
+- [x] Prisma client connected and database-backed operations succeeded.
+- [x] Interactive transaction commit passed.
+- [x] Interactive transaction rollback passed after deliberate callback failure.
+- [x] Follow-up query confirmed committed state persisted and rolled-back state did not.
+- [x] Probe table cleanup passed.
+- [x] Test process exited with code 0.
+- [x] Durable evidence committed: [F0 Prisma/PostgreSQL transaction acceptance](evidence/F0_PRISMA_7_10_0_POSTGRESQL_INTERACTIVE_TRANSACTION_ACCEPTANCE_2026-12-06.md).
+- [x] Formal closure recorded in the [authentication implementation plan, Section 19](P1_A_FREE_ONLY_AUTHENTICATION_IMPLEMENTATION_PLAN.md).
+
+**Isolation boundary:** the pre-existing PostgreSQL Windows service on port 5433 was not used or modified. No customer, Preview or Production database was accessed.
+
+## 4. Deferred technical risk and CI validation plan
+
+### RISK-P0-DB-01 — PostgreSQL runtime/schema versus SQLite migration inconsistency
+
+**Status: DEFERRED / OPEN RISK. Not an F0 blocker. Not technically resolved.**
+
+The runtime/schema configuration and migration lock/initial SQL history indicate a PostgreSQL-versus-SQLite inconsistency. F0's transaction test proves Prisma's interactive transaction capability against a disposable PostgreSQL database; it does not validate the application's full migration history.
+
+**Required future validation before any migration or deployment depending on this database path:**
+
+- [ ] Obtain separate product-owner approval for a bounded P0 migration/provider reconciliation.
+- [ ] Define the intended database provider and migration authority.
+- [ ] Provision a dedicated isolated CI/non-production database with disposable synthetic data.
+- [ ] Validate the complete migration sequence from a clean database.
+- [ ] Validate application schema compatibility and representative read/write paths.
+- [ ] Exercise rollback/recovery and repeatability.
+- [ ] Add the checks to CI and retain logs/artifacts as evidence.
+- [ ] Obtain explicit approval before any shared, Preview or Production database change.
+
+**Do not:** access customer records; connect to or modify the existing PostgreSQL service; inspect or rewrite migration history outside the approved read-only scope; run migrations against shared or production resources; alter environment secrets; or deploy as part of this deferred risk item.
+
+## 5. Remaining P1 work
+
+### P1-F1 — Core identity and session foundation
+
+**Status: PLANNED — next milestone.**
+
+- [ ] Confirm implementation scope against approved P1-A Design 1.0.
+- [ ] Prepare file-level implementation plan and test matrix.
+- [ ] Confirm free-only package versions and exact framework compatibility.
+- [ ] Implement authentication/session lifecycle only after explicit implementation go-ahead.
+- [ ] Enforce server-side authentication on every protected Route Handler and Server Action.
+- [ ] Use server-only data-access patterns and minimal DTOs.
+- [ ] Implement session revocation, expiry and recovery controls.
+- [ ] Add unit/integration/regression tests and CI checks.
+- [ ] Verify existing user workflows remain intact.
+- [ ] Record evidence and close F1 only after acceptance.
+
+### P1-F2 — Tenant and resource authorization
+
+- [ ] Implement trusted tenant/workspace membership resolution.
+- [ ] Enforce resource ownership and tenant scope in server-side data access.
+- [ ] Add cross-tenant and IDOR regression tests.
+- [ ] Verify document, chat, comparison, research and derived-resource access.
+- [ ] Verify storage authorization and non-public file access.
+- [ ] Record audit attribution and acceptance evidence.
+
+### P1-F3 — Assurance, audit and recovery
+
+- [ ] Implement approved MFA and account assurance policy.
+- [ ] Implement security-relevant audit events and administrative history.
+- [ ] Implement account recovery and session revocation flows.
+- [ ] Validate data retention, deletion, export and privacy controls.
+- [ ] Validate backup/restore and operational recovery in isolated environments.
+
+### P1-F4 — Optional self-managed enterprise protocols
+
+- [ ] Evaluate OIDC/SAML only after core authentication and tenant foundations.
+- [ ] Keep SCIM disabled until end-to-end transaction and provisioning tests pass.
+- [ ] Keep provider configuration operator-managed; paid Better Auth Infrastructure remains excluded.
+- [ ] Verify provisioning never grants application permissions implicitly.
+
+### P1-F5 — Release acceptance
+
+- [ ] Complete tenant-isolation and authorization regression suites.
+- [ ] Complete security and dependency checks.
+- [ ] Complete operational monitoring, backup/restore and incident runbooks.
+- [ ] Complete accessibility, usability and user acceptance.
+- [ ] Obtain explicit release approval.
+
+## 6. Future product phases
+
+### P2 — Contract intelligence
+
+- [ ] Repository metadata, folders/tags, ownership and search.
+- [ ] Version lineage, amendments and relationship mapping.
+- [ ] OCR/scanned-document processing where supported.
+- [ ] Structured extraction with source provenance.
+- [ ] Clause taxonomy, playbooks and configurable schemas.
+- [ ] Evidence-backed risk findings and review workflow.
+- [ ] Portfolio analytics, comparison and AI evaluation/regression datasets.
+
+### P3 — Contract lifecycle management
+
+- [ ] Contract request and intake.
+- [ ] Templates and approved clause library.
+- [ ] Controlled drafting, editing and redlining.
+- [ ] Negotiation and version history.
+- [ ] Approval routing, delegation and separation of duties.
+- [ ] Counterparty collaboration with scoped access.
+- [ ] E-signature integration if selected.
+- [ ] Execution package and signed-version registration.
+
+### P4 — Obligation and compliance management
+
+- [ ] Source-linked obligation extraction and human confirmation.
+- [ ] Obligation register, owners, triggers and due dates.
+- [ ] Renewal, notice and recurring-event calculations.
+- [ ] Evidence submission, review and acceptance.
+- [ ] Reminders, escalation and delegation.
+- [ ] Compliance requirement/control mapping and remediation.
+
+### P5 — Specialist intelligence
+
+- [ ] Counterparty due diligence using authorised sources.
+- [ ] Jurisdiction-aware legal knowledge with source currency.
+- [ ] Primary-source regulatory content and provenance.
+- [ ] Cross-border contract context.
+- [ ] Dispute/evidence workspaces, chronology and integrity-preserving export.
+- [ ] Industry-specific workflows validated with customers.
+
+### P6 — Integrations and commercialisation
+
+- [ ] Verify billing provider decision and payment workflows.
+- [ ] Server-side payment verification and webhook idempotency.
+- [ ] Backend-enforced entitlements and usage metering.
+- [ ] API/webhook developer experience.
+- [ ] Identity, document-store, e-signature, email and business-system integrations.
+- [ ] Import/export, onboarding and support tooling.
+- [ ] Commercial packaging and pricing validation.
+
+### P7 — Hardening and acceptance
+
+- [ ] Threat modelling and security testing.
+- [ ] Tenant-isolation, authorization and regression suites.
+- [ ] Dependency, static and dynamic analysis.
+- [ ] Load, latency and large-document performance tests.
+- [ ] Accessibility and usability evaluation.
+- [ ] Backup/restore and disaster-recovery exercises.
+- [ ] Monitoring, alerting, incident response and support runbooks.
+- [ ] Data lifecycle/privacy verification and user acceptance.
+- [ ] Explicit release approval.
+
+## 7. Next session hand-off
+
+**Current completed milestone:** F0 — COMPLETE / CLOSED.  
+**Current approved design:** P1-A Design 1.0 — APPROVED / CLOSED.  
+**Next planned milestone:** P1-F1 — Core identity and session foundation.  
+**Parallel prerequisite:** prepare RISK-P0-DB-01 isolated CI/non-production validation plan.  
+**Do not touch:** existing PostgreSQL service on port 5433; customer/Preview/Production data; migration history; application dependencies/source/schema; provider connections; environment secrets; deployment. Any change to these requires separate scoped approval.
+
+For every session, update this file and `PROGRESS_TRACKER.md` with completed evidence, verification results, deferred risks, blockers and one next action.
