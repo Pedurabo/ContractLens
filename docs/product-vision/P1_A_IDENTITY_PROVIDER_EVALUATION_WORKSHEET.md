@@ -861,3 +861,57 @@ Read-only inspection of `Pedurabo/ContractLens` `main`, baseline commit `9d1e4a5
 - A review of ordinary and privileged database roles, any RLS configuration and connection-pool context reset behaviour.
 
 **Status:** IDP-06 remains OPEN for WorkOS and Auth0. These are ContractLens-owned controls and tests; public provider documentation cannot pass them. No tests have been run and no implementation is authorised. Source evidence and exact file blob SHAs are recorded in architecture Section 17.21.
+
+
+## 11. D-025 role/action consistency and resource-access acceptance matrix
+
+This section traces approved D-025 against D-007–D-018 and D-021–D-023 and architecture Sections 4, 6–9, 20–22. It records design gaps and required tests; it does not amend approved decisions or authorise implementation.
+
+| Area | Approved baseline | Consistency finding / unresolved detail | Required acceptance evidence |
+|---|---|---|---|
+| Admin membership | Admin may manage internal membership within organisation policy; no Owner transfer/final-Owner removal | D-015 says membership creation is not implied. Enumerate allowed existing-member actions; default-deny creation/invitation and privilege elevation until separately decided | Admin create/invite, role elevation, Owner transfer, final-Owner removal and self-delegation denied unless separately authorised |
+| Admin delegated capabilities | External invite, ShareGrant create/modify/revoke, contract export and audit:read are separate Owner delegations; audit export remains Owner-only | Common delegation schema/lifecycle, expiry/review, exact scope and non-transitivity need specification | Capability substitution, scope escalation, expired/revoked delegation, onward delegation and audit-export attempts denied |
+| Workspace membership | D-007: one default workspace per organisation initially; future multiple workspaces separate release | Section 4.3 says WorkspaceMembership is optional while D-025 requires workspace context; define automatic default-workspace association for initial release and future explicit membership policy | Stale/foreign workspace selection, suspended membership and cross-workspace resource access denied |
+| Internal document visibility | Owner/Admin manage access within policy; Member only links/shares with already-authorised colleague | Decide whether workspace membership grants baseline document read or only eligibility for per-document grants; define precedence and revocation | Test default visibility, explicit grant/deny, recipient eligibility, removal, membership suspension and revocation propagation |
+| External collaborator | Exact recipient-bound active ShareGrant only; no membership or onward share | Exact document:read content envelope is undefined; distinguish metadata/rendered text/chunks from original-file download/export | Guessed IDs, tenant discovery, chat/message/citation/history, binary download and export without exact action grant denied |
+| Derived artifacts | D-023: derived access intersects parent and every required source; separate derived grant required | Must explicitly apply to external collaborator and support paths; document grant is not a derived-artifact grant | Derived artifact denied after any source loss/revocation; separate grant and current source authorization required |
+| Platform support | D-017: separate platform principal, ticket-bound, dual control, max 60 minutes; content read-only after Owner and second platform approval | Support grant lifecycle and customer audit view need detailed design; exceptional legal/incident procedure is not approved | No standing access/impersonation; missing ticket/approver/Owner approval/resource scope/expiry denies; expiry and revocation terminate access |
+| Audit | Owner read/export; Admin only separately delegated audit:read; export Owner-only; support events audited | Ensure support and delegated access events appear in tenant audit view without exposing platform secrets or other tenants | Cross-tenant audit isolation, audit-read scope, export separation, audit-of-audit and support event integrity tests |
+
+### Required capability-separation register
+
+The policy implementation must treat the following as distinct capability keys; none implies another:
+
+- Internal membership administration versus membership creation/invitation.
+- External-counterparty invitation.
+- External ShareGrant creation.
+- External ShareGrant modification.
+- External ShareGrant revocation.
+- Contract-data export.
+- Tenant audit read.
+- Tenant audit export (Owner-only under D-016).
+- Platform support metadata access.
+- Platform support customer-content access.
+- Customer ownership recovery (D-018; not support authority).
+
+Every Owner delegation should identify exact capability, grantee, tenant and optional workspace/resource scope, reason, effective/expiry or review time, revocation status and audit record. Delegations are non-transitive and cannot be self-issued. This is a proposed common record, not an approved schema.
+
+### External collaborator action envelope
+
+A current ShareGrant must be checked against recipient identity, exact document/artifact, requested action, expiry and revocation state on every access. document:read must be clarified to distinguish document metadata, rendered contract content, extracted text/chunks, original-file access, download and export. Document-only grants do not expose chat history, messages, citations, comparison, research, tool execution, derived artifacts, other documents, tenant audit or membership. D-023 requires a separate derived-artifact grant and current access to every required source. Until RA-04 is approved, no original-file download/export or derived access may be inferred from document read.
+
+### Platform support access envelope
+
+A support access grant must bind named operator, separate platform approver, verified ticket, purpose, exact tenant/resources/actions, required Owner approval, start and expiry no later than 60 minutes. Default access is operational metadata only. Customer-confidential content requires Owner approval and second platform approval, is read-only by default and excludes download/export/mutation/deletion/sharing/membership/policy changes. Support cannot impersonate a customer or use support access to perform customer-only actions. Derived artifacts require D-023 source-lineage and exact-resource authorization. Exceptional legal/incident access is not operational until its separate procedure is approved.
+
+### Open clarification register
+
+- RA-01 Admin membership action boundary and whether membership invitation/creation may ever be delegated separately.
+- RA-02 one-default-workspace membership rule and future multi-workspace membership.
+- RA-03 default document visibility and workspace/document ACL precedence.
+- RA-04 exact external document-read content envelope.
+- RA-05 common delegation lifecycle and non-transitivity.
+- RA-06 support grant lifecycle, audit visibility and derived-artifact treatment.
+- RA-07 exceptional legal/incident support procedure.
+
+**Status:** D-025 remains approved; these clarifications remain OPEN. They must be resolved before final Design 1.0 approval. No tests or implementation were performed.
