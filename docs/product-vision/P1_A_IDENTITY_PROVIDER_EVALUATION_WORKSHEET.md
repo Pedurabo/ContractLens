@@ -916,9 +916,9 @@ A support access grant must bind named operator, separate platform approver, ver
 
 **Status:** D-025 remains approved; these clarifications remain OPEN. They must be resolved before final Design 1.0 approval. No tests or implementation were performed.
 
-## 12. RA-01–RA-07 proposed resolutions and consolidated authorization acceptance
+## 12. Approved RA-01–RA-07 resolutions and consolidated authorization acceptance
 
-**Status:** Proposed policy resolution package awaiting explicit approval. D-025 remains the approved role/action baseline; this section clarifies its enforcement semantics without authorising implementation.
+**Status:** APPROVED by explicit product-owner approval on 2026-12-06. D-025 remains the approved role/action baseline; this section records its approved enforcement clarifications without authorising implementation.
 
 | ID | Proposed resolution | Controlling constraints |
 |---|---|---|
@@ -947,11 +947,11 @@ Allow only when the verified principal, active tenant membership or exact specia
 - D-021 A2/A3 freshness, binding and invalidation evidence.
 - D-016/D-022 audit access, export separation, integrity and tenant isolation tests.
 
-**Disposition:** All seven gaps have proposed resolution text, but none is marked as approved by this document. Explicit user approval is required before Design 1.0 consolidation can treat them as normative. D-020 remains OPEN; no staging tests, vendor outreach or implementation are authorised.
+**Disposition:** RA-01–RA-07 are approved policy and normative for the P1-A design baseline. D-020 remains OPEN; no staging tests, vendor outreach or implementation are authorised.
 
 ## 13. Consolidated authorization model — final consistency review
 
-**Status:** Conditional design consistency pass; RA-01–RA-07 proposals await explicit user approval. This is not final P1-A approval or implementation evidence.
+**Status:** Final authorization-policy consistency review completed after explicit approval of RA-01–RA-07. This is not complete P1-A approval or implementation evidence.
 
 The consolidated request decision is the intersection of:
 1. Verified session and immutable provider identity binding to an internal ContractLens principal.
@@ -966,6 +966,13 @@ The consolidated request decision is the intersection of:
 10. D-014 session, permission, cache and active-stream revocation.
 11. D-017 support grant and audit controls for platform support; no customer-role fallback.
 
-The proposed RA package defines Admin's bounded membership administration; one server-resolved default workspace; explicit document visibility rather than blanket workspace read; the exact external in-app document-read envelope; non-transitive Owner delegations; routine JIT support with Owner approval for customer content, A3 operator step-up and a 60-minute maximum; and exceptional legal/incident access with two platform approvers, A3, audit and notification/review.
+The approved RA package defines Admin's bounded membership administration; one server-resolved default workspace; explicit document visibility rather than blanket workspace read; the exact external in-app document-read envelope; non-transitive Owner delegations; routine JIT support with Owner approval for customer content, A3 operator step-up and a 60-minute maximum; and exceptional legal/incident access with two platform approvers, A3, audit and notification/review.
 
-**Consistency result:** No direct contradiction remains between the proposed authorization model and D-007, D-008, D-014–D-018, D-021–D-023 and D-025. This result is conditional on explicit approval of RA-01–RA-07. D-020 provider selection and evidence gates remain OPEN. Exact route-level tests, exact-stack compatibility and implementation evidence remain outstanding. No tests or implementation were performed.
+**Consistency result:** No direct policy contradiction remains between the approved authorization model and D-007, D-008, D-014–D-018, D-021–D-023 and D-025. D-020 provider selection and evidence gates remain OPEN. Exact route-level tests, exact-stack compatibility and implementation evidence remain outstanding. No tests or implementation were performed.
+
+
+## 14. RA-01–RA-07 approval and Design 1.0 disposition — 2026-12-06
+
+The product owner explicitly approved all seven authorization clarifications. Sections 12–13 now record the approved RA package and the final authorization-policy consistency review. D-025 remains the approved role/action matrix; the RA decisions add deterministic resource-level, delegation and privileged-support enforcement semantics.
+
+**Design status:** Consolidated Design 1.0 baseline ready for complete-design review. Complete P1-A approval remains pending D-020 provider selection/evidence closure or explicit acceptance of a documented bounded provider limitation and revised provider decision. No provider is selected. No vendor outreach, staging tests, implementation or production changes are authorised.
