@@ -638,3 +638,11 @@ The P1-A Design 1.0 baseline is consolidated in architecture Section 26. This is
 The product owner approved RA-01–RA-07. The P1-A architecture is now consolidated as a Design 1.0 baseline, with approved account-linking (Section 24), data classification/customer-content lifecycle (Section 25), and authorization clarifications (Sections 17.23–17.24). The final policy consistency review found no unresolved contradiction across approved D-007–D-025.
 
 D-020 remains OPEN; no identity provider is selected. The complete P1-A Design 1.0 still requires explicit approval after D-020 is resolved or a bounded provider limitation and revised decision are explicitly accepted. P0 remains frozen. No implementation, tests, vendor outreach, staging connection, provider/account/environment or production change is authorised.
+
+## P1-A D-020 consolidated evidence closure register — 2026-12-06
+
+The provider evaluation worksheet Section 11 is now the controlling register for all 13 IDP gates. It reconciles public evidence already reviewed, missing provider-written commitments, ContractLens-owned tests, product-owner/legal/operations decisions, exact exit criteria and the required authorisation sequence.
+
+**Current gate totals for each candidate:** 0 PASS; 6 PARTIAL (IDP-02/03/04/07/08/11); 7 OPEN (IDP-01/05/06/09/10/12/13). No weighted score or final provider selection is allowed while mandatory gates remain unresolved. WorkOS remains the conditional D-019 evaluation preference; Auth0 remains the fallback; neither is selected.
+
+Continue only read-only public-evidence reconciliation and internal design/workload-assumption preparation. Product-owner approval is needed for representative workload assumptions. Vendor outreach/quotes/DPA negotiation, provider accounts/connections, staging tests, implementation and production changes each require separate explicit authorisation. D-020 remains OPEN; complete P1-A approval remains pending. P0 remains frozen.
