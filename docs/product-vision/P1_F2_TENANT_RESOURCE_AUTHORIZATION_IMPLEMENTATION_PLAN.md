@@ -15,14 +15,7 @@
 
 Define a bounded, testable implementation scope for P1-F2 so ContractLens can safely move from authenticated identity to tenant-scoped, resource-level access. The current F1 boundary authenticates a verified principal but intentionally denies all protected application data access until this milestone is accepted.
 
-This document requests product-owner approval of:
-1. the included and excluded F2 scope;
-2. the initial organisation/default-workspace and resource-visibility rules already approved in P1-A;
-3. the implementation and test sequence;
-4. the open implementation decisions in Section 10; and
-5. the F2 exit criteria in Section 9.
-
-Approval of this plan would authorise only the separately specified F2 implementation work, subject to the P0 database/migration safety gate and any separately required migration approval. It would not authorise production migration, deployment, live provider setup or PR merge.
+The product owner approved the included/excluded F2 scope, normative P1-A rules, implementation/test sequence and exit criteria on 2026-12-07. The approval authorises detailed design and decision review only. The ten implementation choices in Section 10 are being resolved in `P1_F2_TENANT_RESOURCE_AUTHORIZATION_DETAILED_DESIGN.md` before coding. No implementation, schema/DDL change, migration, database access, production migration, deployment, live provider setup or PR merge is authorised by the scope approval.
 
 ## 2. Evidence baseline
 
