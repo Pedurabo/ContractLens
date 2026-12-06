@@ -998,3 +998,43 @@ Permission keys are conceptual policy identifiers, not an approved database sche
 D-025 complements and does not relax D-006–D-018 and D-021–D-024. In particular: D-014 controls revocation; D-016 audit read/export; D-017 support access; D-018 owner recovery; D-021 MFA; D-022 audit capture/retention; D-023 derived-source lineage; and D-024 legacy ownership.
 
 This is design approval only. No source, schema, migration, database, data, storage, dependency, provider, key, environment, deployment, production, account or implementation changes are authorised. P1-A remains a draft pending remaining architecture decisions and full design approval; P0 remains in progress.
+
+
+### 17.8 Current provider-documentation revalidation — 2026-12-06
+
+The current official documentation confirms the central D-021 distinction. WorkOS Hosted AuthKit can enforce TOTP for supported non-SSO sign-in paths and accepts a user-verified passkey as satisfying MFA, but its backend token/session does not expose built-in amr, acr or a session-bound MFA-completion record. Its environment-wide Required MFA does not generally cover SSO. A custom backend TOTP challenge can establish fresh A2 evidence, but does not alone satisfy the approved phishing-resistant A3 requirement. A verified passkey ceremony or trusted upstream SSO assurance record must be demonstrated.
+
+Auth0's current MFA guidance describes amr: mfa in the ID token after successful MFA, and Post Login Actions can add namespaced claims to ID and access tokens. This is a stronger starting point for D-021 evidence than WorkOS's default hosted token contract. It remains incomplete proof: ContractLens must establish which factor was used, whether it satisfies A3 phishing resistance, how SSO is treated, and how freshness and evidence are bound to the same user, session, organisation and protected operation. An ID token must not be substituted for an API access token.
+
+Both vendors document Next.js 16 proxy.ts integration. WorkOS documents session.revoked events and session list/revoke APIs. Auth0's own support guidance confirms that its tenant session and the Next.js application session are distinct and are not automatically synchronised by the SDK. Neither provider's session API/event alone demonstrates D-014 compliance for ContractLens local sessions, caches or in-flight streams.
+
+WorkOS's current public security review still states AWS us-east-1 for customer data and us-west-2 for replicated backups. Its public pricing currently lists AuthKit free up to one million monthly active users, $2,500/month per additional million, first-tier SSO/Directory Sync at $125 per connection/month, custom domain at $99/month, SIEM log streaming at $125/month per connection and event retention at $99 per million events stored. These are published list prices, not a negotiated quote.
+
+Auth0's current pricing page distinguishes Free, Essentials, Professional and Enterprise tiers and B2B feature entitlements; Enterprise advertises a 99.99% SLA and enterprise support, while private deployment is an add-on. The exact applicable B2B/MFA/SSO price, support terms and regional deployment quote remain unknown. Public pricing cannot substitute for a written quote.
+
+### 17.9 Provider-selection gate evidence matrix
+
+| Gate | WorkOS AuthKit | Auth0 | Disposition |
+|---|---|---|---|
+| D-021 A1/A2 MFA evidence | TOTP/passkey support; backend session-bound proof needs explicit challenge/evidence design | Post-MFA ID-token amr and Actions provide a stronger starting point; exact flow remains untested | OPEN |
+| D-021 A3 phishing-resistant proof | Hosted passkey support exists, but factor-specific session-bound backend proof is not established | Passkeys and MFA evidence capabilities exist; factor-specific A3 claim/session proof not established | OPEN |
+| SSO assurance | Environment-wide Required MFA does not generally apply; per-connection upstream assurance must be proven | Exact enterprise SSO assurance and post-MFA claim semantics must be proven | OPEN |
+| Token validation | aud absent by default; validate trusted issuer and client_id, or configure/validate audience | Validate issuer, audience, signature, token type and any custom claim; ID/access token distinction is mandatory | OPEN |
+| Next.js/Vercel | Next.js 16 proxy.ts documented; exact ContractLens 16.3.6 and deployment paths untested | Next.js 16 SDK v4 proxy.ts documented; exact ContractLens 16.3.6 and deployment paths untested | OPEN |
+| D-014 revocation | Session API and session.revoked event documented; local session/cache/stream enforcement remains ContractLens responsibility | Tenant/app sessions differ; explicit local-session synchronisation and stream/cache controls required | OPEN |
+| Data/backup residency and DPA | Publicly documented US East primary and US West replicated backup; executed terms and customer acceptance outstanding | Public/private deployment choices; actual region, backup/DR and executed terms unverified | OPEN |
+| Pricing/support/SLA | Public list pricing available; exact projected quote and selected support/SLA terms absent | Tiered/B2B pricing and Enterprise quote required; exact quote absent | OPEN |
+| D-018 recovery compatibility | Provider recovery cannot establish organisation ownership | Provider recovery cannot establish organisation ownership | Application policy D-018 controls |
+
+### 17.10 Gate conclusion and next evidence required
+
+**No provider is selected.** WorkOS remains the conditional preferred candidate for evaluation under D-019, but Auth0 is now explicitly recognised as a credible alternative with a stronger documented starting point for MFA evidence. This does not reverse D-019 or approve either vendor.
+
+Before provider selection can be requested, the following evidence is required:
+1. A written, factor-by-factor D-021 proof design covering A1/A2/A3, SSO and the exact same-session/organisation/action binding. It must identify a phishing-resistant A3 path and reject unverified claims.
+2. Vendor-confirmed primary, backup and disaster-recovery regions; applicable DPA, subprocessors, retention/deletion and incident terms; and customer-residency acceptance.
+3. Like-for-like written WorkOS and Auth0 B2B quotes using the same MAU, SSO connections, MFA factors, domains, audit/log volume, support and SLA assumptions.
+4. A bounded staging proof plan for the exact Next.js 16.3.6/Vercel configuration, token validation, API routes, streaming, Server Actions, preview domains, cookie forwarding and cache isolation.
+5. A multi-instance D-014 test plan proving local-session invalidation, five-second cache/stream checks and global denial within 30 seconds.
+
+Until these are obtained and reviewed, D-020 remains OPEN and P1-A remains a draft. No account connection, contract, procurement, paid plan, SDK/dependency, source, schema, migration, environment, secret, deployment or production change is authorised.
