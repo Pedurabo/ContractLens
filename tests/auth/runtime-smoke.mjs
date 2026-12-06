@@ -414,6 +414,52 @@ try {
   assert.notEqual(secondDeviceSessionId, sessionId);
   console.log("PASS independent device sign-in preserves the first device's active session");
 
+  // Resend creates a fresh token, invalidates the previous link, and is
+  // bounded both per account in PostgreSQL and per source IP by Better Auth.
+  const secondEmail = `f1-resend-${Date.now()}@contractlens.invalid`;
+  const secondSignup = await request("/api/auth/sign-up/email", {
+    method: "POST",
+    body: { name: "F1 Resend Test", email: secondEmail, password },
+  });
+  assert.equal(secondSignup.status, 200, "Second pending account must be created.");
+  const secondUserId = (await secondSignup.json()).user.id;
+  const secondInitialUrl = await latestVerificationUrl(secondEmail);
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    const resend = await request("/api/auth/send-verification-email", {
+      method: "POST",
+      body: { email: secondEmail, callbackURL: "/" },
+    });
+    assert.equal(resend.status, 200, `Resend attempt ${attempt} should be accepted.`);
+    await resend.text();
+  }
+  const rateLimitedResend = await request("/api/auth/send-verification-email", {
+    method: "POST",
+    body: { email: secondEmail, callbackURL: "/" },
+  });
+  assert.equal(rateLimitedResend.status, 429, "The fourth resend request in the window must be rate-limited.");
+  const latestSecondUrl = await latestVerificationUrl(secondEmail);
+
+  const supersededTokenResponse = await followVerificationUrl(secondInitialUrl);
+  await assertVerificationRejected(supersededTokenResponse, "Superseded verification token");
+  const crossAccountResponse = await followVerificationUrl(latestSecondUrl, firstSigninCookie);
+  await assertVerificationRejected(crossAccountResponse, "Cross-account verification attempt");
+  const stillPendingSecondUser = await db.query(
+    'SELECT "emailVerified" FROM "user" WHERE "id" = $1',
+    [secondUserId],
+  );
+  assert.equal(stillPendingSecondUser.rows[0].emailVerified, false);
+
+  const secondVerification = await followVerificationUrl(latestSecondUrl);
+  assert.ok(secondVerification.status < 400, `Latest resend verification failed with HTTP ${secondVerification.status}.`);
+  const secondVerified = await db.query(
+    'SELECT "emailVerified" FROM "user" WHERE "id" = $1',
+    [secondUserId],
+  );
+  assert.equal(secondVerified.rows[0].emailVerified, true);
+  const secondReplay = await followVerificationUrl(latestSecondUrl);
+  await assertVerificationRejected(secondReplay, "Replayed resent verification token");
+  console.log("PASS resend replaces old tokens, enforces resend throttling, rejects cross-account use, and verifies once");
+
   // A separately running application instance sharing only the same database
   // must resolve the same opaque session before revocation.
   const secondaryBeforeRevocation = await requestAt(
@@ -510,6 +556,35 @@ try {
   console.log(
     `PASS D-014 cross-instance session revocation: second instance denied within ${crossInstanceDenialMs}ms after committed sign-out`,
   );
+
+  // Force the persisted one-hour token record past expiry in the disposable
+  // CI database. Better Auth's signed token is still syntactically valid, so
+  // this proves the application-side expiry boundary is independently enforced.
+  const expiredEmail = `f1-expired-${Date.now()}@contractlens.invalid`;
+  const expiredSignup = await request("/api/auth/sign-up/email", {
+    method: "POST",
+    body: { name: "F1 Expiry Test", email: expiredEmail, password },
+  });
+  assert.equal(expiredSignup.status, 200);
+  const expiredUserId = (await expiredSignup.json()).user.id;
+  const expiredUrl = await latestVerificationUrl(expiredEmail);
+  await db.query(
+    'UPDATE "verification" SET "expiresAt" = NOW() - INTERVAL \'1 second\' WHERE "id" = $1',
+    [`contractlens-email-verification:${expiredUserId}`],
+  );
+  const expiredVerification = await followVerificationUrl(expiredUrl);
+  await assertVerificationRejected(expiredVerification, "Expired verification token");
+  const expiredUserState = await db.query(
+    'SELECT "emailVerified" FROM "user" WHERE "id" = $1',
+    [expiredUserId],
+  );
+  const expiredPrincipalState = await db.query(
+    'SELECT "status" FROM "contractlens_principal" WHERE "authUserId" = $1',
+    [expiredUserId],
+  );
+  assert.equal(expiredUserState.rows[0].emailVerified, false);
+  assert.equal(expiredPrincipalState.rows[0].status, "PENDING_EMAIL_VERIFICATION");
+  console.log("PASS expired verification token cannot activate an account");
 
   console.log("F1 runtime authentication/session acceptance: PASS");
 } finally {
