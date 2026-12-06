@@ -8,7 +8,8 @@ export async function GET(
 ) {
   try {
     if (!(await getAuthenticatedPrincipal(request))) return unauthenticatedResponse();
-    return resourceAuthorizationPendingResponse();
+    const authorizationGate = resourceAuthorizationGate();
+    if (!authorizationGate.allowed) return authorizationGate.response;
     const { id } = await params;
 
     const document = await prisma.document.findUnique({
