@@ -123,3 +123,32 @@ The repository root `AGENTS.md` requires reading the locally installed, version-
 **No cost claim:** MIT package licences remove package licence fees; they do not make hosting, database capacity, email delivery, operations, support, backup/recovery or third-party customer identity-provider licensing cost-free.
 
 **Status:** design/preflight plan only. No package installation, source/schema change, migration, test execution, provider connection, paid service, deployment or production operation is authorised or claimed complete.
+
+
+## 9. F0 read-only preflight results — 2026-12-06
+
+### Confirmed from authoritative `main`
+
+- Application manifest pins Next.js **16.3.6**.
+- Lockfile resolves `prisma`, `@prisma/client` and `@prisma/adapter-pg` to **7.10.0**.
+- Prisma schema generates the client under `src/generated/prisma`.
+- `lib/prisma.ts` constructs `PrismaPg` from `DATABASE_URL` and passes it to the generated Prisma client.
+- `prisma7.config.ts` points migrations at `prisma/migrations` and reads the datasource URL from `DATABASE_URL`.
+- `prisma/migrations/migration_lock.toml` currently declares **SQLite**, while the runtime/schema datasource is **PostgreSQL**. This is a material migration-history inconsistency and blocks safe schema generation/application until separately reconciled under the existing P0 controls.
+- The inspected main `package.json` does not currently contain Better Auth core, SSO or SCIM packages. No package was installed or added.
+
+### F0 status
+
+| Check | Result |
+|---|---|
+| Better Auth core/SSO/SCIM public package licences | MIT confirmed from official package/repository sources |
+| Next.js major/minor version | 16.3.6 confirmed from manifest |
+| Prisma/Client/PostgreSQL adapter versions | 7.10.0 confirmed from lockfile |
+| Existing Prisma adapter shape | PostgreSQL driver adapter confirmed in source |
+| Prisma migration provider alignment | **BLOCKED** — migration lock says SQLite |
+| SCIM native interactive transaction support on this exact runtime | **NOT VERIFIED** — no test run |
+| Locally installed Next.js 16.3.6 integration/security guides required by root `AGENTS.md` | **NOT VERIFIED** — GitHub source review cannot substitute for the required local installed documentation |
+| Isolated non-production database and independent credentials | **NOT VERIFIED** |
+| Package installation/schema migration/source change | **NOT PERFORMED** |
+
+**F0 disposition:** PARTIAL / BLOCKED. The existing PostgreSQL runtime does match Better Auth's documented Prisma 7/PostgreSQL integration pattern, but that is not proof of this exact adapter's SCIM transaction behaviour or safe migration readiness. Do not install packages or generate/apply migrations until the SQLite/PostgreSQL migration inconsistency, local Next.js guide requirement and isolated non-production database boundary are resolved. P0 remains frozen.
