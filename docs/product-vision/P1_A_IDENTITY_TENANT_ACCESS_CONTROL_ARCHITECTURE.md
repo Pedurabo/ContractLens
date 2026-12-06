@@ -147,7 +147,7 @@ Required behaviour independent of provider:
 - Protect state-changing cookie-authenticated requests against CSRF using a documented strategy.
 - Rotate session identifiers after authentication and privilege changes.
 - Support server-side session invalidation and account suspension.
-- Apply idle and absolute session lifetimes after risk/customer requirements are agreed.
+- Apply D-021's approved 12-hour absolute authenticated-session lifetime and one-hour inactivity timeout. A2/A3 step-up freshness is separately limited to 10/5 minutes; token refresh does not reset it.
 - Never put provider secrets or privileged tokens in browser-visible code.
 - Do not accept user ID, role, organisation ID or workspace ID from request JSON as an authenticated claim.
 
@@ -174,7 +174,7 @@ Candidate permission families:
 - `workspaces:manage`, `organization:manage`, `roles:assign`.
 - `audit:read`, `retention:manage`, `data:export`, `data:delete`.
 
-This catalogue is a starting point for review, not a final permission contract. Permissions must be checked server-side in shared policy/service functions. A role check alone is insufficient where the resource belongs to another workspace or where a user has only been granted read access to a specific shared item.
+D-025 approves the initial role/action matrix and route-level enforcement boundaries. The permission names above are logical policy vocabulary; implementation must map them to the approved role/action matrix and enforce them server-side in shared policy/service functions. A role check alone is insufficient where the resource belongs to another workspace or where a user has only been granted read access to a specific shared item.
 
 ### 6.1 Tenant isolation invariants
 
@@ -244,7 +244,7 @@ The design must distinguish:
 - User-requested export from administrator export.
 - Audit retention from contract/document retention.
 
-Retention periods, legal holds, data-subject request handling, export formats and deletion SLAs remain policy decisions requiring customer/legal validation. Do not invent fixed retention periods in implementation.
+Audit-event retention and integrity are governed by approved D-022 defaults and controls. Those audit periods do not automatically apply to customer contract content, extracted text, chats, citations, derived analysis or exports. Customer-content classification, retention, legal holds, data-subject requests, export formats and deletion SLAs remain separate open policy requirements requiring product, privacy/legal and customer validation. Do not invent or reuse audit retention periods for customer content.
 
 ## 10. Migration and rollout constraints
 
@@ -264,82 +264,84 @@ Do not make tenant IDs nullable indefinitely as a convenience. Any transitional 
 
 ## 11. Security and acceptance criteria
 
-P1-A is ready for implementation planning only when the design is approved and the following are specified:
+P1-A is ready for implementation planning only when the design is approved and the following requirements and acceptance criteria are specified.
+
+**Checklist semantics:** a checked item means the policy, architecture requirement or acceptance criterion is specified/approved in the design. It does **not** mean implementation exists, a test has run, or a control has passed. Implementation and test execution remain NOT STARTED and NOT AUTHORISED.
 
 ### Authentication
-- [ ] Identity provider and protocol selected with documented rationale.
-- [ ] Server-side session/token verification, revocation, CSRF and cookie controls specified.
-- [ ] Invitation, account-linking, suspension, recovery and logout flows specified.
-- [ ] No client-controlled identity or role claims accepted.
+- [ ] Final identity provider and protocol selected with documented rationale (D-020 remains OPEN).
+- [x] Provider-neutral server-side session/token verification, trusted issuer/client binding, expiry, revocation, CSRF and secure-cookie controls specified; exact provider-specific validation and staging proof remain outstanding.
+- [x] Invitation, membership suspension, recovery and logout requirements specified; account-linking policy remains OPEN for product-owner approval.
+- [x] No client-controlled identity, role, organisation or workspace claims accepted.
 
 ### Tenant and membership
-- [ ] Organisation and workspace semantics approved.
-- [ ] User membership lifecycle and owner-recovery rules approved.
-- [ ] Every tenant-owned entity and relationship mapped to tenant/workspace scope.
-- [ ] Existing-record ownership/backfill strategy is evidence-based and reversible.
+- [x] Organisation and workspace semantics approved (D-007).
+- [x] Membership lifecycle states and Owner-recovery rules specified (D-018 and D-025).
+- [x] Tenant-owned entities and parent/child relationships mapped to organisation/workspace scope in the logical model and route policy.
+- [x] Evidence-first, reversible legacy-record ownership and quarantine policy approved (D-024); actual production mapping/backfill remains dependent on P0-R02 schema/history evidence and separate implementation approval.
 
 ### Authorisation
-- [ ] Permission catalogue and default role matrix approved.
-- [ ] Resource-level read/write/delete/export rules defined for every route.
-- [ ] Cross-tenant and cross-workspace access is denied by default.
-- [ ] Multi-document, citation, streaming and stop-generation relationship checks defined.
-- [ ] Background jobs and privileged support access use explicit identities and policies.
+- [x] Permission catalogue and initial role/action matrix approved (D-025).
+- [x] Resource-level read/write/delete/export rules mapped to all ten inspected API handlers (D-025).
+- [x] Cross-tenant and cross-workspace access denied by default.
+- [x] Multi-document, citation, streaming and stop-generation relationship checks specified (D-023/D-025).
+- [x] Background jobs and privileged support access require explicit service/principal identities and policies (D-017/D-025).
 
 ### Audit and privacy
-- [ ] Required audit event catalogue and tamper-resistance expectations defined.
-- [ ] Data classification, retention, deletion, legal hold and export policies specified.
-- [ ] Logging excludes document contents, secrets and session credentials.
+- [x] Audit event catalogue, append-only integrity requirements and approved audit-retention defaults specified (D-022).
+- [ ] Data classification and customer contract/document-content retention, deletion, legal-hold and export policy remain to be completed separately; D-022's audit retention schedule does not automatically apply to customer content.
+- [x] General and audit logging exclusions prohibit document contents, credentials, OTPs, secrets and session tokens.
 
 ### External-counterparty access
-- [ ] External identity is distinct from organisation membership and cannot self-assign tenant membership.
-- [ ] Invitation recipient binding, expiry, replay resistance, acceptance and revocation are specified.
-- [ ] Share grants are resource- and action-scoped, least-privileged and auditable.
-- [ ] External users cannot enumerate or infer unshared tenant resources.
-- [ ] Chats, messages, citations, exports, downloads and derived analysis are denied unless explicitly authorised.
-- [ ] Revocation and expiry are enforced for active sessions and long-running operations.
-- [ ] Approved revocation target: all access paths deny within 30 seconds of successful revocation commit; new requests deny on the next authoritative check; cached authorisation decisions have a maximum 5-second lifetime and are actively invalidated where available; streams and active downloads revalidate at least every 5 seconds and terminate when revocation is detected; outstanding links resolve current server-side grant state and cannot bypass revocation.
-- [ ] Cross-tenant negative tests cover guessed IDs, forwarded invitations, expired/revoked grants, unshared documents and mixed-scope requests.
+- [x] External identity is distinct from organisation membership and cannot self-assign tenant membership.
+- [x] Invitation recipient binding, expiry, replay resistance, acceptance and revocation are specified (D-013).
+- [x] Share grants are resource- and action-scoped, least-privileged and auditable (D-010–D-014).
+- [x] External users cannot enumerate or infer unshared tenant resources.
+- [x] Chats, messages, citations, exports, downloads and derived analysis are denied unless explicitly authorised (D-023).
+- [x] Revocation and expiry are enforced as normative design requirements for active sessions and long-running operations.
+- [x] Approved revocation target: all access paths deny within 30 seconds of successful revocation commit; new requests deny on the next authoritative check; cached authorisation decisions have a maximum 5-second lifetime and are actively invalidated where available; streams and active downloads revalidate at least every 5 seconds and terminate when revocation is detected; outstanding links resolve current server-side grant state and cannot bypass revocation (D-014).
+- [x] Cross-tenant negative-test cases cover guessed IDs, forwarded invitations, expired/revoked grants, unshared documents and mixed-scope requests.
 
-### Verification plan
-- [ ] Unit tests for policy decisions and role matrices.
-- [ ] Integration tests for every protected endpoint.
-- [ ] Cross-tenant negative tests for read, write, delete, compare, multi-document, research, citation and stop-generation paths.
-- [ ] IDOR tests using valid IDs from another tenant.
-- [ ] Suspended/revoked membership and expired-session tests.
-- [ ] Concurrency tests for membership revocation during long-running streams.
-- [ ] Revocation propagation tests record the successful revocation-commit timestamp and verify denial across fresh requests, pre-existing sessions, each cache node/region, outstanding view/download links and in-flight downloads/streams within the approved 30-second maximum.
-- [ ] Cache tests prove no authorisation decision survives more than 5 seconds after its creation and verify active invalidation where supported.
-- [ ] Stream/download tests prove revalidation occurs at least every 5 seconds and that access terminates promptly after revocation is detected.
-- [ ] Expiry tests verify the same fail-closed behaviour without requiring a manual revocation event.
-- [ ] Regression tests proving existing authorised single-tenant workflows still work.
-- [ ] Test fixtures use synthetic documents and isolated databases.
+### Verification plan — specified, not executed
+- [x] Unit tests for policy decisions and role matrices specified.
+- [x] Integration tests for every protected endpoint specified.
+- [x] Cross-tenant negative tests for read, write, delete, compare, multi-document, research, citation and stop-generation paths specified.
+- [x] IDOR tests using valid IDs from another tenant specified.
+- [x] Suspended/revoked membership and expired-session tests specified.
+- [x] Concurrency tests for membership revocation during long-running streams specified.
+- [x] Revocation propagation tests record the successful revocation-commit timestamp and verify denial across fresh requests, pre-existing sessions, each cache node/region, outstanding view/download links and in-flight downloads/streams within the approved 30-second maximum.
+- [x] Cache tests prove no authorisation decision survives more than 5 seconds after its creation and verify active invalidation where supported.
+- [x] Stream/download tests prove revalidation occurs at least every 5 seconds and that access terminates promptly after revocation is detected.
+- [x] Expiry tests verify the same fail-closed behaviour without requiring a manual revocation event.
+- [x] Regression tests proving existing authorised single-tenant workflows still work specified.
+- [x] Test fixtures use synthetic documents and isolated databases specified.
 
-P1-A is not complete merely when a schema or login screen exists. Completion requires server-side enforcement, repeatable cross-tenant regression evidence and verified preservation of existing workflows.
+P1-A is not complete merely when a schema or login screen exists. Completion requires the approved design, separately authorised implementation, server-side enforcement, repeatable cross-tenant regression evidence and verified preservation of existing workflows.
 
-## 12. Open decisions (not silently assumed)
+## 12. Remaining open decisions and external dependencies
 
-1. Which identity provider and OIDC/session architecture should be selected?
-2. **Resolved — initial workspace launch model:** each organisation launches with one default workspace. The tenancy and authorisation model must support multiple workspaces later, without changing the organisation-level security boundary. Multi-workspace creation is not part of the initial release.
-3. **Partially resolved — external-counterparty invitation authority:** Owners may invite external counterparties. An Admin may do so only when an Owner has explicitly granted that separate permission. Members and Reviewers cannot invite external counterparties by default. The broader role/action matrix remains subject to route-by-route and resource-family validation; the specific internal-sharing, audit-access and privileged-support boundaries are resolved by D-015 through D-017.
-4. **Resolved — sole-Owner recovery (D-018):** normal identity-provider recovery restores the same verified identity; exceptional recovery requires independently verified organisational authority, two-person review, a documented case and a 48-hour notification/challenge period where available. Emergency deviation requires a separately approved procedure. D-017 support-access controls remain independent.
-5. Which audit events and retention periods are mandatory for the initial customer segment? (Role-based audit visibility and export authority are resolved by D-016.)
-6. Which existing records can be reliably mapped to an owner/tenant, and what is the approved handling for records that cannot?
+The approved decisions below supersede the earlier draft questions. The remaining design decisions and dependencies are:
 
-**Resolved product-scope decision:** external counterparties are included in the initial enterprise release through controlled, document-level sharing. They are not automatically organisation members. P1-A defines the identity, invitation, share-grant, access-control and audit foundations; full negotiation and lifecycle collaboration remains in P3.
+1. **D-020 — final identity-provider selection:** WorkOS AuthKit remains the conditional preferred candidate for evaluation and Auth0 the fallback under D-019. Neither is selected. Final selection remains dependent on A1/A2/A3 and SSO assurance proof, exact token/session validation, residency and contractual commitments, recovery/backup obligations, exact-stack compatibility, support/SLA and like-for-like commercial evidence.
+2. **Account linking — OPEN:** the identity model specifies stable internal User IDs and unique verified `issuer + subject` links, but does not yet approve how an already authenticated user links a second provider identity, how duplicate links are prevented, or how an account is recovered when the original identity is unavailable. Proposed safe default for review: never auto-link by email, domain or display name; require an already authenticated existing account, fresh A2, successful authentication of the new identity, uniqueness checks, audit and notification to existing verified channels. If the existing identity cannot be used, follow D-018 recovery rather than manual support linking.
+3. **Data classification and customer-content lifecycle — OPEN:** D-022 approves audit-event integrity and audit-retention defaults, but does not establish the full classification and retention policy for customer contracts, extracted text, chats, citations, derived analysis, exports and personal data. Proposed classification for review: Public, Internal, Confidential and Restricted; customer contract content and derived artifacts default to Confidential; credentials, tokens, authenticator secrets and recovery secrets are Restricted. Define handling, access, encryption, third-party processing, retention, legal hold, export and deletion rules before implementation.
+4. **P0-R02 production schema/history dependency:** D-024's evidence-first ownership and quarantine policy is approved. Actual legacy-record ownership mapping, relationship reconciliation and any backfill design cannot be completed until the frozen P0 database/schema/history evidence work resumes and authoritative production schema/history is established. No production database access or migration is authorised by P1-A.
 
-### 12.1 Recommended baseline for review — not yet approved
+### Resolved and approved decisions
 
-The following defaults are recommended to make the remaining decisions concrete. They are design recommendations only; none selects a vendor, creates a legal retention commitment or authorises implementation.
+- **D-007:** one default workspace per organisation for initial release; preserve organisation-to-many-workspaces design for later.
+- **D-015–D-017:** internal-sharing, tenant audit access/export and privileged platform-support boundaries approved.
+- **D-018:** sole-Owner account recovery and ownership-continuity policy approved.
+- **D-019:** WorkOS AuthKit preferred for continued due diligence; Auth0 fallback; this is not final provider selection.
+- **D-021:** A1/A2/A3 MFA assurance policy, freshness windows, session limits, invalidation and SSO fail-closed requirements approved.
+- **D-022:** audit-event catalogue, integrity model, access boundaries and audit-retention defaults approved.
+- **D-023:** resource lineage and derived-analysis access policy approved.
+- **D-024:** legacy-record ownership, tenant/workspace mapping and reconciliation policy approved.
+- **D-025:** initial role/action matrix and route-level enforcement boundaries approved.
 
-| Decision area | Recommended initial-release baseline | Rationale and approval boundary |
-|---|---|---|
-| Identity provider and sessions | Use a managed OIDC-compatible identity provider behind a provider-neutral ContractLens identity/session adapter. Do not select a vendor until a short evaluation verifies issuer/subject stability, MFA, account recovery, invitation/account-linking, session revocation, Next.js compatibility, data-processing terms, region, support and total cost. Use server-side sessions with secure HttpOnly cookies for the browser unless a documented threat/architecture review supports another pattern. | Avoid provider lock-in and avoid choosing a service based only on framework convenience. Vendor selection remains open pending evidence and explicit approval. |
-| Workspace model | **Agreed launch baseline:** one default workspace per organisation at initial release. Preserve an organisation-to-many-workspaces model and enforce workspace-aware resource scope from the beginning so multiple workspaces can be enabled later without changing the tenant security boundary. | Initial launch scope is resolved. Later multi-workspace enablement remains a future product/release decision; this does not authorise implementation. |
-| Roles and permissions | Start with four organisation roles: **Owner**, **Admin**, **Member**, and **Reviewer**. Use a separate, non-membership **External Collaborator** grant for counterparties. Owner controls ownership transfer and organisation-wide destructive/security settings; Admin manages day-to-day membership and workspace configuration but cannot transfer ownership or remove the final owner; Member works with resources permitted in their workspace; Reviewer receives read/review capabilities only. Every role is a permission bundle, not a bypass of resource-level checks. **Agreed external-invitation rule:** Owner may invite external counterparties; Admin may invite them only when an Owner has explicitly granted the separate external-invitation permission. Members and Reviewers cannot invite external counterparties by default. | Establishes least privilege without making external users tenant members. The Owner's grant must be explicit, revocable and auditable. The detailed role/action matrix remains subject to route-by-route validation. Internal sharing, audit-log visibility/export and privileged platform-support boundaries are resolved by D-015 through D-017. External invitation, grant creation, grant modification and grant revocation are separately governed by the agreed rules below. Billing entitlements must remain separate from security roles. |
-| Owner recovery and support access | **Approved recovery policy (D-018):** maintain at least one active Owner; encourage but do not require two. Normal recovery uses the identity provider's documented process and restores the same verified identity. Exceptional sole-Owner recovery requires normal recovery to have failed or be unavailable, independently verified organisational authority, a documented case/evidence record, two-person review and an auditable decision. Notify previously registered organisational contacts where available and allow a **48-hour notification/challenge period** before ownership transfer. Any emergency deviation requires a separately approved procedure, documented urgency, two-person approval, prompt notification when permissible and post-event review. If authority cannot be independently established, deny recovery. Recovery does not grant support access to contract contents; D-017 applies independently. | Prevents ownerless tenants, identity substitution and hidden support access. Evidence sources, operator roles, emergency process and legal/contractual requirements must be operationally documented before use. |
-| External-share revocation propagation | Approved target: deny new requests on the next authoritative authorisation check; cap cached authorisation decision lifetime at 5 seconds and actively invalidate caches where available; revalidate long-running streams and active downloads at least every 5 seconds and terminate them when revocation is detected; resolve every outstanding view/download link through server-side grant state, never a long-lived bearer URL; achieve global denial across sessions, caches, links and in-flight operations within 30 seconds of successful revocation commit. | A single measurable upper bound makes revocation testable across distributed components. This is an approved product security requirement and acceptance target. It is not a claim that the current system already meets it, nor an externally published contractual SLA. Implementation feasibility and measured compliance must be evidenced before release. |
-| Audit and retention | Define a mandatory event catalogue and append-only, access-controlled audit trail for authentication/security events, membership/role changes, invitations/share grants, sensitive resource access, export/download, deletion, retention/legal-hold actions and privileged support. Capture actor, tenant, target, action, outcome, timestamp and correlation ID; exclude contract contents, tokens and secrets. Separate audit retention from document retention and make retention policy configurable by validated legal/customer requirements. Do not hard-code a duration until jurisdiction, customer commitments and legal-hold requirements are assessed. | Establishes traceability without inventing a universal retention period. Retention schedule, immutability controls, customer visibility and export obligations need approval. |
-| Legacy record ownership | Map existing records only from reliable, independently corroborated provenance (for example, verified uploader/account metadata or authoritative customer ownership records). Do not infer ownership from filenames, content, access history alone or “first user” logic. Records with ambiguous or missing ownership enter a restricted quarantine/reconciliation state: inaccessible to ordinary users and external collaborators until an authorised owner is verified. Preserve original IDs and relationships; record mapping evidence and reviewer. Require a reversible, independently validated backfill plan after P0-R02 production schema/history is resolved. | Protects customer confidentiality and avoids cross-tenant assignment. The final mapping method and quarantine/recovery workflow depend on actual production data evidence; no mapping is approved by this proposal. |
+### 12.1 Initial recommended baseline — historical; superseded where later approved decisions exist
+
+The original baseline below remains useful as rationale and architecture context. Where it conflicts with D-007, D-015–D-019 or D-021–D-025, the later approved decision is normative. D-020 and the two internal policy gaps above remain open.
 
 ### Approved sole-Owner recovery policy — D-018
 
@@ -433,13 +435,15 @@ This milestone does **not** include:
 
 ## 14. Review outcome
 
-**Review status:** Partial policy approval recorded — 2026-12-06. P1-A remains a draft pending the remaining architecture decisions and full design approval.  
-**P1-A design completion:** Not complete. Internal-sharing, audit-access and privileged-support boundaries are approved; identity-provider selection, audit event/retention policy, legacy ownership and route-by-route permission validation remain open; sole-Owner recovery policy is approved by D-018.  
-**Implementation status:** Not started; no implementation authorised.  
-**P0 status:** Remains in progress; CL-P0-R10 remains OPEN / High priority.
+**Review status:** P1-A design review substantially advanced; full Design 1.0 approval NOT YET REQUESTED.  
+**Approved design decisions:** D-007, D-015–D-018 and D-021–D-025 are approved product/security policies. D-019 records a conditional candidate preference only. D-020 remains OPEN.  
+**Remaining P1-A design gaps:** final provider selection and provider evidence (D-020); account-linking policy; data classification and customer contract/document-content lifecycle policy.  
+**External dependency:** D-024's ownership/quarantine policy is approved, but actual legacy-record mapping/backfill depends on authoritative P0-R02 production schema/history evidence.  
+**Route/acceptance review:** ten inspected API handlers across eight route files have a route-level enforcement and negative-test mapping in D-025. The acceptance plan is specified; no implementation or test execution is claimed.  
+**Implementation status:** NOT STARTED and NOT AUTHORISED.  
+**P0 status:** temporarily FROZEN by user direction until the agreed Vercel 30-hour waiting period expires.
 
-**Next bounded task:** reconcile the approved role/action boundaries against the route/service inventory, then resolve the remaining identity-provider, owner-recovery, audit-event/retention and legacy-record decisions before requesting full P1-A Design 1.0 approval. The initial workspace launch model is agreed: one default workspace per organisation, with multi-workspace support retained for a later release. Only after design approval and separate implementation authorisation should an implementation plan be prepared.
-
+**Next bounded task:** close the remaining provider assurance and token-validation evidence, then resolve the account-linking and data-classification/customer-content lifecycle proposals. After those decisions, run the final consistency review, consolidate P1-A Design 1.0 and present the complete design for explicit user approval. Do not start implementation or resume P0 before the user's stated conditions are met.
 
 ## 15. Read-only route and service permission-boundary validation — 2026-12-06
 
@@ -1134,3 +1138,36 @@ The current official-documentation review and detailed acceptance update are rec
 **Gate disposition after this review:** IDP-02 WorkOS PARTIAL / Auth0 PARTIAL; IDP-03 WorkOS PARTIAL / Auth0 PARTIAL; IDP-04 WorkOS PARTIAL / Auth0 PARTIAL. Public documentation improves the design evidence but no provider gate is passed. IDP-01, IDP-05 and IDP-10 still require exact token/session and ContractLens-stack proof. Contractual, residency, support, recovery and commercial gates remain open as recorded in the worksheet.
 
 **Decision impact:** retain D-019's conditional WorkOS evaluation preference and Auth0 fallback. No provider is selected. Do not calculate a weighted score before mandatory gates are evidenced or formally dispositioned. This is a design update only and does not authorise vendor outreach, accounts, procurement, contracts, paid plans, SDKs, source, schema, secrets, environments, deployment or production changes.
+
+
+## 23. P1-A architecture completeness review — 2026-12-06
+
+### 23.1 Approved design baseline
+
+The following product/security decision set is approved and forms the normative P1-A design foundation: D-007, D-015–D-018 and D-021–D-025. D-019 approves only the preference to continue WorkOS evaluation with Auth0 as fallback. It does not select a provider. D-023 governs derived-resource lineage and D-024 governs legacy ownership/reconciliation; D-025 maps the approved initial role/action boundaries to the inspected API handlers.
+
+### 23.2 Remaining design closure items
+
+| Item | Current state | Closure evidence |
+|---|---|---|
+| D-020 final identity provider | OPEN | Mandatory A1/A2/A3 and SSO gates; exact token/session validation; contractual residency/DPA; backup/recovery; support/SLA; like-for-like 12-/36-month quotes; exact-stack proof |
+| Account linking | OPEN | Approved no-auto-link and authenticated linking/recovery policy; uniqueness, audit, notification and negative acceptance cases |
+| Data classification/customer content lifecycle | OPEN | Approved classification, handling, third-party processing, retention, legal hold, export and deletion rules |
+| Legacy-record implementation mapping | BLOCKED by P0-R02 evidence | Authoritative production schema/history and independently reviewed provenance; D-024 policy remains approved |
+
+### 23.3 Acceptance-criteria review status
+
+The design checklist in Section 11 distinguishes specification from execution. Policy and acceptance criteria for tenant isolation, roles, external sharing, lineage, audit, support, revocation and regression are specified in the approved decision sections. The test suite has not been implemented or executed. No control is represented as technically verified or production-ready.
+
+### 23.4 Design 1.0 exit conditions
+
+P1-A Design 1.0 may be presented for approval only after:
+1. D-020 is resolved or the product owner explicitly accepts a documented, bounded provider limitation and revised provider decision.
+2. Account linking and data classification/customer-content lifecycle policy are approved.
+3. The architecture, decision log, evaluation worksheet, progress tracker and master roadmap are reconciled with no contradictory open/approved statuses.
+4. All acceptance criteria are traceable to a decision, architecture section and future verification case.
+5. All P0 dependencies are clearly separated from P1-A design approval; P0-R02 may block implementation/backfill without silently reopening or changing approved D-024 policy.
+
+Formal P1-A Design 1.0 approval must be obtained explicitly from the user. Approval of individual decisions does not imply approval of the complete P1-A design.
+
+**Implementation boundary:** No source, dependency, schema, migration, database, storage, provider, key, environment, deployment, production or implementation action is authorised. P0 remains frozen under the user's direction.
