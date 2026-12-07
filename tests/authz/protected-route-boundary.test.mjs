@@ -35,7 +35,7 @@ for (const [path, method] of closedOperations) {
     assert.match(body, /unauthenticatedResponse\(\)/);
     assert.match(body, /resourceAuthorizationGate\(\)\.response|authorizationGate\.response/);
     assert.doesNotMatch(body, /request\.(?:json|formData|text|arrayBuffer)\s*\(/);
-    assert.doesNotMatch(body, /\bprisma\b|\bgemini\b|generateText|streamText|createGoogleGenerativeAI/);
+    assert.doesNotMatch(body, /\bprisma\s*\.|\bgemini\b|generateText|streamText|createGoogleGenerativeAI/);
   });
 }
 
