@@ -3,8 +3,8 @@
 **Assessment status:** NOT ACCEPTED / IMPLEMENTATION EVIDENCE REVIEW  
 **Assessment date:** 2026-12-07  
 **Application branch:** `feature/p1-f2-tenant-resource-authorization`  
-**Assessed source commit:** `dca99d926fbe0aeda6433e954b402dd0cd7d981b`  
-**Latest full validation:** [P1-F2 workflow #128](https://github.com/Pedurabo/ContractLens/actions/runs/47783715285) — success  
+**Assessed source commit:** `a45c9b3dc2e5100c594c89e3b98c7454147ab09c`  
+**Latest full validation:** [P1-F2 workflow #135](https://github.com/Pedurabo/ContractLens/actions/runs/47785126119) — success  
 **Controlling scope:** approved P1-F2 bounded scope and acceptance baseline, 2026-12-07  
 **P0 disposition:** administratively complete and indefinitely frozen; excluded from this assessment.
 
@@ -56,7 +56,7 @@ The numbering below follows Section 9 of the approved P1-F2 implementation plan.
 | 6 | External ShareGrant is exact, recipient-bound, time-limited, revocable and restricted to approved in-app document-read envelope | IMPLEMENTED FOR DOCUMENT READ / LIFECYCLE CLOSED | External document reads require exact recipient-bound grants and current grantor authority. External chat history, downloads, exports, research, comparison, derived access and onward sharing are denied. A2-dependent invitation/grant lifecycle mutations remain closed pending F3 assurance. |
 | 7 | Derived resources enforce D-023 across every required source | PARTIAL | Single-document chat history validates parent, source, tenant/workspace and citation lineage; multi-document chat, compare and research remain closed. Route-level/HTTP lineage tests and other derived-resource paths remain outstanding. |
 | 8 | D-014 cache, stream and revocation acceptance is met for supported topology; unsupported workflows remain disabled | PARTIAL | Next-request revocation has passed with independent Prisma clients and separately started Node.js processes sharing disposable PostgreSQL; timestamped test asserts the 30-second ceiling. Separately deployed hosts/regions are untested. No authorization-decision cache is used in the current path. Streams/downloads remain closed; five-second in-flight revalidation/termination is not implemented. See [D-014 evidence](P1_F2_D014_REVOCATION_EVIDENCE.md). |
-| 9 | Required minimum F2 audit events and privacy exclusions are verified | PARTIAL | Transactional allow/deny audit is tested for document read, document collection listing, external ShareGrant document reads and document registration/creation. Chat-history retrieval has parent `document:read` auditing but no distinct `chat:history:read` event or route-level fail-closed audit test. |
+| 9 | Required minimum F2 audit events and privacy exclusions are verified | PARTIAL | Transactional allow/deny audit is tested for document read, collection listing, external ShareGrant document reads, registration/creation and chat-history allow/deny decisions. The chat-history event is written before any response and its service has a fail-closed DB regression. Route-level failure injection and complete audit review for every protected operation remain outstanding. |
 | 10 | Existing authorized workflows pass regression tests using synthetic data | PARTIAL | Policy, DB authorization, registration, processing and lineage regressions pass. Upload/chat/compare/research are intentionally not integrated or enabled, so end-to-end authorized workflow regressions for those paths do not exist. |
 | 11 | F2 schema and tenant-query behaviour are validated against disposable CI PostgreSQL without altering frozen P0 migration history | VERIFIED FOR CI SCOPE | Workflow provisions disposable PostgreSQL 17 using Prisma `db push`; no migration/shared/production database operation is part of the workflow. |
 | 12 | 503 gate is removed only as part of accepted implementation, with positive and negative evidence for every formerly gated route | NOT MET / GATE MUST REMAIN | Gate removal is not authorised or recommended. Unsupported routes lack their complete operation-specific implementations and acceptance tests. |
@@ -68,7 +68,7 @@ The numbering below follows Section 9 of the approved P1-F2 implementation plan.
 1. Document collection listing writes a privacy-safe `document:list` event in the same transaction as the listing decision. The event records the visible count rather than document IDs/content.
 2. Internal and external document reads write allow/deny `document:read` events in the authorization transaction. Audit persistence failure prevents a successful content response.
 3. Document registration/creation authorization uses the shared audit writer and transaction boundary.
-4. Chat-history retrieval first invokes the parent document access service, which records `document:read`. It then performs a separate chat query and validates source/citation lineage. The route currently does not emit a distinct `chat:history:read` event. This should be resolved before claiming complete derived-resource audit coverage.
+4. Chat-history retrieval first invokes the parent document access service, which records `document:read`. It then validates source/citation lineage and writes a distinct `chat:history:read` allow/deny event before returning a response. Audit persistence failure propagates to the route's 500 response and prevents history disclosure. The audit write is a separate transaction from the chat query; route-level failure injection and a unified transaction boundary remain possible hardening work.
 5. The external ShareGrant path is explicitly excluded from chat-history access. This restriction must remain until a separately approved action-specific external chat policy exists.
 
 ## 5. D-014 disposition
