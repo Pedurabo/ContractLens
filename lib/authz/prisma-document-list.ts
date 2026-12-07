@@ -59,6 +59,12 @@ export function createDocumentListAccessService(database: typeof prisma = prisma
       ) {
         return denied("INVALID_PRINCIPAL_OR_SESSION");
       }
+      if (
+        verifiedPrincipal.principalType !== "INTERNAL" &&
+        verifiedPrincipal.principalType !== "EXTERNAL_COLLABORATOR"
+      ) {
+        return denied("PRINCIPAL_TYPE_NOT_SUPPORTED");
+      }
 
       const memberships = await tx.membership.findMany({
         where: { principalId: principal.id, status: "ACTIVE" },
