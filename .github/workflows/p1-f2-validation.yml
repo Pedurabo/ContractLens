@@ -1,6 +1,7 @@
 name: P1-F2 authorization policy validation
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - feature/p1-f2-tenant-resource-authorization
