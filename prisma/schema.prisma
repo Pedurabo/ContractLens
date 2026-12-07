@@ -175,9 +175,10 @@ model Verification {
 }
 
 model ContractLensPrincipal {
-  id         String   @id
-  authUserId String   @unique
-  status     String   @default("ACTIVE")
+  id            String   @id
+  authUserId    String   @unique
+  principalType String   @default("INTERNAL")
+  status        String   @default("ACTIVE")
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
   authUser   User     @relation(fields: [authUserId], references: [id], onDelete: Cascade)
