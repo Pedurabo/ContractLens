@@ -20,7 +20,8 @@ The database-backed regression suites currently verify:
 - Missing, wrong-recipient, expired, revoked and wrong-action grants are denied before document content is fetched.
 - External principals with membership records are denied.
 - Grantor authority and policy-version checks fail closed.
-- Revoking a ShareGrant is observed on subsequent requests through two independently instantiated Prisma clients.\n- A separately started Node.js process, with its own Prisma singleton and no inherited in-memory authorization state, reads successfully before revocation and denies after the parent process commits revocation. The same persisted authenticated session is used for both child-process checks.
+- Revoking a ShareGrant is observed on subsequent requests through two independently instantiated Prisma clients.
+- A separately started Node.js process, with its own Prisma singleton and no inherited in-memory authorization state, reads successfully before revocation and denies after the parent process commits revocation. The same persisted authenticated session is used for both child-process checks.
 - Revoking the grantor's membership invalidates the ShareGrant on subsequent requests through both independently instantiated access-service instances.
 - Internal resource-grant and tenant-membership revocation are observed through two independently instantiated Prisma clients.
 - Revoking a reviewer assignor's membership invalidates the review assignment across two independently instantiated access-service instances.
@@ -33,7 +34,8 @@ Relevant successful CI evidence:
 - [Run #117](https://github.com/Pedurabo/ContractLens/actions/runs/47780146503) — collection audit fail-closed regression.
 - [Run #119](https://github.com/Pedurabo/ContractLens/actions/runs/47781099251) — grantor membership revocation regression.
 - [Run #120](https://github.com/Pedurabo/ContractLens/actions/runs/47781511452) — reviewer assignor authority revocation regression.
-- [Run #122](https://github.com/Pedurabo/ContractLens/actions/runs/47781911350) — D-014 post-commit revocation timing assertion and full configured P1-F2 workflow.\n- [Run #126](https://github.com/Pedurabo/ContractLens/actions/runs/47783363325) — separately started Node.js process regression plus full configured P1-F2 workflow.
+- [Run #122](https://github.com/Pedurabo/ContractLens/actions/runs/47781911350) — D-014 post-commit revocation timing assertion and full configured P1-F2 workflow.
+- [Run #126](https://github.com/Pedurabo/ContractLens/actions/runs/47783363325) — separately started Node.js process regression plus full configured P1-F2 workflow.
 
 These CI tests use a disposable PostgreSQL service. Two independently instantiated Prisma clients demonstrate that the result is not dependent on one Prisma client instance or its in-memory state. The child-process test demonstrates propagation across separate Node.js processes sharing the same PostgreSQL service. It does not simulate separately deployed application hosts, network partitions, multiple regions or production cache nodes.
 
@@ -46,7 +48,8 @@ These CI tests use a disposable PostgreSQL service. Two independently instantiat
 | Grantor and reviewer-assignor authority revocation | Verified in CI | Same process limitation |
 | 30-second post-commit denial | Timestamped CI regression passed | Does not establish a production latency guarantee |
 | Five-second authorization cache maximum | No application-level decision cache in current access path | No deployed cache-node topology has been tested |
-| Separate Node.js processes sharing PostgreSQL | Verified in CI | A child process reads before revocation and a newly started child process denies after commit; both use the same disposable CI database |\n| Separately deployed application hosts / replicas | Outstanding | CI child processes run on one host; no deployed topology test performed |
+| Separate Node.js processes sharing PostgreSQL | Verified in CI | A child process reads before revocation and a newly started child process denies after commit; both use the same disposable CI database |
+| Separately deployed application hosts / replicas | Outstanding | CI child processes run on one host; no deployed topology test performed |
 | Multiple regions / replicas | Outstanding | No deployment or region test performed |
 | Delayed invalidation events, cache-node failure and recovery | Not applicable to the current no-cache access path, but topology evidence remains outstanding | Must be revisited if a cache or event-based invalidation layer is introduced |
 | Active stream termination within five seconds | Not implemented / not exposed | Chat-generation and research routes remain authorization-gated |
@@ -56,7 +59,7 @@ These CI tests use a disposable PostgreSQL service. Two independently instantiat
 
 Before D-014 can be marked fully accepted:
 
-1. Run a controlled integration test with at least two separately started application processes, each with its own Prisma client, against the same disposable PostgreSQL database. Keep the recipient's authenticated session active, revoke the grant through one process, and measure denial from the other process after the commit.
+1. Extend the child-process integration to separately deployed application hosts/replicas and, if applicable, each production region. Keep the recipient's authenticated session active, revoke through one host and measure denial from the others after commit.
 2. If production uses multiple regions or authorization caches, repeat against every relevant region/cache node. Capture revocation commit time, first denial time, process/region identity, and any cache/invalidation conditions. A future cache must never exceed the five-second decision lifetime.
 3. Before enabling streaming or downloads, implement and test server-side periodic grant revalidation at intervals no longer than five seconds, immediate termination on detected revocation, and revocable server-mediated link resolution. Record last event/byte time.
 4. Retest expiry as an equivalent fail-closed condition and include delayed invalidation/cache-node failure scenarios if those mechanisms are introduced.
