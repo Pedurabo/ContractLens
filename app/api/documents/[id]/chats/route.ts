@@ -1,5 +1,6 @@
 import { getAuthenticatedPrincipal, unauthenticatedResponse } from "@/lib/auth/session";
 import { getReadableDocumentForPrincipal } from "@/lib/authz/prisma-document-access";
+import { buildDocumentChatHistoryQuery } from "@/lib/authz/chat-history-query.mjs";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "../../../../../lib/prisma";
 
@@ -29,23 +30,9 @@ export async function GET(
       );
     }
 
-    const chat = await prisma.chat.findFirst({
-      where: { documentId: id },
-      orderBy: { updatedAt: "desc" },
-      include: {
-        messages: {
-          orderBy: { createdAt: "asc" },
-          include: {
-            citations: {
-              // Citation.documentId is independent of Message.chat.documentId.
-              // Scope evidence to the exact parent document authorized above.
-              where: { verified: true, documentId: id },
-              orderBy: { createdAt: "asc" },
-            },
-          },
-        },
-      },
-    });
+    // The query builder keeps both the chat and its citation evidence bound
+    // to the exact document whose read access was established above.
+    const chat = await prisma.chat.findFirst(buildDocumentChatHistoryQuery(id));
 
     if (!chat) {
       return NextResponse.json({
