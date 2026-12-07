@@ -30,8 +30,6 @@ export async function GET(
       );
     }
 
-    // The query builder keeps both the chat and its citation evidence bound
-    // to the exact document whose read access was established above.
     const chat = await prisma.chat.findFirst(buildDocumentChatHistoryQuery(id));
 
     if (!chat) {
@@ -39,6 +37,41 @@ export async function GET(
         chatId: null,
         messages: [],
       });
+    }
+
+    // This endpoint serves single-document history only. A missing, mixed,
+    // cross-tenant, or otherwise inconsistent source set invalidates the
+    // complete derived artifact; never return a partial transcript.
+    const [source] = chat.sources;
+    const validSingleSource =
+      chat.documentId === id &&
+      chat.sources.length === 1 &&
+      source.chatId === chat.id &&
+      source.documentId === id &&
+      Boolean(chat.organizationId) &&
+      Boolean(chat.workspaceId) &&
+      source.organizationId === chat.organizationId &&
+      source.workspaceId === chat.workspaceId;
+
+    const validCitationLineage = chat.messages.every((message) =>
+      message.citations.every((citation) =>
+        Boolean(
+          citation.source &&
+          citation.source.id === citation.sourceId &&
+          citation.source.chatId === chat.id &&
+          citation.source.documentId === citation.documentId &&
+          citation.source.documentId === id &&
+          citation.source.organizationId === chat.organizationId &&
+          citation.source.workspaceId === chat.workspaceId
+        )
+      )
+    );
+
+    if (!validSingleSource || !validCitationLineage) {
+      return NextResponse.json(
+        { error: "Document not found" },
+        { status: 404 }
+      );
     }
 
     return NextResponse.json({
