@@ -26,15 +26,16 @@ function denied(reason: string) {
  * resolution remains closed until the external-principal identity contract
  * is implemented.
  */
-export async function getReadableDocumentForPrincipal(
-  principal: F1Principal,
-  documentId: string,
-) {
+export function createDocumentAccessService(database: typeof prisma = prisma) {
+  return async function getReadableDocumentForPrincipal(
+    principal: F1Principal,
+    documentId: string,
+  ) {
   if (!principal?.id || !principal.authUserId || !principal.sessionId || !documentId) {
     return denied("INVALID_REQUEST_CONTEXT");
   }
 
-  return prisma.$transaction(async (tx: Tx) => {
+  return database.$transaction(async (tx: Tx) => {
     const now = Date.now();
     const nowDate = new Date(now);
 
@@ -318,4 +319,7 @@ export async function getReadableDocumentForPrincipal(
       document,
     };
   }, { isolationLevel: "RepeatableRead" });
+  };
 }
+
+export const getReadableDocumentForPrincipal = createDocumentAccessService();
