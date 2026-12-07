@@ -25,7 +25,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: p1-f2-validation-${{ github.ref }}
+  group: p1-f2-validation-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: true
 
 jobs:
