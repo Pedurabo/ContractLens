@@ -140,25 +140,35 @@ export function createDocumentCreationAuthorizationService(
             const workspace = organization?.defaultWorkspace;
             if (membership && organization && workspace) {
               organizationId = organization.id;
-              const assurance = await resolveAssurance({
-                principalId: principal.id,
-                sessionId: principal.sessionId,
-                organizationId,
-                action: "document:create",
-              });
-              decision = evaluateDocumentCreation({
-                principal: {
-                  id: verifiedPrincipal.id,
-                  type: "INTERNAL",
-                  status: "ACTIVE",
-                  emailVerified: true,
-                },
-                membership,
-                organization,
-                workspace,
-                assurance,
-                now: now.getTime(),
-              });
+              let assurance: DocumentCreationAssurance | null = null;
+              try {
+                assurance = await resolveAssurance({
+                  principalId: principal.id,
+                  sessionId: principal.sessionId,
+                  organizationId,
+                  action: "document:create",
+                });
+              } catch {
+                // Treat assurance-provider failure as a distinct denial and
+                // continue to the audit write; never skip the denial event.
+                decision = { allowed: false, reason: "ASSURANCE_PROVIDER_UNAVAILABLE" };
+              }
+
+              if (decision.reason !== "ASSURANCE_PROVIDER_UNAVAILABLE") {
+                decision = evaluateDocumentCreation({
+                  principal: {
+                    id: verifiedPrincipal.id,
+                    type: "INTERNAL",
+                    status: "ACTIVE",
+                    emailVerified: true,
+                  },
+                  membership,
+                  organization,
+                  workspace,
+                  assurance,
+                  now: now.getTime(),
+                });
+              }
               if (decision.allowed) context = tenant.context;
             } else {
               decision = { allowed: false, reason: "AUTHORITATIVE_TENANT_CONTEXT_UNAVAILABLE" };
