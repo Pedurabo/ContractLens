@@ -191,6 +191,7 @@ async function createFixture(options: {
       sessionId: session.id,
     },
     documentId: document.id,
+    grantorMembershipId: ownerMembership.id,
     organizationIds,
     async cleanup() {
       await prisma.authorizationAuditEvent.deleteMany({
@@ -494,6 +495,37 @@ test("internal resource-grant revocation is observed by two independent Prisma c
     await fixture.cleanup();
   }
 });
+
+test("reviewer assignment authority revocation is observed by both independent access instances", async () => {
+  const fixture = await createFixture({ role: "REVIEWER", grant: false, reviewerAssignment: "valid" });
+  const secondClient = createIndependentPrismaClient();
+  await secondClient.$connect();
+  try {
+    const instanceA = createDocumentAccessService(prisma);
+    const instanceB = createDocumentAccessService(secondClient);
+
+    assert.equal((await instanceA(fixture.principal, fixture.documentId)).allowed, true);
+    assert.equal((await instanceB(fixture.principal, fixture.documentId)).allowed, true);
+
+    await prisma.membership.update({
+      where: { id: fixture.grantorMembershipId },
+      data: { status: "REVOKED" },
+    });
+
+    const [afterA, afterB] = await Promise.all([
+      instanceA(fixture.principal, fixture.documentId),
+      instanceB(fixture.principal, fixture.documentId),
+    ]);
+    assert.equal(afterA.allowed, false);
+    assert.equal(afterA.reason, "EXACT_REVIEW_ASSIGNMENT_REQUIRED");
+    assert.equal(afterB.allowed, false);
+    assert.equal(afterB.reason, "EXACT_REVIEW_ASSIGNMENT_REQUIRED");
+  } finally {
+    await secondClient.$disconnect();
+    await fixture.cleanup();
+  }
+});
+
 
 test("membership revocation is observed by two independent Prisma clients", async () => {
   const fixture = await createFixture();
