@@ -1,5 +1,7 @@
 import "server-only";
 
+import { randomUUID } from "node:crypto";
+import { writeAuthorizationAuditEvent } from "@/lib/authz/audit";
 import { prisma } from "@/lib/prisma";
 import { resolveInternalTenantContext } from "@/lib/authz/tenant-context.mjs";
 import { evaluateDocumentAccess } from "@/lib/authz/document-policy.mjs";
@@ -66,6 +68,7 @@ export function createDocumentListAccessService(database: typeof prisma = prisma
         return denied("PRINCIPAL_TYPE_NOT_SUPPORTED");
       }
       const principalType = verifiedPrincipal.principalType;
+      const correlationId = randomUUID();
 
       const memberships = await tx.membership.findMany({
         where: { principalId: principal.id, status: "ACTIVE" },
@@ -109,13 +112,37 @@ export function createDocumentListAccessService(database: typeof prisma = prisma
           .filter((workspace) => workspace !== null),
       });
 
-      if (!tenant.allowed || !tenant.context) return denied(tenant.reason);
+      if (!tenant.allowed || !tenant.context) {
+        await writeAuthorizationAuditEvent(tx, {
+          actorPrincipalId: verifiedPrincipal.id,
+          organizationId: memberships.length === 1 ? memberships[0]?.organizationId ?? null : null,
+          resourceType: "DOCUMENT_COLLECTION",
+          resourceId: null,
+          action: "document:list",
+          outcome: "DENY",
+          reasonCode: tenant.reason,
+          correlationId,
+          metadata: { policyVersion: "p1-f2-v1", authorizationPath: "INTERNAL_TENANT" },
+        });
+        return denied(tenant.reason);
+      }
 
       const context = tenant.context;
       const membership = memberships.find((item) => item.id === context.membershipId);
       const organization = membership?.organization;
       const workspace = organization?.defaultWorkspace;
       if (!membership || !organization || !workspace) {
+        await writeAuthorizationAuditEvent(tx, {
+          actorPrincipalId: verifiedPrincipal.id,
+          organizationId: context.organizationId,
+          resourceType: "DOCUMENT_COLLECTION",
+          resourceId: null,
+          action: "document:list",
+          outcome: "DENY",
+          reasonCode: "AUTHORITATIVE_TENANT_CONTEXT_UNAVAILABLE",
+          correlationId,
+          metadata: { policyVersion: "p1-f2-v1", authorizationPath: "INTERNAL_TENANT" },
+        });
         return denied("AUTHORITATIVE_TENANT_CONTEXT_UNAVAILABLE");
       }
 
@@ -145,6 +172,21 @@ export function createDocumentListAccessService(database: typeof prisma = prisma
       });
 
       if (resources.length === 0) {
+        await writeAuthorizationAuditEvent(tx, {
+          actorPrincipalId: verifiedPrincipal.id,
+          organizationId: context.organizationId,
+          resourceType: "DOCUMENT_COLLECTION",
+          resourceId: null,
+          action: "document:list",
+          outcome: "ALLOW",
+          reasonCode: "AUTHORIZED_TENANT_CONTEXT",
+          correlationId,
+          metadata: {
+            policyVersion: "p1-f2-v1",
+            authorizationPath: "INTERNAL_TENANT",
+            visibleDocumentCount: 0,
+          },
+        });
         return { allowed: true as const, reason: "AUTHORIZED_TENANT_CONTEXT", documents: [] };
       }
 
@@ -258,6 +300,22 @@ export function createDocumentListAccessService(database: typeof prisma = prisma
         });
 
         return decision.allowed;
+      });
+
+      await writeAuthorizationAuditEvent(tx, {
+        actorPrincipalId: verifiedPrincipal.id,
+        organizationId: context.organizationId,
+        resourceType: "DOCUMENT_COLLECTION",
+        resourceId: null,
+        action: "document:list",
+        outcome: "ALLOW",
+        reasonCode: "AUTHORIZED_TENANT_CONTEXT",
+        correlationId,
+        metadata: {
+          policyVersion: "p1-f2-v1",
+          authorizationPath: "INTERNAL_TENANT",
+          visibleDocumentCount: readable.length,
+        },
       });
 
       return {
