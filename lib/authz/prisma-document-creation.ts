@@ -123,6 +123,10 @@ export function createDocumentCreationAuthorizationService(
             },
           });
 
+          if (
+            verifiedPrincipal.principalType === "INTERNAL" ||
+            verifiedPrincipal.principalType === "EXTERNAL_COLLABORATOR"
+          ) {
           const tenant = resolveInternalTenantContext({
             principal: {
               id: verifiedPrincipal.id,
@@ -183,6 +187,9 @@ export function createDocumentCreationAuthorizationService(
           } else {
             decision = { allowed: false, reason: tenant.reason };
             organizationId = memberships.length === 1 ? memberships[0]?.organizationId ?? null : null;
+          }
+          } else {
+            decision = { allowed: false, reason: "PRINCIPAL_TYPE_NOT_SUPPORTED" };
           }
         }
 
