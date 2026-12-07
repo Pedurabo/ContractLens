@@ -1,6 +1,7 @@
 import "server-only";
 
 import { randomUUID } from "node:crypto";
+import { writeAuthorizationAuditEvent } from "@/lib/authz/audit";
 import { prisma } from "@/lib/prisma";
 import { resolveInternalTenantContext } from "@/lib/authz/tenant-context.mjs";
 import { evaluateDocumentAccess } from "@/lib/authz/document-policy.mjs";
@@ -25,21 +26,18 @@ async function auditExternalDocumentRead(
     correlationId: string;
   },
 ) {
-  await tx.authorizationAuditEvent.create({
-    data: {
-      actorPrincipalId: input.actorPrincipalId,
-      systemActor: null,
-      organizationId: input.organizationId,
-      resourceType: "DOCUMENT",
-      resourceId: input.documentId,
-      action: "document:read",
-      outcome: input.outcome,
-      reasonCode: input.reasonCode,
-      correlationId: input.correlationId,
-      metadata: {
-        policyVersion: "p1-f2-v1",
-        authorizationPath: "SHARE_GRANT",
-      },
+  await writeAuthorizationAuditEvent(tx, {
+    actorPrincipalId: input.actorPrincipalId,
+    organizationId: input.organizationId,
+    resourceType: "DOCUMENT",
+    resourceId: input.documentId,
+    action: "document:read",
+    outcome: input.outcome,
+    reasonCode: input.reasonCode,
+    correlationId: input.correlationId,
+    metadata: {
+      policyVersion: "p1-f2-v1",
+      authorizationPath: "SHARE_GRANT",
     },
   });
 }
