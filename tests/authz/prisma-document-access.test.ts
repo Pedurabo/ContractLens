@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { PrismaClient } from "@/src/generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { createDocumentAccessService } from "@/lib/authz/prisma-document-access";
-import { listReadableDocumentsForPrincipal } from "@/lib/authz/prisma-document-list";
+import { createDocumentListAccessService, listReadableDocumentsForPrincipal } from "@/lib/authz/prisma-document-list";
 
 function observeDocumentQueries() {
   const queries: Array<Record<string, unknown>> = [];
@@ -570,6 +570,59 @@ test("internal document read fails closed when authorization audit persistence f
         actorPrincipalId: fixture.principal.id,
         resourceId: fixture.documentId,
         action: "document:read",
+      },
+    });
+    assert.equal(events.length, 0, "failed audit transaction must not leave a partial event");
+  } finally {
+    await fixture.cleanup();
+  }
+});
+
+
+test("document collection listing fails closed when audit persistence fails", async () => {
+  const fixture = await createFixture();
+  const database = new Proxy(prisma, {
+    get(target, property) {
+      if (property === "$transaction") {
+        return (callback: (tx: unknown) => Promise<unknown>, options: unknown) =>
+          target.$transaction(
+            (tx) => {
+              const auditDelegate = new Proxy(tx.authorizationAuditEvent, {
+                get(delegate, method) {
+                  const original = Reflect.get(delegate, method, delegate);
+                  if (method === "create") {
+                    return async () => {
+                      throw new Error("simulated audit persistence failure");
+                    };
+                  }
+                  return typeof original === "function" ? original.bind(delegate) : original;
+                },
+              });
+              const observedTransaction = new Proxy(tx, {
+                get(transaction, key) {
+                  if (key === "authorizationAuditEvent") return auditDelegate;
+                  const value = Reflect.get(transaction, key, transaction);
+                  return typeof value === "function" ? value.bind(transaction) : value;
+                },
+              });
+              return callback(observedTransaction);
+            },
+            options as never,
+          );
+      }
+      const value = Reflect.get(target, property, target);
+      return typeof value === "function" ? value.bind(target) : value;
+    },
+  });
+
+  try {
+    const service = createDocumentListAccessService(database);
+    await assert.rejects(service(fixture.principal));
+    const events = await prisma.authorizationAuditEvent.findMany({
+      where: {
+        actorPrincipalId: fixture.principal.id,
+        action: "document:list",
+        resourceType: "DOCUMENT_COLLECTION",
       },
     });
     assert.equal(events.length, 0, "failed audit transaction must not leave a partial event");
