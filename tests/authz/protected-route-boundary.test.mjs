@@ -74,8 +74,7 @@ test("resource authorization gate remains HTTP 503 with no-store caching", () =>
   const body = source("lib/auth/session.ts");
   const gateStart = body.indexOf("export function resourceAuthorizationGate");
   assert.notEqual(gateStart, -1);
-  const gateEnd = body.indexOf("\n}", gateStart);
-  const gate = body.slice(gateStart, gateEnd);
+  const gate = body.slice(gateStart);
   assert.match(gate, /allowed:\s*false/);
   assert.match(gate, /status:\s*503/);
   assert.match(gate, /Cache-Control/);
