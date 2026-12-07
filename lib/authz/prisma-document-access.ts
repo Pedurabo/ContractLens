@@ -270,6 +270,8 @@ export function createDocumentAccessService(database: typeof prisma = prisma) {
         },
         select: {
           id: true,
+          organizationId: true,
+          workspaceId: true,
           name: true,
           originalName: true,
           mimeType: true,
@@ -593,6 +595,8 @@ export function createDocumentAccessService(database: typeof prisma = prisma) {
       },
       select: {
         id: true,
+        organizationId: true,
+        workspaceId: true,
         name: true,
         originalName: true,
         mimeType: true,
