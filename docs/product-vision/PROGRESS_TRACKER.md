@@ -1,7 +1,7 @@
 # ContractLens Enterprise Programme — Progress Tracker
 
 **Last updated:** 2026-12-07  
-**Status:** P0 is ADMINISTRATIVELY COMPLETE and INDEFINITELY FROZEN by product-owner instruction (2026-12-07); no P0 work may resume without explicit unfreeze. This is administrative closure, not a claim that every recorded P0 technical issue was remediated. P1-A Design 1.0 is APPROVED / CLOSED (2026-12-06). F0 Compatibility and Repository Preflight is COMPLETE / CLOSED (2026-12-06). P1-F1 Core Identity and Session Foundation is COMPLETE within its defined scope (2026-12-07), supported by CI run #103 and 13/13 local authentication tests. P1-F2 Tenant and Resource Authorization is ACTIVE / IN PROGRESS (2026-12-07). Pure document-policy and trusted tenant-context modules are implemented on `feature/p1-f2-tenant-resource-authorization`; CI run #10 passed Prisma Client generation, disposable PostgreSQL schema provisioning, 63/63 tests and F2-scoped ESLint. P0 is administratively complete and indefinitely frozen; its historical provider mismatch is not active work.
+**Status:** P0 is ADMINISTRATIVELY COMPLETE and INDEFINITELY FROZEN; no P0 work may resume without explicit unfreeze. P1-A Design 1.0 is APPROVED / CLOSED; F0 is COMPLETE / CLOSED; P1-F1 is COMPLETE within its defined scope; P1-F2 Tenant and Resource Authorization is COMPLETE / ACCEPTED (2026-12-07) on commits `09e4d4b` and `a125bb9`, validated by CI #145. P1-F3 Workflow Integration is the active next milestone at baseline/architecture-assessment stage; detailed implementation baseline and acceptance criteria remain to be formalized, and implementation has not started. P1-F4 Security and Operational Hardening and P1-F5 Release and Deployment Readiness are planned, not started.
 
 > This file is the persistent hand-off point between work sessions. Read it before proposing or starting the next ContractLens task. Update it whenever status changes.
 
@@ -11,11 +11,11 @@
 |---|---|
 | Programme | ContractLens Enterprise Platform |
 | Strategic decision | Expand into a full enterprise platform |
-| Current phase | P1 — Enterprise foundations; P1-A, F0 and P1-F1 closed; P1-F2 active |
-| Current milestone | P1-F2 — Tenant and Resource Authorization: ACTIVE / IN PROGRESS; source inventory completed; fail-closed document policy and trusted tenant-context resolvers implemented; CI run #7 passed 63/63 tests; schema/domain persistence models are added and validated in disposable CI PostgreSQL; repository enforcement and route integration remain outstanding. |
+| Current phase | P1 — Enterprise foundations; P1-A, F0, P1-F1 and P1-F2 closed/accepted; P1-F3 active for baseline formalization |
+| Current milestone | P1-F3 — Workflow Integration: ACTIVE at baseline/architecture-assessment stage; detailed implementation baseline, ordered scope and acceptance criteria remain to be formalized; no F3 application implementation has started. |
 | Overall completion | Not estimated; baseline evidence is insufficient |
-| Current blocker | Repository/context loading, tenant-scoped query enforcement, source-lineage service integration, protected-route integration and route/runtime acceptance remain outstanding. P0 is not an active workstream or a reason to pause independent P1-F2 work. Do not change frozen P0 artefacts. Protected data routes remain fail-closed until F2 acceptance. |
-| Next authorised activity | Continue P1-F2: implement trusted tenant context and persistence design, then integrate protected routes in bounded slices with adversarial tests. Do not reopen P0. Keep protected data routes fail-closed until F2 acceptance. |
+| Current blocker | F3 workflow-specific implementation baseline and acceptance criteria must be formalized before implementation. Unsupported operations remain behind their operation-specific no-store HTTP 503 gates until individually accepted and explicitly authorized. P0 is frozen and is not an active workstream. |
+| Next authorised activity | Formalize the P1-F3 Workflow Integration baseline, sequence, dependencies and per-workflow acceptance criteria. Do not begin F3 implementation until that baseline is reviewed and authorized. Preserve operation-specific 503 gates and do not reopen P0. |
 | Production changes authorised by this roadmap | No |
 
 
@@ -3052,3 +3052,25 @@ Obtain explicit approval of the P1-F2 bounded scope and resolve the implementati
 - No migration/shared/production database, deployment, Blob provisioning, Vercel setting or infrastructure change was performed.
 
 **Disposition:** P1-F2 = ACTIVE / IN PROGRESS / NOT ACCEPTED. P0 = ADMINISTRATIVELY COMPLETE / INDEFINITELY FROZEN. PR #1 remains open, draft and unmerged. Do not remove the 503 gate or claim production readiness.
+
+
+## Latest session checkpoint — 2026-12-07 — P1-F2 accepted; P1-F3 next
+
+### P1-F2 — COMPLETE / ACCEPTED
+
+P1-F2 was explicitly accepted by the product owner on 2026-12-07. The accepted implementation is on `feature/p1-f2-tenant-resource-authorization` at `a125bb91df3069558cd01aee691b685e1e44d26e`, following `09e4d4b94b2af5db7b06d7f056cac6fdcca2f209`. GitHub Actions [run #145](https://github.com/Pedurabo/ContractLens/actions/runs/47891480697) passed the complete P1-F2 authorization workflow: 118 pure tests, 54 database-backed tests and 2 runtime regressions. HTTP acceptance covered two application instances, three users, tenant/document/chunk/grant/chat lineage, authorized recipient access, indistinguishable 404 denials for unrelated principals, ALLOW/DENY audit events, invalid lineage denial, cross-instance grant revocation, and DELETE remaining HTTP 503 with the document unchanged. The final result was `P1-F2 HTTP ACCEPTANCE TEST PASSED`.
+
+### P1-F3 — ACTIVE: Workflow Integration (baseline stage only)
+
+P1-F3 is the next active milestone: **Workflow Integration**. A read-only architecture assessment was completed against the accepted F2 source head `a125bb91df3069558cd01aee691b685e1e44d26e`. The assessment found that the F2 identity, trusted-principal, tenant/workspace and resource-authorization foundation is in place, while upload, chat execution, multi-document chat, comparison, research, chat stopping and deletion remain gated. F3 is currently at the baseline and architecture-assessment stage: its detailed implementation baseline, ordered scope and acceptance criteria still require formalization. No F3 application implementation has started. The local branch `feature/p1-f3-workflow-integration` exists at the accepted F2 head; it has not yet been pushed and currently tracks the F2 remote branch, so its upstream must be corrected before any push.
+
+Architecture-assessment candidates for the F3 baseline are secure document ingestion/processing, single-document chat, multi-document chat, document comparison, document research, chat stopping and deletion only after its authorization/audit/lifecycle requirements are specified. This list is not an approved implementation sequence. The detailed baseline must define authorization before source access/provider execution, server-derived authority, complete source lineage, audit and failure semantics, and positive/negative/cross-tenant regression evidence for each workflow.
+
+### Branch and repository hand-off
+
+- Local branch: `feature/p1-f3-workflow-integration`, currently at accepted F2 commit `a125bb91df3069558cd01aee691b685e1e44d26e`.
+- Current local branch upstream still points to `origin/feature/p1-f2-tenant-resource-authorization`; correct the upstream before any push. The F3 branch has not yet been pushed.
+- Tracked working tree was clean at the latest user-reported check. Untracked `.vercel/` remains untouched and must not be staged or deleted.
+- Documentation remains on `product/enterprise-platform-vision`; these records are updated there, not copied into the F3 application branch.
+
+**Continuing controls:** P0 remains ADMINISTRATIVELY COMPLETE / INDEFINITELY FROZEN. PR #1 remains open, draft and unmerged. Do not merge/ready PR #1, deploy, change infrastructure, alter migration history, or modify shared/production databases without separate explicit approval. Unsupported operations retain their no-store HTTP 503 fail-closed gates until each operation independently passes acceptance and the product owner authorizes enabling it. The `.vercel/` directory remains outside source staging and must be preserved.
