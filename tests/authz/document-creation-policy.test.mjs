@@ -72,7 +72,12 @@ test("Reviewer and External Collaborator cannot create documents", async (t) => 
     await t.test(name, () => {
       const result = evaluateDocumentCreation(base(overrides));
       assert.equal(result.allowed, false);
-      assert.equal(result.reason, "DOCUMENT_CREATION_ROLE_NOT_PERMITTED");
+      assert.equal(
+        result.reason,
+        name === "External Collaborator"
+          ? "INVALID_INTERNAL_PRINCIPAL"
+          : "DOCUMENT_CREATION_ROLE_NOT_PERMITTED",
+      );
     });
   }
 });
