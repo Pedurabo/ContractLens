@@ -95,3 +95,76 @@ jobs:
 
       - name: Lint P1-F2 authorization and document lifecycle code
         run: npx eslint lib/authz lib/documents tests/authz tests/documents app/api/documents
+
+      - name: Build Next.js application for HTTP acceptance
+        run: npm run build
+        env:
+          DATABASE_URL: ${{ env.DATABASE_URL }}
+          BETTER_AUTH_SECRET: contractlens-ci-only-runtime-secret-not-for-deployment-2026
+          BETTER_AUTH_URL: http://127.0.0.1:3000
+          BETTER_AUTH_TRUSTED_ORIGINS: http://127.0.0.1:3000
+          RESEND_API_KEY: ci-resend-test-key
+          RESEND_FROM_EMAIL: ContractLens <no-reply@contractlens.test>
+          RESEND_MOCK_ENDPOINT: http://127.0.0.1:4010
+          EMAIL_VERIFICATION_EXPIRES_IN_SECONDS: "3600"
+          GEMINI_API_KEY: contractlens-ci-build-placeholder
+          NEXT_TELEMETRY_DISABLED: "1"
+
+      - name: P1-F2 two-instance HTTP authorization acceptance
+        run: |
+          set -euo pipefail
+
+          node tests/auth/resend-mock-server.mjs \
+            > /tmp/contractlens-f2-resend-mock.log 2>&1 &
+          RESEND_PID=$!
+
+          NODE_OPTIONS="--import=./tests/auth/resend-fetch-mock.mjs" \
+            npm run start \
+            > /tmp/contractlens-f2-next-primary.log 2>&1 &
+          PRIMARY_PID=$!
+
+          NODE_OPTIONS="--import=./tests/auth/resend-fetch-mock.mjs" \
+            npm run start -- --port 3001 \
+            > /tmp/contractlens-f2-next-secondary.log 2>&1 &
+          SECONDARY_PID=$!
+
+          cleanup() {
+            kill "$PRIMARY_PID" "$SECONDARY_PID" "$RESEND_PID" 2>/dev/null || true
+            wait "$PRIMARY_PID" "$SECONDARY_PID" "$RESEND_PID" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+
+          set +e
+          CONTRACTLENS_BASE_URL=http://127.0.0.1:3000 \
+          CONTRACTLENS_SECONDARY_BASE_URL=http://127.0.0.1:3001 \
+          RESEND_MOCK_ENDPOINT=http://127.0.0.1:4010 \
+          npx --yes tsx@4.20.6 tests/authz/http-authorization-smoke.ts
+          TEST_STATUS=$?
+          set -e
+
+          if [ "$TEST_STATUS" -ne 0 ]; then
+            echo "::group::Resend mock log"
+            tail -n 120 /tmp/contractlens-f2-resend-mock.log || true
+            echo "::endgroup::"
+
+            echo "::group::Primary Next.js server log"
+            tail -n 160 /tmp/contractlens-f2-next-primary.log || true
+            echo "::endgroup::"
+
+            echo "::group::Secondary Next.js server log"
+            tail -n 160 /tmp/contractlens-f2-next-secondary.log || true
+            echo "::endgroup::"
+
+            exit "$TEST_STATUS"
+          fi
+        env:
+          DATABASE_URL: ${{ env.DATABASE_URL }}
+          BETTER_AUTH_SECRET: contractlens-ci-only-runtime-secret-not-for-deployment-2026
+          BETTER_AUTH_URL: http://127.0.0.1:3000
+          BETTER_AUTH_TRUSTED_ORIGINS: http://127.0.0.1:3000
+          RESEND_API_KEY: ci-resend-test-key
+          RESEND_FROM_EMAIL: ContractLens <no-reply@contractlens.test>
+          RESEND_MOCK_ENDPOINT: http://127.0.0.1:4010
+          EMAIL_VERIFICATION_EXPIRES_IN_SECONDS: "3600"
+          GEMINI_API_KEY: contractlens-ci-build-placeholder
+          NEXT_TELEMETRY_DISABLED: "1"
