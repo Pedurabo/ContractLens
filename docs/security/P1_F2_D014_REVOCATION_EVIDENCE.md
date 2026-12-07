@@ -1,8 +1,8 @@
 # P1-F2 D-014 Revocation Evidence and Deployment-Topology Limits
 
 **Status:** Engineering evidence in progress; D-014 release acceptance is not complete.  
-**Last verified application commit:** `b845e51d8d9070674d29eb6fd20bc3eb0f4c4f9e`  
-**Last verified CI run:** [P1-F2 validation #122](https://github.com/Pedurabo/ContractLens/actions/runs/47781911350)
+**Last verified application commit:** `e5f8ee1a0dbd356aedc7df461163b75216e3052a`  
+**Last verified CI run:** [P1-F2 validation #126](https://github.com/Pedurabo/ContractLens/actions/runs/47783363325)
 
 ## Approved requirement
 
@@ -20,7 +20,7 @@ The database-backed regression suites currently verify:
 - Missing, wrong-recipient, expired, revoked and wrong-action grants are denied before document content is fetched.
 - External principals with membership records are denied.
 - Grantor authority and policy-version checks fail closed.
-- Revoking a ShareGrant is observed on subsequent requests through two independently instantiated Prisma clients.
+- Revoking a ShareGrant is observed on subsequent requests through two independently instantiated Prisma clients.\n- A separately started Node.js process, with its own Prisma singleton and no inherited in-memory authorization state, reads successfully before revocation and denies after the parent process commits revocation. The same persisted authenticated session is used for both child-process checks.
 - Revoking the grantor's membership invalidates the ShareGrant on subsequent requests through both independently instantiated access-service instances.
 - Internal resource-grant and tenant-membership revocation are observed through two independently instantiated Prisma clients.
 - Revoking a reviewer assignor's membership invalidates the review assignment across two independently instantiated access-service instances.
@@ -33,20 +33,20 @@ Relevant successful CI evidence:
 - [Run #117](https://github.com/Pedurabo/ContractLens/actions/runs/47780146503) — collection audit fail-closed regression.
 - [Run #119](https://github.com/Pedurabo/ContractLens/actions/runs/47781099251) — grantor membership revocation regression.
 - [Run #120](https://github.com/Pedurabo/ContractLens/actions/runs/47781511452) — reviewer assignor authority revocation regression.
-- [Run #122](https://github.com/Pedurabo/ContractLens/actions/runs/47781911350) — D-014 post-commit revocation timing assertion and full configured P1-F2 workflow.
+- [Run #122](https://github.com/Pedurabo/ContractLens/actions/runs/47781911350) — D-014 post-commit revocation timing assertion and full configured P1-F2 workflow.\n- [Run #126](https://github.com/Pedurabo/ContractLens/actions/runs/47783363325) — separately started Node.js process regression plus full configured P1-F2 workflow.
 
-These CI tests use a disposable PostgreSQL service. Two independently instantiated Prisma clients demonstrate that the result is not dependent on one Prisma client instance or its in-memory state. They do not simulate two separately deployed application processes or regions.
+These CI tests use a disposable PostgreSQL service. Two independently instantiated Prisma clients demonstrate that the result is not dependent on one Prisma client instance or its in-memory state. The child-process test demonstrates propagation across separate Node.js processes sharing the same PostgreSQL service. It does not simulate separately deployed application hosts, network partitions, multiple regions or production cache nodes.
 
 ## Deployment-topology acceptance still outstanding
 
 | D-014 condition | Evidence status | Limitation |
 |---|---|---|
-| Fresh request after ShareGrant revocation | Verified in CI | Two independent Prisma clients in one test process |
+| Fresh request after ShareGrant revocation | Verified in CI | Two independent Prisma clients and separately started Node.js processes |
 | Internal resource-grant and membership revocation | Verified in CI | Same process limitation |
 | Grantor and reviewer-assignor authority revocation | Verified in CI | Same process limitation |
 | 30-second post-commit denial | Timestamped CI regression passed | Does not establish a production latency guarantee |
 | Five-second authorization cache maximum | No application-level decision cache in current access path | No deployed cache-node topology has been tested |
-| Separate application processes | Outstanding | No cross-process integration test yet |
+| Separate Node.js processes sharing PostgreSQL | Verified in CI | A child process reads before revocation and a newly started child process denies after commit; both use the same disposable CI database |\n| Separately deployed application hosts / replicas | Outstanding | CI child processes run on one host; no deployed topology test performed |
 | Multiple regions / replicas | Outstanding | No deployment or region test performed |
 | Delayed invalidation events, cache-node failure and recovery | Not applicable to the current no-cache access path, but topology evidence remains outstanding | Must be revisited if a cache or event-based invalidation layer is introduced |
 | Active stream termination within five seconds | Not implemented / not exposed | Chat-generation and research routes remain authorization-gated |
@@ -70,4 +70,4 @@ Before D-014 can be marked fully accepted:
 - P0 remains indefinitely frozen.
 - PR #1 remains draft, open and unmerged.
 
-**Conclusion:** Current CI evidence supports next-request revocation across independent database clients and a bounded post-commit test assertion. It does not prove D-014 compliance across separately deployed processes, regions, caches, active streams or downloads. D-014 remains an open release-acceptance requirement.
+**Conclusion:** Current CI evidence supports next-request revocation across independent Prisma clients and separately started Node.js processes sharing PostgreSQL, plus a bounded post-commit test assertion. It does not prove D-014 compliance across separately deployed hosts, regions, production caches, active streams or downloads. D-014 remains an open release-acceptance requirement.
