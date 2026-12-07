@@ -69,6 +69,7 @@ jobs:
         run: npm run test:authz-db
         env:
           NODE_OPTIONS: --conditions=react-server
+          NODE_PATH: ${{ github.workspace }}/tests/stubs
 
       - name: Generate Next.js route types
         run: npx next typegen
