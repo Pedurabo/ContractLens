@@ -1,4 +1,5 @@
-import { getAuthenticatedPrincipal, resourceAuthorizationGate, unauthenticatedResponse } from "@/lib/auth/session";
+import { getAuthenticatedPrincipal, unauthenticatedResponse } from "@/lib/auth/session";
+import { getReadableDocumentForPrincipal } from "@/lib/authz/prisma-document-access";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "../../../../../lib/prisma";
 
@@ -7,17 +8,21 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    if (!(await getAuthenticatedPrincipal(request))) return unauthenticatedResponse();
-    const authorizationGate = resourceAuthorizationGate();
-    if (!authorizationGate.allowed) return authorizationGate.response;
+    const principal = await getAuthenticatedPrincipal(request);
+    if (!principal) return unauthenticatedResponse();
+
     const { id } = await params;
+    if (!id) {
+      return NextResponse.json(
+        { error: "Document ID is required." },
+        { status: 400 }
+      );
+    }
 
-    const document = await prisma.document.findUnique({
-      where: { id },
-      select: { id: true },
-    });
-
-    if (!document) {
+    // Authorize the parent document before looking up its chat or messages.
+    // Missing and inaccessible document IDs intentionally share one response.
+    const access = await getReadableDocumentForPrincipal(principal, id);
+    if (!access.allowed) {
       return NextResponse.json(
         { error: "Document not found" },
         { status: 404 }
@@ -49,19 +54,19 @@ export async function GET(
 
     return NextResponse.json({
       chatId: chat.id,
-      messages: chat.messages.map((m) => ({
-        id: m.id,
-        role: m.role,
-        content: m.content,
-        stopped: m.stopped,
-        createdAt: m.createdAt,
-        citations: m.citations.map((c) => ({
-          id: c.id,
-          quote: c.quote,
-          verified: c.verified,
-          startChar: c.startChar,
-          endChar: c.endChar,
-          pageNumber: c.pageNumber,
+      messages: chat.messages.map((message) => ({
+        id: message.id,
+        role: message.role,
+        content: message.content,
+        stopped: message.stopped,
+        createdAt: message.createdAt,
+        citations: message.citations.map((citation) => ({
+          id: citation.id,
+          quote: citation.quote,
+          verified: citation.verified,
+          startChar: citation.startChar,
+          endChar: citation.endChar,
+          pageNumber: citation.pageNumber,
         })),
       })),
     });
