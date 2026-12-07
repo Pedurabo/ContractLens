@@ -379,6 +379,19 @@ test("document listing returns only authorized metadata and never document conte
   try {
     const result = await listReadableDocumentsForPrincipal(fixture.principal);
     assert.equal(result.allowed, true);
+    const audit = await prisma.authorizationAuditEvent.findFirst({
+      where: {
+        actorPrincipalId: fixture.principal.id,
+        action: "document:list",
+        resourceType: "DOCUMENT_COLLECTION",
+      },
+    });
+    assert.ok(audit);
+    assert.equal(audit.outcome, "ALLOW");
+    assert.equal(audit.reasonCode, "AUTHORIZED_TENANT_CONTEXT");
+    assert.ok(audit.correlationId);
+    assert.equal((audit.metadata as Record<string, unknown>).visibleDocumentCount, 1);
+    assert.equal("documentIds" in (audit.metadata as Record<string, unknown>), false);
     if (result.allowed) {
       assert.equal(result.documents.length, 1);
       assert.equal(result.documents[0]?.id, fixture.documentId);
@@ -396,6 +409,16 @@ test("document listing omits resources without an exact read grant", async () =>
     const result = await listReadableDocumentsForPrincipal(fixture.principal);
     assert.equal(result.allowed, true);
     if (result.allowed) assert.equal(result.documents.length, 0);
+    const audit = await prisma.authorizationAuditEvent.findFirst({
+      where: {
+        actorPrincipalId: fixture.principal.id,
+        action: "document:list",
+        resourceType: "DOCUMENT_COLLECTION",
+      },
+    });
+    assert.ok(audit);
+    assert.equal(audit.outcome, "ALLOW");
+    assert.equal((audit.metadata as Record<string, unknown>).visibleDocumentCount, 0);
   } finally {
     await fixture.cleanup();
   }
