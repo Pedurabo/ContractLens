@@ -422,11 +422,21 @@ test("ShareGrant revocation is observed by two independent Prisma clients on the
       },
       data: { status: "REVOKED", revokedAt: new Date() },
     });
+    // The successful update has committed; measure the first post-commit
+    // denial observed by each independent access-service instance.
+    const revocationCommittedAt = Date.now();
 
     const [afterA, afterB] = await Promise.all([
       instanceA(fixture.principal, fixture.documentId),
       instanceB(fixture.principal, fixture.documentId),
     ]);
+    const firstDenialObservedAt = Date.now();
+    const revocationToDenialMs = firstDenialObservedAt - revocationCommittedAt;
+    assert.ok(revocationToDenialMs >= 0);
+    assert.ok(
+      revocationToDenialMs <= 30_000,
+      `D-014 denial exceeded 30 seconds: ${revocationToDenialMs}ms`,
+    );
     assert.equal(afterA.allowed, false);
     assert.equal(afterA.reason, "RESOURCE_NOT_FOUND");
     assert.equal(afterB.allowed, false);
