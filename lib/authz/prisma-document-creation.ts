@@ -199,19 +199,17 @@ export function createDocumentCreationAuthorizationService(
           ? await onAuthorized(tx, context)
           : null;
 
-        await tx.authorizationAuditEvent.create({
-          data: {
-            actorPrincipalId,
-            systemActor: actorPrincipalId ? null : "AUTHORIZATION_SERVICE",
-            organizationId,
-            resourceType: "DOCUMENT",
-            resourceId: actionResult?.resourceId ?? null,
-            action: "document:create",
-            outcome: decision.allowed ? "ALLOW" : "DENY",
-            reasonCode: decision.reason,
-            correlationId,
-            metadata: { policyVersion: "p1-f2-v1" },
-          },
+        await writeAuthorizationAuditEvent(tx, {
+          actorPrincipalId,
+          systemActor: actorPrincipalId ? null : "AUTHORIZATION_SERVICE",
+          organizationId,
+          resourceType: "DOCUMENT",
+          resourceId: actionResult?.resourceId ?? null,
+          action: "document:create",
+          outcome: decision.allowed ? "ALLOW" : "DENY",
+          reasonCode: decision.reason,
+          correlationId,
+          metadata: { policyVersion: "p1-f2-v1" },
         });
 
         return decision.allowed
