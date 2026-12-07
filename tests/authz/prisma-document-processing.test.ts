@@ -196,3 +196,26 @@ test("terminal processing states cannot be transitioned a second time", async ()
     await data.cleanup();
   }
 });
+
+test("chunk content must exactly match its extracted-text character range", async () => {
+  const data = await fixture();
+  const service = createDocumentProcessingService(prisma);
+  try {
+    const result = await service.completeDocumentProcessing({
+      documentId: data.documentId,
+      extractedText: "First clause.",
+      chunks: [{
+        content: "Other clause.",
+        chunkIndex: 0,
+        startChar: 0,
+        endChar: 13,
+      }],
+    });
+    assert.deepEqual(result, { completed: false, reason: "INVALID_DOCUMENT_CHUNK" });
+    const document = await prisma.document.findUnique({ where: { id: data.documentId } });
+    assert.equal(document?.status, "PROCESSING");
+    assert.equal(document?.quarantined, true);
+  } finally {
+    await data.cleanup();
+  }
+});
