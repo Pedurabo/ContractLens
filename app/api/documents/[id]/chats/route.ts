@@ -25,16 +25,31 @@ export async function GET(
     // Authorize the parent document before looking up its chat or messages.
     // Missing and inaccessible document IDs intentionally share one response.
     const access = await getReadableDocumentForPrincipal(principal, id);
-    if (!isChatHistoryAccessAllowed(access)) {
+    if (!access.allowed) {
       await auditChatHistory({
         actorPrincipalId: principal.id,
-        organizationId: access.allowed ? access.document.organizationId : null,
+        organizationId: null,
         documentId: id,
         chatId: null,
         outcome: "DENY",
-        reasonCode: access.allowed
-          ? "EXTERNAL_SHARE_GRANT_CHAT_HISTORY_FORBIDDEN"
-          : "PARENT_DOCUMENT_ACCESS_DENIED",
+        reasonCode: "PARENT_DOCUMENT_ACCESS_DENIED",
+        lineageValidated: false,
+        authorizationReason: access.reason,
+      });
+      return NextResponse.json(
+        { error: "Document not found" },
+        { status: 404 }
+      );
+    }
+
+    if (!isChatHistoryAccessAllowed(access)) {
+      await auditChatHistory({
+        actorPrincipalId: principal.id,
+        organizationId: access.document.organizationId,
+        documentId: id,
+        chatId: null,
+        outcome: "DENY",
+        reasonCode: "EXTERNAL_SHARE_GRANT_CHAT_HISTORY_FORBIDDEN",
         lineageValidated: false,
         authorizationReason: access.reason,
       });
