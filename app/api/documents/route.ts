@@ -1,4 +1,5 @@
 import { getAuthenticatedPrincipal, resourceAuthorizationGate, unauthenticatedResponse } from "@/lib/auth/session";
+import { listReadableDocumentsForPrincipal } from "@/lib/authz/prisma-document-list";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "../../../lib/prisma";
 import { extractDocument } from "../../../lib/extract";
@@ -6,27 +7,18 @@ import { chunkText } from "../../../lib/chunking";
 
 export async function GET(request: NextRequest) {
   try {
-    if (!(await getAuthenticatedPrincipal(request))) return unauthenticatedResponse();
-    const authorizationGate = resourceAuthorizationGate();
-    if (!authorizationGate.allowed) return authorizationGate.response;
-    const documents = await prisma.document.findMany({
-      select: {
-        id: true,
-        name: true,
-        originalName: true,
-        mimeType: true,
-        size: true,
-        status: true,
-        errorMessage: true,
-        createdAt: true,
-        updatedAt: true,
-      },
-      orderBy: {
-        createdAt: "desc",
-      },
-    });
+    const principal = await getAuthenticatedPrincipal(request);
+    if (!principal) return unauthenticatedResponse();
 
-    return NextResponse.json(documents);
+    const result = await listReadableDocumentsForPrincipal(principal);
+    if (!result.allowed) {
+      return NextResponse.json(
+        { error: "Unable to resolve authorized document access." },
+        { status: 403 }
+      );
+    }
+
+    return NextResponse.json(result.documents);
   } catch (error: unknown) {
     console.error("Failed to fetch documents:", error);
     return NextResponse.json(
