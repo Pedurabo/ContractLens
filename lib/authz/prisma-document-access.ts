@@ -35,6 +35,45 @@ export async function getReadableDocumentForPrincipal(
   }
 
   return prisma.$transaction(async (tx: Tx) => {
+    const now = Date.now();
+    const nowDate = new Date(now);
+
+    // Re-resolve the supplied F1 identifiers against persisted principal,
+    // verified-user and live-session records. Never manufacture trusted
+    // principal status or email-verification claims from caller input.
+    const verifiedPrincipal = await tx.contractLensPrincipal.findFirst({
+      where: {
+        id: principal.id,
+        authUserId: principal.authUserId,
+        status: "ACTIVE",
+      },
+      select: {
+        id: true,
+        authUserId: true,
+        authUser: {
+          select: {
+            emailVerified: true,
+            sessions: {
+              where: {
+                id: principal.sessionId,
+                expiresAt: { gt: nowDate },
+              },
+              select: { id: true },
+              take: 1,
+            },
+          },
+        },
+      },
+    });
+
+    if (
+      !verifiedPrincipal ||
+      !verifiedPrincipal.authUser.emailVerified ||
+      verifiedPrincipal.authUser.sessions.length !== 1
+    ) {
+      return denied("INVALID_PRINCIPAL_OR_SESSION");
+    }
+
     const memberships = await tx.membership.findMany({
       where: { principalId: principal.id, status: "ACTIVE" },
       select: {
@@ -63,7 +102,9 @@ export async function getReadableDocumentForPrincipal(
 
     const tenant = resolveInternalTenantContext({
       principal: {
-        ...principal,
+        id: verifiedPrincipal.id,
+        authUserId: verifiedPrincipal.authUserId,
+        sessionId: principal.sessionId,
         type: "INTERNAL",
         status: "ACTIVE",
         emailVerified: true,
@@ -106,7 +147,6 @@ export async function getReadableDocumentForPrincipal(
     // A foreign-tenant ID and a nonexistent ID are intentionally indistinguishable.
     if (!resource) return denied("RESOURCE_NOT_FOUND");
 
-    const now = Date.now();
     let internalGrant: {
       organizationId: string;
       workspaceId: string;
