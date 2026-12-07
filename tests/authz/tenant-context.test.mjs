@@ -114,3 +114,14 @@ test("denies incomplete authoritative record collections", () => {
   assert.equal(result.allowed, false);
   assert.equal(result.reason, "AUTHORITATIVE_TENANT_RECORDS_REQUIRED");
 });
+
+test("denies an active membership with an unsupported role instead of ignoring it", () => {
+  const result = resolveInternalTenantContext(fixture({
+    memberships: [{
+      ...fixture().memberships[0],
+      role: "BILLING_OPERATOR",
+    }],
+  }));
+  assert.equal(result.allowed, false);
+  assert.equal(result.reason, "MEMBERSHIP_ROLE_NOT_SUPPORTED");
+});
