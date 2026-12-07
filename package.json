@@ -7,7 +7,7 @@
     "build": "prisma generate && next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test tests/auth/session-policy.test.mjs tests/auth/resend-email.test.mjs tests/auth/verification-token.test.mjs tests/authz/document-policy.test.mjs tests/authz/document-creation-policy.test.mjs tests/authz/tenant-context.test.mjs tests/authz/chat-history-query.test.mjs tests/documents/upload-policy.test.mjs",
+    "test": "node --test tests/auth/session-policy.test.mjs tests/auth/resend-email.test.mjs tests/auth/verification-token.test.mjs tests/authz/document-policy.test.mjs tests/authz/document-creation-policy.test.mjs tests/authz/tenant-context.test.mjs tests/authz/chat-history-query.test.mjs tests/authz/chat-lineage.test.mjs tests/documents/upload-policy.test.mjs",
     "test:authz-db": "npx --yes tsx@4.20.6 --test tests/authz/prisma-document-access.test.ts tests/authz/prisma-document-creation.test.ts tests/authz/prisma-document-processing.test.ts"
   },
   "dependencies": {
