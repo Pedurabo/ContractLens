@@ -3,8 +3,8 @@
 **Assessment status:** NOT ACCEPTED / IMPLEMENTATION EVIDENCE REVIEW  
 **Assessment date:** 2026-12-07  
 **Application branch:** `feature/p1-f2-tenant-resource-authorization`  
-**Assessed source commit:** `a45c9b3dc2e5100c594c89e3b98c7454147ab09c`  
-**Latest full validation:** [P1-F2 workflow #135](https://github.com/Pedurabo/ContractLens/actions/runs/47785126119) — success  
+**Assessed source commit:** `227decb17430fec1e2d2bcaeb123ed51af3a7b9b`  
+**Latest full validation:** [P1-F2 workflow #140](https://github.com/Pedurabo/ContractLens/actions/runs/47785902610) — success  
 **Controlling scope:** approved P1-F2 bounded scope and acceptance baseline, 2026-12-07  
 **P0 disposition:** administratively complete and indefinitely frozen; excluded from this assessment.
 
@@ -50,8 +50,8 @@ The numbering below follows Section 9 of the approved P1-F2 implementation plan.
 |---:|---|---|---|
 | 1 | Every protected entry point uses a trusted principal and server-derived organisation/default-workspace context | PARTIAL | Enabled document paths re-resolve persisted principal/session/tenant context. Closed routes authenticate then stop at the gate. Route-level coverage remains to be added. |
 | 2 | Every protected read and mutation is authorized for exact principal, tenant, workspace, resource and action at the data-access boundary | PARTIAL | Enabled document reads/listing use database-backed authorization. Unsupported mutations and derived operations remain closed rather than implemented. |
-| 3 | All current protected handlers and additionally discovered server paths are covered by route matrix and tests | PARTIAL | Route inventory reviewed and recorded above. Automated tests currently exercise pure policies, query/lineage validators and DB services; there is no complete HTTP route-handler integration suite for all protected handlers. |
-| 4 | Cross-tenant/cross-workspace IDOR, guessed-ID, parent-substitution and mixed-source tests pass without disclosure or side effects | PARTIAL | DB-backed service tests cover key exact-resource and tenant/grant denial paths; pure lineage tests cover mixed/mismatched source relationships. Full HTTP IDOR matrix across every route is outstanding. |
+| 3 | All current protected handlers and additionally discovered server paths are covered by route matrix and tests | PARTIAL | Route inventory is recorded above. New static route-boundary guards cover all eight protected application route files, verifying authentication/gate ordering, absence of protected work in closed handlers, and authorization/lineage/audit ordering in enabled reads. HTTP-level route-handler integration tests and any newly discovered server paths remain outstanding. |
+| 4 | Cross-tenant/cross-workspace IDOR, guessed-ID, parent-substitution and mixed-source tests pass without disclosure or side effects | PARTIAL | DB-backed service tests cover key exact-resource and tenant/grant denial paths; pure lineage tests cover mixed/mismatched source relationships; static route guards protect closed handlers. Full HTTP IDOR matrix across every route remains outstanding. |
 | 5 | Owner/Admin/Member/Reviewer visibility follows RA-01–RA-03 without role-only blanket content access | IMPLEMENTED IN TESTED POLICY / FURTHER ROUTE EVIDENCE PENDING | Central document policy and database-backed access/list tests exercise exact grants, reviewer assignments and authority validation. |
 | 6 | External ShareGrant is exact, recipient-bound, time-limited, revocable and restricted to approved in-app document-read envelope | IMPLEMENTED FOR DOCUMENT READ / LIFECYCLE CLOSED | External document reads require exact recipient-bound grants and current grantor authority. External chat history, downloads, exports, research, comparison, derived access and onward sharing are denied. A2-dependent invitation/grant lifecycle mutations remain closed pending F3 assurance. |
 | 7 | Derived resources enforce D-023 across every required source | PARTIAL | Single-document chat history validates parent, source, tenant/workspace and citation lineage; multi-document chat, compare and research remain closed. Route-level/HTTP lineage tests and other derived-resource paths remain outstanding. |
