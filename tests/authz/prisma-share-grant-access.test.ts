@@ -173,6 +173,8 @@ async function createFixture(options: FixtureOptions = {}) {
       authUserId: recipient.user.id,
       sessionId: session.id,
     },
+    grantorPrincipalId: owner.principal.id,
+    grantorMembershipId: grantorMembership.id,
     documentId: document.id,
     documentText,
     chunkText,
@@ -429,6 +431,37 @@ test("ShareGrant revocation is observed by two independent Prisma clients on the
     assert.equal(afterA.reason, "RESOURCE_NOT_FOUND");
     assert.equal(afterB.allowed, false);
     assert.equal(afterB.reason, "RESOURCE_NOT_FOUND");
+  } finally {
+    await secondClient.$disconnect();
+    await fixture.cleanup();
+  }
+});
+
+
+test("grantor authority revocation is observed by both independent access instances", async () => {
+  const fixture = await createFixture();
+  const secondClient = createIndependentPrismaClient();
+  await secondClient.$connect();
+  try {
+    const instanceA = createDocumentAccessService(prisma);
+    const instanceB = createDocumentAccessService(secondClient);
+
+    assert.equal((await instanceA(fixture.principal, fixture.documentId)).allowed, true);
+    assert.equal((await instanceB(fixture.principal, fixture.documentId)).allowed, true);
+
+    await prisma.membership.update({
+      where: { id: fixture.grantorMembershipId },
+      data: { status: "REVOKED" },
+    });
+
+    const [afterA, afterB] = await Promise.all([
+      instanceA(fixture.principal, fixture.documentId),
+      instanceB(fixture.principal, fixture.documentId),
+    ]);
+    assert.equal(afterA.allowed, false);
+    assert.equal(afterA.reason, "INVALID_GRANTOR_AUTHORITY");
+    assert.equal(afterB.allowed, false);
+    assert.equal(afterB.reason, "INVALID_GRANTOR_AUTHORITY");
   } finally {
     await secondClient.$disconnect();
     await fixture.cleanup();
