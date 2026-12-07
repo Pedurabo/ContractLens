@@ -457,3 +457,26 @@ The bounded plan is recorded in [P1-F2 Tenant and Resource Authorization Impleme
 The plan preserves the existing no-store HTTP 503 resource-authorization gate. It also preserves the frozen P0 database/migration constraint: the PostgreSQL runtime/schema versus SQLite migration-history inconsistency is unresolved, and no migration or production database operation is authorised.
 
 **Next gate:** obtain explicit product-owner approval of the bounded F2 scope and resolve the plan's implementation decisions before code changes. Do not start F2 implementation, remove the 503 gate, merge/mark PR #1 ready, configure providers, run migrations or deploy.
+
+
+## 18. P1-F2 implementation evidence checkpoint — 2026-12-07
+
+**Status:** P1-F2 ACTIVE / IMPLEMENTATION IN PROGRESS / NOT ACCEPTED. This section supersedes the earlier Section 17 planning-only disposition; the approved bounded scope remains controlling.
+
+Implementation and CI evidence on `feature/p1-f2-tenant-resource-authorization` now includes:
+
+- Database-backed tenant-context, document-list and exact-document access enforcement, including internal grants, reviewer assignments and external recipient-bound ShareGrant document reads.
+- Document registration and quarantine-aware processing primitives; upload remains closed pending accepted A1 assurance and compatible transfer/storage path.
+- Explicit single-document chat source/citation lineage checks; external ShareGrant does not authorize chat history or other derived resources.
+- Transactional authorization auditing for document reads, collection listing, registration/creation and chat-history allow/deny decisions. Chat-history audit persistence failure prevents the route from returning history.
+- Revocation regressions across independent Prisma clients and separately started Node.js processes sharing disposable PostgreSQL, including a timestamped 30-second post-commit assertion.
+- Static route-boundary regression guards for all eight protected application API route files. These are source-level guards, not HTTP/handler-level integration tests.
+
+**Latest evidence:**
+- [CI #135](https://github.com/Pedurabo/ContractLens/actions/runs/47785126119) passed chat-history audit and database-backed authorization tests.
+- [CI #140](https://github.com/Pedurabo/ContractLens/actions/runs/47785902610) passed the full configured F2 workflow: disposable PostgreSQL 17 schema provisioning with Prisma `db push` only, pure and database-backed tests, Next.js route type generation, TypeScript and scoped ESLint.
+- Detailed evidence and limitations are recorded in `docs/security/P1_F2_ACCEPTANCE_ASSESSMENT.md` and `docs/security/P1_F2_D014_REVOCATION_EVIDENCE.md` on the F2 application branch.
+
+**Still outstanding:** HTTP/handler-level route integration and full HTTP IDOR coverage; separately deployed host/region and production-cache D-014 acceptance; active stream/download revalidation and termination before those capabilities are enabled; complete positive end-to-end authorized workflow regression; isolated production-build evidence; final 14-criterion assessment and explicit product-owner acceptance.
+
+**Disposition:** Keep the F1 no-store HTTP 503 resource gate on all unsupported operations. P1-F2 is not complete or accepted. No PR merge, deployment, Vercel/Blob/infrastructure change, shared/production database operation or migration is authorised. P0 remains administratively complete and indefinitely frozen under D-028. PR #1 remains open, draft and unmerged.
