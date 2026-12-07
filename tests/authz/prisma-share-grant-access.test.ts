@@ -422,16 +422,16 @@ test("ShareGrant revocation is observed by two independent Prisma clients on the
       },
       data: { status: "REVOKED", revokedAt: new Date() },
     });
-    // The successful update has committed; measure the first post-commit
-    // denial observed by each independent access-service instance.
+    // The successful update has committed; measure the latest post-commit
+    // denial observed across both independent access-service instances.
     const revocationCommittedAt = Date.now();
 
     const [afterA, afterB] = await Promise.all([
       instanceA(fixture.principal, fixture.documentId),
       instanceB(fixture.principal, fixture.documentId),
     ]);
-    const firstDenialObservedAt = Date.now();
-    const revocationToDenialMs = firstDenialObservedAt - revocationCommittedAt;
+    const bothInstancesDeniedAt = Date.now();
+    const revocationToDenialMs = bothInstancesDeniedAt - revocationCommittedAt;
     assert.ok(revocationToDenialMs >= 0);
     assert.ok(
       revocationToDenialMs <= 30_000,
