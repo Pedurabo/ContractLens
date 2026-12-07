@@ -841,3 +841,14 @@ Created [P1-F2 Tenant and Resource Authorization Implementation Plan](P1_F2_TENA
 The source baseline was checked on `feature/p1-f1-core-identity-session` at `a7373b0fdec7c0238875ecfe4e3221987b020a2f`. The current `resourceAuthorizationGate()` in `lib/auth/session.ts` deliberately returns no-store HTTP 503, and the protected handlers call it before protected processing. The current Prisma schema has the F1 authentication models and legacy document/chat/citation models, but no implemented ContractLens organisation/workspace/resource-authorization model.
 
 **Current disposition:** scope baseline DRAFT / NOT APPROVED; P1-F2 implementation NOT STARTED / NOT AUTHORISED. Keep the 503 gate. The PostgreSQL runtime/schema versus SQLite migration-history inconsistency remains an unresolved P0 risk and must not be bypassed for F2. No source, schema, dependency, migration, database, environment, provider, deployment or production changes were made by this planning checkpoint.
+
+
+## P1-F3 approval checkpoint — 2026-12-07
+
+**Status: APPROVED BASELINE; implementation authorised to proceed in sequence.**
+
+The product owner approved `P1_F3_WORKFLOW_INTEGRATION_DETAILED_BASELINE.md` on 2026-12-07. The baseline governs the shared F3 foundation and W1–W6 sequence, mandatory server-derived identity, authorization-before-access, tenant isolation, complete source lineage, auditability, acceptance testing and per-operation enablement controls. W7 document deletion remains deferred pending a separate lifecycle/retention definition.
+
+Implementation is to proceed one work package at a time, beginning with the shared F3 foundation and W1 document ingestion. This baseline approval does **not** enable any protected operation. Existing HTTP 503 fail-closed gates remain until each operation independently passes its acceptance criteria and receives separate explicit product-owner enablement approval.
+
+No production/shared database, infrastructure, deployment or migration-history changes are authorized. P0 remains indefinitely frozen; PR #1 remains draft and unmerged; preserve `.vercel/` and unrelated working-tree contents.
