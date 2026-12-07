@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { spawnSync } from "node:child_process";
 import { prisma } from "@/lib/prisma";
 import { PrismaClient } from "@/src/generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
@@ -443,6 +444,69 @@ test("ShareGrant revocation is observed by two independent Prisma clients on the
     assert.equal(afterB.reason, "RESOURCE_NOT_FOUND");
   } finally {
     await secondClient.$disconnect();
+    await fixture.cleanup();
+  }
+});
+
+
+test("ShareGrant revocation is observed by a separately started Node.js access process", async () => {
+  const fixture = await createFixture();
+
+  const runSeparateProcessAccessCheck = () => {
+    const probe = `
+      (async () => {
+        const { createDocumentAccessService } = await import("./lib/authz/prisma-document-access.ts");
+        const { prisma } = await import("./lib/prisma.ts");
+        try {
+          const principal = JSON.parse(process.env.PROBE_PRINCIPAL);
+          const result = await createDocumentAccessService()(principal, process.env.PROBE_DOCUMENT_ID);
+          process.stdout.write(JSON.stringify({ allowed: result.allowed, reason: result.reason }));
+        } finally {
+          await prisma.$disconnect();
+        }
+      })().catch((error) => {
+        console.error(error);
+        process.exitCode = 1;
+      });
+    `;
+    const child = spawnSync("tsx", ["--eval", probe], {
+      cwd: process.cwd(),
+      encoding: "utf8",
+      timeout: 30_000,
+      env: {
+        ...process.env,
+        PROBE_PRINCIPAL: JSON.stringify(fixture.principal),
+        PROBE_DOCUMENT_ID: fixture.documentId,
+      },
+    });
+    assert.equal(child.error, undefined, child.error?.message);
+    assert.equal(child.status, 0, child.stderr || "separate access process failed");
+    return JSON.parse(child.stdout);
+  };
+
+  try {
+    assert.equal(runSeparateProcessAccessCheck().allowed, true);
+
+    await prisma.shareGrant.updateMany({
+      where: {
+        documentId: fixture.documentId,
+        recipientPrincipalId: fixture.principal.id,
+      },
+      data: { status: "REVOKED", revokedAt: new Date() },
+    });
+    const revocationCommittedAt = Date.now();
+
+    const afterRevocation = runSeparateProcessAccessCheck();
+    const denialObservedAt = Date.now();
+    const revocationToDenialMs = denialObservedAt - revocationCommittedAt;
+
+    assert.equal(afterRevocation.allowed, false);
+    assert.equal(afterRevocation.reason, "RESOURCE_NOT_FOUND");
+    assert.ok(
+      revocationToDenialMs <= 30_000,
+      `D-014 separate-process denial exceeded 30 seconds: ${revocationToDenialMs}ms`,
+    );
+  } finally {
     await fixture.cleanup();
   }
 });
