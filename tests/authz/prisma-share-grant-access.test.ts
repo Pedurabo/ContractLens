@@ -26,6 +26,7 @@ type FixtureOptions = {
 async function createFixture(options: FixtureOptions = {}) {
   const suffix = randomUUID();
   const userIds: string[] = [];
+  const principalIds: string[] = [];
   const organizationIds: string[] = [];
 
   const createPrincipal = async (
@@ -52,6 +53,7 @@ async function createFixture(options: FixtureOptions = {}) {
         status: principalStatus,
       },
     });
+    principalIds.push(principal.id);
     return { user, principal };
   };
 
@@ -174,8 +176,12 @@ async function createFixture(options: FixtureOptions = {}) {
     documentId: document.id,
     documentText,
     chunkText,
+    organizationId: organization.id,
     organizationIds,
     async cleanup() {
+      await prisma.authorizationAuditEvent.deleteMany({
+        where: { actorPrincipalId: { in: principalIds } },
+      });
       for (const id of organizationIds) {
         await prisma.document.deleteMany({ where: { organizationId: id } });
         await prisma.organization.updateMany({
@@ -239,6 +245,20 @@ test("external collaborator reads only the exact active recipient-bound document
       assert.equal(result.document.extractedText, fixture.documentText);
       assert.equal(result.document.chunks[0]?.content, fixture.chunkText);
     }
+    const audit = await prisma.authorizationAuditEvent.findFirst({
+      where: {
+        actorPrincipalId: fixture.principal.id,
+        resourceId: fixture.documentId,
+        action: "document:read",
+      },
+    });
+    assert.ok(audit);
+    assert.equal(audit.outcome, "ALLOW");
+    assert.equal(audit.reasonCode, "EXACT_SHARE_GRANT");
+    assert.equal(audit.organizationId, fixture.organizationId);
+    assert.ok(audit.correlationId);
+    assert.equal((audit.metadata as Record<string, unknown>).authorizationPath, "SHARE_GRANT");
+    assert.equal("extractedText" in (audit.metadata as Record<string, unknown>), false);
     assert.equal(observed.queries.length, 1);
     const select = observed.queries[0].select as Record<string, unknown>;
     assert.equal(select.extractedText, true);
@@ -265,6 +285,17 @@ test("missing, wrong-recipient, expired, revoked and wrong-action grants deny be
         const result = await observed.service(fixture.principal, fixture.documentId);
         assert.equal(result.allowed, false);
         assert.equal(result.reason, "RESOURCE_NOT_FOUND");
+        const audit = await prisma.authorizationAuditEvent.findFirst({
+          where: {
+            actorPrincipalId: fixture.principal.id,
+            resourceId: fixture.documentId,
+            action: "document:read",
+          },
+        });
+        assert.ok(audit);
+        assert.equal(audit.outcome, "DENY");
+        assert.equal(audit.reasonCode, "RESOURCE_NOT_FOUND");
+        assert.ok(audit.correlationId);
         assert.equal(observed.queries.length, 0);
       } finally {
         await fixture.cleanup();
@@ -280,6 +311,16 @@ test("external collaborators with any membership are denied", async () => {
     const result = await observed.service(fixture.principal, fixture.documentId);
     assert.equal(result.allowed, false);
     assert.equal(result.reason, "EXTERNAL_PRINCIPAL_HAS_MEMBERSHIP");
+    const audit = await prisma.authorizationAuditEvent.findFirst({
+      where: {
+        actorPrincipalId: fixture.principal.id,
+        resourceId: fixture.documentId,
+        action: "document:read",
+      },
+    });
+    assert.ok(audit);
+    assert.equal(audit.outcome, "DENY");
+    assert.equal(audit.reasonCode, "EXTERNAL_PRINCIPAL_HAS_MEMBERSHIP");
     assert.equal(observed.queries.length, 0);
   } finally {
     await fixture.cleanup();
@@ -293,6 +334,16 @@ test("Admin grantor is denied until a persisted Owner delegation contract exists
     const result = await observed.service(fixture.principal, fixture.documentId);
     assert.equal(result.allowed, false);
     assert.equal(result.reason, "EXACT_SHARE_GRANT_REQUIRED");
+    const audit = await prisma.authorizationAuditEvent.findFirst({
+      where: {
+        actorPrincipalId: fixture.principal.id,
+        resourceId: fixture.documentId,
+        action: "document:read",
+      },
+    });
+    assert.ok(audit);
+    assert.equal(audit.outcome, "DENY");
+    assert.equal(audit.reasonCode, "EXACT_SHARE_GRANT_REQUIRED");
     assert.equal(observed.queries.length, 0);
   } finally {
     await fixture.cleanup();
@@ -380,6 +431,59 @@ test("ShareGrant revocation is observed by two independent Prisma clients on the
     assert.equal(afterB.reason, "RESOURCE_NOT_FOUND");
   } finally {
     await secondClient.$disconnect();
+    await fixture.cleanup();
+  }
+});
+
+
+test("external ShareGrant access fails closed when its audit event cannot be persisted", async () => {
+  const fixture = await createFixture();
+  const database = new Proxy(prisma, {
+    get(target, property) {
+      if (property === "$transaction") {
+        return (callback: (tx: unknown) => Promise<unknown>, options: unknown) =>
+          target.$transaction(
+            (tx) => {
+              const auditDelegate = new Proxy(tx.authorizationAuditEvent, {
+                get(delegate, method) {
+                  const original = Reflect.get(delegate, method, delegate);
+                  if (method === "create") {
+                    return async () => {
+                      throw new Error("simulated audit persistence failure");
+                    };
+                  }
+                  return typeof original === "function" ? original.bind(delegate) : original;
+                },
+              });
+              const observedTransaction = new Proxy(tx, {
+                get(transaction, key) {
+                  if (key === "authorizationAuditEvent") return auditDelegate;
+                  const value = Reflect.get(transaction, key, transaction);
+                  return typeof value === "function" ? value.bind(transaction) : value;
+                },
+              });
+              return callback(observedTransaction);
+            },
+            options as never,
+          );
+      }
+      const value = Reflect.get(target, property, target);
+      return typeof value === "function" ? value.bind(target) : value;
+    },
+  });
+
+  try {
+    const service = createDocumentAccessService(database);
+    await assert.rejects(service(fixture.principal, fixture.documentId));
+    const audit = await prisma.authorizationAuditEvent.findMany({
+      where: {
+        actorPrincipalId: fixture.principal.id,
+        resourceId: fixture.documentId,
+        action: "document:read",
+      },
+    });
+    assert.equal(audit.length, 0, "failed audit transaction must not leave a partial event");
+  } finally {
     await fixture.cleanup();
   }
 });
