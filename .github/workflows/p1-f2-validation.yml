@@ -65,6 +65,9 @@ jobs:
       - name: Run authorization and existing pure unit tests
         run: npm test
 
+      - name: Generate Next.js route types
+        run: npx next typegen
+
       - name: Type-check application and authorization service
         run: npx tsc --noEmit
 
