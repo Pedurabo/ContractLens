@@ -51,6 +51,7 @@ export function createDocumentAccessService(database: typeof prisma = prisma) {
       select: {
         id: true,
         authUserId: true,
+        principalType: true,
         authUser: {
           select: {
             emailVerified: true,
@@ -73,6 +74,169 @@ export function createDocumentAccessService(database: typeof prisma = prisma) {
       verifiedPrincipal.authUser.sessions.length !== 1
     ) {
       return denied("INVALID_PRINCIPAL_OR_SESSION");
+    }
+
+    if (verifiedPrincipal.principalType === "EXTERNAL_COLLABORATOR") {
+      // External identities are never tenant members. Even a historical or
+      // suspended Membership row is a contract violation and denies access.
+      const anyMembership = await tx.membership.findFirst({
+        where: { principalId: verifiedPrincipal.id },
+        select: { id: true },
+      });
+      if (anyMembership) return denied("EXTERNAL_PRINCIPAL_HAS_MEMBERSHIP");
+
+      // Resolve only the exact recipient/document/action grant. No tenant
+      // listing, email matching, invitation-token, or client grant selector
+      // participates in this read path.
+      const shareGrant = await tx.shareGrant.findFirst({
+        where: {
+          documentId,
+          recipientPrincipalId: verifiedPrincipal.id,
+          status: "ACTIVE",
+          revokedAt: null,
+          startsAt: { lte: nowDate },
+          OR: [{ expiresAt: null }, { expiresAt: { gt: nowDate } }],
+          permissions: { some: { action: "document:read" } },
+        },
+        select: {
+          organizationId: true,
+          workspaceId: true,
+          documentId: true,
+          recipientPrincipalId: true,
+          grantorPrincipalId: true,
+          grantorMembershipId: true,
+          grantorPolicyVersion: true,
+          status: true,
+          startsAt: true,
+          expiresAt: true,
+          revokedAt: true,
+          organization: {
+            select: { id: true, status: true, defaultWorkspaceId: true },
+          },
+          workspace: {
+            select: { id: true, organizationId: true, status: true, isDefault: true },
+          },
+          document: {
+            select: {
+              id: true,
+              organizationId: true,
+              workspaceId: true,
+              createdByPrincipalId: true,
+              status: true,
+              quarantined: true,
+            },
+          },
+          grantor: {
+            select: {
+              id: true,
+              status: true,
+              principalType: true,
+              authUser: { select: { emailVerified: true } },
+            },
+          },
+          permissions: { select: { action: true } },
+        },
+      });
+
+      // A missing, expired, revoked, wrong-recipient or wrong-action grant is
+      // indistinguishable from a missing resource to the external caller.
+      if (!shareGrant) return denied("RESOURCE_NOT_FOUND");
+
+      // The approved delegation model is not yet persisted in F2. Until it is,
+      // only the active Owner grantor path is accepted; Admin grants fail
+      // closed rather than assuming delegated authority.
+      const grantorMembership = await tx.membership.findFirst({
+        where: {
+          id: shareGrant.grantorMembershipId,
+          principalId: shareGrant.grantorPrincipalId,
+          organizationId: shareGrant.organizationId,
+          status: "ACTIVE",
+          role: "OWNER",
+        },
+        select: { id: true },
+      });
+      const grantorAuthorityValid = Boolean(
+        grantorMembership &&
+        shareGrant.grantor.status === "ACTIVE" &&
+        shareGrant.grantor.principalType === "INTERNAL" &&
+        shareGrant.grantor.authUser.emailVerified &&
+        shareGrant.grantorPolicyVersion === "p1-f2-v1",
+      );
+
+      const decision = evaluateDocumentAccess({
+        principal: {
+          id: verifiedPrincipal.id,
+          type: verifiedPrincipal.principalType,
+          status: "ACTIVE",
+          emailVerified: true,
+        },
+        membership: undefined,
+        organization: shareGrant.organization,
+        workspace: shareGrant.workspace,
+        resource: shareGrant.document,
+        action: "document:read",
+        shareGrant: {
+          organizationId: shareGrant.organizationId,
+          workspaceId: shareGrant.workspaceId,
+          documentId: shareGrant.documentId,
+          recipientPrincipalId: shareGrant.recipientPrincipalId,
+          actions: shareGrant.permissions.map((permission) => permission.action),
+          status: shareGrant.status,
+          startsAt: shareGrant.startsAt,
+          expiresAt: shareGrant.expiresAt,
+          revokedAt: shareGrant.revokedAt,
+          grantorAuthorityValid,
+        },
+        now,
+      });
+
+      if (!decision.allowed) return denied(decision.reason);
+
+      // RA-04 permits in-app content viewing, but not the original binary,
+      // download, export, print-to-file, chat, citation or derived resources.
+      const document = await tx.document.findFirst({
+        where: {
+          id: shareGrant.documentId,
+          organizationId: shareGrant.organizationId,
+          workspaceId: shareGrant.workspaceId,
+          status: "PROCESSED",
+          quarantined: false,
+        },
+        select: {
+          id: true,
+          name: true,
+          originalName: true,
+          mimeType: true,
+          size: true,
+          status: true,
+          extractedText: true,
+          createdAt: true,
+          updatedAt: true,
+          chunks: {
+            orderBy: { chunkIndex: "asc" },
+            select: {
+              id: true,
+              content: true,
+              chunkIndex: true,
+              startChar: true,
+              endChar: true,
+              pageNumber: true,
+            },
+          },
+        },
+      });
+
+      if (!document) return denied("RESOURCE_NOT_ELIGIBLE");
+
+      return {
+        allowed: true as const,
+        reason: decision.reason,
+        document,
+      };
+    }
+
+    if (verifiedPrincipal.principalType !== "INTERNAL") {
+      return denied("PRINCIPAL_TYPE_NOT_SUPPORTED");
     }
 
     const memberships = await tx.membership.findMany({
@@ -106,7 +270,7 @@ export function createDocumentAccessService(database: typeof prisma = prisma) {
         id: verifiedPrincipal.id,
         authUserId: verifiedPrincipal.authUserId,
         sessionId: principal.sessionId,
-        type: "INTERNAL",
+        type: verifiedPrincipal.principalType,
         status: "ACTIVE",
         emailVerified: true,
       },
