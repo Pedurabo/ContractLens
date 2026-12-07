@@ -22,9 +22,9 @@ function denied(reason: string) {
  * transaction. The F1 principal is the only identity input; all tenant,
  * resource, grant and assignment facts are loaded from PostgreSQL.
  *
- * This deliberately supports internal members only. External ShareGrant
- * resolution remains closed until the external-principal identity contract
- * is implemented.
+ * Internal members use tenant membership plus exact resource grants or
+ * assignments. External collaborators use only an exact recipient-bound
+ * ShareGrant and receive the RA-04 in-app document content envelope.
  */
 export function createDocumentAccessService(database: typeof prisma = prisma) {
   return async function getReadableDocumentForPrincipal(
