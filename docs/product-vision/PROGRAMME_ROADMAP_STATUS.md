@@ -3,11 +3,11 @@
 **Status date:** 2026-12-07  
 **Repository:** `Pedurabo/ContractLens`  
 **Documentation branch:** `product/enterprise-platform-vision`  
-**Application source branch:** `feature/p1-f1-core-identity-session`  
+**Application source branch:** `feature/p1-f3-workflow-integration` (local branch at accepted F2 head; not yet pushed; upstream correction required before push)  
 **Programme direction:** Full enterprise platform  
 **Current phase:** P1 — Enterprise foundations  
 **Current closed milestones:** P1-A Design 1.0; F0 Compatibility and Repository Preflight; P1-F1 Core Identity and Session Foundation (within defined scope)  
-**Current milestone:** P1-F2 — Tenant and Resource Authorization (ACTIVE / IN PROGRESS; document-policy and tenant-context slices implemented; CI run #7 passed 63/63 tests)
+**Current milestone:** P1-F3 — Workflow Integration (ACTIVE: baseline and architecture assessment; detailed implementation baseline and acceptance criteria to be formalized; implementation not started)
 
 > This is the concise, operational tracking view. The [Master Roadmap](MASTER_ROADMAP.md) remains the authoritative scope and phase-exit definition; the [Progress Tracker](PROGRESS_TRACKER.md) is the session hand-off record; the [Decision Log](DECISION_LOG.md) remains authoritative for product decisions.
 
@@ -35,10 +35,10 @@ Completion is evidence-based. A design approval is not an implementation approva
 | P1-A — Identity, tenant and server-side access-control Design 1.0 | **APPROVED / CLOSED** | Product-owner approval recorded 2026-12-06. |
 | F0 — Compatibility and Repository Preflight | **COMPLETE / CLOSED** | All F0 acceptance items completed and recorded 2026-12-06. |
 | P1-F1 — Core identity and session foundation | **COMPLETE WITHIN DEFINED SCOPE (2026-12-07)** | CI run #103 succeeded; local authentication tests passed 13/13. Delivered verified-email gating, identity/session lifecycle, cross-instance revocation, self-service revoke-all, minimal session DTO and fail-closed protected routes. Deferred boundaries are carried forward explicitly; PR #1 remains open and draft. |
-| P1-F2 — Tenant and resource authorization | **IN PROGRESS / ACTIVE** | Source inventory complete; fail-closed document-policy and trusted tenant-context modules implemented; CI run #7 passed 63/63 tests and F2 lint. Tenant/grant/source-lineage schema is validated in disposable CI PostgreSQL; repository enforcement and route integration remain outstanding. P0 remains indefinitely frozen. Protected data routes remain fail-closed until F2 acceptance. |
-| P1-F3 — Assurance, audit and recovery | **PLANNED** | MFA, audit, recovery and lifecycle controls. |
-| P1-F4 — Optional self-managed enterprise protocols | **DEFERRED / PLANNED** | OIDC/SAML/SCIM only after core foundations; SCIM disabled pending end-to-end validation. |
-| P1-F5 — Release acceptance | **PLANNED** | Security, isolation, operational and user acceptance. |
+| P1-F2 — Tenant and resource authorization | **COMPLETE / ACCEPTED (2026-12-07)** | Commits `09e4d4b` and `a125bb9`; [CI #145](https://github.com/Pedurabo/ContractLens/actions/runs/47891480697) passed 118 pure tests, 54 database-backed tests and 2 runtime regressions; HTTP acceptance passed across two instances. Remaining unsupported operations retain HTTP 503 gates. |
+| P1-F3 — Workflow Integration | **ACTIVE — BASELINE / ARCHITECTURE ASSESSMENT** | Detailed implementation baseline and acceptance criteria still to be formalized; no F3 application implementation started. |
+| P1-F4 — Security and Operational Hardening | **PLANNED / NOT STARTED** | Security assurance, operational resilience and hardening after workflow integration baseline. |
+| P1-F5 — Release and Deployment Readiness | **PLANNED / NOT STARTED** | Release controls and deployment readiness after accepted foundations and hardening. |
 | P2 — Contract intelligence | **NOT STARTED** | Starts after required P1 foundations and dependencies. |
 | P3 — Contract lifecycle management | **NOT STARTED** | Governed request-to-execution lifecycle. |
 | P4 — Obligation and compliance management | **NOT STARTED** | Source-linked obligations, controls and evidence. |
@@ -480,3 +480,18 @@ Implementation and CI evidence on `feature/p1-f2-tenant-resource-authorization` 
 **Still outstanding:** HTTP/handler-level route integration and full HTTP IDOR coverage; separately deployed host/region and production-cache D-014 acceptance; active stream/download revalidation and termination before those capabilities are enabled; complete positive end-to-end authorized workflow regression; isolated production-build evidence; final 14-criterion assessment and explicit product-owner acceptance.
 
 **Disposition:** Keep the F1 no-store HTTP 503 resource gate on all unsupported operations. P1-F2 is not complete or accepted. No PR merge, deployment, Vercel/Blob/infrastructure change, shared/production database operation or migration is authorised. P0 remains administratively complete and indefinitely frozen under D-028. PR #1 remains open, draft and unmerged.
+
+
+## 19. Current milestone disposition — 2026-12-07
+
+### P1-F2 — COMPLETE / ACCEPTED
+
+P1-F2 was explicitly accepted by the product owner on 2026-12-07. The accepted implementation is on `feature/p1-f2-tenant-resource-authorization` at `a125bb91df3069558cd01aee691b685e1e44d26e`, following `09e4d4b94b2af5db7b06d7f056cac6fdcca2f209`. GitHub Actions [run #145](https://github.com/Pedurabo/ContractLens/actions/runs/47891480697) passed the complete P1-F2 authorization workflow: 118 pure tests, 54 database-backed tests and 2 runtime regressions. HTTP acceptance covered two application instances, three users, tenant/document/chunk/grant/chat lineage, authorized recipient access, indistinguishable 404 denials for unrelated principals, ALLOW/DENY audit events, invalid lineage denial, cross-instance grant revocation, and DELETE remaining HTTP 503 with the document unchanged. The final result was `P1-F2 HTTP ACCEPTANCE TEST PASSED`.
+
+### P1-F3 — ACTIVE: Workflow Integration
+
+P1-F3 is the next active milestone: **Workflow Integration**. A read-only architecture assessment was completed against the accepted F2 source head `a125bb91df3069558cd01aee691b685e1e44d26e`. The assessment found that the F2 identity, trusted-principal, tenant/workspace and resource-authorization foundation is in place, while upload, chat execution, multi-document chat, comparison, research, chat stopping and deletion remain gated. F3 is currently at the baseline and architecture-assessment stage: its detailed implementation baseline, ordered scope and acceptance criteria still require formalization. No F3 application implementation has started. The local branch `feature/p1-f3-workflow-integration` exists at the accepted F2 head; it has not yet been pushed and currently tracks the F2 remote branch, so its upstream must be corrected before any push.
+
+F3 baseline candidates include document ingestion/processing, single-document chat, multi-document chat, comparison, research, chat stopping and carefully gated deletion. This is a scope-discovery list only; it is not yet an approved detailed implementation sequence. The formal F3 baseline must define per-workflow authorization order, trusted server-derived principal and tenant context, complete source lineage, audit requirements, failure behavior, positive/negative/cross-tenant tests and operation-specific acceptance before implementation begins.
+
+**Continuing controls:** P0 remains ADMINISTRATIVELY COMPLETE / INDEFINITELY FROZEN. PR #1 remains open, draft and unmerged. Do not merge/ready PR #1, deploy, change infrastructure, alter migration history, or modify shared/production databases without separate explicit approval. Unsupported operations retain their no-store HTTP 503 fail-closed gates until each operation independently passes acceptance and the product owner authorizes enabling it. The `.vercel/` directory remains outside source staging and must be preserved.
