@@ -1,0 +1,281 @@
+import "server-only";
+
+import { prisma } from "@/lib/prisma";
+import { resolveInternalTenantContext } from "@/lib/authz/tenant-context.mjs";
+import { evaluateDocumentAccess } from "@/lib/authz/document-policy.mjs";
+import type { Prisma } from "@/src/generated/prisma/client";
+
+export type F1Principal = {
+  id: string;
+  authUserId: string;
+  sessionId: string;
+};
+
+type Tx = Prisma.TransactionClient;
+
+function denied(reason: string) {
+  return { allowed: false as const, reason, document: null };
+}
+
+/**
+ * Resolve and authorize one document read in a single repeatable-read
+ * transaction. The F1 principal is the only identity input; all tenant,
+ * resource, grant and assignment facts are loaded from PostgreSQL.
+ *
+ * This deliberately supports internal members only. External ShareGrant
+ * resolution remains closed until the external-principal identity contract
+ * is implemented.
+ */
+export async function getReadableDocumentForPrincipal(
+  principal: F1Principal,
+  documentId: string,
+) {
+  if (!principal?.id || !principal.authUserId || !principal.sessionId || !documentId) {
+    return denied("INVALID_REQUEST_CONTEXT");
+  }
+
+  return prisma.$transaction(async (tx: Tx) => {
+    const memberships = await tx.membership.findMany({
+      where: { principalId: principal.id, status: "ACTIVE" },
+      select: {
+        id: true,
+        principalId: true,
+        organizationId: true,
+        role: true,
+        status: true,
+        organization: {
+          select: {
+            id: true,
+            status: true,
+            defaultWorkspaceId: true,
+            defaultWorkspace: {
+              select: {
+                id: true,
+                organizationId: true,
+                status: true,
+                isDefault: true,
+              },
+            },
+          },
+        },
+      },
+    });
+
+    const tenant = resolveInternalTenantContext({
+      principal: {
+        ...principal,
+        type: "INTERNAL",
+        status: "ACTIVE",
+        emailVerified: true,
+      },
+      memberships,
+      organizations: memberships.map((membership) => membership.organization),
+      workspaces: memberships
+        .map((membership) => membership.organization.defaultWorkspace)
+        .filter((workspace) => workspace !== null),
+    });
+
+    if (!tenant.allowed || !tenant.context) return denied(tenant.reason);
+
+    const context = tenant.context;
+    const organization = memberships[0]?.organization;
+    const workspace = organization?.defaultWorkspace;
+    const membership = memberships.find((item) => item.id === context.membershipId);
+
+    if (!organization || !workspace || !membership) {
+      return denied("AUTHORITATIVE_TENANT_CONTEXT_UNAVAILABLE");
+    }
+
+    // Metadata only: no extracted text or chunks are read before policy passes.
+    const resource = await tx.document.findFirst({
+      where: {
+        id: documentId,
+        organizationId: context.organizationId,
+        workspaceId: context.workspaceId,
+      },
+      select: {
+        id: true,
+        organizationId: true,
+        workspaceId: true,
+        createdByPrincipalId: true,
+        status: true,
+        quarantined: true,
+      },
+    });
+
+    // A foreign-tenant ID and a nonexistent ID are intentionally indistinguishable.
+    if (!resource) return denied("RESOURCE_NOT_FOUND");
+
+    const now = Date.now();
+    let internalGrant: {
+      organizationId: string;
+      workspaceId: string;
+      documentId: string;
+      recipientPrincipalId: string;
+      grantorAuthorityValid: boolean;
+      actions: string[];
+      status: string;
+      startsAt: Date;
+      expiresAt: Date | null;
+      revokedAt: Date | null;
+    } | undefined;
+    let assignment: {
+      organizationId: string;
+      workspaceId: string;
+      documentId: string;
+      assigneePrincipalId: string;
+      actions: string[];
+      status: string;
+      startsAt: Date;
+      expiresAt: Date | null;
+      revokedAt: Date | null;
+    } | undefined;
+
+    if (context.role === "ADMIN" || context.role === "MEMBER") {
+      const grant = await tx.resourceGrant.findFirst({
+        where: {
+          organizationId: context.organizationId,
+          workspaceId: context.workspaceId,
+          documentId: resource.id,
+          recipientPrincipalId: principal.id,
+          status: "ACTIVE",
+          revokedAt: null,
+          startsAt: { lte: new Date(now) },
+          OR: [{ expiresAt: null }, { expiresAt: { gt: new Date(now) } }],
+          permissions: { some: { action: "document:read" } },
+        },
+        include: { permissions: true },
+      });
+
+      if (grant) {
+        const grantorMembership = await tx.membership.findFirst({
+          where: {
+            id: grant.grantorMembershipId,
+            principalId: grant.grantorPrincipalId,
+            organizationId: context.organizationId,
+            status: "ACTIVE",
+            role: { in: ["OWNER", "ADMIN"] },
+          },
+          select: { id: true },
+        });
+
+        internalGrant = {
+          organizationId: grant.organizationId,
+          workspaceId: grant.workspaceId,
+          documentId: grant.documentId,
+          recipientPrincipalId: grant.recipientPrincipalId,
+          grantorAuthorityValid: Boolean(grantorMembership),
+          actions: grant.permissions.map((permission) => permission.action),
+          status: grant.status,
+          startsAt: grant.startsAt,
+          expiresAt: grant.expiresAt,
+          revokedAt: grant.revokedAt,
+        };
+      }
+    }
+
+    if (context.role === "REVIEWER") {
+      const review = await tx.reviewerAssignment.findFirst({
+        where: {
+          organizationId: context.organizationId,
+          workspaceId: context.workspaceId,
+          documentId: resource.id,
+          assigneePrincipalId: principal.id,
+          status: "ACTIVE",
+          revokedAt: null,
+          startsAt: { lte: new Date(now) },
+          OR: [{ expiresAt: null }, { expiresAt: { gt: new Date(now) } }],
+          permissions: { some: { action: "document:read" } },
+        },
+        include: { permissions: true },
+      });
+
+      if (review) {
+        const assignorMembership = await tx.membership.findFirst({
+          where: {
+            id: review.assignorMembershipId,
+            principalId: review.assignorPrincipalId,
+            organizationId: context.organizationId,
+            status: "ACTIVE",
+            role: { in: ["OWNER", "ADMIN"] },
+          },
+          select: { id: true },
+        });
+
+        assignment = {
+          organizationId: review.organizationId,
+          workspaceId: review.workspaceId,
+          documentId: review.documentId,
+          assigneePrincipalId: review.assigneePrincipalId,
+          actions: assignorMembership
+            ? review.permissions.map((permission) => permission.action)
+            : [],
+          status: review.status,
+          startsAt: review.startsAt,
+          expiresAt: review.expiresAt,
+          revokedAt: review.revokedAt,
+        };
+      }
+    }
+
+    const decision = evaluateDocumentAccess({
+      principal: {
+        id: principal.id,
+        type: "INTERNAL",
+        status: "ACTIVE",
+        emailVerified: true,
+      },
+      membership,
+      organization,
+      workspace,
+      resource,
+      action: "document:read",
+      internalGrant,
+      assignment,
+      now,
+    });
+
+    if (!decision.allowed) return denied(decision.reason);
+
+    // Content is fetched only after the exact-resource decision succeeds.
+    const document = await tx.document.findFirst({
+      where: {
+        id: resource.id,
+        organizationId: context.organizationId,
+        workspaceId: context.workspaceId,
+        status: "PROCESSED",
+        quarantined: false,
+      },
+      select: {
+        id: true,
+        name: true,
+        originalName: true,
+        mimeType: true,
+        size: true,
+        status: true,
+        extractedText: true,
+        createdAt: true,
+        updatedAt: true,
+        chunks: {
+          orderBy: { chunkIndex: "asc" },
+          select: {
+            id: true,
+            content: true,
+            chunkIndex: true,
+            startChar: true,
+            endChar: true,
+            pageNumber: true,
+          },
+        },
+      },
+    });
+
+    if (!document) return denied("RESOURCE_NOT_ELIGIBLE");
+
+    return {
+      allowed: true as const,
+      reason: decision.reason,
+      document,
+    };
+  }, { isolationLevel: "RepeatableRead" });
+}
