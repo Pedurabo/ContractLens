@@ -385,3 +385,26 @@ model ChatDocumentSource {
 }
 
 
+
+/// Minimal append-oriented authorization audit record for F2.
+/// Deliberately uses scalar actor/tenant/resource identifiers rather than
+/// cascading relations so security history survives lifecycle changes.
+model AuthorizationAuditEvent {
+  id              String   @id @default(cuid())
+  actorPrincipalId String?
+  systemActor     String?
+  organizationId  String?
+  resourceType    String
+  resourceId      String?
+  action          String
+  outcome         String
+  reasonCode      String?
+  correlationId   String
+  occurredAt      DateTime @default(now())
+  metadata        Json?
+
+  @@index([organizationId, occurredAt])
+  @@index([actorPrincipalId, occurredAt])
+  @@index([resourceType, resourceId, occurredAt])
+  @@index([correlationId])
+}
