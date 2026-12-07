@@ -1,6 +1,7 @@
 import "server-only";
 
 import { randomUUID } from "node:crypto";
+import { writeAuthorizationAuditEvent } from "@/lib/authz/audit";
 import { prisma } from "@/lib/prisma";
 import { resolveInternalTenantContext } from "@/lib/authz/tenant-context.mjs";
 import { evaluateDocumentCreation } from "@/lib/authz/document-creation-policy.mjs";
