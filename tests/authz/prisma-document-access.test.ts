@@ -501,3 +501,56 @@ test("membership revocation is observed by two independent Prisma clients", asyn
     await fixture.cleanup();
   }
 });
+
+
+test("internal document read fails closed when authorization audit persistence fails", async () => {
+  const fixture = await createFixture();
+  const database = new Proxy(prisma, {
+    get(target, property) {
+      if (property === "$transaction") {
+        return (callback: (tx: unknown) => Promise<unknown>, options: unknown) =>
+          target.$transaction(
+            (tx) => {
+              const auditDelegate = new Proxy(tx.authorizationAuditEvent, {
+                get(delegate, method) {
+                  const original = Reflect.get(delegate, method, delegate);
+                  if (method === "create") {
+                    return async () => {
+                      throw new Error("simulated audit persistence failure");
+                    };
+                  }
+                  return typeof original === "function" ? original.bind(delegate) : original;
+                },
+              });
+              const observedTransaction = new Proxy(tx, {
+                get(transaction, key) {
+                  if (key === "authorizationAuditEvent") return auditDelegate;
+                  const value = Reflect.get(transaction, key, transaction);
+                  return typeof value === "function" ? value.bind(transaction) : value;
+                },
+              });
+              return callback(observedTransaction);
+            },
+            options as never,
+          );
+      }
+      const value = Reflect.get(target, property, target);
+      return typeof value === "function" ? value.bind(target) : value;
+    },
+  });
+
+  try {
+    const service = createDocumentAccessService(database);
+    await assert.rejects(service(fixture.principal, fixture.documentId));
+    const events = await prisma.authorizationAuditEvent.findMany({
+      where: {
+        actorPrincipalId: fixture.principal.id,
+        resourceId: fixture.documentId,
+        action: "document:read",
+      },
+    });
+    assert.equal(events.length, 0, "failed audit transaction must not leave a partial event");
+  } finally {
+    await fixture.cleanup();
+  }
+});
