@@ -12,6 +12,7 @@ on:
       - "lib/authz/**"
       - "lib/documents/**"
       - "tests/authz/**"
+      - "tests/documents/**"
       - "app/api/documents/**"
       - "lib/extract.ts"
       - "lib/chunking.ts"
@@ -81,5 +82,5 @@ jobs:
       - name: Type-check application and authorization service
         run: npx tsc --noEmit
 
-      - name: Lint P1-F2 authorization policy
-        run: npx eslint lib/authz tests/authz
+      - name: Lint P1-F2 authorization and document lifecycle code
+        run: npx eslint lib/authz lib/documents tests/authz tests/documents app/api/documents
