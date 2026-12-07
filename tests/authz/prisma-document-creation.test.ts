@@ -357,7 +357,7 @@ test("audit persistence failure rolls back the new document registration", async
       size: 100,
     }, correlationId);
     assert.equal(result.allowed, false);
-    assert.equal(result.reason, "AUTHORIZATION_AUDIT_PERSISTENCE_FAILED");
+    assert.equal(result.reason, "DOCUMENT_REGISTRATION_TRANSACTION_FAILED");
     assert.equal(
       await prisma.document.count({ where: { organizationId: data.organizationId } }),
       before,
