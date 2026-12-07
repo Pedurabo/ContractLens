@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { prisma } from "@/lib/prisma";
+import { PrismaClient } from "@/src/generated/prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
 import { createDocumentAccessService } from "@/lib/authz/prisma-document-access";
 import { listReadableDocumentsForPrincipal } from "@/lib/authz/prisma-document-list";
 
@@ -395,6 +397,78 @@ test("document listing includes resources assigned to a reviewer with valid assi
       assert.equal(result.documents[0]?.id, fixture.documentId);
     }
   } finally {
+    await fixture.cleanup();
+  }
+});
+
+
+function createIndependentPrismaClient() {
+  const connectionString = process.env.DATABASE_URL;
+  if (!connectionString) throw new Error("DATABASE_URL is required for revocation tests.");
+  return new PrismaClient({
+    adapter: new PrismaPg({ connectionString }),
+  });
+}
+
+test("internal resource-grant revocation is observed by two independent Prisma clients", async () => {
+  const fixture = await createFixture();
+  const secondClient = createIndependentPrismaClient();
+  await secondClient.$connect();
+  try {
+    const instanceA = createDocumentAccessService(prisma);
+    const instanceB = createDocumentAccessService(secondClient);
+
+    assert.equal((await instanceA(fixture.principal, fixture.documentId)).allowed, true);
+    assert.equal((await instanceB(fixture.principal, fixture.documentId)).allowed, true);
+
+    await prisma.resourceGrant.updateMany({
+      where: {
+        documentId: fixture.documentId,
+        recipientPrincipalId: fixture.principal.id,
+      },
+      data: { status: "REVOKED", revokedAt: new Date() },
+    });
+
+    const [afterA, afterB] = await Promise.all([
+      instanceA(fixture.principal, fixture.documentId),
+      instanceB(fixture.principal, fixture.documentId),
+    ]);
+    assert.equal(afterA.allowed, false);
+    assert.equal(afterA.reason, "EXPLICIT_RESOURCE_PERMISSION_REQUIRED");
+    assert.equal(afterB.allowed, false);
+    assert.equal(afterB.reason, "EXPLICIT_RESOURCE_PERMISSION_REQUIRED");
+  } finally {
+    await secondClient.$disconnect();
+    await fixture.cleanup();
+  }
+});
+
+test("membership revocation is observed by two independent Prisma clients", async () => {
+  const fixture = await createFixture();
+  const secondClient = createIndependentPrismaClient();
+  await secondClient.$connect();
+  try {
+    const instanceA = createDocumentAccessService(prisma);
+    const instanceB = createDocumentAccessService(secondClient);
+
+    assert.equal((await instanceA(fixture.principal, fixture.documentId)).allowed, true);
+    assert.equal((await instanceB(fixture.principal, fixture.documentId)).allowed, true);
+
+    await prisma.membership.updateMany({
+      where: { principalId: fixture.principal.id, status: "ACTIVE" },
+      data: { status: "REVOKED" },
+    });
+
+    const [afterA, afterB] = await Promise.all([
+      instanceA(fixture.principal, fixture.documentId),
+      instanceB(fixture.principal, fixture.documentId),
+    ]);
+    assert.equal(afterA.allowed, false);
+    assert.equal(afterA.reason, "ACTIVE_MEMBERSHIP_REQUIRED");
+    assert.equal(afterB.allowed, false);
+    assert.equal(afterB.reason, "ACTIVE_MEMBERSHIP_REQUIRED");
+  } finally {
+    await secondClient.$disconnect();
     await fixture.cleanup();
   }
 });
