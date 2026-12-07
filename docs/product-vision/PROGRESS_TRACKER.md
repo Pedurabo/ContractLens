@@ -3027,3 +3027,28 @@ Non-blocking Node/dependency/module deprecation warnings and the GitHub Actions 
 ### Next gate
 
 Obtain explicit approval of the P1-F2 bounded scope and resolve the implementation decisions in Section 10 of the F2 plan. Only then prepare/execute the separately authorised implementation work.
+
+
+## Latest implementation checkpoint — 2026-12-07 — P1-F2 authorization evidence
+
+### Verified implementation progress
+
+- P1-F2 implementation is active on `feature/p1-f2-tenant-resource-authorization`; latest source-level route-guard commit validated by [CI run #140](https://github.com/Pedurabo/ContractLens/actions/runs/47785902610), with [chat-history audit/database validation #135](https://github.com/Pedurabo/ContractLens/actions/runs/47785126119).
+- Database-backed internal document read and collection-list paths enforce trusted persisted principal/session, active tenant/default workspace, exact resource grant/reviewer assignment, and transactional privacy-safe authorization audit.
+- External collaborators are resolved through exact recipient-bound ShareGrant document-read access; external chat history and other derived-resource access remain denied.
+- Document registration and processing primitives enforce trusted provenance and quarantine transitions; upload route remains closed because production A1 assurance and a compatible transfer path are not accepted.
+- Single-document chat history validates parent access and source/citation lineage; a distinct `chat:history:read` allow/deny audit event now fails closed if audit persistence fails.
+- D-014 regressions cover revocation across independent Prisma clients and separately started Node.js processes sharing disposable PostgreSQL, including a timestamped 30-second assertion.
+- Static protected-route boundary tests cover all eight protected application route files and preserve the 503 gate on unsupported operations.
+- Evidence-based assessment is recorded in `docs/security/P1_F2_ACCEPTANCE_ASSESSMENT.md` on the application branch; D-014 limitations are recorded in `docs/security/P1_F2_D014_REVOCATION_EVIDENCE.md`.
+
+### Outstanding acceptance work
+
+- P1-F2 remains IMPLEMENTATION IN PROGRESS / NOT ACCEPTED. The F1 HTTP 503 resource gate must remain.
+- HTTP/handler-level integration tests for all protected routes remain outstanding; static source guards are not a substitute.
+- D-014 separately deployed hosts/regions and production cache topology remain untested. Active stream/download revalidation and termination are not implemented; those operations remain closed.
+- Full end-to-end authorized workflow regression and isolated production-build evidence remain outstanding.
+- Product-owner acceptance and final reconciliation of all 14 F2 exit criteria remain outstanding.
+- No migration/shared/production database, deployment, Blob provisioning, Vercel setting or infrastructure change was performed.
+
+**Disposition:** P1-F2 = ACTIVE / IN PROGRESS / NOT ACCEPTED. P0 = ADMINISTRATIVELY COMPLETE / INDEFINITELY FROZEN. PR #1 remains open, draft and unmerged. Do not remove the 503 gate or claim production readiness.
