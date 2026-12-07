@@ -14,9 +14,10 @@ This directory is the durable source of truth for the agreed long-term direction
 6. [Capability Matrix](CAPABILITY_MATRIX.md) — implemented-source capabilities versus unverified enterprise targets.
 7. [P0 Risk Register](P0_RISK_REGISTER.md) — prioritised source-review risks, evidence and disposition.
 8. [Current-State Baseline](CURRENT_STATE_BASELINE.md) — detailed source findings and open verification items.
-9. [Progress Tracker](PROGRESS_TRACKER.md) — current programme state, completed decisions, blockers and next authorised action.
-10. [Decision Log](DECISION_LOG.md) — durable record of strategic decisions.
-11. [Working Rules](WORKING_RULES.md) — rules for protecting the existing product and controlling implementation.
+9. [P1-F3 Workflow Integration Detailed Baseline](P1_F3_WORKFLOW_INTEGRATION_DETAILED_BASELINE.md) — approved F3 scope, architecture principles, sequence and acceptance criteria.
+10. [Progress Tracker](PROGRESS_TRACKER.md) — current programme state, completed decisions, blockers and next authorised action.
+11. [Decision Log](DECISION_LOG.md) — durable record of strategic decisions.
+12. [Working Rules](WORKING_RULES.md) — rules for protecting the existing product and controlling implementation.
 
 ## Non-negotiable interpretation
 
@@ -29,8 +30,8 @@ This directory is the durable source of truth for the agreed long-term direction
 
 ## Current programme status
 
-**Stage:** Strategic direction agreed; P0.1 repository source discovery substantially advanced but not yet complete.
+**Stage:** P1 enterprise foundations; P1-F2 accepted and P1-F3 detailed baseline approved.
 
-**Current milestone:** CL-P0 — Product and Technical Baseline.
+**Current milestone:** P1-F3 — Workflow Integration. Implementation is to proceed in the approved sequence, beginning with shared F3 foundation and W1 document ingestion. Each endpoint remains fail-closed until its own acceptance and separate enablement approval.
 
-See [Progress Tracker](PROGRESS_TRACKER.md) for the authoritative status.
+See [Programme Roadmap Status](PROGRAMME_ROADMAP_STATUS.md) and [Progress Tracker](PROGRESS_TRACKER.md) for the operational status.
