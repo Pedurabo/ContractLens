@@ -15,7 +15,7 @@ export type F1Principal = {
 
 type Tx = Prisma.TransactionClient;
 
-async function auditExternalDocumentRead(
+async function auditDocumentRead(
   tx: Tx,
   input: {
     actorPrincipalId: string;
@@ -24,6 +24,7 @@ async function auditExternalDocumentRead(
     outcome: "ALLOW" | "DENY";
     reasonCode: string;
     correlationId: string;
+    authorizationPath: "SHARE_GRANT" | "INTERNAL_TENANT" | "UNSUPPORTED_PRINCIPAL";
   },
 ) {
   await writeAuthorizationAuditEvent(tx, {
@@ -37,7 +38,7 @@ async function auditExternalDocumentRead(
     correlationId: input.correlationId,
     metadata: {
       policyVersion: "p1-f2-v1",
-      authorizationPath: "SHARE_GRANT",
+      authorizationPath: input.authorizationPath,
     },
   });
 }
@@ -105,8 +106,9 @@ export function createDocumentAccessService(database: typeof prisma = prisma) {
       return denied("INVALID_PRINCIPAL_OR_SESSION");
     }
 
+    const correlationId = randomUUID();
+
     if (verifiedPrincipal.principalType === "EXTERNAL_COLLABORATOR") {
-      const correlationId = randomUUID();
 
       // External identities are never tenant members. Even a historical or
       // suspended Membership row is a contract violation and denies access.
@@ -115,13 +117,14 @@ export function createDocumentAccessService(database: typeof prisma = prisma) {
         select: { id: true },
       });
       if (anyMembership) {
-        await auditExternalDocumentRead(tx, {
+        await auditDocumentRead(tx, {
           actorPrincipalId: verifiedPrincipal.id,
           organizationId: null,
           documentId,
           outcome: "DENY",
           reasonCode: "EXTERNAL_PRINCIPAL_HAS_MEMBERSHIP",
           correlationId,
+          authorizationPath: "SHARE_GRANT",
         });
         return denied("EXTERNAL_PRINCIPAL_HAS_MEMBERSHIP");
       }
@@ -182,13 +185,14 @@ export function createDocumentAccessService(database: typeof prisma = prisma) {
       // A missing, expired, revoked, wrong-recipient or wrong-action grant is
       // indistinguishable from a missing resource to the external caller.
       if (!shareGrant) {
-        await auditExternalDocumentRead(tx, {
+        await auditDocumentRead(tx, {
           actorPrincipalId: verifiedPrincipal.id,
           organizationId: null,
           documentId,
           outcome: "DENY",
           reasonCode: "RESOURCE_NOT_FOUND",
           correlationId,
+          authorizationPath: "SHARE_GRANT",
         });
         return denied("RESOURCE_NOT_FOUND");
       }
@@ -242,13 +246,14 @@ export function createDocumentAccessService(database: typeof prisma = prisma) {
       });
 
       if (!decision.allowed) {
-        await auditExternalDocumentRead(tx, {
+        await auditDocumentRead(tx, {
           actorPrincipalId: verifiedPrincipal.id,
           organizationId: shareGrant.organizationId,
           documentId: shareGrant.documentId,
           outcome: "DENY",
           reasonCode: decision.reason,
           correlationId,
+          authorizationPath: "SHARE_GRANT",
         });
         return denied(decision.reason);
       }
@@ -288,26 +293,28 @@ export function createDocumentAccessService(database: typeof prisma = prisma) {
       });
 
       if (!document) {
-        await auditExternalDocumentRead(tx, {
+        await auditDocumentRead(tx, {
           actorPrincipalId: verifiedPrincipal.id,
           organizationId: shareGrant.organizationId,
           documentId: shareGrant.documentId,
           outcome: "DENY",
           reasonCode: "RESOURCE_NOT_ELIGIBLE",
           correlationId,
+          authorizationPath: "SHARE_GRANT",
         });
         return denied("RESOURCE_NOT_ELIGIBLE");
       }
 
       // Audit and content disclosure commit together. If audit persistence
       // fails, the transaction aborts and the document is not returned.
-      await auditExternalDocumentRead(tx, {
+      await auditDocumentRead(tx, {
         actorPrincipalId: verifiedPrincipal.id,
         organizationId: shareGrant.organizationId,
         documentId: shareGrant.documentId,
         outcome: "ALLOW",
         reasonCode: decision.reason,
         correlationId,
+        authorizationPath: "SHARE_GRANT",
       });
 
       return {
@@ -318,6 +325,15 @@ export function createDocumentAccessService(database: typeof prisma = prisma) {
     }
 
     if (verifiedPrincipal.principalType !== "INTERNAL") {
+      await auditDocumentRead(tx, {
+        actorPrincipalId: verifiedPrincipal.id,
+        organizationId: null,
+        documentId,
+        outcome: "DENY",
+        reasonCode: "PRINCIPAL_TYPE_NOT_SUPPORTED",
+        correlationId,
+        authorizationPath: "UNSUPPORTED_PRINCIPAL",
+      });
       return denied("PRINCIPAL_TYPE_NOT_SUPPORTED");
     }
 
@@ -363,7 +379,18 @@ export function createDocumentAccessService(database: typeof prisma = prisma) {
         .filter((workspace) => workspace !== null),
     });
 
-    if (!tenant.allowed || !tenant.context) return denied(tenant.reason);
+    if (!tenant.allowed || !tenant.context) {
+      await auditDocumentRead(tx, {
+        actorPrincipalId: verifiedPrincipal.id,
+        organizationId: memberships.length === 1 ? memberships[0]?.organizationId ?? null : null,
+        documentId,
+        outcome: "DENY",
+        reasonCode: tenant.reason,
+        correlationId,
+        authorizationPath: "INTERNAL_TENANT",
+      });
+      return denied(tenant.reason);
+    }
 
     const context = tenant.context;
     const organization = memberships[0]?.organization;
@@ -371,6 +398,15 @@ export function createDocumentAccessService(database: typeof prisma = prisma) {
     const membership = memberships.find((item) => item.id === context.membershipId);
 
     if (!organization || !workspace || !membership) {
+      await auditDocumentRead(tx, {
+        actorPrincipalId: verifiedPrincipal.id,
+        organizationId: context.organizationId,
+        documentId,
+        outcome: "DENY",
+        reasonCode: "AUTHORITATIVE_TENANT_CONTEXT_UNAVAILABLE",
+        correlationId,
+        authorizationPath: "INTERNAL_TENANT",
+      });
       return denied("AUTHORITATIVE_TENANT_CONTEXT_UNAVAILABLE");
     }
 
@@ -392,7 +428,18 @@ export function createDocumentAccessService(database: typeof prisma = prisma) {
     });
 
     // A foreign-tenant ID and a nonexistent ID are intentionally indistinguishable.
-    if (!resource) return denied("RESOURCE_NOT_FOUND");
+    if (!resource) {
+      await auditDocumentRead(tx, {
+        actorPrincipalId: verifiedPrincipal.id,
+        organizationId: context.organizationId,
+        documentId,
+        outcome: "DENY",
+        reasonCode: "RESOURCE_NOT_FOUND",
+        correlationId,
+        authorizationPath: "INTERNAL_TENANT",
+      });
+      return denied("RESOURCE_NOT_FOUND");
+    }
 
     let internalGrant: {
       organizationId: string;
@@ -522,7 +569,18 @@ export function createDocumentAccessService(database: typeof prisma = prisma) {
       now,
     });
 
-    if (!decision.allowed) return denied(decision.reason);
+    if (!decision.allowed) {
+      await auditDocumentRead(tx, {
+        actorPrincipalId: verifiedPrincipal.id,
+        organizationId: context.organizationId,
+        documentId: resource.id,
+        outcome: "DENY",
+        reasonCode: decision.reason,
+        correlationId,
+        authorizationPath: "INTERNAL_TENANT",
+      });
+      return denied(decision.reason);
+    }
 
     // Content is fetched only after the exact-resource decision succeeds.
     const document = await tx.document.findFirst({
@@ -557,7 +615,28 @@ export function createDocumentAccessService(database: typeof prisma = prisma) {
       },
     });
 
-    if (!document) return denied("RESOURCE_NOT_ELIGIBLE");
+    if (!document) {
+      await auditDocumentRead(tx, {
+        actorPrincipalId: verifiedPrincipal.id,
+        organizationId: context.organizationId,
+        documentId: resource.id,
+        outcome: "DENY",
+        reasonCode: "RESOURCE_NOT_ELIGIBLE",
+        correlationId,
+        authorizationPath: "INTERNAL_TENANT",
+      });
+      return denied("RESOURCE_NOT_ELIGIBLE");
+    }
+
+    await auditDocumentRead(tx, {
+      actorPrincipalId: verifiedPrincipal.id,
+      organizationId: context.organizationId,
+      documentId: resource.id,
+      outcome: "ALLOW",
+      reasonCode: decision.reason,
+      correlationId,
+      authorizationPath: "INTERNAL_TENANT",
+    });
 
     return {
       allowed: true as const,
