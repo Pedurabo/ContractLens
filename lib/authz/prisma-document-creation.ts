@@ -35,6 +35,11 @@ function denied(reason: string) {
  * server-side A1 assurance provider is implemented. Tests may inject synthetic
  * evidence; that does not enable the upload route.
  */
+export type AuthorizedDocumentCreationAction = (
+  tx: Tx,
+  context: Record<string, unknown>,
+) => Promise<{ resourceId?: string | null; value?: unknown }>;
+
 export function createDocumentCreationAuthorizationService(
   database: typeof prisma = prisma,
   resolveAssurance: DocumentCreationAssuranceResolver = async () => null,
@@ -42,6 +47,7 @@ export function createDocumentCreationAuthorizationService(
   return async function authorizeDocumentCreation(
     principal: F1Principal,
     correlationId = randomUUID(),
+    onAuthorized?: AuthorizedDocumentCreationAction,
   ) {
     if (!principal?.id || !principal.authUserId || !principal.sessionId) {
       return denied("INVALID_REQUEST_CONTEXT");
@@ -179,14 +185,19 @@ export function createDocumentCreationAuthorizationService(
           }
         }
 
-        // The event is committed in the same transaction as the decision.
-        // An audit write failure aborts the transaction and is converted to deny.
+        // Any authorized resource mutation and its audit event share this
+        // transaction. A failed audit write rolls the resource mutation back.
+        const actionResult = decision.allowed && context && onAuthorized
+          ? await onAuthorized(tx, context)
+          : null;
+
         await tx.authorizationAuditEvent.create({
           data: {
             actorPrincipalId,
             systemActor: actorPrincipalId ? null : "AUTHORIZATION_SERVICE",
             organizationId,
             resourceType: "DOCUMENT",
+            resourceId: actionResult?.resourceId ?? null,
             action: "document:create",
             outcome: decision.allowed ? "ALLOW" : "DENY",
             reasonCode: decision.reason,
@@ -196,7 +207,12 @@ export function createDocumentCreationAuthorizationService(
         });
 
         return decision.allowed
-          ? { allowed: true as const, reason: decision.reason, context }
+          ? {
+              allowed: true as const,
+              reason: decision.reason,
+              context,
+              ...(actionResult?.value !== undefined ? { value: actionResult.value } : {}),
+            }
           : denied(decision.reason);
       }, { isolationLevel: "RepeatableRead" });
     } catch {
