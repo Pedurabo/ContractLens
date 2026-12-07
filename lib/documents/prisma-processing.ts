@@ -40,6 +40,7 @@ function validateCompletionInput(extractedText: string, chunks: ProcessingChunk[
       !Number.isSafeInteger(chunk.endChar) ||
       chunk.startChar < 0 ||
       chunk.endChar <= chunk.startChar ||
+      chunk.endChar - chunk.startChar !== chunk.content.length ||
       chunk.endChar > extractedText.length ||
       (chunk.pageNumber !== undefined &&
         chunk.pageNumber !== null &&
