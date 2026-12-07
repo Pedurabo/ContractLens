@@ -94,6 +94,7 @@ function createAuth(
               create: {
                 id: user.id,
                 authUserId: user.id,
+                principalType: "INTERNAL",
                 status: user.emailVerified ? "ACTIVE" : "PENDING_EMAIL_VERIFICATION",
               },
               update: {},
