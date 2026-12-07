@@ -42,6 +42,7 @@ function validateCompletionInput(extractedText: string, chunks: ProcessingChunk[
       chunk.endChar <= chunk.startChar ||
       chunk.endChar - chunk.startChar !== chunk.content.length ||
       chunk.endChar > extractedText.length ||
+      extractedText.slice(chunk.startChar, chunk.endChar) !== chunk.content ||
       (chunk.pageNumber !== undefined &&
         chunk.pageNumber !== null &&
         (!Number.isSafeInteger(chunk.pageNumber) || chunk.pageNumber <= 0))
