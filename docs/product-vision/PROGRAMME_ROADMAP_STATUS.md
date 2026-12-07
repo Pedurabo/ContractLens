@@ -495,3 +495,10 @@ P1-F3 is the next active milestone: **Workflow Integration**. A read-only archit
 F3 baseline candidates include document ingestion/processing, single-document chat, multi-document chat, comparison, research, chat stopping and carefully gated deletion. This is a scope-discovery list only; it is not yet an approved detailed implementation sequence. The formal F3 baseline must define per-workflow authorization order, trusted server-derived principal and tenant context, complete source lineage, audit requirements, failure behavior, positive/negative/cross-tenant tests and operation-specific acceptance before implementation begins.
 
 **Continuing controls:** P0 remains ADMINISTRATIVELY COMPLETE / INDEFINITELY FROZEN. PR #1 remains open, draft and unmerged. Do not merge/ready PR #1, deploy, change infrastructure, alter migration history, or modify shared/production databases without separate explicit approval. Unsupported operations retain their no-store HTTP 503 fail-closed gates until each operation independently passes acceptance and the product owner authorizes enabling it. The `.vercel/` directory remains outside source staging and must be preserved.
+
+
+## P1-F3 baseline approval — 2026-12-07
+
+**P1-F3 Workflow Integration: APPROVED BASELINE.** The product owner approved `P1_F3_WORKFLOW_INTEGRATION_DETAILED_BASELINE.md` on 2026-12-07. Scope includes the shared foundation and W1–W6 in the approved sequence; W7 document deletion is deferred. Implementation is authorised to proceed one work package at a time, beginning with the shared foundation and W1 document ingestion.
+
+The approval does not remove any HTTP 503 gate. Each operation requires its own acceptance evidence and separate explicit enablement approval. No production/shared database, infrastructure, deployment or migration-history changes are authorised. P0 remains frozen; PR #1 remains draft and unmerged; preserve `.vercel/` and unrelated working-tree contents.
