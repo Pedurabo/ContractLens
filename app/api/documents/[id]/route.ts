@@ -1,7 +1,6 @@
 import { getAuthenticatedPrincipal, resourceAuthorizationGate, unauthenticatedResponse } from "@/lib/auth/session";
 import { getReadableDocumentForPrincipal } from "@/lib/authz/prisma-document-access";
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "../../../../lib/prisma";
 
 /**
  * GET /api/documents/[id]
@@ -74,52 +73,22 @@ export async function GET(
 /**
  * DELETE /api/documents/[id]
  *
- * Remains closed pending an explicit document-delete authorization action.
- * The F2 read service does not grant delete authority.
+ * Remains closed until the exact document:delete policy, A2 assurance
+ * integration, transactional audit and deletion lifecycle are implemented.
+ * The read service does not grant delete authority; no document query or
+ * mutation is permitted through this handler yet.
  */
-export async function DELETE(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function DELETE(request: NextRequest) {
   try {
     if (!(await getAuthenticatedPrincipal(request))) return unauthenticatedResponse();
-    const authorizationGate = resourceAuthorizationGate();
-    if (!authorizationGate.allowed) return authorizationGate.response;
-    const { id } = await params;
 
-    if (!id) {
-      return NextResponse.json(
-        { error: "Document ID is required." },
-        { status: 400 }
-      );
-    }
-
-    const document = await prisma.document.findUnique({
-      where: { id },
-    });
-
-    if (!document) {
-      return NextResponse.json(
-        { error: "Document not found." },
-        { status: 404 }
-      );
-    }
-
-    await prisma.document.delete({
-      where: { id },
-    });
-
-    return NextResponse.json({
-      success: true,
-    });
+    // Keep deletion closed. Do not add a direct Prisma fallback here.
+    return resourceAuthorizationGate().response;
   } catch (error: unknown) {
-    console.error("Failed to delete document:", error);
+    console.error("Failed to authorize document deletion:", error);
 
     return NextResponse.json(
-      {
-        error:
-          "An unexpected error occurred while deleting the document.",
-      },
+      { error: "An unexpected error occurred while deleting the document." },
       { status: 500 }
     );
   }
