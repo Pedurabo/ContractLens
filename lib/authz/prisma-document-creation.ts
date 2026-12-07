@@ -68,6 +68,7 @@ export function createDocumentCreationAuthorizationService(
           select: {
             id: true,
             authUserId: true,
+            principalType: true,
             authUser: {
               select: {
                 emailVerified: true,
@@ -127,7 +128,7 @@ export function createDocumentCreationAuthorizationService(
               id: verifiedPrincipal.id,
               authUserId: verifiedPrincipal.authUserId,
               sessionId: principal.sessionId,
-              type: "INTERNAL",
+              type: verifiedPrincipal.principalType,
               status: "ACTIVE",
               emailVerified: true,
             },
@@ -164,7 +165,7 @@ export function createDocumentCreationAuthorizationService(
                 decision = evaluateDocumentCreation({
                   principal: {
                     id: verifiedPrincipal.id,
-                    type: "INTERNAL",
+                    type: verifiedPrincipal.principalType,
                     status: "ACTIVE",
                     emailVerified: true,
                   },
