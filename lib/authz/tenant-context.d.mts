@@ -2,7 +2,7 @@ export type InternalPrincipalContext = {
   id: string;
   authUserId: string;
   sessionId: string;
-  type: "INTERNAL";
+  type: "INTERNAL" | "EXTERNAL_COLLABORATOR";
   status: "ACTIVE";
   emailVerified: true;
 };
