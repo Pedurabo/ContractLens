@@ -135,6 +135,28 @@ test("production-default assurance seam denies creation and persists the A1 deni
   }
 });
 
+test("assurance resolver failure denies and persists a distinct audit event", async () => {
+  const data = await fixture();
+  const correlationId = randomUUID();
+  data.correlationIds.push(correlationId);
+  const service = createDocumentCreationAuthorizationService(prisma, async () => {
+    throw new Error("assurance backend unavailable");
+  });
+
+  try {
+    const result = await service(data.principal, correlationId);
+    assert.equal(result.allowed, false);
+    assert.equal(result.reason, "ASSURANCE_PROVIDER_UNAVAILABLE");
+    const event = await prisma.authorizationAuditEvent.findFirst({ where: { correlationId } });
+    assert.equal(event?.outcome, "DENY");
+    assert.equal(event?.reasonCode, "ASSURANCE_PROVIDER_UNAVAILABLE");
+    assert.equal(event?.actorPrincipalId, data.principal.id);
+    assert.equal(event?.organizationId, data.organizationId);
+  } finally {
+    await data.cleanup();
+  }
+});
+
 test("reviewer cannot create documents even with current synthetic A1 evidence", async () => {
   const data = await fixture({ role: "REVIEWER" });
   const correlationId = randomUUID();
