@@ -76,6 +76,17 @@ jobs:
           NODE_OPTIONS: --conditions=react-server
           NODE_PATH: ${{ github.workspace }}/tests/stubs
 
+      - name: Run runtime protected-route handler regressions
+        run: |
+          npx --yes --package=tsx@4.20.6 -c '
+            TSX_BIN="$(command -v tsx)"
+            TSX_ROOT="$(dirname "$(readlink -f "$TSX_BIN")")"
+            node --experimental-test-module-mocks --import "$TSX_ROOT/loader.mjs" --test \
+              tests/authz/route-handler-probe.test.mjs \
+              tests/authz/enabled-route-handler-probe.test.mjs
+          '
+        env:
+          NODE_PATH: ${{ github.workspace }}/tests/stubs
       - name: Generate Next.js route types
         run: npx next typegen
 
