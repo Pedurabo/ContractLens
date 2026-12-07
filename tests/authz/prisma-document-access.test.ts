@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { createDocumentAccessService } from "@/lib/authz/prisma-document-access";
+import { listReadableDocumentsForPrincipal } from "@/lib/authz/prisma-document-list";
 
 function observeDocumentQueries() {
   const queries: Array<Record<string, unknown>> = [];
@@ -336,6 +337,63 @@ test("reviewer with invalid assignor authority cannot read document content", as
     assert.equal(result.reason, "EXACT_REVIEW_ASSIGNMENT_REQUIRED");
     assert.equal(observed.queries.length, 1);
     assertMetadataOnly(observed.queries[0]);
+  } finally {
+    await fixture.cleanup();
+  }
+});
+
+
+test("document listing returns only authorized metadata and never document content", async () => {
+  const fixture = await createFixture();
+  try {
+    const result = await listReadableDocumentsForPrincipal(fixture.principal);
+    assert.equal(result.allowed, true);
+    if (result.allowed) {
+      assert.equal(result.documents.length, 1);
+      assert.equal(result.documents[0]?.id, fixture.documentId);
+      assert.equal("extractedText" in (result.documents[0] ?? {}), false);
+      assert.equal("chunks" in (result.documents[0] ?? {}), false);
+    }
+  } finally {
+    await fixture.cleanup();
+  }
+});
+
+test("document listing omits resources without an exact read grant", async () => {
+  const fixture = await createFixture({ grant: false });
+  try {
+    const result = await listReadableDocumentsForPrincipal(fixture.principal);
+    assert.equal(result.allowed, true);
+    if (result.allowed) assert.equal(result.documents.length, 0);
+  } finally {
+    await fixture.cleanup();
+  }
+});
+
+test("document listing rejects an expired session before returning metadata", async () => {
+  const fixture = await createFixture({ sessionExpiresAt: new Date(Date.now() - 1000) });
+  try {
+    const result = await listReadableDocumentsForPrincipal(fixture.principal);
+    assert.equal(result.allowed, false);
+    if (!result.allowed) assert.equal(result.reason, "INVALID_PRINCIPAL_OR_SESSION");
+  } finally {
+    await fixture.cleanup();
+  }
+});
+
+test("document listing includes resources assigned to a reviewer with valid assignor authority", async () => {
+  const fixture = await createFixture({
+    role: "REVIEWER",
+    grant: false,
+    reviewerAssignment: "valid",
+  });
+  try {
+    const result = await listReadableDocumentsForPrincipal(fixture.principal);
+    assert.equal(result.allowed, true);
+    if (result.allowed) {
+      assert.equal(result.documents.length, 1);
+      assert.equal(result.documents[0]?.id, fixture.documentId);
+    }
   } finally {
     await fixture.cleanup();
   }
