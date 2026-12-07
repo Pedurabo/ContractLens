@@ -57,6 +57,7 @@ async function createFixture(options: {
 } = {}) {
   const suffix = randomUUID();
   const userIds: string[] = [];
+  const principalIds: string[] = [];
   const organizationIds: string[] = [];
 
   const createUserAndPrincipal = async (label: string, emailVerified = true) => {
@@ -77,6 +78,7 @@ async function createFixture(options: {
         status: label === "recipient" ? (options.principalStatus ?? "ACTIVE") : "ACTIVE",
       },
     });
+    principalIds.push(principal.id);
     return { user, principal };
   };
 
@@ -191,6 +193,9 @@ async function createFixture(options: {
     documentId: document.id,
     organizationIds,
     async cleanup() {
+      await prisma.authorizationAuditEvent.deleteMany({
+        where: { actorPrincipalId: { in: principalIds } },
+      });
       for (const id of organizationIds) {
         await prisma.document.deleteMany({ where: { organizationId: id } });
         await prisma.organization.updateMany({
@@ -222,6 +227,19 @@ test("reads extracted text and chunks only after a valid exact resource grant", 
       assert.equal(result.document.chunks[0]?.content, "CONFIDENTIAL-CHUNK-CONTENT");
     }
     assert.equal(observed.queries.length, 2, "metadata and content should be separate reads");
+    const audit = await prisma.authorizationAuditEvent.findFirst({
+      where: {
+        actorPrincipalId: fixture.principal.id,
+        resourceId: fixture.documentId,
+        action: "document:read",
+      },
+    });
+    assert.ok(audit);
+    assert.equal(audit.outcome, "ALLOW");
+    assert.equal(audit.reasonCode, "EXACT_RESOURCE_PERMISSION");
+    assert.ok(audit.correlationId);
+    assert.equal((audit.metadata as Record<string, unknown>).authorizationPath, "INTERNAL_TENANT");
+    assert.equal("extractedText" in (audit.metadata as Record<string, unknown>), false);
     assertMetadataOnly(observed.queries[0]);
     const contentSelect = observed.queries[1].select as Record<string, unknown>;
     assert.equal(contentSelect.extractedText, true);
@@ -238,6 +256,17 @@ test("denied member access never selects extracted text or chunks", async () => 
     const result = await observed.service(fixture.principal, fixture.documentId);
     assert.equal(result.allowed, false);
     assert.equal(result.reason, "EXPLICIT_RESOURCE_PERMISSION_REQUIRED");
+    const audit = await prisma.authorizationAuditEvent.findFirst({
+      where: {
+        actorPrincipalId: fixture.principal.id,
+        resourceId: fixture.documentId,
+        action: "document:read",
+      },
+    });
+    assert.ok(audit);
+    assert.equal(audit.outcome, "DENY");
+    assert.equal(audit.reasonCode, "EXPLICIT_RESOURCE_PERMISSION_REQUIRED");
+    assert.ok(audit.correlationId);
     assert.equal(observed.queries.length, 1);
     assertMetadataOnly(observed.queries[0]);
   } finally {
