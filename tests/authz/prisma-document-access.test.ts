@@ -236,7 +236,7 @@ test("reads extracted text and chunks only after a valid exact resource grant", 
     });
     assert.ok(audit);
     assert.equal(audit.outcome, "ALLOW");
-    assert.equal(audit.reasonCode, "EXACT_RESOURCE_PERMISSION");
+    assert.equal(audit.reasonCode, "EXACT_INTERNAL_RESOURCE_GRANT");
     assert.ok(audit.correlationId);
     assert.equal((audit.metadata as Record<string, unknown>).authorizationPath, "INTERNAL_TENANT");
     assert.equal("extractedText" in (audit.metadata as Record<string, unknown>), false);
