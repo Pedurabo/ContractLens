@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { prisma } from "@/lib/prisma";
+import { PrismaClient } from "@/src/generated/prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
 import { createDocumentAccessService } from "@/lib/authz/prisma-document-access";
 
 type FixtureOptions = {
@@ -337,5 +339,81 @@ test("Admin or stale grantor authority and mismatched grant policy version fail 
         await fixture.cleanup();
       }
     });
+  }
+});
+
+
+function createIndependentPrismaClient() {
+  const connectionString = process.env.DATABASE_URL;
+  if (!connectionString) throw new Error("DATABASE_URL is required for revocation tests.");
+  return new PrismaClient({
+    adapter: new PrismaPg({ connectionString }),
+  });
+}
+
+test("ShareGrant revocation is observed by two independent Prisma clients on their next requests", async () => {
+  const fixture = await createFixture();
+  const secondClient = createIndependentPrismaClient();
+  await secondClient.$connect();
+  try {
+    const instanceA = createDocumentAccessService(prisma);
+    const instanceB = createDocumentAccessService(secondClient);
+
+    assert.equal((await instanceA(fixture.principal, fixture.documentId)).allowed, true);
+    assert.equal((await instanceB(fixture.principal, fixture.documentId)).allowed, true);
+
+    await prisma.shareGrant.updateMany({
+      where: {
+        documentId: fixture.documentId,
+        recipientPrincipalId: fixture.principal.id,
+      },
+      data: { status: "REVOKED", revokedAt: new Date() },
+    });
+
+    const [afterA, afterB] = await Promise.all([
+      instanceA(fixture.principal, fixture.documentId),
+      instanceB(fixture.principal, fixture.documentId),
+    ]);
+    assert.equal(afterA.allowed, false);
+    assert.equal(afterA.reason, "RESOURCE_NOT_FOUND");
+    assert.equal(afterB.allowed, false);
+    assert.equal(afterB.reason, "RESOURCE_NOT_FOUND");
+  } finally {
+    await secondClient.$disconnect();
+    await fixture.cleanup();
+  }
+});
+
+test("internal resource-grant revocation is observed by two independent Prisma clients", async () => {
+  const { createFixture: createInternalFixture } = await import("./prisma-document-access.test.ts");
+  const fixture = await createInternalFixture();
+  const secondClient = createIndependentPrismaClient();
+  await secondClient.$connect();
+  try {
+    const instanceA = createDocumentAccessService(prisma);
+    const instanceB = createDocumentAccessService(secondClient);
+
+    assert.equal((await instanceA(fixture.principal, fixture.documentId)).allowed, true);
+    assert.equal((await instanceB(fixture.principal, fixture.documentId)).allowed, true);
+
+    await prisma.resourceGrant.updateMany({
+      where: {
+        documentId: fixture.documentId,
+        recipientPrincipalId: fixture.principal.id,
+      },
+      data: { status: "REVOKED", revokedAt: new Date() },
+    });
+
+    const [afterA, afterB] = await Promise.all([
+      instanceA(fixture.principal, fixture.documentId),
+      instanceB(fixture.principal, fixture.documentId),
+    ]);
+    assert.equal(afterA.allowed, false);
+    assert.equal(afterA.reason, "EXPLICIT_RESOURCE_PERMISSION_REQUIRED");
+    assert.equal(afterB.allowed, false);
+    assert.equal(afterB.reason, "EXPLICIT_RESOURCE_PERMISSION_REQUIRED");
+  } finally {
+    await secondClient.$disconnect();
+    await fixture.cleanup();
   }
 });
