@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { createDocumentCreationAuthorizationService } from "@/lib/authz/prisma-document-creation";
+import { createDocumentRegistrationService } from "@/lib/documents/prisma-registration";
 
 async function fixture(options: { role?: string; sessionExpiresAt?: Date } = {}) {
   const suffix = randomUUID();
