@@ -1,6 +1,7 @@
 import { getAuthenticatedPrincipal, unauthenticatedResponse } from "@/lib/auth/session";
 import { getReadableDocumentForPrincipal } from "@/lib/authz/prisma-document-access";
 import { buildDocumentChatHistoryQuery } from "@/lib/authz/chat-history-query.mjs";
+import { isSingleDocumentChatLineageValid } from "@/lib/authz/chat-lineage.mjs";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "../../../../../lib/prisma";
 
@@ -39,36 +40,9 @@ export async function GET(
       });
     }
 
-    // This endpoint serves single-document history only. A missing, mixed,
-    // cross-tenant, or otherwise inconsistent source set invalidates the
-    // complete derived artifact; never return a partial transcript.
-    const source = chat.sources.length === 1 ? chat.sources[0] : null;
-    const validSingleSource = Boolean(
-      source &&
-      chat.documentId === id &&
-      source.chatId === chat.id &&
-      source.documentId === id &&
-      chat.organizationId &&
-      chat.workspaceId &&
-      source.organizationId === chat.organizationId &&
-      source.workspaceId === chat.workspaceId
-    );
-
-    const validCitationLineage = chat.messages.every((message) =>
-      message.citations.every((citation) =>
-        Boolean(
-          citation.source &&
-          citation.source.id === citation.sourceId &&
-          citation.source.chatId === chat.id &&
-          citation.source.documentId === citation.documentId &&
-          citation.source.documentId === id &&
-          citation.source.organizationId === chat.organizationId &&
-          citation.source.workspaceId === chat.workspaceId
-        )
-      )
-    );
-
-    if (!validSingleSource || !validCitationLineage) {
+    // This endpoint serves single-document history only. The full derived
+    // artifact is denied if any source or citation relationship is inconsistent.
+    if (!isSingleDocumentChatLineageValid(chat, id)) {
       return NextResponse.json(
         { error: "Document not found" },
         { status: 404 }
