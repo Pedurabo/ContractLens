@@ -3074,3 +3074,4 @@ Architecture-assessment candidates for the F3 baseline are secure document inges
 - Documentation remains on `product/enterprise-platform-vision`; these records are updated there, not copied into the F3 application branch.
 
 **Continuing controls:** P0 remains ADMINISTRATIVELY COMPLETE / INDEFINITELY FROZEN. PR #1 remains open, draft and unmerged. Do not merge/ready PR #1, deploy, change infrastructure, alter migration history, or modify shared/production databases without separate explicit approval. Unsupported operations retain their no-store HTTP 503 fail-closed gates until each operation independently passes acceptance and the product owner authorizes enabling it. The `.vercel/` directory remains outside source staging and must be preserved.
+NaN
