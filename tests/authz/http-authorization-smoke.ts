@@ -160,6 +160,7 @@ async function createAuthenticatedUser(label: string): Promise<AuthenticatedUser
       name: `F2 HTTP ${label}`,
       email,
       password,
+      callbackURL: `${baseUrl}/`,
     },
   });
 
