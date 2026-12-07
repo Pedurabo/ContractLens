@@ -456,7 +456,9 @@ test("ShareGrant revocation is observed by a separately started Node.js access p
     const probe = `
       (async () => {
         const { createDocumentAccessService } = await import("./lib/authz/prisma-document-access.ts");
-        const { prisma } = await import("./lib/prisma.ts");
+        const prismaModule = await import("./lib/prisma.ts");
+        const prisma = prismaModule.prisma ?? prismaModule.default?.prisma;
+        if (!prisma) throw new Error("Separate process could not resolve the Prisma client export.");
         try {
           const principal = JSON.parse(process.env.PROBE_PRINCIPAL);
           const result = await createDocumentAccessService()(principal, process.env.PROBE_DOCUMENT_ID);
