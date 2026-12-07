@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { isSingleDocumentChatLineageValid } from "../../lib/authz/chat-lineage.mjs";
+import { isSingleDocumentChatLineageValid, isChatHistoryAccessAllowed } from "../../lib/authz/chat-lineage.mjs";
 
 function validChat() {
   return {
@@ -77,4 +77,15 @@ test("denies citations that do not resolve to the same chat source", () => {
 
 test("denies a parent document mismatch", () => {
   assert.equal(isSingleDocumentChatLineageValid(validChat(), "doc-2"), false);
+});
+
+
+test("external document-only ShareGrant does not authorize chat history", () => {
+  assert.equal(isChatHistoryAccessAllowed({ allowed: true, reason: "EXACT_SHARE_GRANT" }), false);
+});
+
+test("internal document access may proceed to the independent chat-lineage check", () => {
+  assert.equal(isChatHistoryAccessAllowed({ allowed: true, reason: "EXACT_INTERNAL_RESOURCE_GRANT" }), true);
+  assert.equal(isChatHistoryAccessAllowed({ allowed: true, reason: "CREATOR_READ" }), true);
+  assert.equal(isChatHistoryAccessAllowed({ allowed: false, reason: "RESOURCE_NOT_FOUND" }), false);
 });
