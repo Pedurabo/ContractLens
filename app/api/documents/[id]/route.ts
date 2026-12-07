@@ -1,4 +1,5 @@
 import { getAuthenticatedPrincipal, resourceAuthorizationGate, unauthenticatedResponse } from "@/lib/auth/session";
+import { getReadableDocumentForPrincipal } from "@/lib/authz/prisma-document-access";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "../../../../lib/prisma";
 
@@ -6,16 +7,17 @@ import { prisma } from "../../../../lib/prisma";
  * GET /api/documents/[id]
  *
  * Returns one processed document together with its chunks.
- * Only allows accessing documents with PROCESSED status.
+ * Tenant, membership and exact-resource authorization are resolved from
+ * persisted records before document text or chunks are loaded.
  */
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    if (!(await getAuthenticatedPrincipal(request))) return unauthenticatedResponse();
-    const authorizationGate = resourceAuthorizationGate();
-    if (!authorizationGate.allowed) return authorizationGate.response;
+    const principal = await getAuthenticatedPrincipal(request);
+    if (!principal) return unauthenticatedResponse();
+
     const { id } = await params;
 
     if (!id) {
@@ -25,41 +27,17 @@ export async function GET(
       );
     }
 
-    const document = await prisma.document.findUnique({
-      where: { id },
-      include: {
-        chunks: {
-          orderBy: {
-            chunkIndex: "asc",
-          },
-        },
-      },
-    });
+    const access = await getReadableDocumentForPrincipal(principal, id);
 
-    if (!document) {
+    // Keep missing and unauthorized document IDs indistinguishable.
+    if (!access.allowed) {
       return NextResponse.json(
         { error: "Document not found." },
         { status: 404 }
       );
     }
 
-    // Security check: only PROCESSED documents can be accessed in the workspace
-    if (document.status !== "PROCESSED") {
-      let message = "This document is not ready yet.";
-      if (document.status === "FAILED") {
-        message = `This document failed to process: ${document.errorMessage || "Unknown error"}`;
-      } else if (document.status === "PROCESSING") {
-        message = "This document is still being processed. Please wait.";
-      }
-
-      return NextResponse.json(
-        {
-          error: message,
-          status: document.status,
-        },
-        { status: 403 }
-      );
-    }
+    const document = access.document;
 
     return NextResponse.json({
       id: document.id,
@@ -68,7 +46,7 @@ export async function GET(
       mimeType: document.mimeType,
       size: document.size,
       status: document.status,
-      errorMessage: document.errorMessage,
+      errorMessage: null,
       extractedText: document.extractedText,
       createdAt: document.createdAt,
       updatedAt: document.updatedAt,
@@ -96,8 +74,8 @@ export async function GET(
 /**
  * DELETE /api/documents/[id]
  *
- * Deletes the document. Related chunks, chats, messages and
- * citations are removed through the Prisma cascade relationships.
+ * Remains closed pending an explicit document-delete authorization action.
+ * The F2 read service does not grant delete authority.
  */
 export async function DELETE(
   request: NextRequest,
