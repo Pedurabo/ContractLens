@@ -216,7 +216,11 @@ export function createDocumentCreationAuthorizationService(
           : denied(decision.reason);
       }, { isolationLevel: "RepeatableRead" });
     } catch {
-      return denied("AUTHORIZATION_AUDIT_PERSISTENCE_FAILED");
+      return denied(
+        onAuthorized
+          ? "DOCUMENT_REGISTRATION_TRANSACTION_FAILED"
+          : "AUTHORIZATION_AUDIT_PERSISTENCE_FAILED",
+      );
     }
   };
 }
