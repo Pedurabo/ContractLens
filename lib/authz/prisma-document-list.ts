@@ -65,6 +65,7 @@ export function createDocumentListAccessService(database: typeof prisma = prisma
       ) {
         return denied("PRINCIPAL_TYPE_NOT_SUPPORTED");
       }
+      const principalType = verifiedPrincipal.principalType;
 
       const memberships = await tx.membership.findMany({
         where: { principalId: principal.id, status: "ACTIVE" },
@@ -213,7 +214,7 @@ export function createDocumentListAccessService(database: typeof prisma = prisma
         const decision = evaluateDocumentAccess({
           principal: {
             id: principal.id,
-            type: verifiedPrincipal.principalType,
+            type: principalType,
             status: "ACTIVE",
             emailVerified: true,
           },
