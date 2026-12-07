@@ -42,16 +42,17 @@ export async function GET(
     // This endpoint serves single-document history only. A missing, mixed,
     // cross-tenant, or otherwise inconsistent source set invalidates the
     // complete derived artifact; never return a partial transcript.
-    const [source] = chat.sources;
-    const validSingleSource =
+    const source = chat.sources.length === 1 ? chat.sources[0] : null;
+    const validSingleSource = Boolean(
+      source &&
       chat.documentId === id &&
-      chat.sources.length === 1 &&
       source.chatId === chat.id &&
       source.documentId === id &&
-      Boolean(chat.organizationId) &&
-      Boolean(chat.workspaceId) &&
+      chat.organizationId &&
+      chat.workspaceId &&
       source.organizationId === chat.organizationId &&
-      source.workspaceId === chat.workspaceId;
+      source.workspaceId === chat.workspaceId
+    );
 
     const validCitationLineage = chat.messages.every((message) =>
       message.citations.every((citation) =>
