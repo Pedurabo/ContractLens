@@ -189,6 +189,7 @@ async function createFixture(options: {
     organizationIds,
     async cleanup() {
       for (const id of organizationIds) {
+        await prisma.document.deleteMany({ where: { organizationId: id } });
         await prisma.organization.updateMany({
           where: { id },
           data: { defaultWorkspaceId: null },
