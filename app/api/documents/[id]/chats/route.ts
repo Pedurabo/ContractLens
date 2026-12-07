@@ -37,7 +37,9 @@ export async function GET(
           orderBy: { createdAt: "asc" },
           include: {
             citations: {
-              where: { verified: true },
+              // Citation.documentId is independent of Message.chat.documentId.
+              // Scope evidence to the exact parent document authorized above.
+              where: { verified: true, documentId: id },
               orderBy: { createdAt: "asc" },
             },
           },
