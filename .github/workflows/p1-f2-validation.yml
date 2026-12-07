@@ -65,5 +65,8 @@ jobs:
       - name: Run authorization and existing pure unit tests
         run: npm test
 
+      - name: Type-check application and authorization service
+        run: npx tsc --noEmit
+
       - name: Lint P1-F2 authorization policy
         run: npx eslint lib/authz tests/authz
