@@ -97,7 +97,7 @@ test("document creation authorization allows an eligible member only with synthe
       assert.equal(context.principalId, data.principal.id);
     }
 
-    const event = await prisma.authorizationAuditEvent.findUnique({
+    const event = await prisma.authorizationAuditEvent.findFirst({
       where: { correlationId },
     });
     assert.ok(event);
@@ -126,7 +126,7 @@ test("production-default assurance seam denies creation and persists the A1 deni
     const result = await service(data.principal, correlationId);
     assert.equal(result.allowed, false);
     assert.equal(result.reason, "A1_ASSURANCE_REQUIRED");
-    const event = await prisma.authorizationAuditEvent.findUnique({ where: { correlationId } });
+    const event = await prisma.authorizationAuditEvent.findFirst({ where: { correlationId } });
     assert.equal(event?.outcome, "DENY");
     assert.equal(event?.reasonCode, "A1_ASSURANCE_REQUIRED");
     assert.equal(event?.actorPrincipalId, data.principal.id);
@@ -149,7 +149,7 @@ test("reviewer cannot create documents even with current synthetic A1 evidence",
     const result = await service(data.principal, correlationId);
     assert.equal(result.allowed, false);
     assert.equal(result.reason, "DOCUMENT_CREATION_ROLE_NOT_PERMITTED");
-    const event = await prisma.authorizationAuditEvent.findUnique({ where: { correlationId } });
+    const event = await prisma.authorizationAuditEvent.findFirst({ where: { correlationId } });
     assert.equal(event?.outcome, "DENY");
     assert.equal(event?.reasonCode, "DOCUMENT_CREATION_ROLE_NOT_PERMITTED");
   } finally {
@@ -171,7 +171,7 @@ test("expired F1 session denies before tenant resolution and records a non-attri
     const result = await service(data.principal, correlationId);
     assert.equal(result.allowed, false);
     assert.equal(result.reason, "INVALID_PRINCIPAL_OR_SESSION");
-    const event = await prisma.authorizationAuditEvent.findUnique({ where: { correlationId } });
+    const event = await prisma.authorizationAuditEvent.findFirst({ where: { correlationId } });
     assert.equal(event?.outcome, "DENY");
     assert.equal(event?.actorPrincipalId, null);
     assert.equal(event?.systemActor, "AUTHORIZATION_SERVICE");
