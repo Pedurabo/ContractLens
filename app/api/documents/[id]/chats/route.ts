@@ -1,7 +1,7 @@
 import { getAuthenticatedPrincipal, unauthenticatedResponse } from "@/lib/auth/session";
 import { getReadableDocumentForPrincipal } from "@/lib/authz/prisma-document-access";
 import { buildDocumentChatHistoryQuery } from "@/lib/authz/chat-history-query.mjs";
-import { isSingleDocumentChatLineageValid } from "@/lib/authz/chat-lineage.mjs";
+import { isSingleDocumentChatLineageValid, isChatHistoryAccessAllowed } from "@/lib/authz/chat-lineage.mjs";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "../../../../../lib/prisma";
 
@@ -24,7 +24,7 @@ export async function GET(
     // Authorize the parent document before looking up its chat or messages.
     // Missing and inaccessible document IDs intentionally share one response.
     const access = await getReadableDocumentForPrincipal(principal, id);
-    if (!access.allowed) {
+    if (!isChatHistoryAccessAllowed(access)) {
       return NextResponse.json(
         { error: "Document not found" },
         { status: 404 }
