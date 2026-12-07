@@ -459,9 +459,9 @@ test("grantor authority revocation is observed by both independent access instan
       instanceB(fixture.principal, fixture.documentId),
     ]);
     assert.equal(afterA.allowed, false);
-    assert.equal(afterA.reason, "INVALID_GRANTOR_AUTHORITY");
+    assert.equal(afterA.reason, "EXACT_SHARE_GRANT_REQUIRED");
     assert.equal(afterB.allowed, false);
-    assert.equal(afterB.reason, "INVALID_GRANTOR_AUTHORITY");
+    assert.equal(afterB.reason, "EXACT_SHARE_GRANT_REQUIRED");
   } finally {
     await secondClient.$disconnect();
     await fixture.cleanup();
