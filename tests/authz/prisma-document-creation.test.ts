@@ -201,3 +201,172 @@ test("expired F1 session denies before tenant resolution and records a non-attri
     await data.cleanup();
   }
 });
+
+
+test("authorized document registration atomically attributes and quarantines the new record", async () => {
+  const data = await fixture();
+  const correlationId = randomUUID();
+  data.correlationIds.push(correlationId);
+  let documentId: string | null = null;
+  const service = createDocumentRegistrationService(prisma, async () => ({
+    level: "A1",
+    verified: true,
+    expiresAt: new Date(Date.now() + 5 * 60 * 1000),
+  }));
+
+  try {
+    const result = await service(data.principal, {
+      fileName: "new-agreement.pdf",
+      mimeType: "application/pdf",
+      size: 1024,
+    }, correlationId);
+    assert.equal(result.allowed, true);
+    if (result.allowed) {
+      const document = result.document as {
+        id: string;
+        status: string;
+        quarantined: boolean;
+        size: number;
+      };
+      documentId = document.id;
+      assert.equal(document.status, "PROCESSING");
+      assert.equal(document.quarantined, true);
+      assert.equal(document.size, 1024);
+    }
+
+    const stored = await prisma.document.findUnique({ where: { id: documentId ?? "" } });
+    assert.ok(stored);
+    assert.equal(stored?.organizationId, data.organizationId);
+    assert.equal(stored?.workspaceId, data.workspaceId);
+    assert.equal(stored?.createdByPrincipalId, data.principal.id);
+    assert.equal(stored?.extractedText, "");
+    assert.equal(stored?.status, "PROCESSING");
+    assert.equal(stored?.quarantined, true);
+
+    const event = await prisma.authorizationAuditEvent.findFirst({ where: { correlationId } });
+    assert.equal(event?.outcome, "ALLOW");
+    assert.equal(event?.resourceId, documentId);
+    assert.equal(event?.action, "document:create");
+  } finally {
+    if (documentId) await prisma.document.deleteMany({ where: { id: documentId } });
+    await data.cleanup();
+  }
+});
+
+test("production-default assurance prevents registration and leaves no document", async () => {
+  const data = await fixture();
+  const correlationId = randomUUID();
+  data.correlationIds.push(correlationId);
+  const service = createDocumentRegistrationService(prisma);
+  const before = await prisma.document.count({ where: { organizationId: data.organizationId } });
+
+  try {
+    const result = await service(data.principal, {
+      fileName: "blocked.pdf",
+      mimeType: "application/pdf",
+      size: 100,
+    }, correlationId);
+    assert.equal(result.allowed, false);
+    assert.equal(result.reason, "A1_ASSURANCE_REQUIRED");
+    assert.equal(
+      await prisma.document.count({ where: { organizationId: data.organizationId } }),
+      before,
+    );
+    const event = await prisma.authorizationAuditEvent.findFirst({ where: { correlationId } });
+    assert.equal(event?.outcome, "DENY");
+    assert.equal(event?.reasonCode, "A1_ASSURANCE_REQUIRED");
+  } finally {
+    await data.cleanup();
+  }
+});
+
+test("invalid upload metadata is rejected before authorization or document creation", async () => {
+  const data = await fixture();
+  const correlationId = randomUUID();
+  const service = createDocumentRegistrationService(prisma, async () => ({
+    level: "A1",
+    verified: true,
+    expiresAt: new Date(Date.now() + 5 * 60 * 1000),
+  }));
+  const before = await prisma.document.count({ where: { organizationId: data.organizationId } });
+
+  try {
+    const result = await service(data.principal, {
+      fileName: "too-large.pdf",
+      mimeType: "application/pdf",
+      size: 1024 ** 3 + 1,
+    }, correlationId);
+    assert.equal(result.allowed, false);
+    assert.equal(result.reason, "FILE_TOO_LARGE");
+    assert.equal(
+      await prisma.document.count({ where: { organizationId: data.organizationId } }),
+      before,
+    );
+    assert.equal(
+      await prisma.authorizationAuditEvent.count({ where: { correlationId } }),
+      0,
+    );
+  } finally {
+    await data.cleanup();
+  }
+});
+
+test("audit persistence failure rolls back the new document registration", async () => {
+  const data = await fixture();
+  const correlationId = randomUUID();
+  const before = await prisma.document.count({ where: { organizationId: data.organizationId } });
+  const database = new Proxy(prisma, {
+    get(target, property) {
+      if (property === "$transaction") {
+        return (callback: (tx: unknown) => Promise<unknown>, options: unknown) =>
+          target.$transaction((tx) => {
+            const auditDelegate = new Proxy(tx.authorizationAuditEvent, {
+              get(delegate, method) {
+                if (method === "create") {
+                  return async () => { throw new Error("audit store unavailable"); };
+                }
+                const value = Reflect.get(delegate, method, delegate);
+                return typeof value === "function" ? value.bind(delegate) : value;
+              },
+            });
+            const observed = new Proxy(tx, {
+              get(transaction, key) {
+                if (key === "authorizationAuditEvent") return auditDelegate;
+                const value = Reflect.get(transaction, key, transaction);
+                return typeof value === "function" ? value.bind(transaction) : value;
+              },
+            });
+            return callback(observed);
+          }, options as never);
+      }
+      const value = Reflect.get(target, property, target);
+      return typeof value === "function" ? value.bind(target) : value;
+    },
+  });
+  const service = createDocumentRegistrationService(database, async () => ({
+    level: "A1",
+    verified: true,
+    expiresAt: new Date(Date.now() + 5 * 60 * 1000),
+  }));
+
+  try {
+    const result = await service(data.principal, {
+      fileName: "atomic.pdf",
+      mimeType: "application/pdf",
+      size: 100,
+    }, correlationId);
+    assert.equal(result.allowed, false);
+    assert.equal(result.reason, "AUTHORIZATION_AUDIT_PERSISTENCE_FAILED");
+    assert.equal(
+      await prisma.document.count({ where: { organizationId: data.organizationId } }),
+      before,
+      "document creation must roll back when the audit event cannot be persisted",
+    );
+    assert.equal(
+      await prisma.authorizationAuditEvent.count({ where: { correlationId } }),
+      0,
+    );
+  } finally {
+    await data.cleanup();
+  }
+});
