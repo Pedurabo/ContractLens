@@ -124,10 +124,7 @@ export function createDocumentCreationAuthorizationService(
             },
           });
 
-          if (
-            verifiedPrincipal.principalType === "INTERNAL" ||
-            verifiedPrincipal.principalType === "EXTERNAL_COLLABORATOR"
-          ) {
+          if (verifiedPrincipal.principalType === "INTERNAL") {
           const tenant = resolveInternalTenantContext({
             principal: {
               id: verifiedPrincipal.id,
