@@ -83,7 +83,7 @@ test("chat-history GET authorizes parent, rejects external ShareGrant and valida
 });
 
 test("resource authorization gate remains HTTP 503 with no-store caching", () => {
-  const body = source("lib/auth/session.ts");
+  const body = source("lib/auth/resource-authorization-gate.ts");
   const gateStart = body.indexOf("export function resourceAuthorizationGate");
   assert.notEqual(gateStart, -1);
   const gate = body.slice(gateStart);
