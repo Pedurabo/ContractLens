@@ -2,7 +2,7 @@ import "server-only";
 
 import { randomUUID } from "node:crypto";
 import { writeAuthorizationAuditEvent } from "@/lib/authz/audit";
-import { prisma } from "@/lib/prisma";
+import type { PrismaClient } from "@/src/generated/prisma/client";
 import { resolveInternalTenantContext } from "@/lib/authz/tenant-context.mjs";
 import { evaluateDocumentAccess } from "@/lib/authz/document-policy.mjs";
 import type { Prisma } from "@/src/generated/prisma/client";
@@ -23,13 +23,15 @@ function denied(reason: string) {
  * Returns metadata for documents the principal may read in the resolved tenant.
  * No document text, chunks, chat content or citations are selected here.
  */
-export function createDocumentListAccessService(database: typeof prisma = prisma) {
+export function createDocumentListAccessService(database?: PrismaClient) {
   return async function listReadableDocumentsForPrincipal(principal: DocumentListPrincipal) {
     if (!principal?.id || !principal.authUserId || !principal.sessionId) {
       return denied("INVALID_REQUEST_CONTEXT");
     }
 
-    return database.$transaction(async (tx: Tx) => {
+    const db = database ?? (await import("@/lib/prisma")).prisma;
+
+    return db.$transaction(async (tx: Tx) => {
       const nowDate = new Date();
       const verifiedPrincipal = await tx.contractLensPrincipal.findFirst({
         where: {
