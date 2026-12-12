@@ -2,7 +2,7 @@ import "server-only";
 
 import { createHash } from "node:crypto";
 import { clerkClient } from "@clerk/nextjs/server";
-import { prisma } from "@/lib/prisma";
+
 
 type ProvisioningResult = {
   userId: string;
@@ -64,6 +64,7 @@ export async function provisionVerifiedClerkUser(
   }
 
   const client = await clerkClient();
+  const { prisma } = await import("@/lib/prisma");
   const clerkUser = await client.users.getUser(clerkUserId);
   const email = getVerifiedPrimaryEmail(clerkUser);
 
