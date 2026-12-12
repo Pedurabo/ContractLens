@@ -604,3 +604,18 @@ The revocation evidence is service-instance/independent-client coverage, not sep
 The application branch now contains an isolated HTTP handler factory used by the actual multi-document route, an extracted shared implementation of the existing no-store resource-authorization 503 response, and `npm run test:chat-multi-http`. The tests cover unauthenticated 401/no-store behavior without reaching the gate, authenticated handling that returns the actual 503/no-store gate response, and no request-body reads while the route remains closed. The static route-boundary regression verifies that `POST /api/chat/multi` delegates to the factory and retains its authentication and gate dependencies.
 
 **Execution is pending.** These tests exercise the route's shared handler factory and actual response helper using standard Request/Response objects; they are not a live Next.js server or deployed HTTP smoke test. The product owner must pull the application branch and run the new HTTP test command, full regression suite, TypeScript and build. W3 remains **FORMAL ACCEPTANCE PENDING**. The public route remains gated at HTTP 503; no multi-document service wiring, gate removal, deployment, production configuration, shared/production database operation or infrastructure change is authorized.
+
+## 2026-12-12 controlling update — W3 local verification complete
+
+Application source head: `abbe05d2c374b04e66ff8222e4917b29f0800bd6` on `feature/p1-f3-workflow-integration`. The product owner supplied the following successful local results:
+
+- PostgreSQL acceptance: `npm run test:chat-multi-db` — **6/6 passed**.
+- HTTP handler/gate tests: `npm run test:chat-multi-http` — **3/3 passed**.
+- Full regression: `npm test` — **123/123 passed**.
+- TypeScript: `npx tsc --noEmit` — passed.
+- Production build: `npm run build` — passed; Prisma Client 7.10.1 generated, Next.js 16.5.0 compiled, TypeScript completed and 16/16 static pages generated.
+- ESLint: `npm run lint` — 0 errors, 3 non-blocking unused-variable warnings in `lib/auth/session.ts`, `tests/auth/clerk-session.test.mjs`, and `tests/authz/prisma-document-creation.test.ts`.
+
+The isolated HTTP tests exercise the same handler factory and actual shared 503 response helper used by the Next route through standard Request/Response objects. They are not a live Next.js server or deployed HTTP smoke test. The PostgreSQL revocation scenario constructs two service instances using independent Prisma clients within one test process; it does not prove separate-process or deployed-instance consistency. Node experimental loader, type-stripping and module-typeless notices were non-fatal.
+
+**W3 remains IMPLEMENTED; FORMAL ACCEPTANCE PENDING.** The outstanding acceptance review is limited to the approved baseline's live Next.js HTTP/runtime evidence and separate-process/deployed-instance revocation consistency. The multi-document service remains unwired and `POST /api/chat/multi` remains behind its no-store HTTP 503 gate. No production deployment/configuration, shared/production database operation, migration, infrastructure change, or route enablement is authorized by this checkpoint. W3 acceptance will not itself authorize endpoint enablement; that requires a separate explicit product-owner decision.
