@@ -29,4 +29,8 @@ test("multi-document lineage requires the exact ordered source set", () => {
     ...chat,
     sources: chat.sources.map((source) => ({ ...source, sourceOrder: 0 })),
   }, documents), false);
+  assert.equal(isValidMultiDocumentChatLineage({
+    ...chat,
+    sources: chat.sources.map((source, index) => ({ ...source, sourceKind: index === 0 ? "SUPPORTING" : "PRIMARY" })),
+  }, documents), false);
 });
