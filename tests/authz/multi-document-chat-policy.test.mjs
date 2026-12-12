@@ -12,8 +12,8 @@ const chat = {
   organizationId: "org-1",
   workspaceId: "ws-1",
   sources: [
-    { id: "source-a", chatId: "chat-1", documentId: "doc-a", organizationId: "org-1", workspaceId: "ws-1", sourceOrder: 0 },
-    { id: "source-b", chatId: "chat-1", documentId: "doc-b", organizationId: "org-1", workspaceId: "ws-1", sourceOrder: 1 },
+    { id: "source-a", chatId: "chat-1", documentId: "doc-a", organizationId: "org-1", workspaceId: "ws-1", sourceOrder: 0, sourceKind: "PRIMARY" },
+    { id: "source-b", chatId: "chat-1", documentId: "doc-b", organizationId: "org-1", workspaceId: "ws-1", sourceOrder: 1, sourceKind: "SUPPORTING" },
   ],
 };
 
