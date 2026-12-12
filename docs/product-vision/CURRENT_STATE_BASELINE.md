@@ -867,3 +867,20 @@ npm reports `deepmerge-ts` and `effect` as affecting `@prisma/config`, and `mysq
 Previously recorded `npm explain` output establishes `prisma@7.10.0` as a root development dependency and `mysql2@3.15.3` as a child of Prisma. On current evidence these findings are in the Prisma CLI/configuration dependency tree, not demonstrated PostgreSQL application-runtime dependencies. This is a dependency-role classification, not proof that build/CI environments are immune or that these packages can never be installed in production.
 
 The two Critical package findings (`next`, `cross-spawn`) and the detailed `@prisma/config` aggregate output are still pending extraction. CL-P0-R10 remains OPEN.
+
+
+## 26. Workflow acceptance reconciliation — 2026-12-12
+
+This dated addendum separates the historical 2026-12-05 source-inspection baseline above from subsequent implementation acceptance.
+
+- P1-F1 Core Identity and Session Foundation: accepted within its defined scope.
+- P1-F2 Tenant and Resource Authorization: complete / accepted.
+- P1-F3 Workflow Integration: approved detailed baseline; W1 Document Ingestion is **accepted / complete (2026-12-12)** by product-owner confirmation.
+- W1 owner-confirmed evidence includes completed implementation, PostgreSQL migrations, live private-storage provider verification and the previously reported passing test suites. The local acceptance tracker at `docs/security/P1_F3_W1_IMPLEMENTATION_ACCEPTANCE.md` was updated to record `W1 ACCEPTANCE: COMPLETE`; the owner supplied terminal output confirming the write succeeded.
+- W2 single-document chat, W3 multi-document chat, W4 comparison, W5 research and W6 chat stopping remain subsequent workflow packages; their acceptance is not implied by W1.
+- W7 deletion remains deferred pending separate lifecycle, retention, audit, derived-data and recovery policy.
+- P1-F4 security/operational hardening and P1-F5 release/deployment readiness remain planned.
+
+The 2026-12-05 observations in this baseline are historical source-review findings. Where they conflict with later accepted implementation evidence, the dated acceptance evidence and current programme status documents control. Do not reopen W1 or repeat its tests.
+
+W1 acceptance does not authorize production deployment, production configuration changes, removal of HTTP 503 gates or opening the public upload route. Those are separate release decisions. P0 remains frozen.
