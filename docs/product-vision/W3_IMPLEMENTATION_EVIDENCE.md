@@ -58,6 +58,14 @@ W3 remains **implemented with substantial service-level acceptance evidence, but
 
 The current PostgreSQL tests materially close the database persistence, atomic-denial, independent-client revocation and citation-transaction rollback gaps. They do not by themselves satisfy the remaining HTTP, two-app-instance and broader failure-path criteria. Therefore W3 is **not marked accepted or complete**. Next work is limited to closing those remaining acceptance gaps without wiring the service into the public route or changing its 503 gate.
 
+## Additional failure and independent-service coverage authored — execution pending
+
+Application branch commit `ac4e87b` extends the PostgreSQL acceptance suite with:
+- Two separately constructed W3 service instances using independent Prisma clients; after a committed grant revocation, both instances must deny before provider invocation and must not persist a chat. This strengthens independent-client/service-instance evidence but does not claim separate operating-system processes or a full distributed deployment test.
+- Provider failure: no chat/message persistence and a FAILURE audit.
+- Audit persistence failure: fail closed with no chat/message/citation persistence and no false completion.
+
+These three added scenarios have **not yet been executed**. They must be run with `npm run test:chat-multi-db` after pulling the application branch commit. Expected suite size is six tests; do not record them as passed until the user supplies the output.
 ## Release and change boundaries
 
 This record does not authorize:
