@@ -199,6 +199,23 @@ export function createMultiDocumentChatService(dependencies: ServiceDependencies
         return { ok: false, status: 409, error: "All documents must be ready in the same authorized workspace." };
       }
 
+      // A supplied chat is checked against the exact metadata-authorized source
+      // set before any content is fetched.
+      if (input.chatId) {
+        const database = await getDatabase();
+        const existing = await database.chat.findUnique({
+          where: { id: input.chatId }, include: { sources: true },
+        });
+        if (!isValidMultiDocumentChatLineage(existing, metadata)) {
+          await audit({
+            principalId: input.principal.id, organizationId, documentIds, chatId: input.chatId,
+            outcome: "DENY", reasonCode: "CHAT_SOURCE_SET_LINEAGE_INVALID",
+            correlationId, lineageValidated: false,
+          });
+          return { ok: false, status: 404, error: "Chat not found." };
+        }
+      }
+
       // Phase 2 starts only after the complete source set has passed metadata
       // authorization. Reauthorize each source while retrieving its content;
       // revocation between phases therefore fails closed.
@@ -236,21 +253,6 @@ export function createMultiDocumentChatService(dependencies: ServiceDependencies
           correlationId, lineageValidated: true,
         });
         return { ok: false, status: 503, error: "One or more sources have no retrievable evidence." };
-      }
-
-      if (input.chatId) {
-        const database = await getDatabase();
-        const existing = await database.chat.findUnique({
-          where: { id: input.chatId }, include: { sources: true },
-        });
-        if (!isValidMultiDocumentChatLineage(existing, documents)) {
-          await audit({
-            principalId: input.principal.id, organizationId, documentIds, chatId: input.chatId,
-            outcome: "DENY", reasonCode: "CHAT_SOURCE_SET_LINEAGE_INVALID",
-            correlationId, lineageValidated: false,
-          });
-          return { ok: false, status: 404, error: "Chat not found." };
-        }
       }
 
       const answer = await generateAnswer({
