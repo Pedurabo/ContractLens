@@ -237,6 +237,11 @@ export function createMultiDocumentChatService(dependencies: ServiceDependencies
           document.workspaceId !== first.workspaceId ||
           !document.extractedText
         ) {
+          await audit({
+            principalId: input.principal.id, organizationId, documentIds, chatId: input.chatId,
+            outcome: "DENY", reasonCode: "SOURCE_SET_READINESS_CHANGED",
+            correlationId, lineageValidated: false,
+          });
           return { ok: false, status: 409, error: "All documents must be ready in the same authorized workspace." };
         }
         documents.push(document as AuthorizedDocument);
