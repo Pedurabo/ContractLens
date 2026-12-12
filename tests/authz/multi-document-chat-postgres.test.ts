@@ -2,6 +2,7 @@ import "./w3-database-guard";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { spawnSync } from "node:child_process";
 import { prisma } from "@/lib/prisma";
 import { PrismaClient } from "@/src/generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
@@ -358,6 +359,48 @@ test("W3 audit persistence failure fails closed and rolls back workflow persiste
     assert.equal(await prisma.authorizationAuditEvent.count({
       where: { actorPrincipalId: fixture.principal.id, resourceType: "MULTI_DOCUMENT_CHAT", action: "chat:generate-multi" },
     }), 0);
+  } finally {
+    await fixture.cleanup();
+  }
+});
+
+
+test("W3 separate operating-system process observes committed grant revocation before provider access", async () => {
+  const fixture = await createFixture({ grantSecond: true });
+  try {
+    await prisma.resourceGrant.update({
+      where: { id: fixture.grantB!.id },
+      data: { status: "REVOKED", revokedAt: new Date() },
+    });
+
+    const child = spawnSync(process.execPath, [
+      "--experimental-strip-types",
+      "--experimental-test-isolation=none",
+      "--loader",
+      "./tests/documents/tsconfig-paths-loader.mjs",
+      "./tests/authz/multi-document-chat-revocation-worker.ts",
+      JSON.stringify({ principal: fixture.principal, documentIds: fixture.documentIds }),
+    ], {
+      cwd: process.cwd(),
+      env: { ...process.env },
+      encoding: "utf8",
+      timeout: 30_000,
+      maxBuffer: 2 * 1024 * 1024,
+    });
+
+    assert.equal(child.error, undefined, child.error?.message);
+    assert.equal(child.status, 0, child.stderr || child.stdout);
+    const resultLine = child.stdout.split("\\r?\\n").find((line) => line.startsWith("W3_RESULT:"));
+    assert.ok(resultLine, child.stdout + "\\n" + child.stderr);
+    const result = JSON.parse(resultLine.slice("W3_RESULT:".length)) as { ok: boolean; status?: number };
+    assert.equal(result.ok, false);
+    assert.equal(result.status, 404);
+    assert.equal(await prisma.chat.count({ where: { organizationId: fixture.organizationId } }), 0);
+    assert.equal(await prisma.message.count({ where: { chat: { organizationId: fixture.organizationId } } }), 0);
+    const denial = await prisma.authorizationAuditEvent.findFirst({
+      where: { actorPrincipalId: fixture.principal.id, resourceType: "MULTI_DOCUMENT_CHAT", action: "chat:generate-multi", outcome: "DENY", reasonCode: "SOURCE_SET_AUTHORIZATION_DENIED" },
+    });
+    assert.ok(denial);
   } finally {
     await fixture.cleanup();
   }
