@@ -2,7 +2,7 @@ import "server-only";
 
 import { randomUUID } from "node:crypto";
 import { writeAuthorizationAuditEvent } from "@/lib/authz/audit";
-import { prisma } from "@/lib/prisma";
+import type { PrismaClient } from "@/src/generated/prisma/client";
 import type { Prisma } from "@/src/generated/prisma/client";
 
 type Tx = Prisma.TransactionClient;
@@ -23,11 +23,13 @@ export type ChatHistoryAuditInput = {
  * The route must await this before returning history; persistence failure
  * therefore fails closed. Parent-document authorization remains separate.
  */
-export function createChatHistoryAuditService(database: typeof prisma = prisma) {
+export function createChatHistoryAuditService(database?: PrismaClient) {
   return async function auditChatHistory(input: ChatHistoryAuditInput) {
     const correlationId = randomUUID();
 
-    await database.$transaction(async (tx: Tx) => {
+    const db = database ?? (await import("@/lib/prisma")).prisma;
+
+    await db.$transaction(async (tx: Tx) => {
       await writeAuthorizationAuditEvent(tx, {
         actorPrincipalId: input.actorPrincipalId,
         organizationId: input.organizationId,
