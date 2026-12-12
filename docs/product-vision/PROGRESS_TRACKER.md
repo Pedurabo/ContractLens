@@ -28,8 +28,10 @@
 - Ran `npm run test:chat-multi-db` on application source head `33806285779a0a297e5b2243016c89596b26e3e8`: **4 passed, 0 failed**.
 - Passed scenarios: ordered source lineage/citations/completion audit persisted in PostgreSQL; mixed authorized/unauthorized source set rejected before provider/persistence; grant revocation observed through a second independent Prisma client before provider access; citation-persistence failure rolled back chat/messages/citations and recorded FAILURE rather than COMPLETED.
 - This is database-backed service acceptance evidence, not full HTTP or two-running-application-instance acceptance. W3 remains **FORMAL ACCEPTANCE PENDING**.
-- Remaining W3 evidence: isolated HTTP-level service lifecycle and live 503-gate verification; two-app-instance revocation consistency; provider-failure and audit-persistence-failure behavior.
+- Remaining W3 evidence: isolated HTTP-level service lifecycle and live 503-gate verification; independent service-instance revocation test plus provider-failure and audit-persistence-failure tests (newly authored; execution pending); live HTTP lifecycle and gate verification remain outstanding.
 - No public route wiring, 503-gate removal, production deployment/configuration, shared/production DB change, infrastructure change or migration-history change was performed or authorized.
+
+**Latest implementation action:** application commit `ac4e87b` adds three PostgreSQL scenarios (two independent service instances/Prisma clients after revocation, provider failure, and audit-persistence failure). Execution is pending; run the expanded six-test suite after pulling. Live HTTP lifecycle and runtime 503-gate verification remain outstanding.
 
 **Next authorised activity:** close the remaining W3 acceptance gaps using isolated test harnesses while preserving the public HTTP 503 gate.
 
