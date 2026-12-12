@@ -1,7 +1,7 @@
 # ContractLens Enterprise Programme — Progress Tracker
 
 **Last updated:** 2026-12-12  
-**Status (2026-12-12):** P0 is ADMINISTRATIVELY COMPLETE and INDEFINITELY FROZEN; P1-A Design 1.0 is APPROVED / CLOSED; F0 is COMPLETE / CLOSED; P1-F1 is COMPLETE within scope; P1-F2 is COMPLETE / ACCEPTED; P1-F3 is ACTIVE under its approved detailed baseline, with W1 and W2 ACCEPTED / COMPLETE, W3 IMPLEMENTED with local and PostgreSQL service tests passed (4/4), FORMAL ACCEPTANCE PENDING, W4–W6 remaining and W7 deletion deferred. P1-F4 Security and Operational Hardening and P1-F5 Release and Deployment Readiness remain planned.
+**Status (2026-12-12):** P0 is ADMINISTRATIVELY COMPLETE and INDEFINITELY FROZEN; P1-A Design 1.0 is APPROVED / CLOSED; F0 is COMPLETE / CLOSED; P1-F1 is COMPLETE within scope; P1-F2 is COMPLETE / ACCEPTED; P1-F3 is ACTIVE under its approved detailed baseline, with W1 and W2 ACCEPTED / COMPLETE, W3 IMPLEMENTED with expanded PostgreSQL service tests passed (6/6), FORMAL ACCEPTANCE PENDING, W4–W6 remaining and W7 deletion deferred. P1-F4 Security and Operational Hardening and P1-F5 Release and Deployment Readiness remain planned.
 
 > This file is the persistent hand-off point between work sessions. Read it before proposing or starting the next ContractLens task. Update it whenever status changes.
 
@@ -12,9 +12,9 @@
 | Programme | ContractLens Enterprise Platform |
 | Strategic decision | Expand into a full enterprise platform |
 | Current phase | P1 — Enterprise foundations; P1-A, F0, P1-F1 and P1-F2 closed/accepted; P1-F3 active, W1–W2 accepted; W3 implementation and PostgreSQL service evidence recorded |
-| Current milestone | P1-F3 — Workflow Integration: approved baseline; W1–W2 accepted; W3 service-level PostgreSQL acceptance passed (4/4), but HTTP/two-app-instance/failure-path acceptance remains; W4–W6 remain; W7 deletion deferred. |
+| Current milestone | P1-F3 — Workflow Integration: approved baseline; W1–W2 accepted; W3 expanded PostgreSQL service acceptance passed (6/6), but HTTP lifecycle and live-gate acceptance remains; W4–W6 remain; W7 deletion deferred. |
 | Overall completion | Not estimated; baseline evidence is insufficient |
-| Current blocker | W3 PostgreSQL service tests now pass 4/4, covering persistence, atomic denial, independent-client revocation and citation rollback. Remaining: HTTP-level lifecycle and live gate verification, two-app-instance revocation consistency, and provider/audit-persistence failure evidence. Unsupported operations remain behind operation-specific no-store HTTP 503 gates until individually accepted and explicitly authorized. P0 is frozen. |
+| Current blocker | W3 PostgreSQL service tests now pass 6/6, covering persistence, atomic denial, revocation observed by two separately constructed service instances using independent Prisma clients, citation rollback, provider failure and audit-persistence failure. Remaining: isolated HTTP-level lifecycle and live 503-gate verification. The service-instance test is not a separate-process/deployed-instance test. Unsupported operations remain behind operation-specific no-store HTTP 503 gates until individually accepted and explicitly authorized. P0 is frozen. |
 | Next authorised activity | Complete the remaining W3 HTTP, two-app-instance revocation and provider/audit-failure acceptance evidence without wiring the service into the public route or changing its 503 gate. Do not repeat accepted W1/W2 checks. Preserve operation-specific 503 gates and do not reopen P0. |
 | Production changes authorised by this roadmap | No |
 
@@ -3183,3 +3183,15 @@ No deployment, production configuration, shared/production database, migration, 
 Application branch now includes a dedicated local-only PostgreSQL test command, `npm run test:chat-multi-db`, guarded to the exact database `contractlens_w3_acceptance_20261212` on `127.0.0.1:5433`. It covers persisted ordered lineage/citations/completion audit, atomic denial/no provider/no persistence, revocation observed through a second Prisma client, and transaction rollback/failure audit. It performs no migrations or schema changes. See `W3_IMPLEMENTATION_EVIDENCE.md`.
 
 **Next action:** pull the latest application branch, run TypeScript, provision/use only the isolated W3 acceptance database with the existing schema, then execute `npm run test:chat-multi-db`. These tests are authored but not yet run; W3 remains unaccepted. The public multi-chat route remains HTTP 503.
+
+
+## Latest session checkpoint — 2026-12-12 — W3 expanded PostgreSQL suite
+
+- Product owner pulled application commit `ac4e87bb310ee3533c3a41d1d0f7cc91478e8631` and reran `npm run test:chat-multi-db` with the guarded process-scoped local PostgreSQL connection variable.
+- **Result: 6 passed, 0 failed, 0 skipped.** The six passing scenarios cover complete ordered lineage/citations/completion audit; atomic mixed-authority denial before provider/persistence; committed grant revocation observed by two separately constructed service instances using independent Prisma clients; citation-persistence rollback; provider failure with no chat and a FAILURE audit; and audit-persistence failure failing closed with no workflow persistence.
+- Non-fatal Node experimental loader/type-stripping and module-typeless warnings were emitted. A preceding run without the required environment variable failed before tests loaded and is not counted as a test result.
+- This is expanded database-backed service evidence. It is not separate-process or deployed two-instance HTTP acceptance.
+- Remaining W3 acceptance gap: isolated HTTP request lifecycle tests and runtime verification that `POST /api/chat/multi` still returns the intended no-store HTTP 503 while the service remains unwired. W3 remains **FORMAL ACCEPTANCE PENDING**.
+- No route wiring/gate change, production deployment/configuration, shared/production DB operation, migration, infrastructure change or Anna/CovenantEvidenceDesk change occurred.
+
+**Next authorised activity:** close only the remaining isolated HTTP lifecycle and live 503-gate evidence gaps; preserve the route gate and all release boundaries.
