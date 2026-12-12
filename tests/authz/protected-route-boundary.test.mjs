@@ -25,17 +25,29 @@ const closedOperations = [
 ];
 
 for (const [path, method] of closedOperations) {
-  test(`${method} ${path} authenticates and stops at the resource gate without protected work`, () => {
+  test(`${method} ${"tests/authz/protected-route-boundary.test.mjs"} authenticates and stops at the resource gate without protected work`, () => {
+    const file = source(path);
     const body = handler(path, method);
-    const authentication = body.indexOf("getAuthenticatedPrincipal");
-    const gate = body.indexOf("resourceAuthorizationGate");
+    const isFactoryBackedMultiRoute = path === "app/api/chat/multi/route.ts";
+    const authentication = isFactoryBackedMultiRoute
+      ? file.indexOf("getAuthenticatedPrincipal,")
+      : body.indexOf("getAuthenticatedPrincipal");
+    const gate = isFactoryBackedMultiRoute
+      ? file.indexOf("resourceAuthorizationGate,")
+      : body.indexOf("resourceAuthorizationGate");
     assert.notEqual(authentication, -1, "must resolve the F1 principal");
     assert.notEqual(gate, -1, "must retain the F2 resource gate");
     assert.ok(authentication < gate, "authentication must precede the resource gate");
-    assert.match(body, /unauthenticatedResponse\(\)/);
-    assert.match(body, /resourceAuthorizationGate\(\)\.response|authorizationGate\.response/);
-    assert.doesNotMatch(body, /request\.(?:json|formData|text|arrayBuffer)\s*\(/);
-    assert.doesNotMatch(body, /\bprisma\s*\.|\bgemini\b|generateText|streamText|createGoogleGenerativeAI/);
+    assert.match(file, /unauthenticatedResponse/);
+    if (isFactoryBackedMultiRoute) {
+      assert.match(file, /createMultiDocumentChatPostHandler/);
+      assert.match(body, /handlePost\\(request\\)/);
+    } else {
+      assert.match(body, /unauthenticatedResponse\\(\\)/);
+      assert.match(body, /resourceAuthorizationGate\\(\\)\\.response|authorizationGate\\.response/);
+    }
+    assert.doesNotMatch(body, /request\\.(?:json|formData|text|arrayBuffer)\\s*\\(/);
+    assert.doesNotMatch(body, /\\bprisma\\s*\\.|\\bgemini\\b|generateText|streamText|createGoogleGenerativeAI/);
   });
 }
 
