@@ -1,7 +1,7 @@
 # ContractLens Enterprise Programme — Progress Tracker
 
 **Last updated:** 2026-12-12  
-**Status (2026-12-12):** P0 is ADMINISTRATIVELY COMPLETE and INDEFINITELY FROZEN; P1-A Design 1.0 is APPROVED / CLOSED; F0 is COMPLETE / CLOSED; P1-F1 is COMPLETE within scope; P1-F2 is COMPLETE / ACCEPTED; P1-F3 is ACTIVE under its approved detailed baseline, with W1 and W2 ACCEPTED / COMPLETE, W3 IMPLEMENTED with local verification passed but FORMAL ACCEPTANCE PENDING, W4–W6 remaining and W7 deletion deferred. P1-F4 Security and Operational Hardening and P1-F5 Release and Deployment Readiness remain planned.
+**Status (2026-12-12):** P0 is ADMINISTRATIVELY COMPLETE and INDEFINITELY FROZEN; P1-A Design 1.0 is APPROVED / CLOSED; F0 is COMPLETE / CLOSED; P1-F1 is COMPLETE within scope; P1-F2 is COMPLETE / ACCEPTED; P1-F3 is ACTIVE under its approved detailed baseline, with W1 and W2 ACCEPTED / COMPLETE, W3 IMPLEMENTED with local and PostgreSQL service tests passed (4/4), FORMAL ACCEPTANCE PENDING, W4–W6 remaining and W7 deletion deferred. P1-F4 Security and Operational Hardening and P1-F5 Release and Deployment Readiness remain planned.
 
 > This file is the persistent hand-off point between work sessions. Read it before proposing or starting the next ContractLens task. Update it whenever status changes.
 
@@ -11,13 +11,27 @@
 |---|---|
 | Programme | ContractLens Enterprise Platform |
 | Strategic decision | Expand into a full enterprise platform |
-| Current phase | P1 — Enterprise foundations; P1-A, F0, P1-F1 and P1-F2 closed/accepted; P1-F3 active, W1–W2 accepted; W3 implementation evidence recorded |
-| Current milestone | P1-F3 — Workflow Integration: approved baseline; W1–W2 accepted; W3 implementation locally verified but not accepted; W4–W6 remain; W7 deletion deferred. |
+| Current phase | P1 — Enterprise foundations; P1-A, F0, P1-F1 and P1-F2 closed/accepted; P1-F3 active, W1–W2 accepted; W3 implementation and PostgreSQL service evidence recorded |
+| Current milestone | P1-F3 — Workflow Integration: approved baseline; W1–W2 accepted; W3 service-level PostgreSQL acceptance passed (4/4), but HTTP/two-app-instance/failure-path acceptance remains; W4–W6 remain; W7 deletion deferred. |
 | Overall completion | Not estimated; baseline evidence is insufficient |
-| Current blocker | W3 database-backed/HTTP, multi-instance/revocation and failure-path acceptance evidence remains outstanding. Unsupported operations remain behind operation-specific no-store HTTP 503 gates until individually accepted and explicitly authorized. P0 is frozen. |
-| Next authorised activity | Complete W3 integration and acceptance evidence against the approved P1-F3 baseline. Do not repeat accepted W1/W2 checks. Preserve operation-specific 503 gates and do not reopen P0. |
+| Current blocker | W3 PostgreSQL service tests now pass 4/4, covering persistence, atomic denial, independent-client revocation and citation rollback. Remaining: HTTP-level lifecycle and live gate verification, two-app-instance revocation consistency, and provider/audit-persistence failure evidence. Unsupported operations remain behind operation-specific no-store HTTP 503 gates until individually accepted and explicitly authorized. P0 is frozen. |
+| Next authorised activity | Complete the remaining W3 HTTP, two-app-instance revocation and provider/audit-failure acceptance evidence without wiring the service into the public route or changing its 503 gate. Do not repeat accepted W1/W2 checks. Preserve operation-specific 503 gates and do not reopen P0. |
 | Production changes authorised by this roadmap | No |
 
+
+## Latest session checkpoint — 2026-12-12
+
+### P1-F3 W3 PostgreSQL service acceptance — 2026-12-12
+
+- Product owner initialized the dedicated local PostgreSQL acceptance database `contractlens_w3_acceptance_20261212` on `127.0.0.1:5433` using the repository's PostgreSQL-specific migration set. This was a local isolated test database, not a production/shared database.
+- Verified 25 application tables, including `ChatDocumentSource`, `AuthorizationAuditEvent` and `ResourceGrant`.
+- Ran `npm run test:chat-multi-db` on application source head `33806285779a0a297e5b2243016c89596b26e3e8`: **4 passed, 0 failed**.
+- Passed scenarios: ordered source lineage/citations/completion audit persisted in PostgreSQL; mixed authorized/unauthorized source set rejected before provider/persistence; grant revocation observed through a second independent Prisma client before provider access; citation-persistence failure rolled back chat/messages/citations and recorded FAILURE rather than COMPLETED.
+- This is database-backed service acceptance evidence, not full HTTP or two-running-application-instance acceptance. W3 remains **FORMAL ACCEPTANCE PENDING**.
+- Remaining W3 evidence: isolated HTTP-level service lifecycle and live 503-gate verification; two-app-instance revocation consistency; provider-failure and audit-persistence-failure behavior.
+- No public route wiring, 503-gate removal, production deployment/configuration, shared/production DB change, infrastructure change or migration-history change was performed or authorized.
+
+**Next authorised activity:** close the remaining W3 acceptance gaps using isolated test harnesses while preserving the public HTTP 503 gate.
 
 ## Latest session checkpoint — 2026-12-07
 
