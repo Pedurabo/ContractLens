@@ -2,7 +2,19 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createSingleDocumentChatService } from "../../lib/chat/single-document-chat.ts";
 
-type MockRecord = Record<string, any>;
+type MockRecord = Record<string, unknown>;
+type MockChatCreateData = MockRecord & {
+  documentId: string;
+  organizationId: string;
+  workspaceId: string;
+  sources: {
+    create: {
+      documentId: string;
+      organizationId: string;
+      workspaceId: string;
+    };
+  };
+};
 
 const documentText =
   "The supplier must provide written notice within thirty days of discovering the issue.";
@@ -42,7 +54,7 @@ function fakeDatabase(existingChat: MockRecord | null = null) {
     },
     chat: {
       findUnique: async () => existingChat,
-      create: async ({ data }: { data: MockRecord }) => ({
+      create: async ({ data }: { data: MockChatCreateData }) => ({
         id: "chat-created",
         documentId: data.documentId,
         organizationId: data.organizationId,
