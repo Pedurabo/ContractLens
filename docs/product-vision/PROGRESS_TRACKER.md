@@ -1,7 +1,7 @@
 # ContractLens Enterprise Programme — Progress Tracker
 
-**Last updated:** 2026-12-07  
-**Status:** P0 is ADMINISTRATIVELY COMPLETE and INDEFINITELY FROZEN; no P0 work may resume without explicit unfreeze. P1-A Design 1.0 is APPROVED / CLOSED; F0 is COMPLETE / CLOSED; P1-F1 is COMPLETE within its defined scope; P1-F2 Tenant and Resource Authorization is COMPLETE / ACCEPTED (2026-12-07) on commits `09e4d4b` and `a125bb9`, validated by CI #145. P1-F3 Workflow Integration is the active next milestone at baseline/architecture-assessment stage; detailed implementation baseline and acceptance criteria remain to be formalized, and implementation has not started. P1-F4 Security and Operational Hardening and P1-F5 Release and Deployment Readiness are planned, not started.
+**Last updated:** 2026-12-12  
+**Status (2026-12-12):** P0 is ADMINISTRATIVELY COMPLETE and INDEFINITELY FROZEN; P1-A Design 1.0 is APPROVED / CLOSED; F0 is COMPLETE / CLOSED; P1-F1 is COMPLETE within scope; P1-F2 is COMPLETE / ACCEPTED; P1-F3 is ACTIVE under its approved detailed baseline, with W1 Document Ingestion ACCEPTED / COMPLETE (2026-12-12), W2–W6 remaining and W7 deletion deferred. P1-F4 Security and Operational Hardening and P1-F5 Release and Deployment Readiness remain planned.
 
 > This file is the persistent hand-off point between work sessions. Read it before proposing or starting the next ContractLens task. Update it whenever status changes.
 
@@ -11,11 +11,11 @@
 |---|---|
 | Programme | ContractLens Enterprise Platform |
 | Strategic decision | Expand into a full enterprise platform |
-| Current phase | P1 — Enterprise foundations; P1-A, F0, P1-F1 and P1-F2 closed/accepted; P1-F3 active for baseline formalization |
-| Current milestone | P1-F3 — Workflow Integration: ACTIVE at baseline/architecture-assessment stage; detailed implementation baseline, ordered scope and acceptance criteria remain to be formalized; no F3 application implementation has started. |
+| Current phase | P1 — Enterprise foundations; P1-A, F0, P1-F1 and P1-F2 closed/accepted; P1-F3 active, W1 accepted |
+| Current milestone | P1-F3 — Workflow Integration: approved baseline; W1 accepted; W2–W6 remain; W7 deletion deferred. |
 | Overall completion | Not estimated; baseline evidence is insufficient |
-| Current blocker | F3 workflow-specific implementation baseline and acceptance criteria must be formalized before implementation. Unsupported operations remain behind their operation-specific no-store HTTP 503 gates until individually accepted and explicitly authorized. P0 is frozen and is not an active workstream. |
-| Next authorised activity | Formalize the P1-F3 Workflow Integration baseline, sequence, dependencies and per-workflow acceptance criteria. Do not begin F3 implementation until that baseline is reviewed and authorized. Preserve operation-specific 503 gates and do not reopen P0. |
+| Current blocker | No W1 blocker remains. W2 single-document chat is the next workflow package under the approved baseline. Unsupported operations remain behind operation-specific no-store HTTP 503 gates until individually accepted and explicitly authorized. P0 is frozen. |
+| Next authorised activity | Begin W2 single-document chat planning and source/acceptance reconciliation under the already approved P1-F3 baseline. Do not repeat W1. Preserve operation-specific 503 gates and do not reopen P0. |
 | Production changes authorised by this roadmap | No |
 
 
