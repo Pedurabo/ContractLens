@@ -15,9 +15,10 @@ This directory is the durable source of truth for the agreed long-term direction
 7. [P0 Risk Register](P0_RISK_REGISTER.md) — prioritised source-review risks, evidence and disposition.
 8. [Current-State Baseline](CURRENT_STATE_BASELINE.md) — detailed source findings and open verification items.
 9. [P1-F3 Workflow Integration Detailed Baseline](P1_F3_WORKFLOW_INTEGRATION_DETAILED_BASELINE.md) — approved F3 scope, architecture principles, sequence and acceptance criteria.
-10. [Progress Tracker](PROGRESS_TRACKER.md) — current programme state, completed decisions, blockers and next authorised action.
-11. [Decision Log](DECISION_LOG.md) — durable record of strategic decisions.
-12. [Working Rules](WORKING_RULES.md) — rules for protecting the existing product and controlling implementation.
+10. [W1 Document Ingestion Acceptance Record](W1_ACCEPTANCE_RECORD.md) — formal W1 acceptance decision and reconciled evidence.
+11. [Progress Tracker](PROGRESS_TRACKER.md) — current programme state, completed decisions, blockers and next authorised action.
+12. [Decision Log](DECISION_LOG.md) — durable record of strategic decisions.
+13. [Working Rules](WORKING_RULES.md) — rules for protecting the existing product and controlling implementation.
 
 ## Non-negotiable interpretation
 
