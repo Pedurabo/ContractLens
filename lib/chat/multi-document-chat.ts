@@ -157,7 +157,7 @@ export function createMultiDocumentChatService(dependencies: ServiceDependencies
 
       // Phase 1: independently authorize every requested source using metadata
       // only. No extracted text or chunk query is permitted in this phase.
-      const metadata = [];
+      const metadata: Array<{ id: string; organizationId: string; workspaceId: string; status: string; quarantined?: boolean }> = [];
       for (const documentId of documentIds) {
         const result = await authorize(input.principal, documentId, { metadataOnly: true });
         if (!result.allowed) {
