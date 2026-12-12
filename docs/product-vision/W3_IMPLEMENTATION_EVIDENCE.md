@@ -115,3 +115,15 @@ The HTTP tests passed for unauthenticated 401/no-store behavior without reaching
 These results close the previously pending local HTTP-handler/gate test execution and confirm the full regression, typecheck, build and lint outcomes at this application head. They do **not** constitute a live Next.js server/deployed HTTP smoke test or prove revocation consistency across separate operating-system processes/deployed application instances. The two service instances in the PostgreSQL test use independent Prisma clients but run within the test process. Accordingly, W3 remains **FORMAL ACCEPTANCE PENDING** pending review/closure of those remaining baseline acceptance criteria and explicit product-owner acceptance.
 
 The public `POST /api/chat/multi` route remains closed behind its no-store HTTP 503 gate; the multi-document service remains unwired. No production deployment/configuration, shared/production database operation, migration, infrastructure change, or route enablement is authorized by these test results.
+
+
+## Next W3 acceptance slice authored — 2026-12-12
+
+Application branch `feature/p1-f3-workflow-integration` now adds two test harnesses; execution is pending at application commit `8b5bbb1c57b2eba79bbc669f6197b80e710eb011`:
+
+- `npm run test:chat-multi-runtime` starts the already-built Next.js production server on an ephemeral loopback port, sends a real HTTP POST to `/api/chat/multi`, and asserts the unauthenticated response is HTTP 401 with `Cache-Control: no-store` and the expected authentication body. This verifies the actual Next route and middleware/runtime boundary for unauthenticated requests. It does not yet exercise an authenticated request through the live server to observe the 503 resource gate.
+- The PostgreSQL acceptance suite now launches a separate Node operating-system process after the parent process commits a grant revocation. The child creates its own Prisma client and service instance, uses the guarded dedicated local PostgreSQL database, and must deny the mixed source set before provider access. This is intended to prove separate-process revocation visibility; the new scenario is authored but not yet executed.
+
+The subprocess worker independently validates the exact local PostgreSQL protocol, loopback host, port 5433 and dedicated database name. It inherits only the test process environment; no credentials are committed. The tests do not run migrations or touch shared/production databases.
+
+**Disposition remains W3 IMPLEMENTED; FORMAL ACCEPTANCE PENDING.** Await owner execution of `npm run test:chat-multi-runtime` and the expanded `npm run test:chat-multi-db`. A live authenticated 503 response remains unproven; the isolated HTTP handler test already covers the shared actual 503 helper. No route wiring, gate removal, deployment, production configuration, shared/production database operation, migration, infrastructure change or endpoint enablement is authorized.
