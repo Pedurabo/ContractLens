@@ -1,6 +1,6 @@
 # ContractLens Enterprise Platform — Master Roadmap
 
-**Programme status (2026-12-07):** P0 is ADMINISTRATIVELY COMPLETE and INDEFINITELY FROZEN. P1-A Design 1.0 is APPROVED / CLOSED; F0 is COMPLETE / CLOSED; P1-F1 is COMPLETE within its defined scope; **P1-F2 Tenant and Resource Authorization is COMPLETE / ACCEPTED (2026-12-07)** on the evidence of commits `09e4d4b` and `a125bb9` and CI run #145. **P1-F3 Workflow Integration is the next active milestone**, currently at baseline and architecture-assessment stage; its detailed implementation baseline and acceptance criteria still require formalization, and implementation has not started. P1-F4 Security and Operational Hardening and P1-F5 Release and Deployment Readiness are planned, not started. The wider P1 Enterprise Foundations phase remains IN PROGRESS. Each milestone requires bounded scope, acceptance criteria and explicit authorization.
+**Programme status (2026-12-12):** P0 is ADMINISTRATIVELY COMPLETE and INDEFINITELY FROZEN. P1-A Design 1.0 is APPROVED / CLOSED; F0 is COMPLETE / CLOSED; P1-F1 is COMPLETE within its defined scope; P1-F2 Tenant and Resource Authorization is COMPLETE / ACCEPTED; P1-F3 Workflow Integration is ACTIVE under its approved detailed baseline. **W1 Document Ingestion is ACCEPTED / COMPLETE (2026-12-12)** following owner-confirmed implementation, migrations, live private-storage provider verification and completed acceptance evidence. W2–W6 remain subsequent workflow packages; W7 deletion remains deferred. P1-F4 Security and Operational Hardening and P1-F5 Release and Deployment Readiness remain planned. The wider P1 Enterprise Foundations phase remains IN PROGRESS. Each workflow requires bounded acceptance and separate enablement approval.
 **Planning rule:** No phase is considered complete until its exit criteria are evidenced and accepted.
 
 ## Latest programme checkpoint — 2026-12-07 — P1-F2 accepted; P1-F3 activated
@@ -852,3 +852,35 @@ The product owner approved `P1_F3_WORKFLOW_INTEGRATION_DETAILED_BASELINE.md` on 
 Implementation is to proceed one work package at a time, beginning with the shared F3 foundation and W1 document ingestion. This baseline approval does **not** enable any protected operation. Existing HTTP 503 fail-closed gates remain until each operation independently passes its acceptance criteria and receives separate explicit product-owner enablement approval.
 
 No production/shared database, infrastructure, deployment or migration-history changes are authorized. P0 remains indefinitely frozen; PR #1 remains draft and unmerged; preserve `.vercel/` and unrelated working-tree contents.
+
+
+## Programme checkpoint — 2026-12-12 — W1 accepted
+
+This checkpoint supersedes earlier P1-F3 statements in this document that say implementation had not started or that W1 remained pending. Those statements are historical and must not be used as the current status.
+
+### Completed
+- P0 administrative closure and freeze — retained; not reopened.
+- P1-A Design 1.0 — approved / closed.
+- F0 compatibility and repository preflight — complete / closed.
+- P1-F1 Core Identity and Session Foundation — complete within accepted scope.
+- P1-F2 Tenant and Resource Authorization — complete / accepted.
+- P1-F3 approved detailed baseline — approved and controlling.
+- **P1-F3 W1 Document Ingestion — ACCEPTED / COMPLETE (2026-12-12).** Owner confirms implementation, migrations, live private-storage provider verification and acceptance/regression evidence complete. The W1 acceptance tracker was updated locally to record “W1 ACCEPTANCE: COMPLETE”.
+
+### Remaining in P1-F3
+1. W2 Single-document chat — not yet accepted.
+2. W3 Multi-document chat — not yet accepted.
+3. W4 Document comparison — not yet accepted.
+4. W5 Document research — not yet accepted.
+5. W6 Chat stopping — not yet accepted.
+6. W7 Document deletion — deferred; requires separate lifecycle/retention/recovery definition and approval.
+
+The approved F3 baseline sequence and its authorization-before-access, tenant isolation, lineage, audit and fail-closed principles remain controlling. Do not repeat W1 implementation or regression testing.
+
+### Subsequent phases
+- P1-F4 Security and Operational Hardening — planned; follows workflow integration.
+- P1-F5 Release and Deployment Readiness — planned; separate release-readiness and deployment decision.
+- P2 Contract Intelligence, P3 Contract Lifecycle Management, P4 Obligations and Compliance, P5 Specialist Intelligence, P6 Integrations and Commercialisation, and P7 Hardening and Acceptance — future roadmap phases; their target capabilities are not represented as delivered by W1 acceptance.
+
+### Release boundary
+W1 acceptance does not authorize production deployment, production configuration changes, removal of HTTP 503 gates, or opening the public upload route. Every operation requires its own acceptance and separate explicit enablement approval. P0 remains frozen. No application, database, infrastructure or deployment change is part of this documentation checkpoint.
