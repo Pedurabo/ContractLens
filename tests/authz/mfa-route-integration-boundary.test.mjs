@@ -47,6 +47,21 @@ test("legacy Better Auth catch-all is retired", () => {
   assert.throws(() => read("app/api/auth/[...all]/route.ts"), /ENOENT/);
 });
 
+test("legacy Better Auth implementation and direct dependencies are removed", () => {
+  for (const legacyPath of [
+    "lib/auth/server.ts",
+    "lib/auth/client.ts",
+    "lib/auth/resend-email.mjs",
+    "lib/auth/verification-token.mjs",
+  ]) {
+    assert.throws(() => read(legacyPath), /ENOENT/);
+  }
+
+  const manifest = JSON.parse(read("package.json"));
+  assert.equal(manifest.dependencies["better-auth"], undefined);
+  assert.equal(manifest.dependencies["@better-auth/prisma-adapter"], undefined);
+});
+
 test("authenticated principal delegates to the validated Clerk session", () => {
   assert.match(
     session,
