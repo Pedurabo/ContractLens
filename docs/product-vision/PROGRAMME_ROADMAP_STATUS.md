@@ -556,7 +556,7 @@ Application source head at acceptance: `876339f894acd974caca6f5989e8e9a414cff195
 |---|---|
 | W1 Document ingestion | **ACCEPTED / COMPLETE** |
 | W2 Single-document chat | **ACCEPTED / COMPLETE** |
-| W3 Multi-document chat | NEXT — not yet accepted |
+| W3 Multi-document chat | **IMPLEMENTED — LOCAL VERIFICATION PASSED; ACCEPTANCE PENDING** | Independent authorization and ordered source-set lineage implemented; local evidence in `W3_IMPLEMENTATION_EVIDENCE.md`; database-backed/HTTP and multi-instance/revocation acceptance remains outstanding |
 | W4 Document comparison | NOT YET ACCEPTED |
 | W5 Document research | NOT YET ACCEPTED |
 | W6 Chat stopping | NOT YET ACCEPTED |
