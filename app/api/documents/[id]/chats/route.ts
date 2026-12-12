@@ -4,7 +4,6 @@ import { auditChatHistory } from "@/lib/authz/prisma-chat-history-audit";
 import { buildDocumentChatHistoryQuery } from "@/lib/authz/chat-history-query.mjs";
 import { isSingleDocumentChatLineageValid, isChatHistoryAccessAllowed } from "@/lib/authz/chat-lineage.mjs";
 import { NextRequest, NextResponse } from "next/server";
-import { prisma } from "../../../../../lib/prisma";
 
 export async function GET(
   request: NextRequest,
@@ -59,6 +58,7 @@ export async function GET(
       );
     }
 
+    const { prisma } = await import("@/lib/prisma");
     const chat = await prisma.chat.findFirst(buildDocumentChatHistoryQuery(id));
 
     if (!chat) {
