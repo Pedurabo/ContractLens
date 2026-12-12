@@ -1,9 +1,9 @@
 import "server-only";
 
 import { randomUUID } from "node:crypto";
-import { getReadableDocumentForPrincipal, type F1Principal } from "@/lib/authz/prisma-document-access";
+import type { F1Principal } from "@/lib/authz/prisma-document-access";
 import { writeAuthorizationAuditEvent } from "@/lib/authz/audit";
-import { prisma } from "@/lib/prisma";
+
 import type { Prisma } from "@/src/generated/prisma/client";
 import {
   buildVerifiedCitationCandidates,
@@ -22,7 +22,7 @@ type GenerateAnswerInput = {
 type GenerateAnswer = (input: GenerateAnswerInput) => Promise<string>;
 
 type ServiceDependencies = {
-  database?: typeof prisma;
+  database?: typeof import("@/lib/prisma").prisma;
   authorizeDocument?: typeof getReadableDocumentForPrincipal;
   generateAnswer?: GenerateAnswer;
 };
@@ -91,8 +91,12 @@ export type SingleDocumentChatResult =
     };
 
 export function createSingleDocumentChatService(dependencies: ServiceDependencies = {}) {
-  const database = dependencies.database ?? prisma;
-  const authorizeDocument = dependencies.authorizeDocument ?? getReadableDocumentForPrincipal;
+  let databasePromise: Promise<typeof import("@/lib/prisma").prisma> | undefined;
+  const getDatabase = () => {
+    if (dependencies.database) return Promise.resolve(dependencies.database);
+    databasePromise ??= import("@/lib/prisma").then(({ prisma }) => prisma);
+    return databasePromise;
+  };
   const generateAnswer = dependencies.generateAnswer ?? generateWithGemini;
 
   async function auditWorkflow(input: {
@@ -105,6 +109,7 @@ export function createSingleDocumentChatService(dependencies: ServiceDependencie
     correlationId: string;
     lineageValidated: boolean;
   }) {
+    const database = await getDatabase();
     await database.$transaction(async (tx: Tx) => {
       await writeAuthorizationAuditEvent(tx, {
         actorPrincipalId: input.principalId,
@@ -150,6 +155,8 @@ export function createSingleDocumentChatService(dependencies: ServiceDependencie
     try {
       // This is the only document-content entry point. It verifies the live
       // principal/session and resource permission before selecting text/chunks.
+      const authorizeDocument = dependencies.authorizeDocument ??
+        (await import("@/lib/authz/prisma-document-access")).getReadableDocumentForPrincipal;
       const access = await authorizeDocument(input.principal, input.documentId);
       if (!access.allowed) {
         await auditWorkflow({
@@ -202,6 +209,7 @@ export function createSingleDocumentChatService(dependencies: ServiceDependencie
 
       // Existing chats are looked up only after parent-document authorization.
       if (input.chatId) {
+        const database = await getDatabase();
         const existingChat = await database.chat.findUnique({
           where: { id: input.chatId },
           include: { sources: true },
@@ -271,6 +279,7 @@ export function createSingleDocumentChatService(dependencies: ServiceDependencie
         return { ok: false, status: 502, error: "The response could not be verified against document evidence." };
       }
 
+      const database = await getDatabase();
       const persisted = await database.$transaction(async (tx: Tx) => {
         let chat;
 
