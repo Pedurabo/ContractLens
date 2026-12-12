@@ -122,3 +122,25 @@ The strategic destination above remains unchanged. The current implementation ch
 **Continuing controls:** P0 remains ADMINISTRATIVELY COMPLETE / INDEFINITELY FROZEN. PR #1 remains open, draft and unmerged. Do not merge/ready PR #1, deploy, change infrastructure, alter migration history, or modify shared/production databases without separate explicit approval. Unsupported operations retain their no-store HTTP 503 fail-closed gates until each operation independently passes acceptance and the product owner authorizes enabling it. The `.vercel/` directory remains outside source staging and must be preserved.
 
 P1-F1 completion does not mean the enterprise platform, overall P1 phase, or production release is complete. Administrator-driven revocation of another user's sessions and in-flight stream/download revocation semantics remain follow-up boundaries. P0 technical findings, including the historical PostgreSQL/SQLite migration-history mismatch, remain frozen and are not active follow-up work unless the product owner explicitly unfreezes P0. See the [Consolidated Programme Roadmap and Status](PROGRAMME_ROADMAP_STATUS.md) and [Progress Tracker](PROGRESS_TRACKER.md) for controlling details.
+
+
+## 9. Delivery checkpoint — 2026-12-12 — W1 accepted
+
+This checkpoint supersedes the 2026-12-07 delivery status in Section 8 where it conflicts. The strategic destination and twelve product domains above remain unchanged.
+
+- **P0:** ADMINISTRATIVELY COMPLETE / INDEFINITELY FROZEN. Historical P0 risks remain documented as frozen/deferred; this checkpoint does not reopen P0.
+- **P1-A Design 1.0 / F0:** APPROVED / CLOSED, as previously recorded.
+- **P1-F1 Core Identity and Session Foundation:** COMPLETE within its accepted scope.
+- **P1-F2 Tenant and Resource Authorization:** COMPLETE / ACCEPTED.
+- **P1-F3 Workflow Integration:** ACTIVE. The approved detailed baseline governs the shared foundation and W1–W6 sequence.
+- **W1 Document Ingestion:** **ACCEPTED / COMPLETE (2026-12-12)**. Product-owner confirmation covers implementation, migrations, provider verification and the completed acceptance/regression evidence. The local acceptance record was updated to “W1 ACCEPTANCE: COMPLETE”. Do not repeat or reopen W1 work.
+- **W2 Single-document chat:** REMAINING — not accepted in the evidence reviewed for this checkpoint.
+- **W3 Multi-document chat:** REMAINING — not accepted in the evidence reviewed for this checkpoint.
+- **W4 Document comparison:** REMAINING — not accepted in the evidence reviewed for this checkpoint.
+- **W5 Document research:** REMAINING — not accepted in the evidence reviewed for this checkpoint.
+- **W6 Chat stopping:** REMAINING — not accepted in the evidence reviewed for this checkpoint.
+- **W7 Document deletion:** DEFERRED by the approved baseline pending separate lifecycle, retention and recovery definition.
+- **P1-F4 Security and Operational Hardening:** PLANNED; sequence follows workflow integration.
+- **P1-F5 Release and Deployment Readiness:** PLANNED; separate release decision after hardening.
+
+**Release boundary:** W1 acceptance is implementation acceptance only. It does not authorize production deployment, production configuration changes, removal of HTTP 503 gates, or opening the public upload route. Each operation requires its own acceptance and separate explicit enablement approval. No production or infrastructure change is made by this roadmap update.
