@@ -1,7 +1,6 @@
 import "server-only";
 
 import { randomUUID } from "node:crypto";
-import { gemini, GEMINI_MODEL } from "@/lib/gemini";
 import { getReadableDocumentForPrincipal, type F1Principal } from "@/lib/authz/prisma-document-access";
 import { writeAuthorizationAuditEvent } from "@/lib/authz/audit";
 import { prisma } from "@/lib/prisma";
@@ -28,7 +27,8 @@ type ServiceDependencies = {
   generateAnswer?: GenerateAnswer;
 };
 
-function generateWithGemini(input: GenerateAnswerInput): Promise<string> {
+async function generateWithGemini(input: GenerateAnswerInput): Promise<string> {
+  const { gemini, GEMINI_MODEL } = await import("@/lib/gemini");
   const source = input.chunks
     .map((chunk) => `[Chunk ${chunk.chunkIndex + 1}; page ${chunk.pageNumber ?? "unknown"}]\n${chunk.content}`)
     .join("\n\n");
@@ -45,17 +45,16 @@ function generateWithGemini(input: GenerateAnswerInput): Promise<string> {
     input.question,
   ].join("\n\n");
 
-  return gemini.models.generateContent({
+  const response = await gemini.models.generateContent({
     model: GEMINI_MODEL,
     contents: prompt,
     config: { temperature: 0.1 },
-  }).then((response) => {
-    const answer = response.text;
-    if (typeof answer !== "string" || answer.trim().length === 0) {
-      throw new Error("PROVIDER_RETURNED_EMPTY_RESPONSE");
-    }
-    return answer.trim();
   });
+  const answer = response.text;
+  if (typeof answer !== "string" || answer.trim().length === 0) {
+    throw new Error("PROVIDER_RETURNED_EMPTY_RESPONSE");
+  }
+  return answer.trim();
 }
 
 export type SingleDocumentChatInput = {
