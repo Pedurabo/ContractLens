@@ -336,7 +336,7 @@ export function createMultiDocumentChatService(dependencies: ServiceDependencies
             },
           });
           saved.push({
-            id: item.id, documentId: item.documentId, sourceId: item.sourceId ?? source.id,
+            id: item.id, documentId: item.documentId, sourceId: source.id,
             quote: item.quote, verified: item.verified, startChar: item.startChar,
             endChar: item.endChar, pageNumber: item.pageNumber,
           });
