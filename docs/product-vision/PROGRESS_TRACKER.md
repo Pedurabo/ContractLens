@@ -3195,3 +3195,13 @@ Application branch now includes a dedicated local-only PostgreSQL test command, 
 - No route wiring/gate change, production deployment/configuration, shared/production DB operation, migration, infrastructure change or Anna/CovenantEvidenceDesk change occurred.
 
 **Next authorised activity:** close only the remaining isolated HTTP lifecycle and live 503-gate evidence gaps; preserve the route gate and all release boundaries.
+
+
+## Latest session checkpoint — 2026-12-12 — W3 isolated HTTP harness
+
+- Added a dependency-injected HTTP handler factory and made the actual `POST /api/chat/multi` route delegate to it without changing the route's authentication-first, 503-gated behavior.
+- Extracted the existing fail-closed 503/no-store response into `lib/auth/resource-authorization-gate.ts`; `lib/auth/session.ts` re-exports the same helper, preserving other route consumers.
+- Added `npm run test:chat-multi-http` with tests for unauthenticated 401/no-store and no gate invocation; authenticated response using the actual shared 503/no-store gate; and no request-body reads while gated. Updated the static route-boundary regression to verify the route delegates to the handler factory.
+- Application implementation/test commits are on `feature/p1-f3-workflow-integration`, latest known commit `d03726c8b04f4924c5a1843262c034cb5b3c95c3`.
+- **Execution pending:** product owner must pull the branch and run `npm run test:chat-multi-http`, `npm test`, `npx tsc --noEmit`, and `npm run build`. The HTTP harness uses standard Request/Response objects and the real gate helper, but it is not a live Next.js server/deployment smoke test.
+- W3 remains **FORMAL ACCEPTANCE PENDING** until the new tests pass and remaining acceptance limitations are reviewed. Public route remains HTTP 503; no service wiring, production release, database/infrastructure change or route enablement is authorized.
