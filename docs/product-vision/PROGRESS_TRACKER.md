@@ -3160,3 +3160,10 @@ Detailed evidence and limitations: `docs/product-vision/W3_IMPLEMENTATION_EVIDEN
 **Not accepted:** approved-baseline database-backed/HTTP integration, multi-instance/revocation consistency, and complete HTTP failure/audit/persistence behavior remain unproven by the supplied local test output. The service is not wired to the public route. `POST /api/chat/multi` remains HTTP 503.
 
 No deployment, production configuration, shared/production database, migration, infrastructure or gate-removal action is authorized. Formal W3 acceptance and route enablement are separate product-owner decisions.
+
+
+### W3 PostgreSQL acceptance harness authored — execution pending
+
+Application branch now includes a dedicated local-only PostgreSQL test command, `npm run test:chat-multi-db`, guarded to the exact database `contractlens_w3_acceptance_20261212` on `127.0.0.1:5433`. It covers persisted ordered lineage/citations/completion audit, atomic denial/no provider/no persistence, revocation observed through a second Prisma client, and transaction rollback/failure audit. It performs no migrations or schema changes. See `W3_IMPLEMENTATION_EVIDENCE.md`.
+
+**Next action:** pull the latest application branch, run TypeScript, provision/use only the isolated W3 acceptance database with the existing schema, then execute `npm run test:chat-multi-db`. These tests are authored but not yet run; W3 remains unaccepted. The public multi-chat route remains HTTP 503.
