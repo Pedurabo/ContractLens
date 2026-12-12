@@ -1,7 +1,7 @@
 import "server-only";
 
 import { randomUUID } from "node:crypto";
-import type { F1Principal } from "@/lib/authz/prisma-document-access";
+import type { F1Principal, getReadableDocumentForPrincipal } from "@/lib/authz/prisma-document-access";
 import { writeAuthorizationAuditEvent } from "@/lib/authz/audit";
 
 import type { Prisma } from "@/src/generated/prisma/client";
