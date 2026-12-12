@@ -588,3 +588,12 @@ The product owner supplied successful local results for TypeScript, focused W3 s
 The evidence does not yet satisfy the full approved baseline: database-backed/HTTP integration, multi-instance/revocation consistency, and complete HTTP failure/audit/persistence behavior remain outstanding. See [W3 implementation evidence](W3_IMPLEMENTATION_EVIDENCE.md).
 
 The W3 service is not exposed through the public route. `POST /api/chat/multi` remains HTTP 503. Implementation evidence does not authorize route enablement, production deployment/configuration, shared/production database operations, migrations or infrastructure changes. A separate explicit product-owner acceptance and enablement decision remains required.
+
+
+## 2026-12-12 controlling update — W3 expanded PostgreSQL service evidence
+
+The product owner executed the expanded W3 PostgreSQL acceptance suite on application commit `ac4e87bb310ee3533c3a41d1d0f7cc91478e8631` against the dedicated local acceptance database. `npm run test:chat-multi-db` completed with **6 passed, 0 failed, 0 skipped**. Passing coverage: ordered source lineage/citations/completion audit; atomic mixed-authority denial before provider/persistence; committed grant revocation observed by two separately constructed service instances using independent Prisma clients; citation-persistence rollback; provider failure with FAILURE audit and no chat; and audit-persistence failure failing closed with no workflow persistence.
+
+The revocation evidence is service-instance/independent-client coverage, not separate operating-system processes or deployed application instances. The test harness did not alter schema or access production/shared databases. Node emitted non-fatal experimental loader/type-stripping and module-typeless warnings. A preceding attempt without the required process-scoped database variable failed before test execution and is not counted.
+
+**W3 disposition remains IMPLEMENTED; FORMAL ACCEPTANCE PENDING.** Remaining acceptance evidence is isolated HTTP request lifecycle coverage and runtime verification of the unchanged no-store HTTP 503 response from `POST /api/chat/multi` while the service remains unwired. No route wiring, gate removal, deployment, production configuration, shared/production database operation, migration or infrastructure change is authorized by this checkpoint. W3 acceptance will not itself authorize endpoint enablement; that requires a separate explicit product-owner decision.
