@@ -2,7 +2,7 @@ import "server-only";
 
 import { randomUUID } from "node:crypto";
 import { writeAuthorizationAuditEvent } from "@/lib/authz/audit";
-import { prisma } from "@/lib/prisma";
+import type { prisma } from "@/lib/prisma";
 import { resolveInternalTenantContext } from "@/lib/authz/tenant-context.mjs";
 import { evaluateDocumentAccess } from "@/lib/authz/document-policy.mjs";
 import type { Prisma } from "@/src/generated/prisma/client";
@@ -56,7 +56,7 @@ function denied(reason: string) {
  * assignments. External collaborators use only an exact recipient-bound
  * ShareGrant and receive the RA-04 in-app document content envelope.
  */
-export function createDocumentAccessService(database: typeof prisma = prisma) {
+export function createDocumentAccessService(database?: typeof prisma) {
   return async function getReadableDocumentForPrincipal(
     principal: F1Principal,
     documentId: string,
