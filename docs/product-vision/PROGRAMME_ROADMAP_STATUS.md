@@ -6,8 +6,8 @@
 **Application source branch:** `feature/p1-f3-workflow-integration` (application implementation workstream; consult current GitHub branch state for commit-level source authority)  
 **Programme direction:** Full enterprise platform  
 **Current phase:** P1 — Enterprise foundations  
-**Current closed milestones:** P1-A Design 1.0; F0 Compatibility and Repository Preflight; P1-F1 Core Identity and Session Foundation (within defined scope); P1-F2 Tenant and Resource Authorization; P1-F3 W1 Document Ingestion  
-**Current milestone:** P1-F3 — Workflow Integration (ACTIVE; approved detailed baseline; W1 Document Ingestion ACCEPTED / COMPLETE on 2026-12-12; W2–W6 remain; W7 deletion deferred)
+**Current closed milestones:** P1-A Design 1.0; F0 Compatibility and Repository Preflight; P1-F1 Core Identity and Session Foundation (within defined scope); P1-F2 Tenant and Resource Authorization; P1-F3 W1 Document Ingestion and W2 Single-document chat  
+**Current milestone:** P1-F3 — Workflow Integration (ACTIVE; approved detailed baseline; W1–W2 ACCEPTED / COMPLETE; W3 implementation locally verified but formal acceptance pending; W4–W6 remain; W7 deletion deferred)
 
 > This is the concise, operational tracking view. The [Master Roadmap](MASTER_ROADMAP.md) remains the authoritative scope and phase-exit definition; the [Progress Tracker](PROGRESS_TRACKER.md) is the session hand-off record; the [Decision Log](DECISION_LOG.md) remains authoritative for product decisions.
 
@@ -36,7 +36,7 @@ Completion is evidence-based. A design approval is not an implementation approva
 | F0 — Compatibility and Repository Preflight | **COMPLETE / CLOSED** | All F0 acceptance items completed and recorded 2026-12-06. |
 | P1-F1 — Core identity and session foundation | **COMPLETE WITHIN DEFINED SCOPE (2026-12-07)** | CI run #103 succeeded; local authentication tests passed 13/13. Delivered verified-email gating, identity/session lifecycle, cross-instance revocation, self-service revoke-all, minimal session DTO and fail-closed protected routes. Deferred boundaries are carried forward explicitly; PR #1 remains open and draft. |
 | P1-F2 — Tenant and resource authorization | **COMPLETE / ACCEPTED (2026-12-07)** | Commits `09e4d4b` and `a125bb9`; [CI #145](https://github.com/Pedurabo/ContractLens/actions/runs/47891480697) passed 118 pure tests, 54 database-backed tests and 2 runtime regressions; HTTP acceptance passed across two instances. Remaining unsupported operations retain HTTP 503 gates. |
-| P1-F3 — Workflow Integration | **ACTIVE — W1 ACCEPTED; W2–W6 REMAIN** | Approved detailed baseline. W1 Document Ingestion accepted 2026-12-12; W2–W6 not yet accepted; W7 deletion deferred. |
+| P1-F3 — Workflow Integration | **ACTIVE — W1–W2 ACCEPTED; W3 IMPLEMENTED, ACCEPTANCE PENDING** | W3 local TypeScript, focused service tests (3/3), full regression suite (123/123) and production build passed at application head `8521fa4`. Database-backed/HTTP integration, multi-instance/revocation and complete failure-path acceptance evidence remain outstanding. W7 deletion deferred. |
 | P1-F4 — Security and Operational Hardening | **PLANNED / NOT STARTED** | Security assurance, operational resilience and hardening after workflow integration baseline. |
 | P1-F5 — Release and Deployment Readiness | **PLANNED / NOT STARTED** | Release controls and deployment readiness after accepted foundations and hardening. |
 | P2 — Contract intelligence | **NOT STARTED** | Starts after required P1 foundations and dependencies. |
@@ -522,7 +522,7 @@ This section is the controlling status update and supersedes earlier sections th
 |---|---|---|
 | W1 Document ingestion | **COMPLETE / ACCEPTED** | Closed; no further W1 testing required |
 | W2 Single-document chat | NOT YET ACCEPTED | Authorized retrieval, provider execution, persisted messages and verified citations |
-| W3 Multi-document chat | NOT YET ACCEPTED | Independent authorization of every source and complete source-set lineage |
+| W3 Multi-document chat | **IMPLEMENTED — LOCAL VERIFICATION PASSED; ACCEPTANCE PENDING** | Independent authorization and ordered source-set lineage implemented; local evidence in `W3_IMPLEMENTATION_EVIDENCE.md`; database-backed/HTTP and multi-instance/revocation acceptance remains outstanding |
 | W4 Document comparison | NOT YET ACCEPTED | Authorization of every source and traceable comparison output |
 | W5 Document research | NOT YET ACCEPTED | Authorized source scope, bounded tools/execution and verified evidence |
 | W6 Chat stopping | NOT YET ACCEPTED | Resolve persisted operation relationships and authorize cancellation |
@@ -567,3 +567,14 @@ Application source head at acceptance: `876339f894acd974caca6f5989e8e9a414cff195
 W2 acceptance is implementation acceptance only. The `POST /api/chat` HTTP 503 gate remains in place. No production deployment/configuration, shared or production database, migration, infrastructure, or gate-removal action is authorized by this acceptance. Enabling chat requires a separate explicit product-owner decision. All other operation gates remain unchanged.
 
 **Next authorised implementation package:** W3 Multi-document chat, following the approved baseline's atomic authorization of every requested source before any retrieval/provider access.
+
+
+## 2026-12-12 controlling update — W3 implementation evidence
+
+**W3 Multi-document chat: implementation delivered; local verification passed; formal acceptance remains pending.** Application source head: `8521fa471a980497392a00a2ba984f2b5344a28a` on `feature/p1-f3-workflow-integration`.
+
+The product owner supplied successful local results for TypeScript, focused W3 service tests (3/3), the full regression suite (123/123), and the production build. The service tests cover authorization-before-content/provider access, atomic rejection of unauthorized sources, source-set persistence/citation lineage, and mixed-workspace rejection.
+
+The evidence does not yet satisfy the full approved baseline: database-backed/HTTP integration, multi-instance/revocation consistency, and complete HTTP failure/audit/persistence behavior remain outstanding. See [W3 implementation evidence](W3_IMPLEMENTATION_EVIDENCE.md).
+
+The W3 service is not exposed through the public route. `POST /api/chat/multi` remains HTTP 503. Implementation evidence does not authorize route enablement, production deployment/configuration, shared/production database operations, migrations or infrastructure changes. A separate explicit product-owner acceptance and enablement decision remains required.
