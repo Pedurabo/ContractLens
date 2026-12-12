@@ -7,7 +7,7 @@
 **Programme direction:** Full enterprise platform  
 **Current phase:** P1 — Enterprise foundations  
 **Current closed milestones:** P1-A Design 1.0; F0 Compatibility and Repository Preflight; P1-F1 Core Identity and Session Foundation (within defined scope); P1-F2 Tenant and Resource Authorization; P1-F3 W1 Document Ingestion and W2 Single-document chat  
-**Current milestone:** P1-F3 — Workflow Integration (ACTIVE; approved detailed baseline; W1–W2 ACCEPTED / COMPLETE; W3 PostgreSQL service tests passed 4/4; formal acceptance pending HTTP/two-instance/failure evidence; W4–W6 remain; W7 deletion deferred)
+**Current milestone:** P1-F3 — Workflow Integration (ACTIVE; approved detailed baseline; W1–W2 ACCEPTED / COMPLETE; W3 PostgreSQL service tests passed 6/6; HTTP handler/gate tests 3/3; regression 123/123; TypeScript/build passed; formal acceptance pending live-server and separate-process evidence; W4–W6 remain; W7 deletion deferred)
 
 > This is the concise, operational tracking view. The [Master Roadmap](MASTER_ROADMAP.md) remains the authoritative scope and phase-exit definition; the [Progress Tracker](PROGRESS_TRACKER.md) is the session hand-off record; the [Decision Log](DECISION_LOG.md) remains authoritative for product decisions.
 
@@ -36,7 +36,7 @@ Completion is evidence-based. A design approval is not an implementation approva
 | F0 — Compatibility and Repository Preflight | **COMPLETE / CLOSED** | All F0 acceptance items completed and recorded 2026-12-06. |
 | P1-F1 — Core identity and session foundation | **COMPLETE WITHIN DEFINED SCOPE (2026-12-07)** | CI run #103 succeeded; local authentication tests passed 13/13. Delivered verified-email gating, identity/session lifecycle, cross-instance revocation, self-service revoke-all, minimal session DTO and fail-closed protected routes. Deferred boundaries are carried forward explicitly; PR #1 remains open and draft. |
 | P1-F2 — Tenant and resource authorization | **COMPLETE / ACCEPTED (2026-12-07)** | Commits `09e4d4b` and `a125bb9`; [CI #145](https://github.com/Pedurabo/ContractLens/actions/runs/47891480697) passed 118 pure tests, 54 database-backed tests and 2 runtime regressions; HTTP acceptance passed across two instances. Remaining unsupported operations retain HTTP 503 gates. |
-| P1-F3 — Workflow Integration | **ACTIVE — W1–W2 ACCEPTED; W3 IMPLEMENTED, SERVICE-LEVEL POSTGRESQL TESTS PASSED, FORMAL ACCEPTANCE PENDING** | At application head `33806285779a0a297e5b2243016c89596b26e3e8`, TypeScript, focused service tests (3/3), full regression suite (123/123), production build and dedicated PostgreSQL acceptance (4/4) passed. Remaining: isolated HTTP lifecycle/live gate verification, two-running-app-instance revocation consistency, and provider/audit-persistence failure evidence. W7 deletion deferred. |
+| P1-F3 — Workflow Integration | **ACTIVE — W1–W2 ACCEPTED; W3 IMPLEMENTED, SERVICE-LEVEL POSTGRESQL TESTS PASSED, FORMAL ACCEPTANCE PENDING** | At application head `abbe05d2c374b04e66ff8222e4917b29f0800bd6`, PostgreSQL acceptance (6/6), isolated HTTP handler/gate tests (3/3), full regression (123/123), TypeScript, production build and lint (0 errors, 3 warnings) passed. Remaining: live Next.js HTTP/runtime verification and separate-process/deployed-instance revocation consistency. W7 deletion deferred. |
 | P1-F4 — Security and Operational Hardening | **PLANNED / NOT STARTED** | Security assurance, operational resilience and hardening after workflow integration baseline. |
 | P1-F5 — Release and Deployment Readiness | **PLANNED / NOT STARTED** | Release controls and deployment readiness after accepted foundations and hardening. |
 | P2 — Contract intelligence | **NOT STARTED** | Starts after required P1 foundations and dependencies. |
@@ -619,3 +619,19 @@ Application source head: `abbe05d2c374b04e66ff8222e4917b29f0800bd6` on `feature/
 The isolated HTTP tests exercise the same handler factory and actual shared 503 response helper used by the Next route through standard Request/Response objects. They are not a live Next.js server or deployed HTTP smoke test. The PostgreSQL revocation scenario constructs two service instances using independent Prisma clients within one test process; it does not prove separate-process or deployed-instance consistency. Node experimental loader, type-stripping and module-typeless notices were non-fatal.
 
 **W3 remains IMPLEMENTED; FORMAL ACCEPTANCE PENDING.** The outstanding acceptance review is limited to the approved baseline's live Next.js HTTP/runtime evidence and separate-process/deployed-instance revocation consistency. The multi-document service remains unwired and `POST /api/chat/multi` remains behind its no-store HTTP 503 gate. No production deployment/configuration, shared/production database operation, migration, infrastructure change, or route enablement is authorized by this checkpoint. W3 acceptance will not itself authorize endpoint enablement; that requires a separate explicit product-owner decision.
+
+
+## 2026-12-12 controlling verification update — W3 local checks complete
+
+Application source head: `abbe05d2c374b04e66ff8222e4917b29f0800bd6` on `feature/p1-f3-workflow-integration`. The product owner supplied the complete local verification results:
+
+- PostgreSQL acceptance: `npm run test:chat-multi-db` — **6/6 passed** against the dedicated local acceptance database.
+- HTTP handler/gate tests: `npm run test:chat-multi-http` — **3/3 passed**.
+- Full regression: `npm test` — **123/123 passed**.
+- TypeScript: `npx tsc --noEmit` — passed.
+- Production build: `npm run build` — passed; Prisma Client 7.10.1 generated, Next.js 16.5.0 compiled, TypeScript completed and 16/16 static pages generated.
+- ESLint: `npm run lint` — **0 errors, 3 unused-variable warnings** in `lib/auth/session.ts`, `tests/auth/clerk-session.test.mjs`, and `tests/authz/prisma-document-creation.test.ts`.
+
+The Node experimental loader, type-stripping and module-typeless messages were non-fatal. HTTP tests use standard Request/Response objects against the handler factory and shared gate helper used by the Next route; they are not a live Next.js server/deployment smoke test. The two PostgreSQL service instances use independent Prisma clients within one test process, not separate operating-system processes or deployed instances.
+
+**W3 disposition: IMPLEMENTATION AND LOCAL VERIFICATION COMPLETE; FORMAL ACCEPTANCE PENDING.** Remaining baseline review items are live Next.js HTTP/runtime verification and separate-process/deployed-instance revocation consistency. The multi-document service remains unwired and `POST /api/chat/multi` remains behind its no-store HTTP 503 gate. No production deployment/configuration, shared/production database operation, migration, infrastructure change or route enablement is authorized. W3 acceptance will not itself authorize endpoint enablement; that requires a separate explicit product-owner decision.
