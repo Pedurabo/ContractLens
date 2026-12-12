@@ -15,6 +15,7 @@ const session = read("lib/auth/session.ts");
 const sessionPolicy = read("lib/auth/session-policy.js");
 const routes = read("lib/auth/mfa-routes.ts");
 const mfa = read("lib/auth/mfa-totp.mjs");
+const home = read("app/page.tsx");
 
 function section(source, start, end) {
   const from = source.indexOf(start);
@@ -23,6 +24,15 @@ function section(source, start, end) {
   assert.notEqual(to, -1, `Missing section end: ${end}`);
   return source.slice(from, to);
 }
+
+test("homepage waits for Clerk before requesting the document library", () => {
+  const effect = section(home, "useEffect(() => {", "async function fetchDocuments()");
+  assert.match(effect, /if\s*\(!isLoaded\)\s*return/);
+  assert.match(effect, /if\s*\(!isSignedIn\)/);
+  assert.match(effect, /setDocuments\(\[\]\)/);
+  assert.match(effect, /void fetchDocuments\(\)/);
+  assert.match(effect, /\},\s*\[isLoaded,\s*isSignedIn\]\)/);
+});
 
 test("Clerk architecture exposes each MFA operation through a dedicated POST route", () => {
   const expected = {
