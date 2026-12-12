@@ -25,7 +25,7 @@ const closedOperations = [
 ];
 
 for (const [path, method] of closedOperations) {
-  test(`${method} ${"tests/authz/protected-route-boundary.test.mjs"} authenticates and stops at the resource gate without protected work`, () => {
+  test(`${method} ${path} authenticates and stops at the resource gate without protected work`, () => {
     const file = source(path);
     const body = handler(path, method);
     const isFactoryBackedMultiRoute = path === "app/api/chat/multi/route.ts";
@@ -41,13 +41,13 @@ for (const [path, method] of closedOperations) {
     assert.match(file, /unauthenticatedResponse/);
     if (isFactoryBackedMultiRoute) {
       assert.match(file, /createMultiDocumentChatPostHandler/);
-      assert.match(body, /handlePost\\(request\\)/);
+      assert.match(body, /handlePost\(request\)/);
     } else {
-      assert.match(body, /unauthenticatedResponse\\(\\)/);
-      assert.match(body, /resourceAuthorizationGate\\(\\)\\.response|authorizationGate\\.response/);
+      assert.match(body, /unauthenticatedResponse\(\)/);
+      assert.match(body, /resourceAuthorizationGate\(\)\.response|authorizationGate\.response/);
     }
-    assert.doesNotMatch(body, /request\\.(?:json|formData|text|arrayBuffer)\\s*\\(/);
-    assert.doesNotMatch(body, /\\bprisma\\s*\\.|\\bgemini\\b|generateText|streamText|createGoogleGenerativeAI/);
+    assert.doesNotMatch(body, /request\.(?:json|formData|text|arrayBuffer)\s*\(/);
+    assert.doesNotMatch(body, /\bprisma\s*\.|\bgemini\b|generateText|streamText|createGoogleGenerativeAI/);
   });
 }
 
