@@ -1,9 +1,9 @@
 # P1-F3 W3 Multi-document Chat — Implementation Evidence
 
 **Recorded:** 2026-12-12  
-**Disposition:** IMPLEMENTED; LOCAL UNIT/REGRESSION AND EXPANDED POSTGRESQL SERVICE ACCEPTANCE PASSED (6/6); FORMAL ACCEPTANCE PENDING  
+**Disposition:** IMPLEMENTED; LOCAL UNIT/REGRESSION, POSTGRESQL (6/6), HTTP HANDLER/GATE (3/3), TYPESCRIPT AND BUILD VERIFICATION PASSED; FORMAL ACCEPTANCE PENDING  
 **Application branch:** `feature/p1-f3-workflow-integration`  
-**Application source head reviewed:** `ac4e87bb310ee3533c3a41d1d0f7cc91478e8631`
+**Application source head reviewed:** `abbe05d2c374b04e66ff8222e4917b29f0800bd6`
 
 ## Scope delivered
 
@@ -91,8 +91,27 @@ The suite did not touch production/shared databases, deployment, infrastructure 
 Application commit `ac4e87bb310ee3533c3a41d1d0f7cc91478e8631` was tested by the product owner using the guarded local PostgreSQL harness. `npm run test:chat-multi-db`: **6/6 passed**. Coverage includes ordered lineage/citations/completion audit; atomic mixed-grant denial; revocation visibility through two separately constructed service instances and independent Prisma clients; citation-persistence rollback; provider failure with FAILURE audit; and audit-persistence failure with fail-closed rollback. No public route wiring, route-gate modification, production/shared database access, deployment or infrastructure change occurred. Remaining W3 acceptance work: isolated HTTP lifecycle coverage and runtime verification of the unchanged no-store 503 route gate.
 
 
-## Isolated HTTP lifecycle harness authored — execution pending
+## Isolated HTTP lifecycle harness — executed successfully
 
-Application branch commits through `d03726c8b04f4924c5a1843262c034cb5b3c95c3` add a dependency-injected HTTP handler factory used by the actual `POST /api/chat/multi` route, extract the unchanged no-store resource-gate response into a small shared helper, and add `npm run test:chat-multi-http`. The HTTP harness covers unauthenticated 401/no-store without reaching the resource gate; authenticated requests returning the actual shared resource-gate 503/no-store response; and proof that the closed handler does not inspect the request body. A source-boundary regression also verifies that the Next route delegates to this factory and retains authentication and gate dependencies.
+Application branch commit `abbe05d2c374b04e66ff8222e4917b29f0800bd6` add a dependency-injected HTTP handler factory used by the actual `POST /api/chat/multi` route, extract the unchanged no-store resource-gate response into a small shared helper, and add `npm run test:chat-multi-http`. The HTTP harness covers unauthenticated 401/no-store without reaching the resource gate; authenticated requests returning the actual shared resource-gate 503/no-store response; and proof that the closed handler does not inspect the request body. A source-boundary regression also verifies that the Next route delegates to this factory and retains authentication and gate dependencies.
 
-These tests are **authored but not yet executed** by the product owner. They exercise the same handler factory and actual response helper used by the route through standard Request/Response objects; they are not a live Next.js server or deployed HTTP smoke test. The public route remains closed and the multi-document service remains unwired. W3 formal acceptance is pending successful local execution and review of the resulting output.
+The product owner executed `npm run test:chat-multi-http` on application commit `abbe05d2c374b04e66ff8222e4917b29f0800bd6`: **3 passed, 0 failed, 0 skipped**. They exercise the same handler factory and actual response helper used by the route through standard Request/Response objects; they are not a live Next.js server or deployed HTTP smoke test. The public route remains closed and the multi-document service remains unwired. The HTTP handler/gate tests passed, but they use standard Request/Response objects rather than a live Next.js server or deployed HTTP smoke test. W3 formal acceptance therefore remains pending.
+
+## 2026-12-12 controlling verification checkpoint — application commit abbe05d
+
+The product owner supplied successful local verification from application source head `abbe05d2c374b04e66ff8222e4917b29f0800bd6` on `feature/p1-f3-workflow-integration`:
+
+| Check | Result |
+|---|---:|
+| `npm run test:chat-multi-db` against the dedicated local PostgreSQL acceptance database | **6 passed, 0 failed** |
+| `npm run test:chat-multi-http` | **3 passed, 0 failed** |
+| `npm test` | **123 passed, 0 failed** |
+| `npx tsc --noEmit` | **PASS** |
+| `npm run build` | **PASS** — Prisma Client 7.10.1 generated; Next.js 16.5.0 compiled; TypeScript and all 16 static pages completed |
+| `npm run lint` | **0 errors, 3 warnings** — existing unused-variable warnings in `lib/auth/session.ts`, `tests/auth/clerk-session.test.mjs`, and `tests/authz/prisma-document-creation.test.ts` |
+
+The HTTP tests passed for unauthenticated 401/no-store behavior without reaching the resource gate; authenticated handling returning the shared actual 503/no-store resource-gate response; and no request-body inspection while the gate is closed. The route-boundary regression in the full suite also passed. Node emitted non-fatal experimental loader, type-stripping and module-typeless warnings during the dedicated HTTP/PostgreSQL test commands.
+
+These results close the previously pending local HTTP-handler/gate test execution and confirm the full regression, typecheck, build and lint outcomes at this application head. They do **not** constitute a live Next.js server/deployed HTTP smoke test or prove revocation consistency across separate operating-system processes/deployed application instances. The two service instances in the PostgreSQL test use independent Prisma clients but run within the test process. Accordingly, W3 remains **FORMAL ACCEPTANCE PENDING** pending review/closure of those remaining baseline acceptance criteria and explicit product-owner acceptance.
+
+The public `POST /api/chat/multi` route remains closed behind its no-store HTTP 503 gate; the multi-document service remains unwired. No production deployment/configuration, shared/production database operation, migration, infrastructure change, or route enablement is authorized by these test results.
