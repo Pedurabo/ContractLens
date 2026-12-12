@@ -28,6 +28,8 @@ export type ChatMinAggregateOutputType = {
   id: string | null
   documentId: string | null
   title: string | null
+  organizationId: string | null
+  workspaceId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -36,6 +38,8 @@ export type ChatMaxAggregateOutputType = {
   id: string | null
   documentId: string | null
   title: string | null
+  organizationId: string | null
+  workspaceId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -44,6 +48,8 @@ export type ChatCountAggregateOutputType = {
   id: number
   documentId: number
   title: number
+  organizationId: number
+  workspaceId: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -54,6 +60,8 @@ export type ChatMinAggregateInputType = {
   id?: true
   documentId?: true
   title?: true
+  organizationId?: true
+  workspaceId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -62,6 +70,8 @@ export type ChatMaxAggregateInputType = {
   id?: true
   documentId?: true
   title?: true
+  organizationId?: true
+  workspaceId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -70,6 +80,8 @@ export type ChatCountAggregateInputType = {
   id?: true
   documentId?: true
   title?: true
+  organizationId?: true
+  workspaceId?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -151,6 +163,8 @@ export type ChatGroupByOutputType = {
   id: string
   documentId: string
   title: string | null
+  organizationId: string | null
+  workspaceId: string | null
   createdAt: Date
   updatedAt: Date
   _count: ChatCountAggregateOutputType | null
@@ -180,20 +194,30 @@ export type ChatWhereInput = {
   id?: Prisma.StringFilter<"Chat"> | string
   documentId?: Prisma.StringFilter<"Chat"> | string
   title?: Prisma.StringNullableFilter<"Chat"> | string | null
+  organizationId?: Prisma.StringNullableFilter<"Chat"> | string | null
+  workspaceId?: Prisma.StringNullableFilter<"Chat"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Chat"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Chat"> | Date | string
   document?: Prisma.XOR<Prisma.DocumentScalarRelationFilter, Prisma.DocumentWhereInput>
+  organization?: Prisma.XOR<Prisma.OrganizationNullableScalarRelationFilter, Prisma.OrganizationWhereInput> | null
+  workspace?: Prisma.XOR<Prisma.WorkspaceNullableScalarRelationFilter, Prisma.WorkspaceWhereInput> | null
   messages?: Prisma.MessageListRelationFilter
+  sources?: Prisma.ChatDocumentSourceListRelationFilter
 }
 
 export type ChatOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   documentId?: Prisma.SortOrder
   title?: Prisma.SortOrderInput | Prisma.SortOrder
+  organizationId?: Prisma.SortOrderInput | Prisma.SortOrder
+  workspaceId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   document?: Prisma.DocumentOrderByWithRelationInput
+  organization?: Prisma.OrganizationOrderByWithRelationInput
+  workspace?: Prisma.WorkspaceOrderByWithRelationInput
   messages?: Prisma.MessageOrderByRelationAggregateInput
+  sources?: Prisma.ChatDocumentSourceOrderByRelationAggregateInput
 }
 
 export type ChatWhereUniqueInput = Prisma.AtLeast<{
@@ -203,16 +227,23 @@ export type ChatWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.ChatWhereInput | Prisma.ChatWhereInput[]
   documentId?: Prisma.StringFilter<"Chat"> | string
   title?: Prisma.StringNullableFilter<"Chat"> | string | null
+  organizationId?: Prisma.StringNullableFilter<"Chat"> | string | null
+  workspaceId?: Prisma.StringNullableFilter<"Chat"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Chat"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Chat"> | Date | string
   document?: Prisma.XOR<Prisma.DocumentScalarRelationFilter, Prisma.DocumentWhereInput>
+  organization?: Prisma.XOR<Prisma.OrganizationNullableScalarRelationFilter, Prisma.OrganizationWhereInput> | null
+  workspace?: Prisma.XOR<Prisma.WorkspaceNullableScalarRelationFilter, Prisma.WorkspaceWhereInput> | null
   messages?: Prisma.MessageListRelationFilter
+  sources?: Prisma.ChatDocumentSourceListRelationFilter
 }, "id">
 
 export type ChatOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   documentId?: Prisma.SortOrder
   title?: Prisma.SortOrderInput | Prisma.SortOrder
+  organizationId?: Prisma.SortOrderInput | Prisma.SortOrder
+  workspaceId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.ChatCountOrderByAggregateInput
@@ -227,6 +258,8 @@ export type ChatScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"Chat"> | string
   documentId?: Prisma.StringWithAggregatesFilter<"Chat"> | string
   title?: Prisma.StringNullableWithAggregatesFilter<"Chat"> | string | null
+  organizationId?: Prisma.StringNullableWithAggregatesFilter<"Chat"> | string | null
+  workspaceId?: Prisma.StringNullableWithAggregatesFilter<"Chat"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Chat"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Chat"> | Date | string
 }
@@ -237,16 +270,22 @@ export type ChatCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   document: Prisma.DocumentCreateNestedOneWithoutChatsInput
+  organization?: Prisma.OrganizationCreateNestedOneWithoutChatsInput
+  workspace?: Prisma.WorkspaceCreateNestedOneWithoutChatsInput
   messages?: Prisma.MessageCreateNestedManyWithoutChatInput
+  sources?: Prisma.ChatDocumentSourceCreateNestedManyWithoutChatInput
 }
 
 export type ChatUncheckedCreateInput = {
   id?: string
   documentId: string
   title?: string | null
+  organizationId?: string | null
+  workspaceId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutChatInput
+  sources?: Prisma.ChatDocumentSourceUncheckedCreateNestedManyWithoutChatInput
 }
 
 export type ChatUpdateInput = {
@@ -255,22 +294,30 @@ export type ChatUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   document?: Prisma.DocumentUpdateOneRequiredWithoutChatsNestedInput
+  organization?: Prisma.OrganizationUpdateOneWithoutChatsNestedInput
+  workspace?: Prisma.WorkspaceUpdateOneWithoutChatsNestedInput
   messages?: Prisma.MessageUpdateManyWithoutChatNestedInput
+  sources?: Prisma.ChatDocumentSourceUpdateManyWithoutChatNestedInput
 }
 
 export type ChatUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   documentId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workspaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   messages?: Prisma.MessageUncheckedUpdateManyWithoutChatNestedInput
+  sources?: Prisma.ChatDocumentSourceUncheckedUpdateManyWithoutChatNestedInput
 }
 
 export type ChatCreateManyInput = {
   id?: string
   documentId: string
   title?: string | null
+  organizationId?: string | null
+  workspaceId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -286,6 +333,8 @@ export type ChatUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   documentId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workspaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -304,6 +353,8 @@ export type ChatCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   documentId?: Prisma.SortOrder
   title?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
+  workspaceId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -312,6 +363,8 @@ export type ChatMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   documentId?: Prisma.SortOrder
   title?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
+  workspaceId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -320,6 +373,8 @@ export type ChatMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   documentId?: Prisma.SortOrder
   title?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
+  workspaceId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -385,20 +440,124 @@ export type ChatUpdateOneRequiredWithoutMessagesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ChatUpdateToOneWithWhereWithoutMessagesInput, Prisma.ChatUpdateWithoutMessagesInput>, Prisma.ChatUncheckedUpdateWithoutMessagesInput>
 }
 
+export type ChatCreateNestedManyWithoutOrganizationInput = {
+  create?: Prisma.XOR<Prisma.ChatCreateWithoutOrganizationInput, Prisma.ChatUncheckedCreateWithoutOrganizationInput> | Prisma.ChatCreateWithoutOrganizationInput[] | Prisma.ChatUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.ChatCreateOrConnectWithoutOrganizationInput | Prisma.ChatCreateOrConnectWithoutOrganizationInput[]
+  createMany?: Prisma.ChatCreateManyOrganizationInputEnvelope
+  connect?: Prisma.ChatWhereUniqueInput | Prisma.ChatWhereUniqueInput[]
+}
+
+export type ChatUncheckedCreateNestedManyWithoutOrganizationInput = {
+  create?: Prisma.XOR<Prisma.ChatCreateWithoutOrganizationInput, Prisma.ChatUncheckedCreateWithoutOrganizationInput> | Prisma.ChatCreateWithoutOrganizationInput[] | Prisma.ChatUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.ChatCreateOrConnectWithoutOrganizationInput | Prisma.ChatCreateOrConnectWithoutOrganizationInput[]
+  createMany?: Prisma.ChatCreateManyOrganizationInputEnvelope
+  connect?: Prisma.ChatWhereUniqueInput | Prisma.ChatWhereUniqueInput[]
+}
+
+export type ChatUpdateManyWithoutOrganizationNestedInput = {
+  create?: Prisma.XOR<Prisma.ChatCreateWithoutOrganizationInput, Prisma.ChatUncheckedCreateWithoutOrganizationInput> | Prisma.ChatCreateWithoutOrganizationInput[] | Prisma.ChatUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.ChatCreateOrConnectWithoutOrganizationInput | Prisma.ChatCreateOrConnectWithoutOrganizationInput[]
+  upsert?: Prisma.ChatUpsertWithWhereUniqueWithoutOrganizationInput | Prisma.ChatUpsertWithWhereUniqueWithoutOrganizationInput[]
+  createMany?: Prisma.ChatCreateManyOrganizationInputEnvelope
+  set?: Prisma.ChatWhereUniqueInput | Prisma.ChatWhereUniqueInput[]
+  disconnect?: Prisma.ChatWhereUniqueInput | Prisma.ChatWhereUniqueInput[]
+  delete?: Prisma.ChatWhereUniqueInput | Prisma.ChatWhereUniqueInput[]
+  connect?: Prisma.ChatWhereUniqueInput | Prisma.ChatWhereUniqueInput[]
+  update?: Prisma.ChatUpdateWithWhereUniqueWithoutOrganizationInput | Prisma.ChatUpdateWithWhereUniqueWithoutOrganizationInput[]
+  updateMany?: Prisma.ChatUpdateManyWithWhereWithoutOrganizationInput | Prisma.ChatUpdateManyWithWhereWithoutOrganizationInput[]
+  deleteMany?: Prisma.ChatScalarWhereInput | Prisma.ChatScalarWhereInput[]
+}
+
+export type ChatUncheckedUpdateManyWithoutOrganizationNestedInput = {
+  create?: Prisma.XOR<Prisma.ChatCreateWithoutOrganizationInput, Prisma.ChatUncheckedCreateWithoutOrganizationInput> | Prisma.ChatCreateWithoutOrganizationInput[] | Prisma.ChatUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.ChatCreateOrConnectWithoutOrganizationInput | Prisma.ChatCreateOrConnectWithoutOrganizationInput[]
+  upsert?: Prisma.ChatUpsertWithWhereUniqueWithoutOrganizationInput | Prisma.ChatUpsertWithWhereUniqueWithoutOrganizationInput[]
+  createMany?: Prisma.ChatCreateManyOrganizationInputEnvelope
+  set?: Prisma.ChatWhereUniqueInput | Prisma.ChatWhereUniqueInput[]
+  disconnect?: Prisma.ChatWhereUniqueInput | Prisma.ChatWhereUniqueInput[]
+  delete?: Prisma.ChatWhereUniqueInput | Prisma.ChatWhereUniqueInput[]
+  connect?: Prisma.ChatWhereUniqueInput | Prisma.ChatWhereUniqueInput[]
+  update?: Prisma.ChatUpdateWithWhereUniqueWithoutOrganizationInput | Prisma.ChatUpdateWithWhereUniqueWithoutOrganizationInput[]
+  updateMany?: Prisma.ChatUpdateManyWithWhereWithoutOrganizationInput | Prisma.ChatUpdateManyWithWhereWithoutOrganizationInput[]
+  deleteMany?: Prisma.ChatScalarWhereInput | Prisma.ChatScalarWhereInput[]
+}
+
+export type ChatCreateNestedManyWithoutWorkspaceInput = {
+  create?: Prisma.XOR<Prisma.ChatCreateWithoutWorkspaceInput, Prisma.ChatUncheckedCreateWithoutWorkspaceInput> | Prisma.ChatCreateWithoutWorkspaceInput[] | Prisma.ChatUncheckedCreateWithoutWorkspaceInput[]
+  connectOrCreate?: Prisma.ChatCreateOrConnectWithoutWorkspaceInput | Prisma.ChatCreateOrConnectWithoutWorkspaceInput[]
+  createMany?: Prisma.ChatCreateManyWorkspaceInputEnvelope
+  connect?: Prisma.ChatWhereUniqueInput | Prisma.ChatWhereUniqueInput[]
+}
+
+export type ChatUncheckedCreateNestedManyWithoutWorkspaceInput = {
+  create?: Prisma.XOR<Prisma.ChatCreateWithoutWorkspaceInput, Prisma.ChatUncheckedCreateWithoutWorkspaceInput> | Prisma.ChatCreateWithoutWorkspaceInput[] | Prisma.ChatUncheckedCreateWithoutWorkspaceInput[]
+  connectOrCreate?: Prisma.ChatCreateOrConnectWithoutWorkspaceInput | Prisma.ChatCreateOrConnectWithoutWorkspaceInput[]
+  createMany?: Prisma.ChatCreateManyWorkspaceInputEnvelope
+  connect?: Prisma.ChatWhereUniqueInput | Prisma.ChatWhereUniqueInput[]
+}
+
+export type ChatUpdateManyWithoutWorkspaceNestedInput = {
+  create?: Prisma.XOR<Prisma.ChatCreateWithoutWorkspaceInput, Prisma.ChatUncheckedCreateWithoutWorkspaceInput> | Prisma.ChatCreateWithoutWorkspaceInput[] | Prisma.ChatUncheckedCreateWithoutWorkspaceInput[]
+  connectOrCreate?: Prisma.ChatCreateOrConnectWithoutWorkspaceInput | Prisma.ChatCreateOrConnectWithoutWorkspaceInput[]
+  upsert?: Prisma.ChatUpsertWithWhereUniqueWithoutWorkspaceInput | Prisma.ChatUpsertWithWhereUniqueWithoutWorkspaceInput[]
+  createMany?: Prisma.ChatCreateManyWorkspaceInputEnvelope
+  set?: Prisma.ChatWhereUniqueInput | Prisma.ChatWhereUniqueInput[]
+  disconnect?: Prisma.ChatWhereUniqueInput | Prisma.ChatWhereUniqueInput[]
+  delete?: Prisma.ChatWhereUniqueInput | Prisma.ChatWhereUniqueInput[]
+  connect?: Prisma.ChatWhereUniqueInput | Prisma.ChatWhereUniqueInput[]
+  update?: Prisma.ChatUpdateWithWhereUniqueWithoutWorkspaceInput | Prisma.ChatUpdateWithWhereUniqueWithoutWorkspaceInput[]
+  updateMany?: Prisma.ChatUpdateManyWithWhereWithoutWorkspaceInput | Prisma.ChatUpdateManyWithWhereWithoutWorkspaceInput[]
+  deleteMany?: Prisma.ChatScalarWhereInput | Prisma.ChatScalarWhereInput[]
+}
+
+export type ChatUncheckedUpdateManyWithoutWorkspaceNestedInput = {
+  create?: Prisma.XOR<Prisma.ChatCreateWithoutWorkspaceInput, Prisma.ChatUncheckedCreateWithoutWorkspaceInput> | Prisma.ChatCreateWithoutWorkspaceInput[] | Prisma.ChatUncheckedCreateWithoutWorkspaceInput[]
+  connectOrCreate?: Prisma.ChatCreateOrConnectWithoutWorkspaceInput | Prisma.ChatCreateOrConnectWithoutWorkspaceInput[]
+  upsert?: Prisma.ChatUpsertWithWhereUniqueWithoutWorkspaceInput | Prisma.ChatUpsertWithWhereUniqueWithoutWorkspaceInput[]
+  createMany?: Prisma.ChatCreateManyWorkspaceInputEnvelope
+  set?: Prisma.ChatWhereUniqueInput | Prisma.ChatWhereUniqueInput[]
+  disconnect?: Prisma.ChatWhereUniqueInput | Prisma.ChatWhereUniqueInput[]
+  delete?: Prisma.ChatWhereUniqueInput | Prisma.ChatWhereUniqueInput[]
+  connect?: Prisma.ChatWhereUniqueInput | Prisma.ChatWhereUniqueInput[]
+  update?: Prisma.ChatUpdateWithWhereUniqueWithoutWorkspaceInput | Prisma.ChatUpdateWithWhereUniqueWithoutWorkspaceInput[]
+  updateMany?: Prisma.ChatUpdateManyWithWhereWithoutWorkspaceInput | Prisma.ChatUpdateManyWithWhereWithoutWorkspaceInput[]
+  deleteMany?: Prisma.ChatScalarWhereInput | Prisma.ChatScalarWhereInput[]
+}
+
+export type ChatCreateNestedOneWithoutSourcesInput = {
+  create?: Prisma.XOR<Prisma.ChatCreateWithoutSourcesInput, Prisma.ChatUncheckedCreateWithoutSourcesInput>
+  connectOrCreate?: Prisma.ChatCreateOrConnectWithoutSourcesInput
+  connect?: Prisma.ChatWhereUniqueInput
+}
+
+export type ChatUpdateOneRequiredWithoutSourcesNestedInput = {
+  create?: Prisma.XOR<Prisma.ChatCreateWithoutSourcesInput, Prisma.ChatUncheckedCreateWithoutSourcesInput>
+  connectOrCreate?: Prisma.ChatCreateOrConnectWithoutSourcesInput
+  upsert?: Prisma.ChatUpsertWithoutSourcesInput
+  connect?: Prisma.ChatWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ChatUpdateToOneWithWhereWithoutSourcesInput, Prisma.ChatUpdateWithoutSourcesInput>, Prisma.ChatUncheckedUpdateWithoutSourcesInput>
+}
+
 export type ChatCreateWithoutDocumentInput = {
   id?: string
   title?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  organization?: Prisma.OrganizationCreateNestedOneWithoutChatsInput
+  workspace?: Prisma.WorkspaceCreateNestedOneWithoutChatsInput
   messages?: Prisma.MessageCreateNestedManyWithoutChatInput
+  sources?: Prisma.ChatDocumentSourceCreateNestedManyWithoutChatInput
 }
 
 export type ChatUncheckedCreateWithoutDocumentInput = {
   id?: string
   title?: string | null
+  organizationId?: string | null
+  workspaceId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   messages?: Prisma.MessageUncheckedCreateNestedManyWithoutChatInput
+  sources?: Prisma.ChatDocumentSourceUncheckedCreateNestedManyWithoutChatInput
 }
 
 export type ChatCreateOrConnectWithoutDocumentInput = {
@@ -434,6 +593,8 @@ export type ChatScalarWhereInput = {
   id?: Prisma.StringFilter<"Chat"> | string
   documentId?: Prisma.StringFilter<"Chat"> | string
   title?: Prisma.StringNullableFilter<"Chat"> | string | null
+  organizationId?: Prisma.StringNullableFilter<"Chat"> | string | null
+  workspaceId?: Prisma.StringNullableFilter<"Chat"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Chat"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Chat"> | Date | string
 }
@@ -444,14 +605,20 @@ export type ChatCreateWithoutMessagesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   document: Prisma.DocumentCreateNestedOneWithoutChatsInput
+  organization?: Prisma.OrganizationCreateNestedOneWithoutChatsInput
+  workspace?: Prisma.WorkspaceCreateNestedOneWithoutChatsInput
+  sources?: Prisma.ChatDocumentSourceCreateNestedManyWithoutChatInput
 }
 
 export type ChatUncheckedCreateWithoutMessagesInput = {
   id?: string
   documentId: string
   title?: string | null
+  organizationId?: string | null
+  workspaceId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  sources?: Prisma.ChatDocumentSourceUncheckedCreateNestedManyWithoutChatInput
 }
 
 export type ChatCreateOrConnectWithoutMessagesInput = {
@@ -476,19 +643,183 @@ export type ChatUpdateWithoutMessagesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   document?: Prisma.DocumentUpdateOneRequiredWithoutChatsNestedInput
+  organization?: Prisma.OrganizationUpdateOneWithoutChatsNestedInput
+  workspace?: Prisma.WorkspaceUpdateOneWithoutChatsNestedInput
+  sources?: Prisma.ChatDocumentSourceUpdateManyWithoutChatNestedInput
 }
 
 export type ChatUncheckedUpdateWithoutMessagesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   documentId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workspaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sources?: Prisma.ChatDocumentSourceUncheckedUpdateManyWithoutChatNestedInput
+}
+
+export type ChatCreateWithoutOrganizationInput = {
+  id?: string
+  title?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  document: Prisma.DocumentCreateNestedOneWithoutChatsInput
+  workspace?: Prisma.WorkspaceCreateNestedOneWithoutChatsInput
+  messages?: Prisma.MessageCreateNestedManyWithoutChatInput
+  sources?: Prisma.ChatDocumentSourceCreateNestedManyWithoutChatInput
+}
+
+export type ChatUncheckedCreateWithoutOrganizationInput = {
+  id?: string
+  documentId: string
+  title?: string | null
+  workspaceId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  messages?: Prisma.MessageUncheckedCreateNestedManyWithoutChatInput
+  sources?: Prisma.ChatDocumentSourceUncheckedCreateNestedManyWithoutChatInput
+}
+
+export type ChatCreateOrConnectWithoutOrganizationInput = {
+  where: Prisma.ChatWhereUniqueInput
+  create: Prisma.XOR<Prisma.ChatCreateWithoutOrganizationInput, Prisma.ChatUncheckedCreateWithoutOrganizationInput>
+}
+
+export type ChatCreateManyOrganizationInputEnvelope = {
+  data: Prisma.ChatCreateManyOrganizationInput | Prisma.ChatCreateManyOrganizationInput[]
+  skipDuplicates?: boolean
+}
+
+export type ChatUpsertWithWhereUniqueWithoutOrganizationInput = {
+  where: Prisma.ChatWhereUniqueInput
+  update: Prisma.XOR<Prisma.ChatUpdateWithoutOrganizationInput, Prisma.ChatUncheckedUpdateWithoutOrganizationInput>
+  create: Prisma.XOR<Prisma.ChatCreateWithoutOrganizationInput, Prisma.ChatUncheckedCreateWithoutOrganizationInput>
+}
+
+export type ChatUpdateWithWhereUniqueWithoutOrganizationInput = {
+  where: Prisma.ChatWhereUniqueInput
+  data: Prisma.XOR<Prisma.ChatUpdateWithoutOrganizationInput, Prisma.ChatUncheckedUpdateWithoutOrganizationInput>
+}
+
+export type ChatUpdateManyWithWhereWithoutOrganizationInput = {
+  where: Prisma.ChatScalarWhereInput
+  data: Prisma.XOR<Prisma.ChatUpdateManyMutationInput, Prisma.ChatUncheckedUpdateManyWithoutOrganizationInput>
+}
+
+export type ChatCreateWithoutWorkspaceInput = {
+  id?: string
+  title?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  document: Prisma.DocumentCreateNestedOneWithoutChatsInput
+  organization?: Prisma.OrganizationCreateNestedOneWithoutChatsInput
+  messages?: Prisma.MessageCreateNestedManyWithoutChatInput
+  sources?: Prisma.ChatDocumentSourceCreateNestedManyWithoutChatInput
+}
+
+export type ChatUncheckedCreateWithoutWorkspaceInput = {
+  id?: string
+  documentId: string
+  title?: string | null
+  organizationId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  messages?: Prisma.MessageUncheckedCreateNestedManyWithoutChatInput
+  sources?: Prisma.ChatDocumentSourceUncheckedCreateNestedManyWithoutChatInput
+}
+
+export type ChatCreateOrConnectWithoutWorkspaceInput = {
+  where: Prisma.ChatWhereUniqueInput
+  create: Prisma.XOR<Prisma.ChatCreateWithoutWorkspaceInput, Prisma.ChatUncheckedCreateWithoutWorkspaceInput>
+}
+
+export type ChatCreateManyWorkspaceInputEnvelope = {
+  data: Prisma.ChatCreateManyWorkspaceInput | Prisma.ChatCreateManyWorkspaceInput[]
+  skipDuplicates?: boolean
+}
+
+export type ChatUpsertWithWhereUniqueWithoutWorkspaceInput = {
+  where: Prisma.ChatWhereUniqueInput
+  update: Prisma.XOR<Prisma.ChatUpdateWithoutWorkspaceInput, Prisma.ChatUncheckedUpdateWithoutWorkspaceInput>
+  create: Prisma.XOR<Prisma.ChatCreateWithoutWorkspaceInput, Prisma.ChatUncheckedCreateWithoutWorkspaceInput>
+}
+
+export type ChatUpdateWithWhereUniqueWithoutWorkspaceInput = {
+  where: Prisma.ChatWhereUniqueInput
+  data: Prisma.XOR<Prisma.ChatUpdateWithoutWorkspaceInput, Prisma.ChatUncheckedUpdateWithoutWorkspaceInput>
+}
+
+export type ChatUpdateManyWithWhereWithoutWorkspaceInput = {
+  where: Prisma.ChatScalarWhereInput
+  data: Prisma.XOR<Prisma.ChatUpdateManyMutationInput, Prisma.ChatUncheckedUpdateManyWithoutWorkspaceInput>
+}
+
+export type ChatCreateWithoutSourcesInput = {
+  id?: string
+  title?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  document: Prisma.DocumentCreateNestedOneWithoutChatsInput
+  organization?: Prisma.OrganizationCreateNestedOneWithoutChatsInput
+  workspace?: Prisma.WorkspaceCreateNestedOneWithoutChatsInput
+  messages?: Prisma.MessageCreateNestedManyWithoutChatInput
+}
+
+export type ChatUncheckedCreateWithoutSourcesInput = {
+  id?: string
+  documentId: string
+  title?: string | null
+  organizationId?: string | null
+  workspaceId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  messages?: Prisma.MessageUncheckedCreateNestedManyWithoutChatInput
+}
+
+export type ChatCreateOrConnectWithoutSourcesInput = {
+  where: Prisma.ChatWhereUniqueInput
+  create: Prisma.XOR<Prisma.ChatCreateWithoutSourcesInput, Prisma.ChatUncheckedCreateWithoutSourcesInput>
+}
+
+export type ChatUpsertWithoutSourcesInput = {
+  update: Prisma.XOR<Prisma.ChatUpdateWithoutSourcesInput, Prisma.ChatUncheckedUpdateWithoutSourcesInput>
+  create: Prisma.XOR<Prisma.ChatCreateWithoutSourcesInput, Prisma.ChatUncheckedCreateWithoutSourcesInput>
+  where?: Prisma.ChatWhereInput
+}
+
+export type ChatUpdateToOneWithWhereWithoutSourcesInput = {
+  where?: Prisma.ChatWhereInput
+  data: Prisma.XOR<Prisma.ChatUpdateWithoutSourcesInput, Prisma.ChatUncheckedUpdateWithoutSourcesInput>
+}
+
+export type ChatUpdateWithoutSourcesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  document?: Prisma.DocumentUpdateOneRequiredWithoutChatsNestedInput
+  organization?: Prisma.OrganizationUpdateOneWithoutChatsNestedInput
+  workspace?: Prisma.WorkspaceUpdateOneWithoutChatsNestedInput
+  messages?: Prisma.MessageUpdateManyWithoutChatNestedInput
+}
+
+export type ChatUncheckedUpdateWithoutSourcesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  documentId?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workspaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  messages?: Prisma.MessageUncheckedUpdateManyWithoutChatNestedInput
 }
 
 export type ChatCreateManyDocumentInput = {
   id?: string
   title?: string | null
+  organizationId?: string | null
+  workspaceId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -498,20 +829,108 @@ export type ChatUpdateWithoutDocumentInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneWithoutChatsNestedInput
+  workspace?: Prisma.WorkspaceUpdateOneWithoutChatsNestedInput
   messages?: Prisma.MessageUpdateManyWithoutChatNestedInput
+  sources?: Prisma.ChatDocumentSourceUpdateManyWithoutChatNestedInput
 }
 
 export type ChatUncheckedUpdateWithoutDocumentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workspaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   messages?: Prisma.MessageUncheckedUpdateManyWithoutChatNestedInput
+  sources?: Prisma.ChatDocumentSourceUncheckedUpdateManyWithoutChatNestedInput
 }
 
 export type ChatUncheckedUpdateManyWithoutDocumentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workspaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ChatCreateManyOrganizationInput = {
+  id?: string
+  documentId: string
+  title?: string | null
+  workspaceId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ChatUpdateWithoutOrganizationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  document?: Prisma.DocumentUpdateOneRequiredWithoutChatsNestedInput
+  workspace?: Prisma.WorkspaceUpdateOneWithoutChatsNestedInput
+  messages?: Prisma.MessageUpdateManyWithoutChatNestedInput
+  sources?: Prisma.ChatDocumentSourceUpdateManyWithoutChatNestedInput
+}
+
+export type ChatUncheckedUpdateWithoutOrganizationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  documentId?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workspaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  messages?: Prisma.MessageUncheckedUpdateManyWithoutChatNestedInput
+  sources?: Prisma.ChatDocumentSourceUncheckedUpdateManyWithoutChatNestedInput
+}
+
+export type ChatUncheckedUpdateManyWithoutOrganizationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  documentId?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workspaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type ChatCreateManyWorkspaceInput = {
+  id?: string
+  documentId: string
+  title?: string | null
+  organizationId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ChatUpdateWithoutWorkspaceInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  document?: Prisma.DocumentUpdateOneRequiredWithoutChatsNestedInput
+  organization?: Prisma.OrganizationUpdateOneWithoutChatsNestedInput
+  messages?: Prisma.MessageUpdateManyWithoutChatNestedInput
+  sources?: Prisma.ChatDocumentSourceUpdateManyWithoutChatNestedInput
+}
+
+export type ChatUncheckedUpdateWithoutWorkspaceInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  documentId?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  messages?: Prisma.MessageUncheckedUpdateManyWithoutChatNestedInput
+  sources?: Prisma.ChatDocumentSourceUncheckedUpdateManyWithoutChatNestedInput
+}
+
+export type ChatUncheckedUpdateManyWithoutWorkspaceInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  documentId?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -523,10 +942,12 @@ export type ChatUncheckedUpdateManyWithoutDocumentInput = {
 
 export type ChatCountOutputType = {
   messages: number
+  sources: number
 }
 
 export type ChatCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   messages?: boolean | ChatCountOutputTypeCountMessagesArgs
+  sources?: boolean | ChatCountOutputTypeCountSourcesArgs
 }
 
 /**
@@ -546,15 +967,27 @@ export type ChatCountOutputTypeCountMessagesArgs<ExtArgs extends runtime.Types.E
   where?: Prisma.MessageWhereInput
 }
 
+/**
+ * ChatCountOutputType without action
+ */
+export type ChatCountOutputTypeCountSourcesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ChatDocumentSourceWhereInput
+}
+
 
 export type ChatSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   documentId?: boolean
   title?: boolean
+  organizationId?: boolean
+  workspaceId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   document?: boolean | Prisma.DocumentDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.Chat$organizationArgs<ExtArgs>
+  workspace?: boolean | Prisma.Chat$workspaceArgs<ExtArgs>
   messages?: boolean | Prisma.Chat$messagesArgs<ExtArgs>
+  sources?: boolean | Prisma.Chat$sourcesArgs<ExtArgs>
   _count?: boolean | Prisma.ChatCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["chat"]>
 
@@ -562,51 +995,73 @@ export type ChatSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   id?: boolean
   documentId?: boolean
   title?: boolean
+  organizationId?: boolean
+  workspaceId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   document?: boolean | Prisma.DocumentDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.Chat$organizationArgs<ExtArgs>
+  workspace?: boolean | Prisma.Chat$workspaceArgs<ExtArgs>
 }, ExtArgs["result"]["chat"]>
 
 export type ChatSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   documentId?: boolean
   title?: boolean
+  organizationId?: boolean
+  workspaceId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   document?: boolean | Prisma.DocumentDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.Chat$organizationArgs<ExtArgs>
+  workspace?: boolean | Prisma.Chat$workspaceArgs<ExtArgs>
 }, ExtArgs["result"]["chat"]>
 
 export type ChatSelectScalar = {
   id?: boolean
   documentId?: boolean
   title?: boolean
+  organizationId?: boolean
+  workspaceId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ChatOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "documentId" | "title" | "createdAt" | "updatedAt", ExtArgs["result"]["chat"]>
+export type ChatOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "documentId" | "title" | "organizationId" | "workspaceId" | "createdAt" | "updatedAt", ExtArgs["result"]["chat"]>
 export type ChatInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   document?: boolean | Prisma.DocumentDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.Chat$organizationArgs<ExtArgs>
+  workspace?: boolean | Prisma.Chat$workspaceArgs<ExtArgs>
   messages?: boolean | Prisma.Chat$messagesArgs<ExtArgs>
+  sources?: boolean | Prisma.Chat$sourcesArgs<ExtArgs>
   _count?: boolean | Prisma.ChatCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ChatIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   document?: boolean | Prisma.DocumentDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.Chat$organizationArgs<ExtArgs>
+  workspace?: boolean | Prisma.Chat$workspaceArgs<ExtArgs>
 }
 export type ChatIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   document?: boolean | Prisma.DocumentDefaultArgs<ExtArgs>
+  organization?: boolean | Prisma.Chat$organizationArgs<ExtArgs>
+  workspace?: boolean | Prisma.Chat$workspaceArgs<ExtArgs>
 }
 
 export type $ChatPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Chat"
   objects: {
     document: Prisma.$DocumentPayload<ExtArgs>
+    organization: Prisma.$OrganizationPayload<ExtArgs> | null
+    workspace: Prisma.$WorkspacePayload<ExtArgs> | null
     messages: Prisma.$MessagePayload<ExtArgs>[]
+    sources: Prisma.$ChatDocumentSourcePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     documentId: string
     title: string | null
+    organizationId: string | null
+    workspaceId: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["chat"]>
@@ -1004,7 +1459,10 @@ readonly fields: ChatFieldRefs;
 export interface Prisma__ChatClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   document<T extends Prisma.DocumentDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DocumentDefaultArgs<ExtArgs>>): Prisma.Prisma__DocumentClient<runtime.Types.Result.GetResult<Prisma.$DocumentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  organization<T extends Prisma.Chat$organizationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Chat$organizationArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  workspace<T extends Prisma.Chat$workspaceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Chat$workspaceArgs<ExtArgs>>): Prisma.Prisma__WorkspaceClient<runtime.Types.Result.GetResult<Prisma.$WorkspacePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   messages<T extends Prisma.Chat$messagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Chat$messagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  sources<T extends Prisma.Chat$sourcesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Chat$sourcesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ChatDocumentSourcePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1037,6 +1495,8 @@ export interface ChatFieldRefs {
   readonly id: Prisma.FieldRef<"Chat", 'String'>
   readonly documentId: Prisma.FieldRef<"Chat", 'String'>
   readonly title: Prisma.FieldRef<"Chat", 'String'>
+  readonly organizationId: Prisma.FieldRef<"Chat", 'String'>
+  readonly workspaceId: Prisma.FieldRef<"Chat", 'String'>
   readonly createdAt: Prisma.FieldRef<"Chat", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Chat", 'DateTime'>
 }
@@ -1440,6 +1900,44 @@ export type ChatDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Internal
 }
 
 /**
+ * Chat.organization
+ */
+export type Chat$organizationArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Organization
+   */
+  select?: Prisma.OrganizationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Organization
+   */
+  omit?: Prisma.OrganizationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OrganizationInclude<ExtArgs> | null
+  where?: Prisma.OrganizationWhereInput
+}
+
+/**
+ * Chat.workspace
+ */
+export type Chat$workspaceArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Workspace
+   */
+  select?: Prisma.WorkspaceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Workspace
+   */
+  omit?: Prisma.WorkspaceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WorkspaceInclude<ExtArgs> | null
+  where?: Prisma.WorkspaceWhereInput
+}
+
+/**
  * Chat.messages
  */
 export type Chat$messagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1461,6 +1959,30 @@ export type Chat$messagesArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   take?: number
   skip?: number
   distinct?: Prisma.MessageScalarFieldEnum | Prisma.MessageScalarFieldEnum[]
+}
+
+/**
+ * Chat.sources
+ */
+export type Chat$sourcesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ChatDocumentSource
+   */
+  select?: Prisma.ChatDocumentSourceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ChatDocumentSource
+   */
+  omit?: Prisma.ChatDocumentSourceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ChatDocumentSourceInclude<ExtArgs> | null
+  where?: Prisma.ChatDocumentSourceWhereInput
+  orderBy?: Prisma.ChatDocumentSourceOrderByWithRelationInput | Prisma.ChatDocumentSourceOrderByWithRelationInput[]
+  cursor?: Prisma.ChatDocumentSourceWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ChatDocumentSourceScalarFieldEnum | Prisma.ChatDocumentSourceScalarFieldEnum[]
 }
 
 /**

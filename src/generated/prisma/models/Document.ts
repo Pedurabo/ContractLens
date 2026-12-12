@@ -28,10 +28,14 @@ export type AggregateDocument = {
 
 export type DocumentAvgAggregateOutputType = {
   size: number | null
+  objectSize: number | null
+  processingAttemptCount: number | null
 }
 
 export type DocumentSumAggregateOutputType = {
   size: number | null
+  objectSize: number | null
+  processingAttemptCount: number | null
 }
 
 export type DocumentMinAggregateOutputType = {
@@ -45,6 +49,17 @@ export type DocumentMinAggregateOutputType = {
   errorMessage: string | null
   createdAt: Date | null
   updatedAt: Date | null
+  organizationId: string | null
+  workspaceId: string | null
+  createdByPrincipalId: string | null
+  quarantined: boolean | null
+  objectReferenceId: string | null
+  objectChecksum: string | null
+  objectSize: number | null
+  processingChecksum: string | null
+  processingLeaseToken: string | null
+  processingLeaseExpiresAt: Date | null
+  processingAttemptCount: number | null
 }
 
 export type DocumentMaxAggregateOutputType = {
@@ -58,6 +73,17 @@ export type DocumentMaxAggregateOutputType = {
   errorMessage: string | null
   createdAt: Date | null
   updatedAt: Date | null
+  organizationId: string | null
+  workspaceId: string | null
+  createdByPrincipalId: string | null
+  quarantined: boolean | null
+  objectReferenceId: string | null
+  objectChecksum: string | null
+  objectSize: number | null
+  processingChecksum: string | null
+  processingLeaseToken: string | null
+  processingLeaseExpiresAt: Date | null
+  processingAttemptCount: number | null
 }
 
 export type DocumentCountAggregateOutputType = {
@@ -71,16 +97,32 @@ export type DocumentCountAggregateOutputType = {
   errorMessage: number
   createdAt: number
   updatedAt: number
+  organizationId: number
+  workspaceId: number
+  createdByPrincipalId: number
+  quarantined: number
+  objectReferenceId: number
+  objectChecksum: number
+  objectSize: number
+  processingChecksum: number
+  processingProvenance: number
+  processingLeaseToken: number
+  processingLeaseExpiresAt: number
+  processingAttemptCount: number
   _all: number
 }
 
 
 export type DocumentAvgAggregateInputType = {
   size?: true
+  objectSize?: true
+  processingAttemptCount?: true
 }
 
 export type DocumentSumAggregateInputType = {
   size?: true
+  objectSize?: true
+  processingAttemptCount?: true
 }
 
 export type DocumentMinAggregateInputType = {
@@ -94,6 +136,17 @@ export type DocumentMinAggregateInputType = {
   errorMessage?: true
   createdAt?: true
   updatedAt?: true
+  organizationId?: true
+  workspaceId?: true
+  createdByPrincipalId?: true
+  quarantined?: true
+  objectReferenceId?: true
+  objectChecksum?: true
+  objectSize?: true
+  processingChecksum?: true
+  processingLeaseToken?: true
+  processingLeaseExpiresAt?: true
+  processingAttemptCount?: true
 }
 
 export type DocumentMaxAggregateInputType = {
@@ -107,6 +160,17 @@ export type DocumentMaxAggregateInputType = {
   errorMessage?: true
   createdAt?: true
   updatedAt?: true
+  organizationId?: true
+  workspaceId?: true
+  createdByPrincipalId?: true
+  quarantined?: true
+  objectReferenceId?: true
+  objectChecksum?: true
+  objectSize?: true
+  processingChecksum?: true
+  processingLeaseToken?: true
+  processingLeaseExpiresAt?: true
+  processingAttemptCount?: true
 }
 
 export type DocumentCountAggregateInputType = {
@@ -120,6 +184,18 @@ export type DocumentCountAggregateInputType = {
   errorMessage?: true
   createdAt?: true
   updatedAt?: true
+  organizationId?: true
+  workspaceId?: true
+  createdByPrincipalId?: true
+  quarantined?: true
+  objectReferenceId?: true
+  objectChecksum?: true
+  objectSize?: true
+  processingChecksum?: true
+  processingProvenance?: true
+  processingLeaseToken?: true
+  processingLeaseExpiresAt?: true
+  processingAttemptCount?: true
   _all?: true
 }
 
@@ -220,6 +296,18 @@ export type DocumentGroupByOutputType = {
   errorMessage: string | null
   createdAt: Date
   updatedAt: Date
+  organizationId: string | null
+  workspaceId: string | null
+  createdByPrincipalId: string | null
+  quarantined: boolean
+  objectReferenceId: string | null
+  objectChecksum: string | null
+  objectSize: number | null
+  processingChecksum: string | null
+  processingProvenance: runtime.JsonValue | null
+  processingLeaseToken: string | null
+  processingLeaseExpiresAt: Date | null
+  processingAttemptCount: number
   _count: DocumentCountAggregateOutputType | null
   _avg: DocumentAvgAggregateOutputType | null
   _sum: DocumentSumAggregateOutputType | null
@@ -256,9 +344,28 @@ export type DocumentWhereInput = {
   errorMessage?: Prisma.StringNullableFilter<"Document"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Document"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Document"> | Date | string
+  organizationId?: Prisma.StringNullableFilter<"Document"> | string | null
+  workspaceId?: Prisma.StringNullableFilter<"Document"> | string | null
+  createdByPrincipalId?: Prisma.StringNullableFilter<"Document"> | string | null
+  quarantined?: Prisma.BoolFilter<"Document"> | boolean
+  objectReferenceId?: Prisma.StringNullableFilter<"Document"> | string | null
+  objectChecksum?: Prisma.StringNullableFilter<"Document"> | string | null
+  objectSize?: Prisma.IntNullableFilter<"Document"> | number | null
+  processingChecksum?: Prisma.StringNullableFilter<"Document"> | string | null
+  processingProvenance?: Prisma.JsonNullableFilter<"Document">
+  processingLeaseToken?: Prisma.StringNullableFilter<"Document"> | string | null
+  processingLeaseExpiresAt?: Prisma.DateTimeNullableFilter<"Document"> | Date | string | null
+  processingAttemptCount?: Prisma.IntFilter<"Document"> | number
+  organization?: Prisma.XOR<Prisma.OrganizationNullableScalarRelationFilter, Prisma.OrganizationWhereInput> | null
+  workspace?: Prisma.XOR<Prisma.WorkspaceNullableScalarRelationFilter, Prisma.WorkspaceWhereInput> | null
+  creator?: Prisma.XOR<Prisma.ContractLensPrincipalNullableScalarRelationFilter, Prisma.ContractLensPrincipalWhereInput> | null
   chunks?: Prisma.DocumentChunkListRelationFilter
   chats?: Prisma.ChatListRelationFilter
   citations?: Prisma.CitationListRelationFilter
+  resourceGrants?: Prisma.ResourceGrantListRelationFilter
+  shareGrants?: Prisma.ShareGrantListRelationFilter
+  reviewerAssignments?: Prisma.ReviewerAssignmentListRelationFilter
+  analysisSources?: Prisma.ChatDocumentSourceListRelationFilter
 }
 
 export type DocumentOrderByWithRelationInput = {
@@ -272,13 +379,33 @@ export type DocumentOrderByWithRelationInput = {
   errorMessage?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrderInput | Prisma.SortOrder
+  workspaceId?: Prisma.SortOrderInput | Prisma.SortOrder
+  createdByPrincipalId?: Prisma.SortOrderInput | Prisma.SortOrder
+  quarantined?: Prisma.SortOrder
+  objectReferenceId?: Prisma.SortOrderInput | Prisma.SortOrder
+  objectChecksum?: Prisma.SortOrderInput | Prisma.SortOrder
+  objectSize?: Prisma.SortOrderInput | Prisma.SortOrder
+  processingChecksum?: Prisma.SortOrderInput | Prisma.SortOrder
+  processingProvenance?: Prisma.SortOrderInput | Prisma.SortOrder
+  processingLeaseToken?: Prisma.SortOrderInput | Prisma.SortOrder
+  processingLeaseExpiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  processingAttemptCount?: Prisma.SortOrder
+  organization?: Prisma.OrganizationOrderByWithRelationInput
+  workspace?: Prisma.WorkspaceOrderByWithRelationInput
+  creator?: Prisma.ContractLensPrincipalOrderByWithRelationInput
   chunks?: Prisma.DocumentChunkOrderByRelationAggregateInput
   chats?: Prisma.ChatOrderByRelationAggregateInput
   citations?: Prisma.CitationOrderByRelationAggregateInput
+  resourceGrants?: Prisma.ResourceGrantOrderByRelationAggregateInput
+  shareGrants?: Prisma.ShareGrantOrderByRelationAggregateInput
+  reviewerAssignments?: Prisma.ReviewerAssignmentOrderByRelationAggregateInput
+  analysisSources?: Prisma.ChatDocumentSourceOrderByRelationAggregateInput
 }
 
 export type DocumentWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  objectReferenceId?: string
   AND?: Prisma.DocumentWhereInput | Prisma.DocumentWhereInput[]
   OR?: Prisma.DocumentWhereInput[]
   NOT?: Prisma.DocumentWhereInput | Prisma.DocumentWhereInput[]
@@ -291,10 +418,28 @@ export type DocumentWhereUniqueInput = Prisma.AtLeast<{
   errorMessage?: Prisma.StringNullableFilter<"Document"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Document"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Document"> | Date | string
+  organizationId?: Prisma.StringNullableFilter<"Document"> | string | null
+  workspaceId?: Prisma.StringNullableFilter<"Document"> | string | null
+  createdByPrincipalId?: Prisma.StringNullableFilter<"Document"> | string | null
+  quarantined?: Prisma.BoolFilter<"Document"> | boolean
+  objectChecksum?: Prisma.StringNullableFilter<"Document"> | string | null
+  objectSize?: Prisma.IntNullableFilter<"Document"> | number | null
+  processingChecksum?: Prisma.StringNullableFilter<"Document"> | string | null
+  processingProvenance?: Prisma.JsonNullableFilter<"Document">
+  processingLeaseToken?: Prisma.StringNullableFilter<"Document"> | string | null
+  processingLeaseExpiresAt?: Prisma.DateTimeNullableFilter<"Document"> | Date | string | null
+  processingAttemptCount?: Prisma.IntFilter<"Document"> | number
+  organization?: Prisma.XOR<Prisma.OrganizationNullableScalarRelationFilter, Prisma.OrganizationWhereInput> | null
+  workspace?: Prisma.XOR<Prisma.WorkspaceNullableScalarRelationFilter, Prisma.WorkspaceWhereInput> | null
+  creator?: Prisma.XOR<Prisma.ContractLensPrincipalNullableScalarRelationFilter, Prisma.ContractLensPrincipalWhereInput> | null
   chunks?: Prisma.DocumentChunkListRelationFilter
   chats?: Prisma.ChatListRelationFilter
   citations?: Prisma.CitationListRelationFilter
-}, "id">
+  resourceGrants?: Prisma.ResourceGrantListRelationFilter
+  shareGrants?: Prisma.ShareGrantListRelationFilter
+  reviewerAssignments?: Prisma.ReviewerAssignmentListRelationFilter
+  analysisSources?: Prisma.ChatDocumentSourceListRelationFilter
+}, "id" | "objectReferenceId">
 
 export type DocumentOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -307,6 +452,18 @@ export type DocumentOrderByWithAggregationInput = {
   errorMessage?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrderInput | Prisma.SortOrder
+  workspaceId?: Prisma.SortOrderInput | Prisma.SortOrder
+  createdByPrincipalId?: Prisma.SortOrderInput | Prisma.SortOrder
+  quarantined?: Prisma.SortOrder
+  objectReferenceId?: Prisma.SortOrderInput | Prisma.SortOrder
+  objectChecksum?: Prisma.SortOrderInput | Prisma.SortOrder
+  objectSize?: Prisma.SortOrderInput | Prisma.SortOrder
+  processingChecksum?: Prisma.SortOrderInput | Prisma.SortOrder
+  processingProvenance?: Prisma.SortOrderInput | Prisma.SortOrder
+  processingLeaseToken?: Prisma.SortOrderInput | Prisma.SortOrder
+  processingLeaseExpiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  processingAttemptCount?: Prisma.SortOrder
   _count?: Prisma.DocumentCountOrderByAggregateInput
   _avg?: Prisma.DocumentAvgOrderByAggregateInput
   _max?: Prisma.DocumentMaxOrderByAggregateInput
@@ -328,6 +485,18 @@ export type DocumentScalarWhereWithAggregatesInput = {
   errorMessage?: Prisma.StringNullableWithAggregatesFilter<"Document"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Document"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Document"> | Date | string
+  organizationId?: Prisma.StringNullableWithAggregatesFilter<"Document"> | string | null
+  workspaceId?: Prisma.StringNullableWithAggregatesFilter<"Document"> | string | null
+  createdByPrincipalId?: Prisma.StringNullableWithAggregatesFilter<"Document"> | string | null
+  quarantined?: Prisma.BoolWithAggregatesFilter<"Document"> | boolean
+  objectReferenceId?: Prisma.StringNullableWithAggregatesFilter<"Document"> | string | null
+  objectChecksum?: Prisma.StringNullableWithAggregatesFilter<"Document"> | string | null
+  objectSize?: Prisma.IntNullableWithAggregatesFilter<"Document"> | number | null
+  processingChecksum?: Prisma.StringNullableWithAggregatesFilter<"Document"> | string | null
+  processingProvenance?: Prisma.JsonNullableWithAggregatesFilter<"Document">
+  processingLeaseToken?: Prisma.StringNullableWithAggregatesFilter<"Document"> | string | null
+  processingLeaseExpiresAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Document"> | Date | string | null
+  processingAttemptCount?: Prisma.IntWithAggregatesFilter<"Document"> | number
 }
 
 export type DocumentCreateInput = {
@@ -341,9 +510,25 @@ export type DocumentCreateInput = {
   errorMessage?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  quarantined?: boolean
+  objectReferenceId?: string | null
+  objectChecksum?: string | null
+  objectSize?: number | null
+  processingChecksum?: string | null
+  processingProvenance?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processingLeaseToken?: string | null
+  processingLeaseExpiresAt?: Date | string | null
+  processingAttemptCount?: number
+  organization?: Prisma.OrganizationCreateNestedOneWithoutDocumentsInput
+  workspace?: Prisma.WorkspaceCreateNestedOneWithoutDocumentsInput
+  creator?: Prisma.ContractLensPrincipalCreateNestedOneWithoutCreatedDocumentsInput
   chunks?: Prisma.DocumentChunkCreateNestedManyWithoutDocumentInput
   chats?: Prisma.ChatCreateNestedManyWithoutDocumentInput
   citations?: Prisma.CitationCreateNestedManyWithoutDocumentInput
+  resourceGrants?: Prisma.ResourceGrantCreateNestedManyWithoutDocumentInput
+  shareGrants?: Prisma.ShareGrantCreateNestedManyWithoutDocumentInput
+  reviewerAssignments?: Prisma.ReviewerAssignmentCreateNestedManyWithoutDocumentInput
+  analysisSources?: Prisma.ChatDocumentSourceCreateNestedManyWithoutDocumentInput
 }
 
 export type DocumentUncheckedCreateInput = {
@@ -357,9 +542,25 @@ export type DocumentUncheckedCreateInput = {
   errorMessage?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  organizationId?: string | null
+  workspaceId?: string | null
+  createdByPrincipalId?: string | null
+  quarantined?: boolean
+  objectReferenceId?: string | null
+  objectChecksum?: string | null
+  objectSize?: number | null
+  processingChecksum?: string | null
+  processingProvenance?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processingLeaseToken?: string | null
+  processingLeaseExpiresAt?: Date | string | null
+  processingAttemptCount?: number
   chunks?: Prisma.DocumentChunkUncheckedCreateNestedManyWithoutDocumentInput
   chats?: Prisma.ChatUncheckedCreateNestedManyWithoutDocumentInput
   citations?: Prisma.CitationUncheckedCreateNestedManyWithoutDocumentInput
+  resourceGrants?: Prisma.ResourceGrantUncheckedCreateNestedManyWithoutDocumentInput
+  shareGrants?: Prisma.ShareGrantUncheckedCreateNestedManyWithoutDocumentInput
+  reviewerAssignments?: Prisma.ReviewerAssignmentUncheckedCreateNestedManyWithoutDocumentInput
+  analysisSources?: Prisma.ChatDocumentSourceUncheckedCreateNestedManyWithoutDocumentInput
 }
 
 export type DocumentUpdateInput = {
@@ -373,9 +574,25 @@ export type DocumentUpdateInput = {
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quarantined?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  objectReferenceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objectChecksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objectSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingChecksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingProvenance?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processingLeaseToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingLeaseExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  processingAttemptCount?: Prisma.IntFieldUpdateOperationsInput | number
+  organization?: Prisma.OrganizationUpdateOneWithoutDocumentsNestedInput
+  workspace?: Prisma.WorkspaceUpdateOneWithoutDocumentsNestedInput
+  creator?: Prisma.ContractLensPrincipalUpdateOneWithoutCreatedDocumentsNestedInput
   chunks?: Prisma.DocumentChunkUpdateManyWithoutDocumentNestedInput
   chats?: Prisma.ChatUpdateManyWithoutDocumentNestedInput
   citations?: Prisma.CitationUpdateManyWithoutDocumentNestedInput
+  resourceGrants?: Prisma.ResourceGrantUpdateManyWithoutDocumentNestedInput
+  shareGrants?: Prisma.ShareGrantUpdateManyWithoutDocumentNestedInput
+  reviewerAssignments?: Prisma.ReviewerAssignmentUpdateManyWithoutDocumentNestedInput
+  analysisSources?: Prisma.ChatDocumentSourceUpdateManyWithoutDocumentNestedInput
 }
 
 export type DocumentUncheckedUpdateInput = {
@@ -389,9 +606,25 @@ export type DocumentUncheckedUpdateInput = {
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workspaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByPrincipalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quarantined?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  objectReferenceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objectChecksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objectSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingChecksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingProvenance?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processingLeaseToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingLeaseExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  processingAttemptCount?: Prisma.IntFieldUpdateOperationsInput | number
   chunks?: Prisma.DocumentChunkUncheckedUpdateManyWithoutDocumentNestedInput
   chats?: Prisma.ChatUncheckedUpdateManyWithoutDocumentNestedInput
   citations?: Prisma.CitationUncheckedUpdateManyWithoutDocumentNestedInput
+  resourceGrants?: Prisma.ResourceGrantUncheckedUpdateManyWithoutDocumentNestedInput
+  shareGrants?: Prisma.ShareGrantUncheckedUpdateManyWithoutDocumentNestedInput
+  reviewerAssignments?: Prisma.ReviewerAssignmentUncheckedUpdateManyWithoutDocumentNestedInput
+  analysisSources?: Prisma.ChatDocumentSourceUncheckedUpdateManyWithoutDocumentNestedInput
 }
 
 export type DocumentCreateManyInput = {
@@ -405,6 +638,18 @@ export type DocumentCreateManyInput = {
   errorMessage?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  organizationId?: string | null
+  workspaceId?: string | null
+  createdByPrincipalId?: string | null
+  quarantined?: boolean
+  objectReferenceId?: string | null
+  objectChecksum?: string | null
+  objectSize?: number | null
+  processingChecksum?: string | null
+  processingProvenance?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processingLeaseToken?: string | null
+  processingLeaseExpiresAt?: Date | string | null
+  processingAttemptCount?: number
 }
 
 export type DocumentUpdateManyMutationInput = {
@@ -418,6 +663,15 @@ export type DocumentUpdateManyMutationInput = {
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quarantined?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  objectReferenceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objectChecksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objectSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingChecksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingProvenance?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processingLeaseToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingLeaseExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  processingAttemptCount?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type DocumentUncheckedUpdateManyInput = {
@@ -431,6 +685,18 @@ export type DocumentUncheckedUpdateManyInput = {
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workspaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByPrincipalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quarantined?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  objectReferenceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objectChecksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objectSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingChecksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingProvenance?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processingLeaseToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingLeaseExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  processingAttemptCount?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type DocumentCountOrderByAggregateInput = {
@@ -444,10 +710,24 @@ export type DocumentCountOrderByAggregateInput = {
   errorMessage?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
+  workspaceId?: Prisma.SortOrder
+  createdByPrincipalId?: Prisma.SortOrder
+  quarantined?: Prisma.SortOrder
+  objectReferenceId?: Prisma.SortOrder
+  objectChecksum?: Prisma.SortOrder
+  objectSize?: Prisma.SortOrder
+  processingChecksum?: Prisma.SortOrder
+  processingProvenance?: Prisma.SortOrder
+  processingLeaseToken?: Prisma.SortOrder
+  processingLeaseExpiresAt?: Prisma.SortOrder
+  processingAttemptCount?: Prisma.SortOrder
 }
 
 export type DocumentAvgOrderByAggregateInput = {
   size?: Prisma.SortOrder
+  objectSize?: Prisma.SortOrder
+  processingAttemptCount?: Prisma.SortOrder
 }
 
 export type DocumentMaxOrderByAggregateInput = {
@@ -461,6 +741,17 @@ export type DocumentMaxOrderByAggregateInput = {
   errorMessage?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
+  workspaceId?: Prisma.SortOrder
+  createdByPrincipalId?: Prisma.SortOrder
+  quarantined?: Prisma.SortOrder
+  objectReferenceId?: Prisma.SortOrder
+  objectChecksum?: Prisma.SortOrder
+  objectSize?: Prisma.SortOrder
+  processingChecksum?: Prisma.SortOrder
+  processingLeaseToken?: Prisma.SortOrder
+  processingLeaseExpiresAt?: Prisma.SortOrder
+  processingAttemptCount?: Prisma.SortOrder
 }
 
 export type DocumentMinOrderByAggregateInput = {
@@ -474,15 +765,38 @@ export type DocumentMinOrderByAggregateInput = {
   errorMessage?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  organizationId?: Prisma.SortOrder
+  workspaceId?: Prisma.SortOrder
+  createdByPrincipalId?: Prisma.SortOrder
+  quarantined?: Prisma.SortOrder
+  objectReferenceId?: Prisma.SortOrder
+  objectChecksum?: Prisma.SortOrder
+  objectSize?: Prisma.SortOrder
+  processingChecksum?: Prisma.SortOrder
+  processingLeaseToken?: Prisma.SortOrder
+  processingLeaseExpiresAt?: Prisma.SortOrder
+  processingAttemptCount?: Prisma.SortOrder
 }
 
 export type DocumentSumOrderByAggregateInput = {
   size?: Prisma.SortOrder
+  objectSize?: Prisma.SortOrder
+  processingAttemptCount?: Prisma.SortOrder
 }
 
 export type DocumentScalarRelationFilter = {
   is?: Prisma.DocumentWhereInput
   isNot?: Prisma.DocumentWhereInput
+}
+
+export type DocumentListRelationFilter = {
+  every?: Prisma.DocumentWhereInput
+  some?: Prisma.DocumentWhereInput
+  none?: Prisma.DocumentWhereInput
+}
+
+export type DocumentOrderByRelationAggregateInput = {
+  _count?: Prisma.SortOrder
 }
 
 export type StringFieldUpdateOperationsInput = {
@@ -503,6 +817,22 @@ export type NullableStringFieldUpdateOperationsInput = {
 
 export type DateTimeFieldUpdateOperationsInput = {
   set?: Date | string
+}
+
+export type BoolFieldUpdateOperationsInput = {
+  set?: boolean
+}
+
+export type NullableIntFieldUpdateOperationsInput = {
+  set?: number | null
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
+}
+
+export type NullableDateTimeFieldUpdateOperationsInput = {
+  set?: Date | string | null
 }
 
 export type DocumentCreateNestedOneWithoutChunksInput = {
@@ -547,6 +877,188 @@ export type DocumentUpdateOneRequiredWithoutCitationsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.DocumentUpdateToOneWithWhereWithoutCitationsInput, Prisma.DocumentUpdateWithoutCitationsInput>, Prisma.DocumentUncheckedUpdateWithoutCitationsInput>
 }
 
+export type DocumentCreateNestedManyWithoutCreatorInput = {
+  create?: Prisma.XOR<Prisma.DocumentCreateWithoutCreatorInput, Prisma.DocumentUncheckedCreateWithoutCreatorInput> | Prisma.DocumentCreateWithoutCreatorInput[] | Prisma.DocumentUncheckedCreateWithoutCreatorInput[]
+  connectOrCreate?: Prisma.DocumentCreateOrConnectWithoutCreatorInput | Prisma.DocumentCreateOrConnectWithoutCreatorInput[]
+  createMany?: Prisma.DocumentCreateManyCreatorInputEnvelope
+  connect?: Prisma.DocumentWhereUniqueInput | Prisma.DocumentWhereUniqueInput[]
+}
+
+export type DocumentUncheckedCreateNestedManyWithoutCreatorInput = {
+  create?: Prisma.XOR<Prisma.DocumentCreateWithoutCreatorInput, Prisma.DocumentUncheckedCreateWithoutCreatorInput> | Prisma.DocumentCreateWithoutCreatorInput[] | Prisma.DocumentUncheckedCreateWithoutCreatorInput[]
+  connectOrCreate?: Prisma.DocumentCreateOrConnectWithoutCreatorInput | Prisma.DocumentCreateOrConnectWithoutCreatorInput[]
+  createMany?: Prisma.DocumentCreateManyCreatorInputEnvelope
+  connect?: Prisma.DocumentWhereUniqueInput | Prisma.DocumentWhereUniqueInput[]
+}
+
+export type DocumentUpdateManyWithoutCreatorNestedInput = {
+  create?: Prisma.XOR<Prisma.DocumentCreateWithoutCreatorInput, Prisma.DocumentUncheckedCreateWithoutCreatorInput> | Prisma.DocumentCreateWithoutCreatorInput[] | Prisma.DocumentUncheckedCreateWithoutCreatorInput[]
+  connectOrCreate?: Prisma.DocumentCreateOrConnectWithoutCreatorInput | Prisma.DocumentCreateOrConnectWithoutCreatorInput[]
+  upsert?: Prisma.DocumentUpsertWithWhereUniqueWithoutCreatorInput | Prisma.DocumentUpsertWithWhereUniqueWithoutCreatorInput[]
+  createMany?: Prisma.DocumentCreateManyCreatorInputEnvelope
+  set?: Prisma.DocumentWhereUniqueInput | Prisma.DocumentWhereUniqueInput[]
+  disconnect?: Prisma.DocumentWhereUniqueInput | Prisma.DocumentWhereUniqueInput[]
+  delete?: Prisma.DocumentWhereUniqueInput | Prisma.DocumentWhereUniqueInput[]
+  connect?: Prisma.DocumentWhereUniqueInput | Prisma.DocumentWhereUniqueInput[]
+  update?: Prisma.DocumentUpdateWithWhereUniqueWithoutCreatorInput | Prisma.DocumentUpdateWithWhereUniqueWithoutCreatorInput[]
+  updateMany?: Prisma.DocumentUpdateManyWithWhereWithoutCreatorInput | Prisma.DocumentUpdateManyWithWhereWithoutCreatorInput[]
+  deleteMany?: Prisma.DocumentScalarWhereInput | Prisma.DocumentScalarWhereInput[]
+}
+
+export type DocumentUncheckedUpdateManyWithoutCreatorNestedInput = {
+  create?: Prisma.XOR<Prisma.DocumentCreateWithoutCreatorInput, Prisma.DocumentUncheckedCreateWithoutCreatorInput> | Prisma.DocumentCreateWithoutCreatorInput[] | Prisma.DocumentUncheckedCreateWithoutCreatorInput[]
+  connectOrCreate?: Prisma.DocumentCreateOrConnectWithoutCreatorInput | Prisma.DocumentCreateOrConnectWithoutCreatorInput[]
+  upsert?: Prisma.DocumentUpsertWithWhereUniqueWithoutCreatorInput | Prisma.DocumentUpsertWithWhereUniqueWithoutCreatorInput[]
+  createMany?: Prisma.DocumentCreateManyCreatorInputEnvelope
+  set?: Prisma.DocumentWhereUniqueInput | Prisma.DocumentWhereUniqueInput[]
+  disconnect?: Prisma.DocumentWhereUniqueInput | Prisma.DocumentWhereUniqueInput[]
+  delete?: Prisma.DocumentWhereUniqueInput | Prisma.DocumentWhereUniqueInput[]
+  connect?: Prisma.DocumentWhereUniqueInput | Prisma.DocumentWhereUniqueInput[]
+  update?: Prisma.DocumentUpdateWithWhereUniqueWithoutCreatorInput | Prisma.DocumentUpdateWithWhereUniqueWithoutCreatorInput[]
+  updateMany?: Prisma.DocumentUpdateManyWithWhereWithoutCreatorInput | Prisma.DocumentUpdateManyWithWhereWithoutCreatorInput[]
+  deleteMany?: Prisma.DocumentScalarWhereInput | Prisma.DocumentScalarWhereInput[]
+}
+
+export type DocumentCreateNestedManyWithoutOrganizationInput = {
+  create?: Prisma.XOR<Prisma.DocumentCreateWithoutOrganizationInput, Prisma.DocumentUncheckedCreateWithoutOrganizationInput> | Prisma.DocumentCreateWithoutOrganizationInput[] | Prisma.DocumentUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.DocumentCreateOrConnectWithoutOrganizationInput | Prisma.DocumentCreateOrConnectWithoutOrganizationInput[]
+  createMany?: Prisma.DocumentCreateManyOrganizationInputEnvelope
+  connect?: Prisma.DocumentWhereUniqueInput | Prisma.DocumentWhereUniqueInput[]
+}
+
+export type DocumentUncheckedCreateNestedManyWithoutOrganizationInput = {
+  create?: Prisma.XOR<Prisma.DocumentCreateWithoutOrganizationInput, Prisma.DocumentUncheckedCreateWithoutOrganizationInput> | Prisma.DocumentCreateWithoutOrganizationInput[] | Prisma.DocumentUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.DocumentCreateOrConnectWithoutOrganizationInput | Prisma.DocumentCreateOrConnectWithoutOrganizationInput[]
+  createMany?: Prisma.DocumentCreateManyOrganizationInputEnvelope
+  connect?: Prisma.DocumentWhereUniqueInput | Prisma.DocumentWhereUniqueInput[]
+}
+
+export type DocumentUpdateManyWithoutOrganizationNestedInput = {
+  create?: Prisma.XOR<Prisma.DocumentCreateWithoutOrganizationInput, Prisma.DocumentUncheckedCreateWithoutOrganizationInput> | Prisma.DocumentCreateWithoutOrganizationInput[] | Prisma.DocumentUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.DocumentCreateOrConnectWithoutOrganizationInput | Prisma.DocumentCreateOrConnectWithoutOrganizationInput[]
+  upsert?: Prisma.DocumentUpsertWithWhereUniqueWithoutOrganizationInput | Prisma.DocumentUpsertWithWhereUniqueWithoutOrganizationInput[]
+  createMany?: Prisma.DocumentCreateManyOrganizationInputEnvelope
+  set?: Prisma.DocumentWhereUniqueInput | Prisma.DocumentWhereUniqueInput[]
+  disconnect?: Prisma.DocumentWhereUniqueInput | Prisma.DocumentWhereUniqueInput[]
+  delete?: Prisma.DocumentWhereUniqueInput | Prisma.DocumentWhereUniqueInput[]
+  connect?: Prisma.DocumentWhereUniqueInput | Prisma.DocumentWhereUniqueInput[]
+  update?: Prisma.DocumentUpdateWithWhereUniqueWithoutOrganizationInput | Prisma.DocumentUpdateWithWhereUniqueWithoutOrganizationInput[]
+  updateMany?: Prisma.DocumentUpdateManyWithWhereWithoutOrganizationInput | Prisma.DocumentUpdateManyWithWhereWithoutOrganizationInput[]
+  deleteMany?: Prisma.DocumentScalarWhereInput | Prisma.DocumentScalarWhereInput[]
+}
+
+export type DocumentUncheckedUpdateManyWithoutOrganizationNestedInput = {
+  create?: Prisma.XOR<Prisma.DocumentCreateWithoutOrganizationInput, Prisma.DocumentUncheckedCreateWithoutOrganizationInput> | Prisma.DocumentCreateWithoutOrganizationInput[] | Prisma.DocumentUncheckedCreateWithoutOrganizationInput[]
+  connectOrCreate?: Prisma.DocumentCreateOrConnectWithoutOrganizationInput | Prisma.DocumentCreateOrConnectWithoutOrganizationInput[]
+  upsert?: Prisma.DocumentUpsertWithWhereUniqueWithoutOrganizationInput | Prisma.DocumentUpsertWithWhereUniqueWithoutOrganizationInput[]
+  createMany?: Prisma.DocumentCreateManyOrganizationInputEnvelope
+  set?: Prisma.DocumentWhereUniqueInput | Prisma.DocumentWhereUniqueInput[]
+  disconnect?: Prisma.DocumentWhereUniqueInput | Prisma.DocumentWhereUniqueInput[]
+  delete?: Prisma.DocumentWhereUniqueInput | Prisma.DocumentWhereUniqueInput[]
+  connect?: Prisma.DocumentWhereUniqueInput | Prisma.DocumentWhereUniqueInput[]
+  update?: Prisma.DocumentUpdateWithWhereUniqueWithoutOrganizationInput | Prisma.DocumentUpdateWithWhereUniqueWithoutOrganizationInput[]
+  updateMany?: Prisma.DocumentUpdateManyWithWhereWithoutOrganizationInput | Prisma.DocumentUpdateManyWithWhereWithoutOrganizationInput[]
+  deleteMany?: Prisma.DocumentScalarWhereInput | Prisma.DocumentScalarWhereInput[]
+}
+
+export type DocumentCreateNestedManyWithoutWorkspaceInput = {
+  create?: Prisma.XOR<Prisma.DocumentCreateWithoutWorkspaceInput, Prisma.DocumentUncheckedCreateWithoutWorkspaceInput> | Prisma.DocumentCreateWithoutWorkspaceInput[] | Prisma.DocumentUncheckedCreateWithoutWorkspaceInput[]
+  connectOrCreate?: Prisma.DocumentCreateOrConnectWithoutWorkspaceInput | Prisma.DocumentCreateOrConnectWithoutWorkspaceInput[]
+  createMany?: Prisma.DocumentCreateManyWorkspaceInputEnvelope
+  connect?: Prisma.DocumentWhereUniqueInput | Prisma.DocumentWhereUniqueInput[]
+}
+
+export type DocumentUncheckedCreateNestedManyWithoutWorkspaceInput = {
+  create?: Prisma.XOR<Prisma.DocumentCreateWithoutWorkspaceInput, Prisma.DocumentUncheckedCreateWithoutWorkspaceInput> | Prisma.DocumentCreateWithoutWorkspaceInput[] | Prisma.DocumentUncheckedCreateWithoutWorkspaceInput[]
+  connectOrCreate?: Prisma.DocumentCreateOrConnectWithoutWorkspaceInput | Prisma.DocumentCreateOrConnectWithoutWorkspaceInput[]
+  createMany?: Prisma.DocumentCreateManyWorkspaceInputEnvelope
+  connect?: Prisma.DocumentWhereUniqueInput | Prisma.DocumentWhereUniqueInput[]
+}
+
+export type DocumentUpdateManyWithoutWorkspaceNestedInput = {
+  create?: Prisma.XOR<Prisma.DocumentCreateWithoutWorkspaceInput, Prisma.DocumentUncheckedCreateWithoutWorkspaceInput> | Prisma.DocumentCreateWithoutWorkspaceInput[] | Prisma.DocumentUncheckedCreateWithoutWorkspaceInput[]
+  connectOrCreate?: Prisma.DocumentCreateOrConnectWithoutWorkspaceInput | Prisma.DocumentCreateOrConnectWithoutWorkspaceInput[]
+  upsert?: Prisma.DocumentUpsertWithWhereUniqueWithoutWorkspaceInput | Prisma.DocumentUpsertWithWhereUniqueWithoutWorkspaceInput[]
+  createMany?: Prisma.DocumentCreateManyWorkspaceInputEnvelope
+  set?: Prisma.DocumentWhereUniqueInput | Prisma.DocumentWhereUniqueInput[]
+  disconnect?: Prisma.DocumentWhereUniqueInput | Prisma.DocumentWhereUniqueInput[]
+  delete?: Prisma.DocumentWhereUniqueInput | Prisma.DocumentWhereUniqueInput[]
+  connect?: Prisma.DocumentWhereUniqueInput | Prisma.DocumentWhereUniqueInput[]
+  update?: Prisma.DocumentUpdateWithWhereUniqueWithoutWorkspaceInput | Prisma.DocumentUpdateWithWhereUniqueWithoutWorkspaceInput[]
+  updateMany?: Prisma.DocumentUpdateManyWithWhereWithoutWorkspaceInput | Prisma.DocumentUpdateManyWithWhereWithoutWorkspaceInput[]
+  deleteMany?: Prisma.DocumentScalarWhereInput | Prisma.DocumentScalarWhereInput[]
+}
+
+export type DocumentUncheckedUpdateManyWithoutWorkspaceNestedInput = {
+  create?: Prisma.XOR<Prisma.DocumentCreateWithoutWorkspaceInput, Prisma.DocumentUncheckedCreateWithoutWorkspaceInput> | Prisma.DocumentCreateWithoutWorkspaceInput[] | Prisma.DocumentUncheckedCreateWithoutWorkspaceInput[]
+  connectOrCreate?: Prisma.DocumentCreateOrConnectWithoutWorkspaceInput | Prisma.DocumentCreateOrConnectWithoutWorkspaceInput[]
+  upsert?: Prisma.DocumentUpsertWithWhereUniqueWithoutWorkspaceInput | Prisma.DocumentUpsertWithWhereUniqueWithoutWorkspaceInput[]
+  createMany?: Prisma.DocumentCreateManyWorkspaceInputEnvelope
+  set?: Prisma.DocumentWhereUniqueInput | Prisma.DocumentWhereUniqueInput[]
+  disconnect?: Prisma.DocumentWhereUniqueInput | Prisma.DocumentWhereUniqueInput[]
+  delete?: Prisma.DocumentWhereUniqueInput | Prisma.DocumentWhereUniqueInput[]
+  connect?: Prisma.DocumentWhereUniqueInput | Prisma.DocumentWhereUniqueInput[]
+  update?: Prisma.DocumentUpdateWithWhereUniqueWithoutWorkspaceInput | Prisma.DocumentUpdateWithWhereUniqueWithoutWorkspaceInput[]
+  updateMany?: Prisma.DocumentUpdateManyWithWhereWithoutWorkspaceInput | Prisma.DocumentUpdateManyWithWhereWithoutWorkspaceInput[]
+  deleteMany?: Prisma.DocumentScalarWhereInput | Prisma.DocumentScalarWhereInput[]
+}
+
+export type DocumentCreateNestedOneWithoutResourceGrantsInput = {
+  create?: Prisma.XOR<Prisma.DocumentCreateWithoutResourceGrantsInput, Prisma.DocumentUncheckedCreateWithoutResourceGrantsInput>
+  connectOrCreate?: Prisma.DocumentCreateOrConnectWithoutResourceGrantsInput
+  connect?: Prisma.DocumentWhereUniqueInput
+}
+
+export type DocumentUpdateOneRequiredWithoutResourceGrantsNestedInput = {
+  create?: Prisma.XOR<Prisma.DocumentCreateWithoutResourceGrantsInput, Prisma.DocumentUncheckedCreateWithoutResourceGrantsInput>
+  connectOrCreate?: Prisma.DocumentCreateOrConnectWithoutResourceGrantsInput
+  upsert?: Prisma.DocumentUpsertWithoutResourceGrantsInput
+  connect?: Prisma.DocumentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.DocumentUpdateToOneWithWhereWithoutResourceGrantsInput, Prisma.DocumentUpdateWithoutResourceGrantsInput>, Prisma.DocumentUncheckedUpdateWithoutResourceGrantsInput>
+}
+
+export type DocumentCreateNestedOneWithoutShareGrantsInput = {
+  create?: Prisma.XOR<Prisma.DocumentCreateWithoutShareGrantsInput, Prisma.DocumentUncheckedCreateWithoutShareGrantsInput>
+  connectOrCreate?: Prisma.DocumentCreateOrConnectWithoutShareGrantsInput
+  connect?: Prisma.DocumentWhereUniqueInput
+}
+
+export type DocumentUpdateOneRequiredWithoutShareGrantsNestedInput = {
+  create?: Prisma.XOR<Prisma.DocumentCreateWithoutShareGrantsInput, Prisma.DocumentUncheckedCreateWithoutShareGrantsInput>
+  connectOrCreate?: Prisma.DocumentCreateOrConnectWithoutShareGrantsInput
+  upsert?: Prisma.DocumentUpsertWithoutShareGrantsInput
+  connect?: Prisma.DocumentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.DocumentUpdateToOneWithWhereWithoutShareGrantsInput, Prisma.DocumentUpdateWithoutShareGrantsInput>, Prisma.DocumentUncheckedUpdateWithoutShareGrantsInput>
+}
+
+export type DocumentCreateNestedOneWithoutReviewerAssignmentsInput = {
+  create?: Prisma.XOR<Prisma.DocumentCreateWithoutReviewerAssignmentsInput, Prisma.DocumentUncheckedCreateWithoutReviewerAssignmentsInput>
+  connectOrCreate?: Prisma.DocumentCreateOrConnectWithoutReviewerAssignmentsInput
+  connect?: Prisma.DocumentWhereUniqueInput
+}
+
+export type DocumentUpdateOneRequiredWithoutReviewerAssignmentsNestedInput = {
+  create?: Prisma.XOR<Prisma.DocumentCreateWithoutReviewerAssignmentsInput, Prisma.DocumentUncheckedCreateWithoutReviewerAssignmentsInput>
+  connectOrCreate?: Prisma.DocumentCreateOrConnectWithoutReviewerAssignmentsInput
+  upsert?: Prisma.DocumentUpsertWithoutReviewerAssignmentsInput
+  connect?: Prisma.DocumentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.DocumentUpdateToOneWithWhereWithoutReviewerAssignmentsInput, Prisma.DocumentUpdateWithoutReviewerAssignmentsInput>, Prisma.DocumentUncheckedUpdateWithoutReviewerAssignmentsInput>
+}
+
+export type DocumentCreateNestedOneWithoutAnalysisSourcesInput = {
+  create?: Prisma.XOR<Prisma.DocumentCreateWithoutAnalysisSourcesInput, Prisma.DocumentUncheckedCreateWithoutAnalysisSourcesInput>
+  connectOrCreate?: Prisma.DocumentCreateOrConnectWithoutAnalysisSourcesInput
+  connect?: Prisma.DocumentWhereUniqueInput
+}
+
+export type DocumentUpdateOneRequiredWithoutAnalysisSourcesNestedInput = {
+  create?: Prisma.XOR<Prisma.DocumentCreateWithoutAnalysisSourcesInput, Prisma.DocumentUncheckedCreateWithoutAnalysisSourcesInput>
+  connectOrCreate?: Prisma.DocumentCreateOrConnectWithoutAnalysisSourcesInput
+  upsert?: Prisma.DocumentUpsertWithoutAnalysisSourcesInput
+  connect?: Prisma.DocumentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.DocumentUpdateToOneWithWhereWithoutAnalysisSourcesInput, Prisma.DocumentUpdateWithoutAnalysisSourcesInput>, Prisma.DocumentUncheckedUpdateWithoutAnalysisSourcesInput>
+}
+
 export type DocumentCreateWithoutChunksInput = {
   id?: string
   name: string
@@ -558,8 +1070,24 @@ export type DocumentCreateWithoutChunksInput = {
   errorMessage?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  quarantined?: boolean
+  objectReferenceId?: string | null
+  objectChecksum?: string | null
+  objectSize?: number | null
+  processingChecksum?: string | null
+  processingProvenance?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processingLeaseToken?: string | null
+  processingLeaseExpiresAt?: Date | string | null
+  processingAttemptCount?: number
+  organization?: Prisma.OrganizationCreateNestedOneWithoutDocumentsInput
+  workspace?: Prisma.WorkspaceCreateNestedOneWithoutDocumentsInput
+  creator?: Prisma.ContractLensPrincipalCreateNestedOneWithoutCreatedDocumentsInput
   chats?: Prisma.ChatCreateNestedManyWithoutDocumentInput
   citations?: Prisma.CitationCreateNestedManyWithoutDocumentInput
+  resourceGrants?: Prisma.ResourceGrantCreateNestedManyWithoutDocumentInput
+  shareGrants?: Prisma.ShareGrantCreateNestedManyWithoutDocumentInput
+  reviewerAssignments?: Prisma.ReviewerAssignmentCreateNestedManyWithoutDocumentInput
+  analysisSources?: Prisma.ChatDocumentSourceCreateNestedManyWithoutDocumentInput
 }
 
 export type DocumentUncheckedCreateWithoutChunksInput = {
@@ -573,8 +1101,24 @@ export type DocumentUncheckedCreateWithoutChunksInput = {
   errorMessage?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  organizationId?: string | null
+  workspaceId?: string | null
+  createdByPrincipalId?: string | null
+  quarantined?: boolean
+  objectReferenceId?: string | null
+  objectChecksum?: string | null
+  objectSize?: number | null
+  processingChecksum?: string | null
+  processingProvenance?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processingLeaseToken?: string | null
+  processingLeaseExpiresAt?: Date | string | null
+  processingAttemptCount?: number
   chats?: Prisma.ChatUncheckedCreateNestedManyWithoutDocumentInput
   citations?: Prisma.CitationUncheckedCreateNestedManyWithoutDocumentInput
+  resourceGrants?: Prisma.ResourceGrantUncheckedCreateNestedManyWithoutDocumentInput
+  shareGrants?: Prisma.ShareGrantUncheckedCreateNestedManyWithoutDocumentInput
+  reviewerAssignments?: Prisma.ReviewerAssignmentUncheckedCreateNestedManyWithoutDocumentInput
+  analysisSources?: Prisma.ChatDocumentSourceUncheckedCreateNestedManyWithoutDocumentInput
 }
 
 export type DocumentCreateOrConnectWithoutChunksInput = {
@@ -604,8 +1148,24 @@ export type DocumentUpdateWithoutChunksInput = {
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quarantined?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  objectReferenceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objectChecksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objectSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingChecksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingProvenance?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processingLeaseToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingLeaseExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  processingAttemptCount?: Prisma.IntFieldUpdateOperationsInput | number
+  organization?: Prisma.OrganizationUpdateOneWithoutDocumentsNestedInput
+  workspace?: Prisma.WorkspaceUpdateOneWithoutDocumentsNestedInput
+  creator?: Prisma.ContractLensPrincipalUpdateOneWithoutCreatedDocumentsNestedInput
   chats?: Prisma.ChatUpdateManyWithoutDocumentNestedInput
   citations?: Prisma.CitationUpdateManyWithoutDocumentNestedInput
+  resourceGrants?: Prisma.ResourceGrantUpdateManyWithoutDocumentNestedInput
+  shareGrants?: Prisma.ShareGrantUpdateManyWithoutDocumentNestedInput
+  reviewerAssignments?: Prisma.ReviewerAssignmentUpdateManyWithoutDocumentNestedInput
+  analysisSources?: Prisma.ChatDocumentSourceUpdateManyWithoutDocumentNestedInput
 }
 
 export type DocumentUncheckedUpdateWithoutChunksInput = {
@@ -619,8 +1179,24 @@ export type DocumentUncheckedUpdateWithoutChunksInput = {
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workspaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByPrincipalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quarantined?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  objectReferenceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objectChecksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objectSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingChecksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingProvenance?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processingLeaseToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingLeaseExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  processingAttemptCount?: Prisma.IntFieldUpdateOperationsInput | number
   chats?: Prisma.ChatUncheckedUpdateManyWithoutDocumentNestedInput
   citations?: Prisma.CitationUncheckedUpdateManyWithoutDocumentNestedInput
+  resourceGrants?: Prisma.ResourceGrantUncheckedUpdateManyWithoutDocumentNestedInput
+  shareGrants?: Prisma.ShareGrantUncheckedUpdateManyWithoutDocumentNestedInput
+  reviewerAssignments?: Prisma.ReviewerAssignmentUncheckedUpdateManyWithoutDocumentNestedInput
+  analysisSources?: Prisma.ChatDocumentSourceUncheckedUpdateManyWithoutDocumentNestedInput
 }
 
 export type DocumentCreateWithoutChatsInput = {
@@ -634,8 +1210,24 @@ export type DocumentCreateWithoutChatsInput = {
   errorMessage?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  quarantined?: boolean
+  objectReferenceId?: string | null
+  objectChecksum?: string | null
+  objectSize?: number | null
+  processingChecksum?: string | null
+  processingProvenance?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processingLeaseToken?: string | null
+  processingLeaseExpiresAt?: Date | string | null
+  processingAttemptCount?: number
+  organization?: Prisma.OrganizationCreateNestedOneWithoutDocumentsInput
+  workspace?: Prisma.WorkspaceCreateNestedOneWithoutDocumentsInput
+  creator?: Prisma.ContractLensPrincipalCreateNestedOneWithoutCreatedDocumentsInput
   chunks?: Prisma.DocumentChunkCreateNestedManyWithoutDocumentInput
   citations?: Prisma.CitationCreateNestedManyWithoutDocumentInput
+  resourceGrants?: Prisma.ResourceGrantCreateNestedManyWithoutDocumentInput
+  shareGrants?: Prisma.ShareGrantCreateNestedManyWithoutDocumentInput
+  reviewerAssignments?: Prisma.ReviewerAssignmentCreateNestedManyWithoutDocumentInput
+  analysisSources?: Prisma.ChatDocumentSourceCreateNestedManyWithoutDocumentInput
 }
 
 export type DocumentUncheckedCreateWithoutChatsInput = {
@@ -649,8 +1241,24 @@ export type DocumentUncheckedCreateWithoutChatsInput = {
   errorMessage?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  organizationId?: string | null
+  workspaceId?: string | null
+  createdByPrincipalId?: string | null
+  quarantined?: boolean
+  objectReferenceId?: string | null
+  objectChecksum?: string | null
+  objectSize?: number | null
+  processingChecksum?: string | null
+  processingProvenance?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processingLeaseToken?: string | null
+  processingLeaseExpiresAt?: Date | string | null
+  processingAttemptCount?: number
   chunks?: Prisma.DocumentChunkUncheckedCreateNestedManyWithoutDocumentInput
   citations?: Prisma.CitationUncheckedCreateNestedManyWithoutDocumentInput
+  resourceGrants?: Prisma.ResourceGrantUncheckedCreateNestedManyWithoutDocumentInput
+  shareGrants?: Prisma.ShareGrantUncheckedCreateNestedManyWithoutDocumentInput
+  reviewerAssignments?: Prisma.ReviewerAssignmentUncheckedCreateNestedManyWithoutDocumentInput
+  analysisSources?: Prisma.ChatDocumentSourceUncheckedCreateNestedManyWithoutDocumentInput
 }
 
 export type DocumentCreateOrConnectWithoutChatsInput = {
@@ -680,8 +1288,24 @@ export type DocumentUpdateWithoutChatsInput = {
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quarantined?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  objectReferenceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objectChecksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objectSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingChecksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingProvenance?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processingLeaseToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingLeaseExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  processingAttemptCount?: Prisma.IntFieldUpdateOperationsInput | number
+  organization?: Prisma.OrganizationUpdateOneWithoutDocumentsNestedInput
+  workspace?: Prisma.WorkspaceUpdateOneWithoutDocumentsNestedInput
+  creator?: Prisma.ContractLensPrincipalUpdateOneWithoutCreatedDocumentsNestedInput
   chunks?: Prisma.DocumentChunkUpdateManyWithoutDocumentNestedInput
   citations?: Prisma.CitationUpdateManyWithoutDocumentNestedInput
+  resourceGrants?: Prisma.ResourceGrantUpdateManyWithoutDocumentNestedInput
+  shareGrants?: Prisma.ShareGrantUpdateManyWithoutDocumentNestedInput
+  reviewerAssignments?: Prisma.ReviewerAssignmentUpdateManyWithoutDocumentNestedInput
+  analysisSources?: Prisma.ChatDocumentSourceUpdateManyWithoutDocumentNestedInput
 }
 
 export type DocumentUncheckedUpdateWithoutChatsInput = {
@@ -695,8 +1319,24 @@ export type DocumentUncheckedUpdateWithoutChatsInput = {
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workspaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByPrincipalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quarantined?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  objectReferenceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objectChecksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objectSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingChecksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingProvenance?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processingLeaseToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingLeaseExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  processingAttemptCount?: Prisma.IntFieldUpdateOperationsInput | number
   chunks?: Prisma.DocumentChunkUncheckedUpdateManyWithoutDocumentNestedInput
   citations?: Prisma.CitationUncheckedUpdateManyWithoutDocumentNestedInput
+  resourceGrants?: Prisma.ResourceGrantUncheckedUpdateManyWithoutDocumentNestedInput
+  shareGrants?: Prisma.ShareGrantUncheckedUpdateManyWithoutDocumentNestedInput
+  reviewerAssignments?: Prisma.ReviewerAssignmentUncheckedUpdateManyWithoutDocumentNestedInput
+  analysisSources?: Prisma.ChatDocumentSourceUncheckedUpdateManyWithoutDocumentNestedInput
 }
 
 export type DocumentCreateWithoutCitationsInput = {
@@ -710,8 +1350,24 @@ export type DocumentCreateWithoutCitationsInput = {
   errorMessage?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  quarantined?: boolean
+  objectReferenceId?: string | null
+  objectChecksum?: string | null
+  objectSize?: number | null
+  processingChecksum?: string | null
+  processingProvenance?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processingLeaseToken?: string | null
+  processingLeaseExpiresAt?: Date | string | null
+  processingAttemptCount?: number
+  organization?: Prisma.OrganizationCreateNestedOneWithoutDocumentsInput
+  workspace?: Prisma.WorkspaceCreateNestedOneWithoutDocumentsInput
+  creator?: Prisma.ContractLensPrincipalCreateNestedOneWithoutCreatedDocumentsInput
   chunks?: Prisma.DocumentChunkCreateNestedManyWithoutDocumentInput
   chats?: Prisma.ChatCreateNestedManyWithoutDocumentInput
+  resourceGrants?: Prisma.ResourceGrantCreateNestedManyWithoutDocumentInput
+  shareGrants?: Prisma.ShareGrantCreateNestedManyWithoutDocumentInput
+  reviewerAssignments?: Prisma.ReviewerAssignmentCreateNestedManyWithoutDocumentInput
+  analysisSources?: Prisma.ChatDocumentSourceCreateNestedManyWithoutDocumentInput
 }
 
 export type DocumentUncheckedCreateWithoutCitationsInput = {
@@ -725,8 +1381,24 @@ export type DocumentUncheckedCreateWithoutCitationsInput = {
   errorMessage?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  organizationId?: string | null
+  workspaceId?: string | null
+  createdByPrincipalId?: string | null
+  quarantined?: boolean
+  objectReferenceId?: string | null
+  objectChecksum?: string | null
+  objectSize?: number | null
+  processingChecksum?: string | null
+  processingProvenance?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processingLeaseToken?: string | null
+  processingLeaseExpiresAt?: Date | string | null
+  processingAttemptCount?: number
   chunks?: Prisma.DocumentChunkUncheckedCreateNestedManyWithoutDocumentInput
   chats?: Prisma.ChatUncheckedCreateNestedManyWithoutDocumentInput
+  resourceGrants?: Prisma.ResourceGrantUncheckedCreateNestedManyWithoutDocumentInput
+  shareGrants?: Prisma.ShareGrantUncheckedCreateNestedManyWithoutDocumentInput
+  reviewerAssignments?: Prisma.ReviewerAssignmentUncheckedCreateNestedManyWithoutDocumentInput
+  analysisSources?: Prisma.ChatDocumentSourceUncheckedCreateNestedManyWithoutDocumentInput
 }
 
 export type DocumentCreateOrConnectWithoutCitationsInput = {
@@ -756,8 +1428,24 @@ export type DocumentUpdateWithoutCitationsInput = {
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quarantined?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  objectReferenceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objectChecksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objectSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingChecksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingProvenance?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processingLeaseToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingLeaseExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  processingAttemptCount?: Prisma.IntFieldUpdateOperationsInput | number
+  organization?: Prisma.OrganizationUpdateOneWithoutDocumentsNestedInput
+  workspace?: Prisma.WorkspaceUpdateOneWithoutDocumentsNestedInput
+  creator?: Prisma.ContractLensPrincipalUpdateOneWithoutCreatedDocumentsNestedInput
   chunks?: Prisma.DocumentChunkUpdateManyWithoutDocumentNestedInput
   chats?: Prisma.ChatUpdateManyWithoutDocumentNestedInput
+  resourceGrants?: Prisma.ResourceGrantUpdateManyWithoutDocumentNestedInput
+  shareGrants?: Prisma.ShareGrantUpdateManyWithoutDocumentNestedInput
+  reviewerAssignments?: Prisma.ReviewerAssignmentUpdateManyWithoutDocumentNestedInput
+  analysisSources?: Prisma.ChatDocumentSourceUpdateManyWithoutDocumentNestedInput
 }
 
 export type DocumentUncheckedUpdateWithoutCitationsInput = {
@@ -771,8 +1459,1206 @@ export type DocumentUncheckedUpdateWithoutCitationsInput = {
   errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workspaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByPrincipalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quarantined?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  objectReferenceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objectChecksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objectSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingChecksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingProvenance?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processingLeaseToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingLeaseExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  processingAttemptCount?: Prisma.IntFieldUpdateOperationsInput | number
   chunks?: Prisma.DocumentChunkUncheckedUpdateManyWithoutDocumentNestedInput
   chats?: Prisma.ChatUncheckedUpdateManyWithoutDocumentNestedInput
+  resourceGrants?: Prisma.ResourceGrantUncheckedUpdateManyWithoutDocumentNestedInput
+  shareGrants?: Prisma.ShareGrantUncheckedUpdateManyWithoutDocumentNestedInput
+  reviewerAssignments?: Prisma.ReviewerAssignmentUncheckedUpdateManyWithoutDocumentNestedInput
+  analysisSources?: Prisma.ChatDocumentSourceUncheckedUpdateManyWithoutDocumentNestedInput
+}
+
+export type DocumentCreateWithoutCreatorInput = {
+  id?: string
+  name: string
+  originalName: string
+  mimeType: string
+  size: number
+  extractedText: string
+  status?: string
+  errorMessage?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  quarantined?: boolean
+  objectReferenceId?: string | null
+  objectChecksum?: string | null
+  objectSize?: number | null
+  processingChecksum?: string | null
+  processingProvenance?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processingLeaseToken?: string | null
+  processingLeaseExpiresAt?: Date | string | null
+  processingAttemptCount?: number
+  organization?: Prisma.OrganizationCreateNestedOneWithoutDocumentsInput
+  workspace?: Prisma.WorkspaceCreateNestedOneWithoutDocumentsInput
+  chunks?: Prisma.DocumentChunkCreateNestedManyWithoutDocumentInput
+  chats?: Prisma.ChatCreateNestedManyWithoutDocumentInput
+  citations?: Prisma.CitationCreateNestedManyWithoutDocumentInput
+  resourceGrants?: Prisma.ResourceGrantCreateNestedManyWithoutDocumentInput
+  shareGrants?: Prisma.ShareGrantCreateNestedManyWithoutDocumentInput
+  reviewerAssignments?: Prisma.ReviewerAssignmentCreateNestedManyWithoutDocumentInput
+  analysisSources?: Prisma.ChatDocumentSourceCreateNestedManyWithoutDocumentInput
+}
+
+export type DocumentUncheckedCreateWithoutCreatorInput = {
+  id?: string
+  name: string
+  originalName: string
+  mimeType: string
+  size: number
+  extractedText: string
+  status?: string
+  errorMessage?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organizationId?: string | null
+  workspaceId?: string | null
+  quarantined?: boolean
+  objectReferenceId?: string | null
+  objectChecksum?: string | null
+  objectSize?: number | null
+  processingChecksum?: string | null
+  processingProvenance?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processingLeaseToken?: string | null
+  processingLeaseExpiresAt?: Date | string | null
+  processingAttemptCount?: number
+  chunks?: Prisma.DocumentChunkUncheckedCreateNestedManyWithoutDocumentInput
+  chats?: Prisma.ChatUncheckedCreateNestedManyWithoutDocumentInput
+  citations?: Prisma.CitationUncheckedCreateNestedManyWithoutDocumentInput
+  resourceGrants?: Prisma.ResourceGrantUncheckedCreateNestedManyWithoutDocumentInput
+  shareGrants?: Prisma.ShareGrantUncheckedCreateNestedManyWithoutDocumentInput
+  reviewerAssignments?: Prisma.ReviewerAssignmentUncheckedCreateNestedManyWithoutDocumentInput
+  analysisSources?: Prisma.ChatDocumentSourceUncheckedCreateNestedManyWithoutDocumentInput
+}
+
+export type DocumentCreateOrConnectWithoutCreatorInput = {
+  where: Prisma.DocumentWhereUniqueInput
+  create: Prisma.XOR<Prisma.DocumentCreateWithoutCreatorInput, Prisma.DocumentUncheckedCreateWithoutCreatorInput>
+}
+
+export type DocumentCreateManyCreatorInputEnvelope = {
+  data: Prisma.DocumentCreateManyCreatorInput | Prisma.DocumentCreateManyCreatorInput[]
+  skipDuplicates?: boolean
+}
+
+export type DocumentUpsertWithWhereUniqueWithoutCreatorInput = {
+  where: Prisma.DocumentWhereUniqueInput
+  update: Prisma.XOR<Prisma.DocumentUpdateWithoutCreatorInput, Prisma.DocumentUncheckedUpdateWithoutCreatorInput>
+  create: Prisma.XOR<Prisma.DocumentCreateWithoutCreatorInput, Prisma.DocumentUncheckedCreateWithoutCreatorInput>
+}
+
+export type DocumentUpdateWithWhereUniqueWithoutCreatorInput = {
+  where: Prisma.DocumentWhereUniqueInput
+  data: Prisma.XOR<Prisma.DocumentUpdateWithoutCreatorInput, Prisma.DocumentUncheckedUpdateWithoutCreatorInput>
+}
+
+export type DocumentUpdateManyWithWhereWithoutCreatorInput = {
+  where: Prisma.DocumentScalarWhereInput
+  data: Prisma.XOR<Prisma.DocumentUpdateManyMutationInput, Prisma.DocumentUncheckedUpdateManyWithoutCreatorInput>
+}
+
+export type DocumentScalarWhereInput = {
+  AND?: Prisma.DocumentScalarWhereInput | Prisma.DocumentScalarWhereInput[]
+  OR?: Prisma.DocumentScalarWhereInput[]
+  NOT?: Prisma.DocumentScalarWhereInput | Prisma.DocumentScalarWhereInput[]
+  id?: Prisma.StringFilter<"Document"> | string
+  name?: Prisma.StringFilter<"Document"> | string
+  originalName?: Prisma.StringFilter<"Document"> | string
+  mimeType?: Prisma.StringFilter<"Document"> | string
+  size?: Prisma.IntFilter<"Document"> | number
+  extractedText?: Prisma.StringFilter<"Document"> | string
+  status?: Prisma.StringFilter<"Document"> | string
+  errorMessage?: Prisma.StringNullableFilter<"Document"> | string | null
+  createdAt?: Prisma.DateTimeFilter<"Document"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"Document"> | Date | string
+  organizationId?: Prisma.StringNullableFilter<"Document"> | string | null
+  workspaceId?: Prisma.StringNullableFilter<"Document"> | string | null
+  createdByPrincipalId?: Prisma.StringNullableFilter<"Document"> | string | null
+  quarantined?: Prisma.BoolFilter<"Document"> | boolean
+  objectReferenceId?: Prisma.StringNullableFilter<"Document"> | string | null
+  objectChecksum?: Prisma.StringNullableFilter<"Document"> | string | null
+  objectSize?: Prisma.IntNullableFilter<"Document"> | number | null
+  processingChecksum?: Prisma.StringNullableFilter<"Document"> | string | null
+  processingProvenance?: Prisma.JsonNullableFilter<"Document">
+  processingLeaseToken?: Prisma.StringNullableFilter<"Document"> | string | null
+  processingLeaseExpiresAt?: Prisma.DateTimeNullableFilter<"Document"> | Date | string | null
+  processingAttemptCount?: Prisma.IntFilter<"Document"> | number
+}
+
+export type DocumentCreateWithoutOrganizationInput = {
+  id?: string
+  name: string
+  originalName: string
+  mimeType: string
+  size: number
+  extractedText: string
+  status?: string
+  errorMessage?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  quarantined?: boolean
+  objectReferenceId?: string | null
+  objectChecksum?: string | null
+  objectSize?: number | null
+  processingChecksum?: string | null
+  processingProvenance?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processingLeaseToken?: string | null
+  processingLeaseExpiresAt?: Date | string | null
+  processingAttemptCount?: number
+  workspace?: Prisma.WorkspaceCreateNestedOneWithoutDocumentsInput
+  creator?: Prisma.ContractLensPrincipalCreateNestedOneWithoutCreatedDocumentsInput
+  chunks?: Prisma.DocumentChunkCreateNestedManyWithoutDocumentInput
+  chats?: Prisma.ChatCreateNestedManyWithoutDocumentInput
+  citations?: Prisma.CitationCreateNestedManyWithoutDocumentInput
+  resourceGrants?: Prisma.ResourceGrantCreateNestedManyWithoutDocumentInput
+  shareGrants?: Prisma.ShareGrantCreateNestedManyWithoutDocumentInput
+  reviewerAssignments?: Prisma.ReviewerAssignmentCreateNestedManyWithoutDocumentInput
+  analysisSources?: Prisma.ChatDocumentSourceCreateNestedManyWithoutDocumentInput
+}
+
+export type DocumentUncheckedCreateWithoutOrganizationInput = {
+  id?: string
+  name: string
+  originalName: string
+  mimeType: string
+  size: number
+  extractedText: string
+  status?: string
+  errorMessage?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  workspaceId?: string | null
+  createdByPrincipalId?: string | null
+  quarantined?: boolean
+  objectReferenceId?: string | null
+  objectChecksum?: string | null
+  objectSize?: number | null
+  processingChecksum?: string | null
+  processingProvenance?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processingLeaseToken?: string | null
+  processingLeaseExpiresAt?: Date | string | null
+  processingAttemptCount?: number
+  chunks?: Prisma.DocumentChunkUncheckedCreateNestedManyWithoutDocumentInput
+  chats?: Prisma.ChatUncheckedCreateNestedManyWithoutDocumentInput
+  citations?: Prisma.CitationUncheckedCreateNestedManyWithoutDocumentInput
+  resourceGrants?: Prisma.ResourceGrantUncheckedCreateNestedManyWithoutDocumentInput
+  shareGrants?: Prisma.ShareGrantUncheckedCreateNestedManyWithoutDocumentInput
+  reviewerAssignments?: Prisma.ReviewerAssignmentUncheckedCreateNestedManyWithoutDocumentInput
+  analysisSources?: Prisma.ChatDocumentSourceUncheckedCreateNestedManyWithoutDocumentInput
+}
+
+export type DocumentCreateOrConnectWithoutOrganizationInput = {
+  where: Prisma.DocumentWhereUniqueInput
+  create: Prisma.XOR<Prisma.DocumentCreateWithoutOrganizationInput, Prisma.DocumentUncheckedCreateWithoutOrganizationInput>
+}
+
+export type DocumentCreateManyOrganizationInputEnvelope = {
+  data: Prisma.DocumentCreateManyOrganizationInput | Prisma.DocumentCreateManyOrganizationInput[]
+  skipDuplicates?: boolean
+}
+
+export type DocumentUpsertWithWhereUniqueWithoutOrganizationInput = {
+  where: Prisma.DocumentWhereUniqueInput
+  update: Prisma.XOR<Prisma.DocumentUpdateWithoutOrganizationInput, Prisma.DocumentUncheckedUpdateWithoutOrganizationInput>
+  create: Prisma.XOR<Prisma.DocumentCreateWithoutOrganizationInput, Prisma.DocumentUncheckedCreateWithoutOrganizationInput>
+}
+
+export type DocumentUpdateWithWhereUniqueWithoutOrganizationInput = {
+  where: Prisma.DocumentWhereUniqueInput
+  data: Prisma.XOR<Prisma.DocumentUpdateWithoutOrganizationInput, Prisma.DocumentUncheckedUpdateWithoutOrganizationInput>
+}
+
+export type DocumentUpdateManyWithWhereWithoutOrganizationInput = {
+  where: Prisma.DocumentScalarWhereInput
+  data: Prisma.XOR<Prisma.DocumentUpdateManyMutationInput, Prisma.DocumentUncheckedUpdateManyWithoutOrganizationInput>
+}
+
+export type DocumentCreateWithoutWorkspaceInput = {
+  id?: string
+  name: string
+  originalName: string
+  mimeType: string
+  size: number
+  extractedText: string
+  status?: string
+  errorMessage?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  quarantined?: boolean
+  objectReferenceId?: string | null
+  objectChecksum?: string | null
+  objectSize?: number | null
+  processingChecksum?: string | null
+  processingProvenance?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processingLeaseToken?: string | null
+  processingLeaseExpiresAt?: Date | string | null
+  processingAttemptCount?: number
+  organization?: Prisma.OrganizationCreateNestedOneWithoutDocumentsInput
+  creator?: Prisma.ContractLensPrincipalCreateNestedOneWithoutCreatedDocumentsInput
+  chunks?: Prisma.DocumentChunkCreateNestedManyWithoutDocumentInput
+  chats?: Prisma.ChatCreateNestedManyWithoutDocumentInput
+  citations?: Prisma.CitationCreateNestedManyWithoutDocumentInput
+  resourceGrants?: Prisma.ResourceGrantCreateNestedManyWithoutDocumentInput
+  shareGrants?: Prisma.ShareGrantCreateNestedManyWithoutDocumentInput
+  reviewerAssignments?: Prisma.ReviewerAssignmentCreateNestedManyWithoutDocumentInput
+  analysisSources?: Prisma.ChatDocumentSourceCreateNestedManyWithoutDocumentInput
+}
+
+export type DocumentUncheckedCreateWithoutWorkspaceInput = {
+  id?: string
+  name: string
+  originalName: string
+  mimeType: string
+  size: number
+  extractedText: string
+  status?: string
+  errorMessage?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organizationId?: string | null
+  createdByPrincipalId?: string | null
+  quarantined?: boolean
+  objectReferenceId?: string | null
+  objectChecksum?: string | null
+  objectSize?: number | null
+  processingChecksum?: string | null
+  processingProvenance?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processingLeaseToken?: string | null
+  processingLeaseExpiresAt?: Date | string | null
+  processingAttemptCount?: number
+  chunks?: Prisma.DocumentChunkUncheckedCreateNestedManyWithoutDocumentInput
+  chats?: Prisma.ChatUncheckedCreateNestedManyWithoutDocumentInput
+  citations?: Prisma.CitationUncheckedCreateNestedManyWithoutDocumentInput
+  resourceGrants?: Prisma.ResourceGrantUncheckedCreateNestedManyWithoutDocumentInput
+  shareGrants?: Prisma.ShareGrantUncheckedCreateNestedManyWithoutDocumentInput
+  reviewerAssignments?: Prisma.ReviewerAssignmentUncheckedCreateNestedManyWithoutDocumentInput
+  analysisSources?: Prisma.ChatDocumentSourceUncheckedCreateNestedManyWithoutDocumentInput
+}
+
+export type DocumentCreateOrConnectWithoutWorkspaceInput = {
+  where: Prisma.DocumentWhereUniqueInput
+  create: Prisma.XOR<Prisma.DocumentCreateWithoutWorkspaceInput, Prisma.DocumentUncheckedCreateWithoutWorkspaceInput>
+}
+
+export type DocumentCreateManyWorkspaceInputEnvelope = {
+  data: Prisma.DocumentCreateManyWorkspaceInput | Prisma.DocumentCreateManyWorkspaceInput[]
+  skipDuplicates?: boolean
+}
+
+export type DocumentUpsertWithWhereUniqueWithoutWorkspaceInput = {
+  where: Prisma.DocumentWhereUniqueInput
+  update: Prisma.XOR<Prisma.DocumentUpdateWithoutWorkspaceInput, Prisma.DocumentUncheckedUpdateWithoutWorkspaceInput>
+  create: Prisma.XOR<Prisma.DocumentCreateWithoutWorkspaceInput, Prisma.DocumentUncheckedCreateWithoutWorkspaceInput>
+}
+
+export type DocumentUpdateWithWhereUniqueWithoutWorkspaceInput = {
+  where: Prisma.DocumentWhereUniqueInput
+  data: Prisma.XOR<Prisma.DocumentUpdateWithoutWorkspaceInput, Prisma.DocumentUncheckedUpdateWithoutWorkspaceInput>
+}
+
+export type DocumentUpdateManyWithWhereWithoutWorkspaceInput = {
+  where: Prisma.DocumentScalarWhereInput
+  data: Prisma.XOR<Prisma.DocumentUpdateManyMutationInput, Prisma.DocumentUncheckedUpdateManyWithoutWorkspaceInput>
+}
+
+export type DocumentCreateWithoutResourceGrantsInput = {
+  id?: string
+  name: string
+  originalName: string
+  mimeType: string
+  size: number
+  extractedText: string
+  status?: string
+  errorMessage?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  quarantined?: boolean
+  objectReferenceId?: string | null
+  objectChecksum?: string | null
+  objectSize?: number | null
+  processingChecksum?: string | null
+  processingProvenance?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processingLeaseToken?: string | null
+  processingLeaseExpiresAt?: Date | string | null
+  processingAttemptCount?: number
+  organization?: Prisma.OrganizationCreateNestedOneWithoutDocumentsInput
+  workspace?: Prisma.WorkspaceCreateNestedOneWithoutDocumentsInput
+  creator?: Prisma.ContractLensPrincipalCreateNestedOneWithoutCreatedDocumentsInput
+  chunks?: Prisma.DocumentChunkCreateNestedManyWithoutDocumentInput
+  chats?: Prisma.ChatCreateNestedManyWithoutDocumentInput
+  citations?: Prisma.CitationCreateNestedManyWithoutDocumentInput
+  shareGrants?: Prisma.ShareGrantCreateNestedManyWithoutDocumentInput
+  reviewerAssignments?: Prisma.ReviewerAssignmentCreateNestedManyWithoutDocumentInput
+  analysisSources?: Prisma.ChatDocumentSourceCreateNestedManyWithoutDocumentInput
+}
+
+export type DocumentUncheckedCreateWithoutResourceGrantsInput = {
+  id?: string
+  name: string
+  originalName: string
+  mimeType: string
+  size: number
+  extractedText: string
+  status?: string
+  errorMessage?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organizationId?: string | null
+  workspaceId?: string | null
+  createdByPrincipalId?: string | null
+  quarantined?: boolean
+  objectReferenceId?: string | null
+  objectChecksum?: string | null
+  objectSize?: number | null
+  processingChecksum?: string | null
+  processingProvenance?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processingLeaseToken?: string | null
+  processingLeaseExpiresAt?: Date | string | null
+  processingAttemptCount?: number
+  chunks?: Prisma.DocumentChunkUncheckedCreateNestedManyWithoutDocumentInput
+  chats?: Prisma.ChatUncheckedCreateNestedManyWithoutDocumentInput
+  citations?: Prisma.CitationUncheckedCreateNestedManyWithoutDocumentInput
+  shareGrants?: Prisma.ShareGrantUncheckedCreateNestedManyWithoutDocumentInput
+  reviewerAssignments?: Prisma.ReviewerAssignmentUncheckedCreateNestedManyWithoutDocumentInput
+  analysisSources?: Prisma.ChatDocumentSourceUncheckedCreateNestedManyWithoutDocumentInput
+}
+
+export type DocumentCreateOrConnectWithoutResourceGrantsInput = {
+  where: Prisma.DocumentWhereUniqueInput
+  create: Prisma.XOR<Prisma.DocumentCreateWithoutResourceGrantsInput, Prisma.DocumentUncheckedCreateWithoutResourceGrantsInput>
+}
+
+export type DocumentUpsertWithoutResourceGrantsInput = {
+  update: Prisma.XOR<Prisma.DocumentUpdateWithoutResourceGrantsInput, Prisma.DocumentUncheckedUpdateWithoutResourceGrantsInput>
+  create: Prisma.XOR<Prisma.DocumentCreateWithoutResourceGrantsInput, Prisma.DocumentUncheckedCreateWithoutResourceGrantsInput>
+  where?: Prisma.DocumentWhereInput
+}
+
+export type DocumentUpdateToOneWithWhereWithoutResourceGrantsInput = {
+  where?: Prisma.DocumentWhereInput
+  data: Prisma.XOR<Prisma.DocumentUpdateWithoutResourceGrantsInput, Prisma.DocumentUncheckedUpdateWithoutResourceGrantsInput>
+}
+
+export type DocumentUpdateWithoutResourceGrantsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  originalName?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  size?: Prisma.IntFieldUpdateOperationsInput | number
+  extractedText?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quarantined?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  objectReferenceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objectChecksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objectSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingChecksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingProvenance?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processingLeaseToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingLeaseExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  processingAttemptCount?: Prisma.IntFieldUpdateOperationsInput | number
+  organization?: Prisma.OrganizationUpdateOneWithoutDocumentsNestedInput
+  workspace?: Prisma.WorkspaceUpdateOneWithoutDocumentsNestedInput
+  creator?: Prisma.ContractLensPrincipalUpdateOneWithoutCreatedDocumentsNestedInput
+  chunks?: Prisma.DocumentChunkUpdateManyWithoutDocumentNestedInput
+  chats?: Prisma.ChatUpdateManyWithoutDocumentNestedInput
+  citations?: Prisma.CitationUpdateManyWithoutDocumentNestedInput
+  shareGrants?: Prisma.ShareGrantUpdateManyWithoutDocumentNestedInput
+  reviewerAssignments?: Prisma.ReviewerAssignmentUpdateManyWithoutDocumentNestedInput
+  analysisSources?: Prisma.ChatDocumentSourceUpdateManyWithoutDocumentNestedInput
+}
+
+export type DocumentUncheckedUpdateWithoutResourceGrantsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  originalName?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  size?: Prisma.IntFieldUpdateOperationsInput | number
+  extractedText?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workspaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByPrincipalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quarantined?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  objectReferenceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objectChecksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objectSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingChecksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingProvenance?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processingLeaseToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingLeaseExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  processingAttemptCount?: Prisma.IntFieldUpdateOperationsInput | number
+  chunks?: Prisma.DocumentChunkUncheckedUpdateManyWithoutDocumentNestedInput
+  chats?: Prisma.ChatUncheckedUpdateManyWithoutDocumentNestedInput
+  citations?: Prisma.CitationUncheckedUpdateManyWithoutDocumentNestedInput
+  shareGrants?: Prisma.ShareGrantUncheckedUpdateManyWithoutDocumentNestedInput
+  reviewerAssignments?: Prisma.ReviewerAssignmentUncheckedUpdateManyWithoutDocumentNestedInput
+  analysisSources?: Prisma.ChatDocumentSourceUncheckedUpdateManyWithoutDocumentNestedInput
+}
+
+export type DocumentCreateWithoutShareGrantsInput = {
+  id?: string
+  name: string
+  originalName: string
+  mimeType: string
+  size: number
+  extractedText: string
+  status?: string
+  errorMessage?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  quarantined?: boolean
+  objectReferenceId?: string | null
+  objectChecksum?: string | null
+  objectSize?: number | null
+  processingChecksum?: string | null
+  processingProvenance?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processingLeaseToken?: string | null
+  processingLeaseExpiresAt?: Date | string | null
+  processingAttemptCount?: number
+  organization?: Prisma.OrganizationCreateNestedOneWithoutDocumentsInput
+  workspace?: Prisma.WorkspaceCreateNestedOneWithoutDocumentsInput
+  creator?: Prisma.ContractLensPrincipalCreateNestedOneWithoutCreatedDocumentsInput
+  chunks?: Prisma.DocumentChunkCreateNestedManyWithoutDocumentInput
+  chats?: Prisma.ChatCreateNestedManyWithoutDocumentInput
+  citations?: Prisma.CitationCreateNestedManyWithoutDocumentInput
+  resourceGrants?: Prisma.ResourceGrantCreateNestedManyWithoutDocumentInput
+  reviewerAssignments?: Prisma.ReviewerAssignmentCreateNestedManyWithoutDocumentInput
+  analysisSources?: Prisma.ChatDocumentSourceCreateNestedManyWithoutDocumentInput
+}
+
+export type DocumentUncheckedCreateWithoutShareGrantsInput = {
+  id?: string
+  name: string
+  originalName: string
+  mimeType: string
+  size: number
+  extractedText: string
+  status?: string
+  errorMessage?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organizationId?: string | null
+  workspaceId?: string | null
+  createdByPrincipalId?: string | null
+  quarantined?: boolean
+  objectReferenceId?: string | null
+  objectChecksum?: string | null
+  objectSize?: number | null
+  processingChecksum?: string | null
+  processingProvenance?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processingLeaseToken?: string | null
+  processingLeaseExpiresAt?: Date | string | null
+  processingAttemptCount?: number
+  chunks?: Prisma.DocumentChunkUncheckedCreateNestedManyWithoutDocumentInput
+  chats?: Prisma.ChatUncheckedCreateNestedManyWithoutDocumentInput
+  citations?: Prisma.CitationUncheckedCreateNestedManyWithoutDocumentInput
+  resourceGrants?: Prisma.ResourceGrantUncheckedCreateNestedManyWithoutDocumentInput
+  reviewerAssignments?: Prisma.ReviewerAssignmentUncheckedCreateNestedManyWithoutDocumentInput
+  analysisSources?: Prisma.ChatDocumentSourceUncheckedCreateNestedManyWithoutDocumentInput
+}
+
+export type DocumentCreateOrConnectWithoutShareGrantsInput = {
+  where: Prisma.DocumentWhereUniqueInput
+  create: Prisma.XOR<Prisma.DocumentCreateWithoutShareGrantsInput, Prisma.DocumentUncheckedCreateWithoutShareGrantsInput>
+}
+
+export type DocumentUpsertWithoutShareGrantsInput = {
+  update: Prisma.XOR<Prisma.DocumentUpdateWithoutShareGrantsInput, Prisma.DocumentUncheckedUpdateWithoutShareGrantsInput>
+  create: Prisma.XOR<Prisma.DocumentCreateWithoutShareGrantsInput, Prisma.DocumentUncheckedCreateWithoutShareGrantsInput>
+  where?: Prisma.DocumentWhereInput
+}
+
+export type DocumentUpdateToOneWithWhereWithoutShareGrantsInput = {
+  where?: Prisma.DocumentWhereInput
+  data: Prisma.XOR<Prisma.DocumentUpdateWithoutShareGrantsInput, Prisma.DocumentUncheckedUpdateWithoutShareGrantsInput>
+}
+
+export type DocumentUpdateWithoutShareGrantsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  originalName?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  size?: Prisma.IntFieldUpdateOperationsInput | number
+  extractedText?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quarantined?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  objectReferenceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objectChecksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objectSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingChecksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingProvenance?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processingLeaseToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingLeaseExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  processingAttemptCount?: Prisma.IntFieldUpdateOperationsInput | number
+  organization?: Prisma.OrganizationUpdateOneWithoutDocumentsNestedInput
+  workspace?: Prisma.WorkspaceUpdateOneWithoutDocumentsNestedInput
+  creator?: Prisma.ContractLensPrincipalUpdateOneWithoutCreatedDocumentsNestedInput
+  chunks?: Prisma.DocumentChunkUpdateManyWithoutDocumentNestedInput
+  chats?: Prisma.ChatUpdateManyWithoutDocumentNestedInput
+  citations?: Prisma.CitationUpdateManyWithoutDocumentNestedInput
+  resourceGrants?: Prisma.ResourceGrantUpdateManyWithoutDocumentNestedInput
+  reviewerAssignments?: Prisma.ReviewerAssignmentUpdateManyWithoutDocumentNestedInput
+  analysisSources?: Prisma.ChatDocumentSourceUpdateManyWithoutDocumentNestedInput
+}
+
+export type DocumentUncheckedUpdateWithoutShareGrantsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  originalName?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  size?: Prisma.IntFieldUpdateOperationsInput | number
+  extractedText?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workspaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByPrincipalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quarantined?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  objectReferenceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objectChecksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objectSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingChecksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingProvenance?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processingLeaseToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingLeaseExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  processingAttemptCount?: Prisma.IntFieldUpdateOperationsInput | number
+  chunks?: Prisma.DocumentChunkUncheckedUpdateManyWithoutDocumentNestedInput
+  chats?: Prisma.ChatUncheckedUpdateManyWithoutDocumentNestedInput
+  citations?: Prisma.CitationUncheckedUpdateManyWithoutDocumentNestedInput
+  resourceGrants?: Prisma.ResourceGrantUncheckedUpdateManyWithoutDocumentNestedInput
+  reviewerAssignments?: Prisma.ReviewerAssignmentUncheckedUpdateManyWithoutDocumentNestedInput
+  analysisSources?: Prisma.ChatDocumentSourceUncheckedUpdateManyWithoutDocumentNestedInput
+}
+
+export type DocumentCreateWithoutReviewerAssignmentsInput = {
+  id?: string
+  name: string
+  originalName: string
+  mimeType: string
+  size: number
+  extractedText: string
+  status?: string
+  errorMessage?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  quarantined?: boolean
+  objectReferenceId?: string | null
+  objectChecksum?: string | null
+  objectSize?: number | null
+  processingChecksum?: string | null
+  processingProvenance?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processingLeaseToken?: string | null
+  processingLeaseExpiresAt?: Date | string | null
+  processingAttemptCount?: number
+  organization?: Prisma.OrganizationCreateNestedOneWithoutDocumentsInput
+  workspace?: Prisma.WorkspaceCreateNestedOneWithoutDocumentsInput
+  creator?: Prisma.ContractLensPrincipalCreateNestedOneWithoutCreatedDocumentsInput
+  chunks?: Prisma.DocumentChunkCreateNestedManyWithoutDocumentInput
+  chats?: Prisma.ChatCreateNestedManyWithoutDocumentInput
+  citations?: Prisma.CitationCreateNestedManyWithoutDocumentInput
+  resourceGrants?: Prisma.ResourceGrantCreateNestedManyWithoutDocumentInput
+  shareGrants?: Prisma.ShareGrantCreateNestedManyWithoutDocumentInput
+  analysisSources?: Prisma.ChatDocumentSourceCreateNestedManyWithoutDocumentInput
+}
+
+export type DocumentUncheckedCreateWithoutReviewerAssignmentsInput = {
+  id?: string
+  name: string
+  originalName: string
+  mimeType: string
+  size: number
+  extractedText: string
+  status?: string
+  errorMessage?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organizationId?: string | null
+  workspaceId?: string | null
+  createdByPrincipalId?: string | null
+  quarantined?: boolean
+  objectReferenceId?: string | null
+  objectChecksum?: string | null
+  objectSize?: number | null
+  processingChecksum?: string | null
+  processingProvenance?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processingLeaseToken?: string | null
+  processingLeaseExpiresAt?: Date | string | null
+  processingAttemptCount?: number
+  chunks?: Prisma.DocumentChunkUncheckedCreateNestedManyWithoutDocumentInput
+  chats?: Prisma.ChatUncheckedCreateNestedManyWithoutDocumentInput
+  citations?: Prisma.CitationUncheckedCreateNestedManyWithoutDocumentInput
+  resourceGrants?: Prisma.ResourceGrantUncheckedCreateNestedManyWithoutDocumentInput
+  shareGrants?: Prisma.ShareGrantUncheckedCreateNestedManyWithoutDocumentInput
+  analysisSources?: Prisma.ChatDocumentSourceUncheckedCreateNestedManyWithoutDocumentInput
+}
+
+export type DocumentCreateOrConnectWithoutReviewerAssignmentsInput = {
+  where: Prisma.DocumentWhereUniqueInput
+  create: Prisma.XOR<Prisma.DocumentCreateWithoutReviewerAssignmentsInput, Prisma.DocumentUncheckedCreateWithoutReviewerAssignmentsInput>
+}
+
+export type DocumentUpsertWithoutReviewerAssignmentsInput = {
+  update: Prisma.XOR<Prisma.DocumentUpdateWithoutReviewerAssignmentsInput, Prisma.DocumentUncheckedUpdateWithoutReviewerAssignmentsInput>
+  create: Prisma.XOR<Prisma.DocumentCreateWithoutReviewerAssignmentsInput, Prisma.DocumentUncheckedCreateWithoutReviewerAssignmentsInput>
+  where?: Prisma.DocumentWhereInput
+}
+
+export type DocumentUpdateToOneWithWhereWithoutReviewerAssignmentsInput = {
+  where?: Prisma.DocumentWhereInput
+  data: Prisma.XOR<Prisma.DocumentUpdateWithoutReviewerAssignmentsInput, Prisma.DocumentUncheckedUpdateWithoutReviewerAssignmentsInput>
+}
+
+export type DocumentUpdateWithoutReviewerAssignmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  originalName?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  size?: Prisma.IntFieldUpdateOperationsInput | number
+  extractedText?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quarantined?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  objectReferenceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objectChecksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objectSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingChecksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingProvenance?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processingLeaseToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingLeaseExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  processingAttemptCount?: Prisma.IntFieldUpdateOperationsInput | number
+  organization?: Prisma.OrganizationUpdateOneWithoutDocumentsNestedInput
+  workspace?: Prisma.WorkspaceUpdateOneWithoutDocumentsNestedInput
+  creator?: Prisma.ContractLensPrincipalUpdateOneWithoutCreatedDocumentsNestedInput
+  chunks?: Prisma.DocumentChunkUpdateManyWithoutDocumentNestedInput
+  chats?: Prisma.ChatUpdateManyWithoutDocumentNestedInput
+  citations?: Prisma.CitationUpdateManyWithoutDocumentNestedInput
+  resourceGrants?: Prisma.ResourceGrantUpdateManyWithoutDocumentNestedInput
+  shareGrants?: Prisma.ShareGrantUpdateManyWithoutDocumentNestedInput
+  analysisSources?: Prisma.ChatDocumentSourceUpdateManyWithoutDocumentNestedInput
+}
+
+export type DocumentUncheckedUpdateWithoutReviewerAssignmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  originalName?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  size?: Prisma.IntFieldUpdateOperationsInput | number
+  extractedText?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workspaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByPrincipalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quarantined?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  objectReferenceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objectChecksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objectSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingChecksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingProvenance?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processingLeaseToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingLeaseExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  processingAttemptCount?: Prisma.IntFieldUpdateOperationsInput | number
+  chunks?: Prisma.DocumentChunkUncheckedUpdateManyWithoutDocumentNestedInput
+  chats?: Prisma.ChatUncheckedUpdateManyWithoutDocumentNestedInput
+  citations?: Prisma.CitationUncheckedUpdateManyWithoutDocumentNestedInput
+  resourceGrants?: Prisma.ResourceGrantUncheckedUpdateManyWithoutDocumentNestedInput
+  shareGrants?: Prisma.ShareGrantUncheckedUpdateManyWithoutDocumentNestedInput
+  analysisSources?: Prisma.ChatDocumentSourceUncheckedUpdateManyWithoutDocumentNestedInput
+}
+
+export type DocumentCreateWithoutAnalysisSourcesInput = {
+  id?: string
+  name: string
+  originalName: string
+  mimeType: string
+  size: number
+  extractedText: string
+  status?: string
+  errorMessage?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  quarantined?: boolean
+  objectReferenceId?: string | null
+  objectChecksum?: string | null
+  objectSize?: number | null
+  processingChecksum?: string | null
+  processingProvenance?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processingLeaseToken?: string | null
+  processingLeaseExpiresAt?: Date | string | null
+  processingAttemptCount?: number
+  organization?: Prisma.OrganizationCreateNestedOneWithoutDocumentsInput
+  workspace?: Prisma.WorkspaceCreateNestedOneWithoutDocumentsInput
+  creator?: Prisma.ContractLensPrincipalCreateNestedOneWithoutCreatedDocumentsInput
+  chunks?: Prisma.DocumentChunkCreateNestedManyWithoutDocumentInput
+  chats?: Prisma.ChatCreateNestedManyWithoutDocumentInput
+  citations?: Prisma.CitationCreateNestedManyWithoutDocumentInput
+  resourceGrants?: Prisma.ResourceGrantCreateNestedManyWithoutDocumentInput
+  shareGrants?: Prisma.ShareGrantCreateNestedManyWithoutDocumentInput
+  reviewerAssignments?: Prisma.ReviewerAssignmentCreateNestedManyWithoutDocumentInput
+}
+
+export type DocumentUncheckedCreateWithoutAnalysisSourcesInput = {
+  id?: string
+  name: string
+  originalName: string
+  mimeType: string
+  size: number
+  extractedText: string
+  status?: string
+  errorMessage?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organizationId?: string | null
+  workspaceId?: string | null
+  createdByPrincipalId?: string | null
+  quarantined?: boolean
+  objectReferenceId?: string | null
+  objectChecksum?: string | null
+  objectSize?: number | null
+  processingChecksum?: string | null
+  processingProvenance?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processingLeaseToken?: string | null
+  processingLeaseExpiresAt?: Date | string | null
+  processingAttemptCount?: number
+  chunks?: Prisma.DocumentChunkUncheckedCreateNestedManyWithoutDocumentInput
+  chats?: Prisma.ChatUncheckedCreateNestedManyWithoutDocumentInput
+  citations?: Prisma.CitationUncheckedCreateNestedManyWithoutDocumentInput
+  resourceGrants?: Prisma.ResourceGrantUncheckedCreateNestedManyWithoutDocumentInput
+  shareGrants?: Prisma.ShareGrantUncheckedCreateNestedManyWithoutDocumentInput
+  reviewerAssignments?: Prisma.ReviewerAssignmentUncheckedCreateNestedManyWithoutDocumentInput
+}
+
+export type DocumentCreateOrConnectWithoutAnalysisSourcesInput = {
+  where: Prisma.DocumentWhereUniqueInput
+  create: Prisma.XOR<Prisma.DocumentCreateWithoutAnalysisSourcesInput, Prisma.DocumentUncheckedCreateWithoutAnalysisSourcesInput>
+}
+
+export type DocumentUpsertWithoutAnalysisSourcesInput = {
+  update: Prisma.XOR<Prisma.DocumentUpdateWithoutAnalysisSourcesInput, Prisma.DocumentUncheckedUpdateWithoutAnalysisSourcesInput>
+  create: Prisma.XOR<Prisma.DocumentCreateWithoutAnalysisSourcesInput, Prisma.DocumentUncheckedCreateWithoutAnalysisSourcesInput>
+  where?: Prisma.DocumentWhereInput
+}
+
+export type DocumentUpdateToOneWithWhereWithoutAnalysisSourcesInput = {
+  where?: Prisma.DocumentWhereInput
+  data: Prisma.XOR<Prisma.DocumentUpdateWithoutAnalysisSourcesInput, Prisma.DocumentUncheckedUpdateWithoutAnalysisSourcesInput>
+}
+
+export type DocumentUpdateWithoutAnalysisSourcesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  originalName?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  size?: Prisma.IntFieldUpdateOperationsInput | number
+  extractedText?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quarantined?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  objectReferenceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objectChecksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objectSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingChecksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingProvenance?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processingLeaseToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingLeaseExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  processingAttemptCount?: Prisma.IntFieldUpdateOperationsInput | number
+  organization?: Prisma.OrganizationUpdateOneWithoutDocumentsNestedInput
+  workspace?: Prisma.WorkspaceUpdateOneWithoutDocumentsNestedInput
+  creator?: Prisma.ContractLensPrincipalUpdateOneWithoutCreatedDocumentsNestedInput
+  chunks?: Prisma.DocumentChunkUpdateManyWithoutDocumentNestedInput
+  chats?: Prisma.ChatUpdateManyWithoutDocumentNestedInput
+  citations?: Prisma.CitationUpdateManyWithoutDocumentNestedInput
+  resourceGrants?: Prisma.ResourceGrantUpdateManyWithoutDocumentNestedInput
+  shareGrants?: Prisma.ShareGrantUpdateManyWithoutDocumentNestedInput
+  reviewerAssignments?: Prisma.ReviewerAssignmentUpdateManyWithoutDocumentNestedInput
+}
+
+export type DocumentUncheckedUpdateWithoutAnalysisSourcesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  originalName?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  size?: Prisma.IntFieldUpdateOperationsInput | number
+  extractedText?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workspaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByPrincipalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quarantined?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  objectReferenceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objectChecksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objectSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingChecksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingProvenance?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processingLeaseToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingLeaseExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  processingAttemptCount?: Prisma.IntFieldUpdateOperationsInput | number
+  chunks?: Prisma.DocumentChunkUncheckedUpdateManyWithoutDocumentNestedInput
+  chats?: Prisma.ChatUncheckedUpdateManyWithoutDocumentNestedInput
+  citations?: Prisma.CitationUncheckedUpdateManyWithoutDocumentNestedInput
+  resourceGrants?: Prisma.ResourceGrantUncheckedUpdateManyWithoutDocumentNestedInput
+  shareGrants?: Prisma.ShareGrantUncheckedUpdateManyWithoutDocumentNestedInput
+  reviewerAssignments?: Prisma.ReviewerAssignmentUncheckedUpdateManyWithoutDocumentNestedInput
+}
+
+export type DocumentCreateManyCreatorInput = {
+  id?: string
+  name: string
+  originalName: string
+  mimeType: string
+  size: number
+  extractedText: string
+  status?: string
+  errorMessage?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organizationId?: string | null
+  workspaceId?: string | null
+  quarantined?: boolean
+  objectReferenceId?: string | null
+  objectChecksum?: string | null
+  objectSize?: number | null
+  processingChecksum?: string | null
+  processingProvenance?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processingLeaseToken?: string | null
+  processingLeaseExpiresAt?: Date | string | null
+  processingAttemptCount?: number
+}
+
+export type DocumentUpdateWithoutCreatorInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  originalName?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  size?: Prisma.IntFieldUpdateOperationsInput | number
+  extractedText?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quarantined?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  objectReferenceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objectChecksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objectSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingChecksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingProvenance?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processingLeaseToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingLeaseExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  processingAttemptCount?: Prisma.IntFieldUpdateOperationsInput | number
+  organization?: Prisma.OrganizationUpdateOneWithoutDocumentsNestedInput
+  workspace?: Prisma.WorkspaceUpdateOneWithoutDocumentsNestedInput
+  chunks?: Prisma.DocumentChunkUpdateManyWithoutDocumentNestedInput
+  chats?: Prisma.ChatUpdateManyWithoutDocumentNestedInput
+  citations?: Prisma.CitationUpdateManyWithoutDocumentNestedInput
+  resourceGrants?: Prisma.ResourceGrantUpdateManyWithoutDocumentNestedInput
+  shareGrants?: Prisma.ShareGrantUpdateManyWithoutDocumentNestedInput
+  reviewerAssignments?: Prisma.ReviewerAssignmentUpdateManyWithoutDocumentNestedInput
+  analysisSources?: Prisma.ChatDocumentSourceUpdateManyWithoutDocumentNestedInput
+}
+
+export type DocumentUncheckedUpdateWithoutCreatorInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  originalName?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  size?: Prisma.IntFieldUpdateOperationsInput | number
+  extractedText?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workspaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quarantined?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  objectReferenceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objectChecksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objectSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingChecksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingProvenance?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processingLeaseToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingLeaseExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  processingAttemptCount?: Prisma.IntFieldUpdateOperationsInput | number
+  chunks?: Prisma.DocumentChunkUncheckedUpdateManyWithoutDocumentNestedInput
+  chats?: Prisma.ChatUncheckedUpdateManyWithoutDocumentNestedInput
+  citations?: Prisma.CitationUncheckedUpdateManyWithoutDocumentNestedInput
+  resourceGrants?: Prisma.ResourceGrantUncheckedUpdateManyWithoutDocumentNestedInput
+  shareGrants?: Prisma.ShareGrantUncheckedUpdateManyWithoutDocumentNestedInput
+  reviewerAssignments?: Prisma.ReviewerAssignmentUncheckedUpdateManyWithoutDocumentNestedInput
+  analysisSources?: Prisma.ChatDocumentSourceUncheckedUpdateManyWithoutDocumentNestedInput
+}
+
+export type DocumentUncheckedUpdateManyWithoutCreatorInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  originalName?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  size?: Prisma.IntFieldUpdateOperationsInput | number
+  extractedText?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  workspaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quarantined?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  objectReferenceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objectChecksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objectSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingChecksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingProvenance?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processingLeaseToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingLeaseExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  processingAttemptCount?: Prisma.IntFieldUpdateOperationsInput | number
+}
+
+export type DocumentCreateManyOrganizationInput = {
+  id?: string
+  name: string
+  originalName: string
+  mimeType: string
+  size: number
+  extractedText: string
+  status?: string
+  errorMessage?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  workspaceId?: string | null
+  createdByPrincipalId?: string | null
+  quarantined?: boolean
+  objectReferenceId?: string | null
+  objectChecksum?: string | null
+  objectSize?: number | null
+  processingChecksum?: string | null
+  processingProvenance?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processingLeaseToken?: string | null
+  processingLeaseExpiresAt?: Date | string | null
+  processingAttemptCount?: number
+}
+
+export type DocumentUpdateWithoutOrganizationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  originalName?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  size?: Prisma.IntFieldUpdateOperationsInput | number
+  extractedText?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quarantined?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  objectReferenceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objectChecksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objectSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingChecksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingProvenance?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processingLeaseToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingLeaseExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  processingAttemptCount?: Prisma.IntFieldUpdateOperationsInput | number
+  workspace?: Prisma.WorkspaceUpdateOneWithoutDocumentsNestedInput
+  creator?: Prisma.ContractLensPrincipalUpdateOneWithoutCreatedDocumentsNestedInput
+  chunks?: Prisma.DocumentChunkUpdateManyWithoutDocumentNestedInput
+  chats?: Prisma.ChatUpdateManyWithoutDocumentNestedInput
+  citations?: Prisma.CitationUpdateManyWithoutDocumentNestedInput
+  resourceGrants?: Prisma.ResourceGrantUpdateManyWithoutDocumentNestedInput
+  shareGrants?: Prisma.ShareGrantUpdateManyWithoutDocumentNestedInput
+  reviewerAssignments?: Prisma.ReviewerAssignmentUpdateManyWithoutDocumentNestedInput
+  analysisSources?: Prisma.ChatDocumentSourceUpdateManyWithoutDocumentNestedInput
+}
+
+export type DocumentUncheckedUpdateWithoutOrganizationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  originalName?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  size?: Prisma.IntFieldUpdateOperationsInput | number
+  extractedText?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  workspaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByPrincipalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quarantined?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  objectReferenceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objectChecksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objectSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingChecksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingProvenance?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processingLeaseToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingLeaseExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  processingAttemptCount?: Prisma.IntFieldUpdateOperationsInput | number
+  chunks?: Prisma.DocumentChunkUncheckedUpdateManyWithoutDocumentNestedInput
+  chats?: Prisma.ChatUncheckedUpdateManyWithoutDocumentNestedInput
+  citations?: Prisma.CitationUncheckedUpdateManyWithoutDocumentNestedInput
+  resourceGrants?: Prisma.ResourceGrantUncheckedUpdateManyWithoutDocumentNestedInput
+  shareGrants?: Prisma.ShareGrantUncheckedUpdateManyWithoutDocumentNestedInput
+  reviewerAssignments?: Prisma.ReviewerAssignmentUncheckedUpdateManyWithoutDocumentNestedInput
+  analysisSources?: Prisma.ChatDocumentSourceUncheckedUpdateManyWithoutDocumentNestedInput
+}
+
+export type DocumentUncheckedUpdateManyWithoutOrganizationInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  originalName?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  size?: Prisma.IntFieldUpdateOperationsInput | number
+  extractedText?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  workspaceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByPrincipalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quarantined?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  objectReferenceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objectChecksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objectSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingChecksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingProvenance?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processingLeaseToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingLeaseExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  processingAttemptCount?: Prisma.IntFieldUpdateOperationsInput | number
+}
+
+export type DocumentCreateManyWorkspaceInput = {
+  id?: string
+  name: string
+  originalName: string
+  mimeType: string
+  size: number
+  extractedText: string
+  status?: string
+  errorMessage?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organizationId?: string | null
+  createdByPrincipalId?: string | null
+  quarantined?: boolean
+  objectReferenceId?: string | null
+  objectChecksum?: string | null
+  objectSize?: number | null
+  processingChecksum?: string | null
+  processingProvenance?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processingLeaseToken?: string | null
+  processingLeaseExpiresAt?: Date | string | null
+  processingAttemptCount?: number
+}
+
+export type DocumentUpdateWithoutWorkspaceInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  originalName?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  size?: Prisma.IntFieldUpdateOperationsInput | number
+  extractedText?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  quarantined?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  objectReferenceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objectChecksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objectSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingChecksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingProvenance?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processingLeaseToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingLeaseExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  processingAttemptCount?: Prisma.IntFieldUpdateOperationsInput | number
+  organization?: Prisma.OrganizationUpdateOneWithoutDocumentsNestedInput
+  creator?: Prisma.ContractLensPrincipalUpdateOneWithoutCreatedDocumentsNestedInput
+  chunks?: Prisma.DocumentChunkUpdateManyWithoutDocumentNestedInput
+  chats?: Prisma.ChatUpdateManyWithoutDocumentNestedInput
+  citations?: Prisma.CitationUpdateManyWithoutDocumentNestedInput
+  resourceGrants?: Prisma.ResourceGrantUpdateManyWithoutDocumentNestedInput
+  shareGrants?: Prisma.ShareGrantUpdateManyWithoutDocumentNestedInput
+  reviewerAssignments?: Prisma.ReviewerAssignmentUpdateManyWithoutDocumentNestedInput
+  analysisSources?: Prisma.ChatDocumentSourceUpdateManyWithoutDocumentNestedInput
+}
+
+export type DocumentUncheckedUpdateWithoutWorkspaceInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  originalName?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  size?: Prisma.IntFieldUpdateOperationsInput | number
+  extractedText?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByPrincipalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quarantined?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  objectReferenceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objectChecksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objectSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingChecksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingProvenance?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processingLeaseToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingLeaseExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  processingAttemptCount?: Prisma.IntFieldUpdateOperationsInput | number
+  chunks?: Prisma.DocumentChunkUncheckedUpdateManyWithoutDocumentNestedInput
+  chats?: Prisma.ChatUncheckedUpdateManyWithoutDocumentNestedInput
+  citations?: Prisma.CitationUncheckedUpdateManyWithoutDocumentNestedInput
+  resourceGrants?: Prisma.ResourceGrantUncheckedUpdateManyWithoutDocumentNestedInput
+  shareGrants?: Prisma.ShareGrantUncheckedUpdateManyWithoutDocumentNestedInput
+  reviewerAssignments?: Prisma.ReviewerAssignmentUncheckedUpdateManyWithoutDocumentNestedInput
+  analysisSources?: Prisma.ChatDocumentSourceUncheckedUpdateManyWithoutDocumentNestedInput
+}
+
+export type DocumentUncheckedUpdateManyWithoutWorkspaceInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  originalName?: Prisma.StringFieldUpdateOperationsInput | string
+  mimeType?: Prisma.StringFieldUpdateOperationsInput | string
+  size?: Prisma.IntFieldUpdateOperationsInput | number
+  extractedText?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  errorMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdByPrincipalId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quarantined?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  objectReferenceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objectChecksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  objectSize?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  processingChecksum?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingProvenance?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  processingLeaseToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  processingLeaseExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  processingAttemptCount?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 
@@ -784,12 +2670,20 @@ export type DocumentCountOutputType = {
   chunks: number
   chats: number
   citations: number
+  resourceGrants: number
+  shareGrants: number
+  reviewerAssignments: number
+  analysisSources: number
 }
 
 export type DocumentCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   chunks?: boolean | DocumentCountOutputTypeCountChunksArgs
   chats?: boolean | DocumentCountOutputTypeCountChatsArgs
   citations?: boolean | DocumentCountOutputTypeCountCitationsArgs
+  resourceGrants?: boolean | DocumentCountOutputTypeCountResourceGrantsArgs
+  shareGrants?: boolean | DocumentCountOutputTypeCountShareGrantsArgs
+  reviewerAssignments?: boolean | DocumentCountOutputTypeCountReviewerAssignmentsArgs
+  analysisSources?: boolean | DocumentCountOutputTypeCountAnalysisSourcesArgs
 }
 
 /**
@@ -823,6 +2717,34 @@ export type DocumentCountOutputTypeCountCitationsArgs<ExtArgs extends runtime.Ty
   where?: Prisma.CitationWhereInput
 }
 
+/**
+ * DocumentCountOutputType without action
+ */
+export type DocumentCountOutputTypeCountResourceGrantsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ResourceGrantWhereInput
+}
+
+/**
+ * DocumentCountOutputType without action
+ */
+export type DocumentCountOutputTypeCountShareGrantsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ShareGrantWhereInput
+}
+
+/**
+ * DocumentCountOutputType without action
+ */
+export type DocumentCountOutputTypeCountReviewerAssignmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ReviewerAssignmentWhereInput
+}
+
+/**
+ * DocumentCountOutputType without action
+ */
+export type DocumentCountOutputTypeCountAnalysisSourcesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ChatDocumentSourceWhereInput
+}
+
 
 export type DocumentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -835,9 +2757,28 @@ export type DocumentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   errorMessage?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  organizationId?: boolean
+  workspaceId?: boolean
+  createdByPrincipalId?: boolean
+  quarantined?: boolean
+  objectReferenceId?: boolean
+  objectChecksum?: boolean
+  objectSize?: boolean
+  processingChecksum?: boolean
+  processingProvenance?: boolean
+  processingLeaseToken?: boolean
+  processingLeaseExpiresAt?: boolean
+  processingAttemptCount?: boolean
+  organization?: boolean | Prisma.Document$organizationArgs<ExtArgs>
+  workspace?: boolean | Prisma.Document$workspaceArgs<ExtArgs>
+  creator?: boolean | Prisma.Document$creatorArgs<ExtArgs>
   chunks?: boolean | Prisma.Document$chunksArgs<ExtArgs>
   chats?: boolean | Prisma.Document$chatsArgs<ExtArgs>
   citations?: boolean | Prisma.Document$citationsArgs<ExtArgs>
+  resourceGrants?: boolean | Prisma.Document$resourceGrantsArgs<ExtArgs>
+  shareGrants?: boolean | Prisma.Document$shareGrantsArgs<ExtArgs>
+  reviewerAssignments?: boolean | Prisma.Document$reviewerAssignmentsArgs<ExtArgs>
+  analysisSources?: boolean | Prisma.Document$analysisSourcesArgs<ExtArgs>
   _count?: boolean | Prisma.DocumentCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["document"]>
 
@@ -852,6 +2793,21 @@ export type DocumentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   errorMessage?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  organizationId?: boolean
+  workspaceId?: boolean
+  createdByPrincipalId?: boolean
+  quarantined?: boolean
+  objectReferenceId?: boolean
+  objectChecksum?: boolean
+  objectSize?: boolean
+  processingChecksum?: boolean
+  processingProvenance?: boolean
+  processingLeaseToken?: boolean
+  processingLeaseExpiresAt?: boolean
+  processingAttemptCount?: boolean
+  organization?: boolean | Prisma.Document$organizationArgs<ExtArgs>
+  workspace?: boolean | Prisma.Document$workspaceArgs<ExtArgs>
+  creator?: boolean | Prisma.Document$creatorArgs<ExtArgs>
 }, ExtArgs["result"]["document"]>
 
 export type DocumentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -865,6 +2821,21 @@ export type DocumentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   errorMessage?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  organizationId?: boolean
+  workspaceId?: boolean
+  createdByPrincipalId?: boolean
+  quarantined?: boolean
+  objectReferenceId?: boolean
+  objectChecksum?: boolean
+  objectSize?: boolean
+  processingChecksum?: boolean
+  processingProvenance?: boolean
+  processingLeaseToken?: boolean
+  processingLeaseExpiresAt?: boolean
+  processingAttemptCount?: boolean
+  organization?: boolean | Prisma.Document$organizationArgs<ExtArgs>
+  workspace?: boolean | Prisma.Document$workspaceArgs<ExtArgs>
+  creator?: boolean | Prisma.Document$creatorArgs<ExtArgs>
 }, ExtArgs["result"]["document"]>
 
 export type DocumentSelectScalar = {
@@ -878,24 +2849,58 @@ export type DocumentSelectScalar = {
   errorMessage?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  organizationId?: boolean
+  workspaceId?: boolean
+  createdByPrincipalId?: boolean
+  quarantined?: boolean
+  objectReferenceId?: boolean
+  objectChecksum?: boolean
+  objectSize?: boolean
+  processingChecksum?: boolean
+  processingProvenance?: boolean
+  processingLeaseToken?: boolean
+  processingLeaseExpiresAt?: boolean
+  processingAttemptCount?: boolean
 }
 
-export type DocumentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "originalName" | "mimeType" | "size" | "extractedText" | "status" | "errorMessage" | "createdAt" | "updatedAt", ExtArgs["result"]["document"]>
+export type DocumentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "originalName" | "mimeType" | "size" | "extractedText" | "status" | "errorMessage" | "createdAt" | "updatedAt" | "organizationId" | "workspaceId" | "createdByPrincipalId" | "quarantined" | "objectReferenceId" | "objectChecksum" | "objectSize" | "processingChecksum" | "processingProvenance" | "processingLeaseToken" | "processingLeaseExpiresAt" | "processingAttemptCount", ExtArgs["result"]["document"]>
 export type DocumentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.Document$organizationArgs<ExtArgs>
+  workspace?: boolean | Prisma.Document$workspaceArgs<ExtArgs>
+  creator?: boolean | Prisma.Document$creatorArgs<ExtArgs>
   chunks?: boolean | Prisma.Document$chunksArgs<ExtArgs>
   chats?: boolean | Prisma.Document$chatsArgs<ExtArgs>
   citations?: boolean | Prisma.Document$citationsArgs<ExtArgs>
+  resourceGrants?: boolean | Prisma.Document$resourceGrantsArgs<ExtArgs>
+  shareGrants?: boolean | Prisma.Document$shareGrantsArgs<ExtArgs>
+  reviewerAssignments?: boolean | Prisma.Document$reviewerAssignmentsArgs<ExtArgs>
+  analysisSources?: boolean | Prisma.Document$analysisSourcesArgs<ExtArgs>
   _count?: boolean | Prisma.DocumentCountOutputTypeDefaultArgs<ExtArgs>
 }
-export type DocumentIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
-export type DocumentIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
+export type DocumentIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.Document$organizationArgs<ExtArgs>
+  workspace?: boolean | Prisma.Document$workspaceArgs<ExtArgs>
+  creator?: boolean | Prisma.Document$creatorArgs<ExtArgs>
+}
+export type DocumentIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  organization?: boolean | Prisma.Document$organizationArgs<ExtArgs>
+  workspace?: boolean | Prisma.Document$workspaceArgs<ExtArgs>
+  creator?: boolean | Prisma.Document$creatorArgs<ExtArgs>
+}
 
 export type $DocumentPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Document"
   objects: {
+    organization: Prisma.$OrganizationPayload<ExtArgs> | null
+    workspace: Prisma.$WorkspacePayload<ExtArgs> | null
+    creator: Prisma.$ContractLensPrincipalPayload<ExtArgs> | null
     chunks: Prisma.$DocumentChunkPayload<ExtArgs>[]
     chats: Prisma.$ChatPayload<ExtArgs>[]
     citations: Prisma.$CitationPayload<ExtArgs>[]
+    resourceGrants: Prisma.$ResourceGrantPayload<ExtArgs>[]
+    shareGrants: Prisma.$ShareGrantPayload<ExtArgs>[]
+    reviewerAssignments: Prisma.$ReviewerAssignmentPayload<ExtArgs>[]
+    analysisSources: Prisma.$ChatDocumentSourcePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -908,6 +2913,18 @@ export type $DocumentPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     errorMessage: string | null
     createdAt: Date
     updatedAt: Date
+    organizationId: string | null
+    workspaceId: string | null
+    createdByPrincipalId: string | null
+    quarantined: boolean
+    objectReferenceId: string | null
+    objectChecksum: string | null
+    objectSize: number | null
+    processingChecksum: string | null
+    processingProvenance: runtime.JsonValue | null
+    processingLeaseToken: string | null
+    processingLeaseExpiresAt: Date | null
+    processingAttemptCount: number
   }, ExtArgs["result"]["document"]>
   composites: {}
 }
@@ -1302,9 +3319,16 @@ readonly fields: DocumentFieldRefs;
  */
 export interface Prisma__DocumentClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  organization<T extends Prisma.Document$organizationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Document$organizationArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  workspace<T extends Prisma.Document$workspaceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Document$workspaceArgs<ExtArgs>>): Prisma.Prisma__WorkspaceClient<runtime.Types.Result.GetResult<Prisma.$WorkspacePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  creator<T extends Prisma.Document$creatorArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Document$creatorArgs<ExtArgs>>): Prisma.Prisma__ContractLensPrincipalClient<runtime.Types.Result.GetResult<Prisma.$ContractLensPrincipalPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   chunks<T extends Prisma.Document$chunksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Document$chunksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DocumentChunkPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   chats<T extends Prisma.Document$chatsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Document$chatsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ChatPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   citations<T extends Prisma.Document$citationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Document$citationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CitationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  resourceGrants<T extends Prisma.Document$resourceGrantsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Document$resourceGrantsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ResourceGrantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  shareGrants<T extends Prisma.Document$shareGrantsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Document$shareGrantsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ShareGrantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  reviewerAssignments<T extends Prisma.Document$reviewerAssignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Document$reviewerAssignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReviewerAssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  analysisSources<T extends Prisma.Document$analysisSourcesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Document$analysisSourcesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ChatDocumentSourcePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1344,6 +3368,18 @@ export interface DocumentFieldRefs {
   readonly errorMessage: Prisma.FieldRef<"Document", 'String'>
   readonly createdAt: Prisma.FieldRef<"Document", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Document", 'DateTime'>
+  readonly organizationId: Prisma.FieldRef<"Document", 'String'>
+  readonly workspaceId: Prisma.FieldRef<"Document", 'String'>
+  readonly createdByPrincipalId: Prisma.FieldRef<"Document", 'String'>
+  readonly quarantined: Prisma.FieldRef<"Document", 'Boolean'>
+  readonly objectReferenceId: Prisma.FieldRef<"Document", 'String'>
+  readonly objectChecksum: Prisma.FieldRef<"Document", 'String'>
+  readonly objectSize: Prisma.FieldRef<"Document", 'Int'>
+  readonly processingChecksum: Prisma.FieldRef<"Document", 'String'>
+  readonly processingProvenance: Prisma.FieldRef<"Document", 'Json'>
+  readonly processingLeaseToken: Prisma.FieldRef<"Document", 'String'>
+  readonly processingLeaseExpiresAt: Prisma.FieldRef<"Document", 'DateTime'>
+  readonly processingAttemptCount: Prisma.FieldRef<"Document", 'Int'>
 }
     
 
@@ -1598,6 +3634,10 @@ export type DocumentCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extens
    */
   data: Prisma.DocumentCreateManyInput | Prisma.DocumentCreateManyInput[]
   skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DocumentIncludeCreateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1668,6 +3708,10 @@ export type DocumentUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extens
    * Limit how many Documents to update.
    */
   limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DocumentIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1734,6 +3778,63 @@ export type DocumentDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Inte
    * Limit how many Documents to delete.
    */
   limit?: number
+}
+
+/**
+ * Document.organization
+ */
+export type Document$organizationArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Organization
+   */
+  select?: Prisma.OrganizationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Organization
+   */
+  omit?: Prisma.OrganizationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OrganizationInclude<ExtArgs> | null
+  where?: Prisma.OrganizationWhereInput
+}
+
+/**
+ * Document.workspace
+ */
+export type Document$workspaceArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Workspace
+   */
+  select?: Prisma.WorkspaceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Workspace
+   */
+  omit?: Prisma.WorkspaceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WorkspaceInclude<ExtArgs> | null
+  where?: Prisma.WorkspaceWhereInput
+}
+
+/**
+ * Document.creator
+ */
+export type Document$creatorArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ContractLensPrincipal
+   */
+  select?: Prisma.ContractLensPrincipalSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ContractLensPrincipal
+   */
+  omit?: Prisma.ContractLensPrincipalOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ContractLensPrincipalInclude<ExtArgs> | null
+  where?: Prisma.ContractLensPrincipalWhereInput
 }
 
 /**
@@ -1806,6 +3907,102 @@ export type Document$citationsArgs<ExtArgs extends runtime.Types.Extensions.Inte
   take?: number
   skip?: number
   distinct?: Prisma.CitationScalarFieldEnum | Prisma.CitationScalarFieldEnum[]
+}
+
+/**
+ * Document.resourceGrants
+ */
+export type Document$resourceGrantsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ResourceGrant
+   */
+  select?: Prisma.ResourceGrantSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ResourceGrant
+   */
+  omit?: Prisma.ResourceGrantOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ResourceGrantInclude<ExtArgs> | null
+  where?: Prisma.ResourceGrantWhereInput
+  orderBy?: Prisma.ResourceGrantOrderByWithRelationInput | Prisma.ResourceGrantOrderByWithRelationInput[]
+  cursor?: Prisma.ResourceGrantWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ResourceGrantScalarFieldEnum | Prisma.ResourceGrantScalarFieldEnum[]
+}
+
+/**
+ * Document.shareGrants
+ */
+export type Document$shareGrantsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ShareGrant
+   */
+  select?: Prisma.ShareGrantSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ShareGrant
+   */
+  omit?: Prisma.ShareGrantOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ShareGrantInclude<ExtArgs> | null
+  where?: Prisma.ShareGrantWhereInput
+  orderBy?: Prisma.ShareGrantOrderByWithRelationInput | Prisma.ShareGrantOrderByWithRelationInput[]
+  cursor?: Prisma.ShareGrantWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ShareGrantScalarFieldEnum | Prisma.ShareGrantScalarFieldEnum[]
+}
+
+/**
+ * Document.reviewerAssignments
+ */
+export type Document$reviewerAssignmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ReviewerAssignment
+   */
+  select?: Prisma.ReviewerAssignmentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ReviewerAssignment
+   */
+  omit?: Prisma.ReviewerAssignmentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReviewerAssignmentInclude<ExtArgs> | null
+  where?: Prisma.ReviewerAssignmentWhereInput
+  orderBy?: Prisma.ReviewerAssignmentOrderByWithRelationInput | Prisma.ReviewerAssignmentOrderByWithRelationInput[]
+  cursor?: Prisma.ReviewerAssignmentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ReviewerAssignmentScalarFieldEnum | Prisma.ReviewerAssignmentScalarFieldEnum[]
+}
+
+/**
+ * Document.analysisSources
+ */
+export type Document$analysisSourcesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ChatDocumentSource
+   */
+  select?: Prisma.ChatDocumentSourceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ChatDocumentSource
+   */
+  omit?: Prisma.ChatDocumentSourceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ChatDocumentSourceInclude<ExtArgs> | null
+  where?: Prisma.ChatDocumentSourceWhereInput
+  orderBy?: Prisma.ChatDocumentSourceOrderByWithRelationInput | Prisma.ChatDocumentSourceOrderByWithRelationInput[]
+  cursor?: Prisma.ChatDocumentSourceWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ChatDocumentSourceScalarFieldEnum | Prisma.ChatDocumentSourceScalarFieldEnum[]
 }
 
 /**

@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { Prisma } from "@/src/generated/prisma/client";
+import { validateAuthorizationAuditMetadata } from "@/lib/authz/audit-metadata";
 
 export type AuthorizationAuditEventInput = {
   actorPrincipalId?: string | null;
@@ -23,6 +24,7 @@ export async function writeAuthorizationAuditEvent(
   tx: Prisma.TransactionClient,
   event: AuthorizationAuditEventInput,
 ): Promise<void> {
+  const metadata = validateAuthorizationAuditMetadata(event.metadata);
   await tx.authorizationAuditEvent.create({
     data: {
       actorPrincipalId: event.actorPrincipalId ?? null,
@@ -34,7 +36,7 @@ export async function writeAuthorizationAuditEvent(
       outcome: event.outcome,
       reasonCode: event.reasonCode ?? null,
       correlationId: event.correlationId,
-      ...(event.metadata !== undefined ? { metadata: event.metadata } : {}),
+      ...(metadata !== undefined ? { metadata } : {}),
     },
   });
 }

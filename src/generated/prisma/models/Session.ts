@@ -207,6 +207,8 @@ export type SessionWhereInput = {
   userAgent?: Prisma.StringNullableFilter<"Session"> | string | null
   userId?: Prisma.StringFilter<"Session"> | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  mfaChallenges?: Prisma.MfaChallengeListRelationFilter
+  mfaEvidence?: Prisma.MfaEvidenceListRelationFilter
 }
 
 export type SessionOrderByWithRelationInput = {
@@ -219,6 +221,8 @@ export type SessionOrderByWithRelationInput = {
   userAgent?: Prisma.SortOrderInput | Prisma.SortOrder
   userId?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
+  mfaChallenges?: Prisma.MfaChallengeOrderByRelationAggregateInput
+  mfaEvidence?: Prisma.MfaEvidenceOrderByRelationAggregateInput
 }
 
 export type SessionWhereUniqueInput = Prisma.AtLeast<{
@@ -234,6 +238,8 @@ export type SessionWhereUniqueInput = Prisma.AtLeast<{
   userAgent?: Prisma.StringNullableFilter<"Session"> | string | null
   userId?: Prisma.StringFilter<"Session"> | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  mfaChallenges?: Prisma.MfaChallengeListRelationFilter
+  mfaEvidence?: Prisma.MfaEvidenceListRelationFilter
 }, "id" | "token">
 
 export type SessionOrderByWithAggregationInput = {
@@ -273,6 +279,8 @@ export type SessionCreateInput = {
   ipAddress?: string | null
   userAgent?: string | null
   user: Prisma.UserCreateNestedOneWithoutSessionsInput
+  mfaChallenges?: Prisma.MfaChallengeCreateNestedManyWithoutSessionInput
+  mfaEvidence?: Prisma.MfaEvidenceCreateNestedManyWithoutSessionInput
 }
 
 export type SessionUncheckedCreateInput = {
@@ -284,6 +292,8 @@ export type SessionUncheckedCreateInput = {
   ipAddress?: string | null
   userAgent?: string | null
   userId: string
+  mfaChallenges?: Prisma.MfaChallengeUncheckedCreateNestedManyWithoutSessionInput
+  mfaEvidence?: Prisma.MfaEvidenceUncheckedCreateNestedManyWithoutSessionInput
 }
 
 export type SessionUpdateInput = {
@@ -295,6 +305,8 @@ export type SessionUpdateInput = {
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   user?: Prisma.UserUpdateOneRequiredWithoutSessionsNestedInput
+  mfaChallenges?: Prisma.MfaChallengeUpdateManyWithoutSessionNestedInput
+  mfaEvidence?: Prisma.MfaEvidenceUpdateManyWithoutSessionNestedInput
 }
 
 export type SessionUncheckedUpdateInput = {
@@ -306,6 +318,8 @@ export type SessionUncheckedUpdateInput = {
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userId?: Prisma.StringFieldUpdateOperationsInput | string
+  mfaChallenges?: Prisma.MfaChallengeUncheckedUpdateManyWithoutSessionNestedInput
+  mfaEvidence?: Prisma.MfaEvidenceUncheckedUpdateManyWithoutSessionNestedInput
 }
 
 export type SessionCreateManyInput = {
@@ -383,6 +397,11 @@ export type SessionMinOrderByAggregateInput = {
   userId?: Prisma.SortOrder
 }
 
+export type SessionScalarRelationFilter = {
+  is?: Prisma.SessionWhereInput
+  isNot?: Prisma.SessionWhereInput
+}
+
 export type SessionCreateNestedManyWithoutUserInput = {
   create?: Prisma.XOR<Prisma.SessionCreateWithoutUserInput, Prisma.SessionUncheckedCreateWithoutUserInput> | Prisma.SessionCreateWithoutUserInput[] | Prisma.SessionUncheckedCreateWithoutUserInput[]
   connectOrCreate?: Prisma.SessionCreateOrConnectWithoutUserInput | Prisma.SessionCreateOrConnectWithoutUserInput[]
@@ -425,6 +444,34 @@ export type SessionUncheckedUpdateManyWithoutUserNestedInput = {
   deleteMany?: Prisma.SessionScalarWhereInput | Prisma.SessionScalarWhereInput[]
 }
 
+export type SessionCreateNestedOneWithoutMfaChallengesInput = {
+  create?: Prisma.XOR<Prisma.SessionCreateWithoutMfaChallengesInput, Prisma.SessionUncheckedCreateWithoutMfaChallengesInput>
+  connectOrCreate?: Prisma.SessionCreateOrConnectWithoutMfaChallengesInput
+  connect?: Prisma.SessionWhereUniqueInput
+}
+
+export type SessionUpdateOneRequiredWithoutMfaChallengesNestedInput = {
+  create?: Prisma.XOR<Prisma.SessionCreateWithoutMfaChallengesInput, Prisma.SessionUncheckedCreateWithoutMfaChallengesInput>
+  connectOrCreate?: Prisma.SessionCreateOrConnectWithoutMfaChallengesInput
+  upsert?: Prisma.SessionUpsertWithoutMfaChallengesInput
+  connect?: Prisma.SessionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SessionUpdateToOneWithWhereWithoutMfaChallengesInput, Prisma.SessionUpdateWithoutMfaChallengesInput>, Prisma.SessionUncheckedUpdateWithoutMfaChallengesInput>
+}
+
+export type SessionCreateNestedOneWithoutMfaEvidenceInput = {
+  create?: Prisma.XOR<Prisma.SessionCreateWithoutMfaEvidenceInput, Prisma.SessionUncheckedCreateWithoutMfaEvidenceInput>
+  connectOrCreate?: Prisma.SessionCreateOrConnectWithoutMfaEvidenceInput
+  connect?: Prisma.SessionWhereUniqueInput
+}
+
+export type SessionUpdateOneRequiredWithoutMfaEvidenceNestedInput = {
+  create?: Prisma.XOR<Prisma.SessionCreateWithoutMfaEvidenceInput, Prisma.SessionUncheckedCreateWithoutMfaEvidenceInput>
+  connectOrCreate?: Prisma.SessionCreateOrConnectWithoutMfaEvidenceInput
+  upsert?: Prisma.SessionUpsertWithoutMfaEvidenceInput
+  connect?: Prisma.SessionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SessionUpdateToOneWithWhereWithoutMfaEvidenceInput, Prisma.SessionUpdateWithoutMfaEvidenceInput>, Prisma.SessionUncheckedUpdateWithoutMfaEvidenceInput>
+}
+
 export type SessionCreateWithoutUserInput = {
   id: string
   expiresAt: Date | string
@@ -433,6 +480,8 @@ export type SessionCreateWithoutUserInput = {
   updatedAt?: Date | string
   ipAddress?: string | null
   userAgent?: string | null
+  mfaChallenges?: Prisma.MfaChallengeCreateNestedManyWithoutSessionInput
+  mfaEvidence?: Prisma.MfaEvidenceCreateNestedManyWithoutSessionInput
 }
 
 export type SessionUncheckedCreateWithoutUserInput = {
@@ -443,6 +492,8 @@ export type SessionUncheckedCreateWithoutUserInput = {
   updatedAt?: Date | string
   ipAddress?: string | null
   userAgent?: string | null
+  mfaChallenges?: Prisma.MfaChallengeUncheckedCreateNestedManyWithoutSessionInput
+  mfaEvidence?: Prisma.MfaEvidenceUncheckedCreateNestedManyWithoutSessionInput
 }
 
 export type SessionCreateOrConnectWithoutUserInput = {
@@ -485,6 +536,134 @@ export type SessionScalarWhereInput = {
   userId?: Prisma.StringFilter<"Session"> | string
 }
 
+export type SessionCreateWithoutMfaChallengesInput = {
+  id: string
+  expiresAt: Date | string
+  token: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  ipAddress?: string | null
+  userAgent?: string | null
+  user: Prisma.UserCreateNestedOneWithoutSessionsInput
+  mfaEvidence?: Prisma.MfaEvidenceCreateNestedManyWithoutSessionInput
+}
+
+export type SessionUncheckedCreateWithoutMfaChallengesInput = {
+  id: string
+  expiresAt: Date | string
+  token: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  ipAddress?: string | null
+  userAgent?: string | null
+  userId: string
+  mfaEvidence?: Prisma.MfaEvidenceUncheckedCreateNestedManyWithoutSessionInput
+}
+
+export type SessionCreateOrConnectWithoutMfaChallengesInput = {
+  where: Prisma.SessionWhereUniqueInput
+  create: Prisma.XOR<Prisma.SessionCreateWithoutMfaChallengesInput, Prisma.SessionUncheckedCreateWithoutMfaChallengesInput>
+}
+
+export type SessionUpsertWithoutMfaChallengesInput = {
+  update: Prisma.XOR<Prisma.SessionUpdateWithoutMfaChallengesInput, Prisma.SessionUncheckedUpdateWithoutMfaChallengesInput>
+  create: Prisma.XOR<Prisma.SessionCreateWithoutMfaChallengesInput, Prisma.SessionUncheckedCreateWithoutMfaChallengesInput>
+  where?: Prisma.SessionWhereInput
+}
+
+export type SessionUpdateToOneWithWhereWithoutMfaChallengesInput = {
+  where?: Prisma.SessionWhereInput
+  data: Prisma.XOR<Prisma.SessionUpdateWithoutMfaChallengesInput, Prisma.SessionUncheckedUpdateWithoutMfaChallengesInput>
+}
+
+export type SessionUpdateWithoutMfaChallengesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  token?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  user?: Prisma.UserUpdateOneRequiredWithoutSessionsNestedInput
+  mfaEvidence?: Prisma.MfaEvidenceUpdateManyWithoutSessionNestedInput
+}
+
+export type SessionUncheckedUpdateWithoutMfaChallengesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  token?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  mfaEvidence?: Prisma.MfaEvidenceUncheckedUpdateManyWithoutSessionNestedInput
+}
+
+export type SessionCreateWithoutMfaEvidenceInput = {
+  id: string
+  expiresAt: Date | string
+  token: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  ipAddress?: string | null
+  userAgent?: string | null
+  user: Prisma.UserCreateNestedOneWithoutSessionsInput
+  mfaChallenges?: Prisma.MfaChallengeCreateNestedManyWithoutSessionInput
+}
+
+export type SessionUncheckedCreateWithoutMfaEvidenceInput = {
+  id: string
+  expiresAt: Date | string
+  token: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  ipAddress?: string | null
+  userAgent?: string | null
+  userId: string
+  mfaChallenges?: Prisma.MfaChallengeUncheckedCreateNestedManyWithoutSessionInput
+}
+
+export type SessionCreateOrConnectWithoutMfaEvidenceInput = {
+  where: Prisma.SessionWhereUniqueInput
+  create: Prisma.XOR<Prisma.SessionCreateWithoutMfaEvidenceInput, Prisma.SessionUncheckedCreateWithoutMfaEvidenceInput>
+}
+
+export type SessionUpsertWithoutMfaEvidenceInput = {
+  update: Prisma.XOR<Prisma.SessionUpdateWithoutMfaEvidenceInput, Prisma.SessionUncheckedUpdateWithoutMfaEvidenceInput>
+  create: Prisma.XOR<Prisma.SessionCreateWithoutMfaEvidenceInput, Prisma.SessionUncheckedCreateWithoutMfaEvidenceInput>
+  where?: Prisma.SessionWhereInput
+}
+
+export type SessionUpdateToOneWithWhereWithoutMfaEvidenceInput = {
+  where?: Prisma.SessionWhereInput
+  data: Prisma.XOR<Prisma.SessionUpdateWithoutMfaEvidenceInput, Prisma.SessionUncheckedUpdateWithoutMfaEvidenceInput>
+}
+
+export type SessionUpdateWithoutMfaEvidenceInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  token?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  user?: Prisma.UserUpdateOneRequiredWithoutSessionsNestedInput
+  mfaChallenges?: Prisma.MfaChallengeUpdateManyWithoutSessionNestedInput
+}
+
+export type SessionUncheckedUpdateWithoutMfaEvidenceInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  expiresAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  token?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  mfaChallenges?: Prisma.MfaChallengeUncheckedUpdateManyWithoutSessionNestedInput
+}
+
 export type SessionCreateManyUserInput = {
   id: string
   expiresAt: Date | string
@@ -503,6 +682,8 @@ export type SessionUpdateWithoutUserInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaChallenges?: Prisma.MfaChallengeUpdateManyWithoutSessionNestedInput
+  mfaEvidence?: Prisma.MfaEvidenceUpdateManyWithoutSessionNestedInput
 }
 
 export type SessionUncheckedUpdateWithoutUserInput = {
@@ -513,6 +694,8 @@ export type SessionUncheckedUpdateWithoutUserInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   ipAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   userAgent?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mfaChallenges?: Prisma.MfaChallengeUncheckedUpdateManyWithoutSessionNestedInput
+  mfaEvidence?: Prisma.MfaEvidenceUncheckedUpdateManyWithoutSessionNestedInput
 }
 
 export type SessionUncheckedUpdateManyWithoutUserInput = {
@@ -526,6 +709,44 @@ export type SessionUncheckedUpdateManyWithoutUserInput = {
 }
 
 
+/**
+ * Count Type SessionCountOutputType
+ */
+
+export type SessionCountOutputType = {
+  mfaChallenges: number
+  mfaEvidence: number
+}
+
+export type SessionCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  mfaChallenges?: boolean | SessionCountOutputTypeCountMfaChallengesArgs
+  mfaEvidence?: boolean | SessionCountOutputTypeCountMfaEvidenceArgs
+}
+
+/**
+ * SessionCountOutputType without action
+ */
+export type SessionCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SessionCountOutputType
+   */
+  select?: Prisma.SessionCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * SessionCountOutputType without action
+ */
+export type SessionCountOutputTypeCountMfaChallengesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.MfaChallengeWhereInput
+}
+
+/**
+ * SessionCountOutputType without action
+ */
+export type SessionCountOutputTypeCountMfaEvidenceArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.MfaEvidenceWhereInput
+}
+
 
 export type SessionSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -537,6 +758,9 @@ export type SessionSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   userAgent?: boolean
   userId?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  mfaChallenges?: boolean | Prisma.Session$mfaChallengesArgs<ExtArgs>
+  mfaEvidence?: boolean | Prisma.Session$mfaEvidenceArgs<ExtArgs>
+  _count?: boolean | Prisma.SessionCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["session"]>
 
 export type SessionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -577,6 +801,9 @@ export type SessionSelectScalar = {
 export type SessionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "expiresAt" | "token" | "createdAt" | "updatedAt" | "ipAddress" | "userAgent" | "userId", ExtArgs["result"]["session"]>
 export type SessionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  mfaChallenges?: boolean | Prisma.Session$mfaChallengesArgs<ExtArgs>
+  mfaEvidence?: boolean | Prisma.Session$mfaEvidenceArgs<ExtArgs>
+  _count?: boolean | Prisma.SessionCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type SessionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -589,6 +816,8 @@ export type $SessionPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
   name: "Session"
   objects: {
     user: Prisma.$UserPayload<ExtArgs>
+    mfaChallenges: Prisma.$MfaChallengePayload<ExtArgs>[]
+    mfaEvidence: Prisma.$MfaEvidencePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -994,6 +1223,8 @@ readonly fields: SessionFieldRefs;
 export interface Prisma__SessionClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  mfaChallenges<T extends Prisma.Session$mfaChallengesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Session$mfaChallengesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MfaChallengePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  mfaEvidence<T extends Prisma.Session$mfaEvidenceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Session$mfaEvidenceArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MfaEvidencePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1429,6 +1660,54 @@ export type SessionDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Inter
    * Limit how many Sessions to delete.
    */
   limit?: number
+}
+
+/**
+ * Session.mfaChallenges
+ */
+export type Session$mfaChallengesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MfaChallenge
+   */
+  select?: Prisma.MfaChallengeSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the MfaChallenge
+   */
+  omit?: Prisma.MfaChallengeOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MfaChallengeInclude<ExtArgs> | null
+  where?: Prisma.MfaChallengeWhereInput
+  orderBy?: Prisma.MfaChallengeOrderByWithRelationInput | Prisma.MfaChallengeOrderByWithRelationInput[]
+  cursor?: Prisma.MfaChallengeWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.MfaChallengeScalarFieldEnum | Prisma.MfaChallengeScalarFieldEnum[]
+}
+
+/**
+ * Session.mfaEvidence
+ */
+export type Session$mfaEvidenceArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MfaEvidence
+   */
+  select?: Prisma.MfaEvidenceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the MfaEvidence
+   */
+  omit?: Prisma.MfaEvidenceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MfaEvidenceInclude<ExtArgs> | null
+  where?: Prisma.MfaEvidenceWhereInput
+  orderBy?: Prisma.MfaEvidenceOrderByWithRelationInput | Prisma.MfaEvidenceOrderByWithRelationInput[]
+  cursor?: Prisma.MfaEvidenceWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.MfaEvidenceScalarFieldEnum | Prisma.MfaEvidenceScalarFieldEnum[]
 }
 
 /**

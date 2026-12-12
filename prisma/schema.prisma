@@ -25,6 +25,14 @@ model Document {
   workspaceId          String?
   createdByPrincipalId String?
   quarantined          Boolean  @default(true)
+  objectReferenceId    String?  @unique
+  objectChecksum       String?
+  objectSize           Int?
+  processingChecksum       String?
+  processingProvenance     Json?
+  processingLeaseToken     String?
+  processingLeaseExpiresAt DateTime?
+  processingAttemptCount   Int      @default(0)
 
   organization Organization? @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   workspace    Workspace?    @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
@@ -40,6 +48,27 @@ model Document {
 
   @@index([organizationId, workspaceId, createdAt])
   @@index([createdByPrincipalId])
+  @@index([status, processingLeaseExpiresAt])
+}
+
+model DocumentUploadIntent {
+  id                 String   @id
+  principalId        String
+  idempotencyKey     String
+  requestChecksum    String
+  organizationId     String
+  workspaceId        String
+  documentId         String   @unique
+  objectReferenceId  String   @unique
+  objectChecksum     String
+  objectSize         Int
+  contentType        String
+  status             String   @default("UPLOADING")
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  @@unique([principalId, idempotencyKey])
+  @@index([status, updatedAt])
+  @@index([organizationId, documentId])
 }
 
 model DocumentChunk {
@@ -137,6 +166,8 @@ model Session {
   userAgent String?
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mfaChallenges MfaChallenge[]
+  mfaEvidence   MfaEvidence[]
 
   @@index([userId])
   @@map("session")
@@ -191,8 +222,66 @@ model ContractLensPrincipal {
   issuedShareGrants       ShareGrant[]           @relation("ShareGrantGrantor")
   reviewAssignments       ReviewerAssignment[]  @relation("ReviewerAssignmentRecipient")
   issuedReviewAssignments ReviewerAssignment[]  @relation("ReviewerAssignmentGrantor")
+  mfaFactor MfaFactor?
+  mfaChallenges MfaChallenge[]
+  mfaEvidence MfaEvidence[]
 
   @@map("contractlens_principal")
+}
+
+model MfaFactor {
+  id             String   @id
+  principalId    String   @unique
+  encryptedSecret String
+  status         String   @default("PENDING")
+  lastUsedStep   BigInt   @default(-1)
+  version        Int      @default(1)
+  verifiedAt     DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  principal      ContractLensPrincipal @relation(fields: [principalId], references: [id], onDelete: Cascade)
+  challenges     MfaChallenge[]
+  evidence       MfaEvidence[]
+  @@index([principalId, status])
+}
+
+model MfaChallenge {
+  id                  String   @id
+  principalId         String
+  sessionId           String
+  organizationId      String
+  environment         String
+  factorId            String
+  action              String
+  expiresAt           DateTime
+  assuranceExpiresAt  DateTime
+  consumedAt          DateTime?
+  createdAt           DateTime @default(now())
+  principal ContractLensPrincipal @relation(fields: [principalId], references: [id], onDelete: Cascade)
+  session   Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  factor    MfaFactor @relation(fields: [factorId], references: [id], onDelete: Cascade)
+  evidence  MfaEvidence?
+  @@index([principalId, sessionId, organizationId, action, expiresAt])
+}
+
+model MfaEvidence {
+  id              String   @id
+  challengeId     String   @unique
+  principalId     String
+  sessionId       String
+  organizationId  String
+  environment     String
+  action          String
+  factorId        String
+  factorVersion   Int
+  assuranceLevel String
+  verifiedAt      DateTime
+  expiresAt       DateTime
+  challenge MfaChallenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  principal ContractLensPrincipal @relation(fields: [principalId], references: [id], onDelete: Cascade)
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  factor MfaFactor @relation(fields: [factorId], references: [id], onDelete: Cascade)
+  @@index([principalId, sessionId, organizationId, action, expiresAt])
 }
 
 model Organization {

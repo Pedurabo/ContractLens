@@ -1,4 +1,5 @@
-import test from "node:test";
+import "./w1-database-guard";
+import test, { before } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { spawnSync } from "node:child_process";
@@ -6,6 +7,17 @@ import { prisma } from "@/lib/prisma";
 import { PrismaClient } from "@/src/generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { createDocumentAccessService } from "@/lib/authz/prisma-document-access";
+
+before(async () => {
+  const identity = await prisma.$queryRaw<Array<{ database: string; address: string; port: number }>>`
+    SELECT current_database() AS database, inet_server_addr()::text AS address, inet_server_port() AS port
+  `;
+  assert.deepEqual(identity[0], {
+    database: "contractlens_w1_acceptance_20261212",
+    address: "127.0.0.1/32",
+    port: 5433,
+  }, "authorization integration tests require the dedicated local acceptance database");
+});
 
 type FixtureOptions = {
   createGrant?: boolean;
@@ -465,9 +477,13 @@ test("ShareGrant revocation is observed by a separately started Node.js access p
         }
         if (!prisma) throw new Error("Separate process could not resolve the Prisma client export.");
         try {
+          const identity = await prisma.$queryRaw\`SELECT current_database() AS database, inet_server_addr()::text AS address, inet_server_port() AS port\`;
+          if (identity[0]?.database !== "contractlens_w1_acceptance_20261212" || identity[0]?.address !== "127.0.0.1/32" || identity[0]?.port !== 5433) {
+            throw new Error("Separate process connected to an unexpected database identity.");
+          }
           const principal = JSON.parse(process.env.PROBE_PRINCIPAL);
           const result = await createDocumentAccessService()(principal, process.env.PROBE_DOCUMENT_ID);
-          process.stdout.write(JSON.stringify({ allowed: result.allowed, reason: result.reason }));
+          process.stdout.write(JSON.stringify({ database: identity[0].database, address: identity[0].address, port: identity[0].port, allowed: result.allowed, reason: result.reason }));
         } finally {
           await prisma.$disconnect();
         }
@@ -476,7 +492,14 @@ test("ShareGrant revocation is observed by a separately started Node.js access p
         process.exitCode = 1;
       });
     `;
-    const child = spawnSync("tsx", ["--eval", probe], {
+    const child = spawnSync(process.execPath, [
+      "--experimental-strip-types",
+      "--loader",
+      "./tests/documents/tsconfig-paths-loader.mjs",
+      "--input-type=module",
+      "--eval",
+      probe,
+    ], {
       cwd: process.cwd(),
       encoding: "utf8",
       timeout: 30_000,
@@ -492,7 +515,11 @@ test("ShareGrant revocation is observed by a separately started Node.js access p
   };
 
   try {
-    assert.equal(runSeparateProcessAccessCheck().allowed, true);
+    const beforeRevocation = runSeparateProcessAccessCheck();
+    assert.equal(beforeRevocation.database, "contractlens_w1_acceptance_20261212");
+    assert.equal(beforeRevocation.address, "127.0.0.1/32");
+    assert.equal(beforeRevocation.port, 5433);
+    assert.equal(beforeRevocation.allowed, true);
 
     await prisma.shareGrant.updateMany({
       where: {
@@ -507,6 +534,9 @@ test("ShareGrant revocation is observed by a separately started Node.js access p
     const denialObservedAt = Date.now();
     const revocationToDenialMs = denialObservedAt - revocationCommittedAt;
 
+    assert.equal(afterRevocation.database, "contractlens_w1_acceptance_20261212");
+    assert.equal(afterRevocation.address, "127.0.0.1/32");
+    assert.equal(afterRevocation.port, 5433);
     assert.equal(afterRevocation.allowed, false);
     assert.equal(afterRevocation.reason, "RESOURCE_NOT_FOUND");
     assert.ok(
@@ -599,5 +629,64 @@ test("external ShareGrant access fails closed when its audit event cannot be per
     assert.equal(audit.length, 0, "failed audit transaction must not leave a partial event");
   } finally {
     await fixture.cleanup();
+  }
+});
+
+test("a PostgreSQL audit primary-key violation rolls back an earlier transaction write", async () => {
+  const suffix = randomUUID();
+  const organizationId = `rollback-org-${suffix}`;
+  const auditId = `rollback-audit-${suffix}`;
+  const correlationId = `rollback-correlation-${suffix}`;
+  const independentClient = createIndependentPrismaClient();
+  await independentClient.$connect();
+
+  try {
+    // This committed sentinel makes the audit insert fail through PostgreSQL's
+    // real primary-key constraint after the organization write in the tx.
+    await prisma.authorizationAuditEvent.create({
+      data: {
+        id: auditId,
+        resourceType: "w1-rollback-sentinel",
+        resourceId: organizationId,
+        action: "sentinel",
+        outcome: "ALLOW",
+        correlationId,
+        metadata: { fixture: "synthetic-sentinel" },
+      },
+    });
+
+    await assert.rejects(
+      prisma.$transaction(async (tx) => {
+        await tx.organization.create({
+          data: { id: organizationId, name: `Synthetic rollback ${suffix}` },
+        });
+        await tx.authorizationAuditEvent.create({
+          data: {
+            id: auditId,
+            resourceType: "w1-rollback-attempt",
+            resourceId: organizationId,
+            action: "synthetic-write",
+            outcome: "ALLOW",
+            correlationId,
+          },
+        });
+      }),
+    );
+
+    const persistedOrganization = await independentClient.organization.findUnique({
+      where: { id: organizationId },
+    });
+    assert.equal(persistedOrganization, null, "earlier write must roll back in PostgreSQL");
+
+    const persistedAudit = await independentClient.authorizationAuditEvent.findUnique({
+      where: { id: auditId },
+    });
+    assert.ok(persistedAudit, "the pre-transaction sentinel remains committed");
+    assert.equal(persistedAudit.action, "sentinel");
+    assert.equal(persistedAudit.resourceType, "w1-rollback-sentinel");
+  } finally {
+    await independentClient.organization.deleteMany({ where: { id: organizationId } });
+    await prisma.authorizationAuditEvent.deleteMany({ where: { id: auditId, correlationId } });
+    await independentClient.$disconnect();
   }
 });

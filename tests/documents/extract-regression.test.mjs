@@ -1,0 +1,28 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { extractDocument } from "../../lib/extract.ts";
+
+const PDF = Buffer.from("JVBERi0xLjMKJZOMi54gUmVwb3JsYWJQREYgZG9jdW1lbnQgaHR0cDovL3d3dy5yZXBvcnRsYWIuY29tCjEgMCBvYmoKPDwKL0YxIDIgMCBSCj4+CmVuZG9iagoyIDAgb2JqCjw8Ci9CYXNlRm9udCAvSGVsdmV0aWNhIC9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nIC9OYW1lIC9GMSAvU3VidHlwZSAvVHlwZTEgL1R5cGUgL0ZvbnQKPj4KZW5kb2JqCjMgMCBvYmoKPDwKL0NvbnRlbnRzIDcgMCBSIC9NZWRpYUJveCBbIDAgMCAzMDAgMjAwIF0gL1BhcmVudCA2IDAgUiAvUmVzb3VyY2VzIDw8Ci9Gb250IDEgMCBSIC9Qcm9jU2V0IFsgL1BERiAvVGV4dCAvSW1hZ2VCIC9JbWFnZUMgL0ltYWdlSSBdCj4+IC9Sb3RhdGUgMCAvVHJhbnMgPDwKCj4+IAogIC9UeXBlIC9QYWdlCj4+CmVuZG9iago0IDAgb2JqCjw8Ci9QYWdlTW9kZSAvVXNlTm9uZSAvUGFnZXMgNiAwIFIgL1R5cGUgL0NhdGFsb2cKPj4KZW5kb2JqCjUgMCBvYmoKPDwKL0F1dGhvcjogYW5vbnltb3VzKSAvQ3JlYXRpb25EYXRlIChEOjIwMjYxMjA4MDAzMzExKzAzJzAwJykgL0NyZWF0b3IgKFJlcG9ydExhYikgL1Byb2R1Y2VyIChSZXBvcnRMYWIpCj4+CmVuZG9iago2IDAgb2JqCjw8Ci9Db3VudCAxIC9LaWRzIFsgMyAwIFIgXSAvVHlwZSAvUGFnZXMKPj4KZW5kb2JqCjcgMCBvYmoKPDwKL0xlbmd0aCAxMDAKPj4Kc3RyZWFtCjAuMDAgMC4wMCAwLjAwIHJnIEJUCi9GMSAxMiBUZgowIDAgVGQgKFJlZ3Jlc3Npb24gUERGIENsYXVzZS4pIFRqCkVUCmVuZHN0cmVhbQplbmRvYmoKeHJlZgowIDgKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDczIDAwMDAwIG4gCjAwMDAwMDAxMDQgMDAwMDAgbiAKMDAwMDAwMDIxMSAwMDAwMCBuIAowMDAwMDAwNDA0IDAwMDAwIG4gCjAwMDAwMDA0NzIgMDAwMDAgbiAKMDAwMDAwMDc2OCAwMDAwMCBuIAowMDAwMDAwODI3IDAwMDAwIG4gCnRyYWlsZXIKPDwKL1Jvb3QgNCAwIFIgL1NpemUgOAo+PgpzdGFydHhyZWYKMTAzMgolJUVPRg==", "base64");
+
+const DOCX = Buffer.from("UEsDBBQAAAAIACEEiF3mdcR+0gAAAIsBAAATAAAAW0NvbnRlbnRfVHlwZXNdLnhtbH2QvVLDMAzHX8XnlasVGBh6SToAKzD0BXSOkvjw11luad++Sls6cIVR+n/8ZLebQ/BqT4Vdip1+NI3e9O32mImVKJE7Pdea1wBsZwrIJmWKooypBKwylgky2i+cCJ6a5hlsipViXdWlQ/ftK42481W9HWR9oRTyrNXLxbiwOo05e2exig77OPyirK4EI8mzh2eX+UEMGu4SFuVvwDX3Ic8ubiD1iaW+YxAXfKcywJDsLkjS/F9z5840js7SLb+05ZIsMbs4BW9uSkAXf+6H83f3J1BLAwQUAAAACAAhBIhdXzOVUpUAAAAHAQAACwAAAF9yZWxzLy5yZWxzjc87DsIwDAbgq0Q+QJ0yMKCmXVi6Ii4QJW5T0TzkhNftycBAEQOjf//6LHfDw6/iRpyXGBS0jYSh70606lKD7JaURW2ErMCVkg6I2TjyOjcxUaibKbLXpY48Y9LmomfCnZR75E8DtqYYrQIebQvi/Ez0jx2naTF0jObqKZQfJ74aVdY8U1Fwj2zRvuOmsoB9h5sX+xdQSwMEFAAAAAgAIQSIXfSMt2mSAAAAyQAAABEAAAB3b3JkL2RvY3VtZW50LnhtbEWOzQ2DMAxGV4kyAKY99ID4WaHqBmlwAYnEkW0K3b4JPfTyLPvZn9wOR1jNG1kWip29VLUd+nZvRvJbwKgm6yjN3tlZNTUA4mcMTipKGLN7EQenueUJduIxMXkUWeIUVrjW9Q2CW6ItkU8aP6WmAi7Q/oETl3WKxq9uEzSKh1YtFFnIJ88TQa93hnPwy4L/n/0XUEsBAhQAFAAAAAgAIQSIXeZ1xH7SAAAAiwEAABMAAAAAAAAAAAAAAIABAAAAAFtDb250ZW50X1R5cGVzXS54bWxQSwECFAAUAAAACAAhBIhdXzOVUpUAAAAHAQAACwAAAAAAAAAAAAAAgAEDAQAAX3JlbHMvLnJlbHNQSwECFAAUAAAACAAhBIhd9Iy3aZIAAADJAAAAEQAAAAAAAAAAAAAAgAHBAQAAd29yZC9kb2N1bWVudC54bWxQSwUGAAAAAAMAAwC5AAAAggIAAAAA", "base64");
+
+const DOCX_MIME = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+
+test("extracts readable text from a valid PDF fixture", async () => {
+  const result = await extractDocument(PDF, "application/pdf");
+  assert.match(result.text, /Regression PDF Clause/i);
+  assert.equal(result.pageCount, 1);
+});
+
+test("extracts readable text from a valid DOCX fixture", async () => {
+  const result = await extractDocument(DOCX, DOCX_MIME);
+  assert.equal(result.text, "Regression clause text.");
+});
+
+test("rejects empty, malformed, and unsupported inputs", async () => {
+  await assert.rejects(extractDocument(Buffer.alloc(0), "application/pdf"));
+  await assert.rejects(extractDocument(Buffer.from("not a PDF"), "application/pdf"));
+  await assert.rejects(extractDocument(Buffer.from("not a DOCX"), DOCX_MIME));
+  await assert.rejects(extractDocument(PDF, "text/plain"), /Unsupported file type/);
+
+});

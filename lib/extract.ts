@@ -68,7 +68,7 @@ async function extractDocx(
 async function extractPdf(
   buffer: Buffer
 ): Promise<ExtractionResult> {
-  let parser: any = null;
+  let parser: InstanceType<typeof import("pdf-parse").PDFParse> | null = null;
 
   try {
     // pdfjs-dist expects browser graphics globals such as DOMMatrix.
@@ -76,15 +76,15 @@ async function extractPdf(
     const canvas = await import("@napi-rs/canvas");
 
     if (typeof globalThis.DOMMatrix === "undefined") {
-      (globalThis as any).DOMMatrix = canvas.DOMMatrix;
+      Object.assign(globalThis, { DOMMatrix: canvas.DOMMatrix });
     }
 
     if (typeof globalThis.ImageData === "undefined") {
-      (globalThis as any).ImageData = canvas.ImageData;
+      Object.assign(globalThis, { ImageData: canvas.ImageData });
     }
 
     if (typeof globalThis.Path2D === "undefined") {
-      (globalThis as any).Path2D = canvas.Path2D;
+      Object.assign(globalThis, { Path2D: canvas.Path2D });
     }
 
     // pdf-parse requires its worker to be initialized explicitly in

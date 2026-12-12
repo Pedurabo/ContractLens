@@ -52,6 +52,7 @@ export const AnyNull = runtime.AnyNull
 
 export const ModelName = {
   Document: 'Document',
+  DocumentUploadIntent: 'DocumentUploadIntent',
   DocumentChunk: 'DocumentChunk',
   Chat: 'Chat',
   Message: 'Message',
@@ -60,7 +61,21 @@ export const ModelName = {
   Session: 'Session',
   Account: 'Account',
   Verification: 'Verification',
-  ContractLensPrincipal: 'ContractLensPrincipal'
+  ContractLensPrincipal: 'ContractLensPrincipal',
+  MfaFactor: 'MfaFactor',
+  MfaChallenge: 'MfaChallenge',
+  MfaEvidence: 'MfaEvidence',
+  Organization: 'Organization',
+  Workspace: 'Workspace',
+  Membership: 'Membership',
+  ResourceGrant: 'ResourceGrant',
+  ResourceGrantPermission: 'ResourceGrantPermission',
+  ShareGrant: 'ShareGrant',
+  ShareGrantPermission: 'ShareGrantPermission',
+  ReviewerAssignment: 'ReviewerAssignment',
+  ReviewerAssignmentPermission: 'ReviewerAssignmentPermission',
+  ChatDocumentSource: 'ChatDocumentSource',
+  AuthorizationAuditEvent: 'AuthorizationAuditEvent'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -89,10 +104,42 @@ export const DocumentScalarFieldEnum = {
   status: 'status',
   errorMessage: 'errorMessage',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  organizationId: 'organizationId',
+  workspaceId: 'workspaceId',
+  createdByPrincipalId: 'createdByPrincipalId',
+  quarantined: 'quarantined',
+  objectReferenceId: 'objectReferenceId',
+  objectChecksum: 'objectChecksum',
+  objectSize: 'objectSize',
+  processingChecksum: 'processingChecksum',
+  processingProvenance: 'processingProvenance',
+  processingLeaseToken: 'processingLeaseToken',
+  processingLeaseExpiresAt: 'processingLeaseExpiresAt',
+  processingAttemptCount: 'processingAttemptCount'
 } as const
 
 export type DocumentScalarFieldEnum = (typeof DocumentScalarFieldEnum)[keyof typeof DocumentScalarFieldEnum]
+
+
+export const DocumentUploadIntentScalarFieldEnum = {
+  id: 'id',
+  principalId: 'principalId',
+  idempotencyKey: 'idempotencyKey',
+  requestChecksum: 'requestChecksum',
+  organizationId: 'organizationId',
+  workspaceId: 'workspaceId',
+  documentId: 'documentId',
+  objectReferenceId: 'objectReferenceId',
+  objectChecksum: 'objectChecksum',
+  objectSize: 'objectSize',
+  contentType: 'contentType',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DocumentUploadIntentScalarFieldEnum = (typeof DocumentUploadIntentScalarFieldEnum)[keyof typeof DocumentUploadIntentScalarFieldEnum]
 
 
 export const DocumentChunkScalarFieldEnum = {
@@ -112,6 +159,8 @@ export const ChatScalarFieldEnum = {
   id: 'id',
   documentId: 'documentId',
   title: 'title',
+  organizationId: 'organizationId',
+  workspaceId: 'workspaceId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -140,6 +189,7 @@ export const CitationScalarFieldEnum = {
   startChar: 'startChar',
   endChar: 'endChar',
   pageNumber: 'pageNumber',
+  sourceId: 'sourceId',
   createdAt: 'createdAt'
 } as const
 
@@ -207,12 +257,221 @@ export type VerificationScalarFieldEnum = (typeof VerificationScalarFieldEnum)[k
 export const ContractLensPrincipalScalarFieldEnum = {
   id: 'id',
   authUserId: 'authUserId',
+  principalType: 'principalType',
   status: 'status',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type ContractLensPrincipalScalarFieldEnum = (typeof ContractLensPrincipalScalarFieldEnum)[keyof typeof ContractLensPrincipalScalarFieldEnum]
+
+
+export const MfaFactorScalarFieldEnum = {
+  id: 'id',
+  principalId: 'principalId',
+  encryptedSecret: 'encryptedSecret',
+  status: 'status',
+  lastUsedStep: 'lastUsedStep',
+  version: 'version',
+  verifiedAt: 'verifiedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type MfaFactorScalarFieldEnum = (typeof MfaFactorScalarFieldEnum)[keyof typeof MfaFactorScalarFieldEnum]
+
+
+export const MfaChallengeScalarFieldEnum = {
+  id: 'id',
+  principalId: 'principalId',
+  sessionId: 'sessionId',
+  organizationId: 'organizationId',
+  environment: 'environment',
+  factorId: 'factorId',
+  action: 'action',
+  expiresAt: 'expiresAt',
+  assuranceExpiresAt: 'assuranceExpiresAt',
+  consumedAt: 'consumedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type MfaChallengeScalarFieldEnum = (typeof MfaChallengeScalarFieldEnum)[keyof typeof MfaChallengeScalarFieldEnum]
+
+
+export const MfaEvidenceScalarFieldEnum = {
+  id: 'id',
+  challengeId: 'challengeId',
+  principalId: 'principalId',
+  sessionId: 'sessionId',
+  organizationId: 'organizationId',
+  environment: 'environment',
+  action: 'action',
+  factorId: 'factorId',
+  factorVersion: 'factorVersion',
+  assuranceLevel: 'assuranceLevel',
+  verifiedAt: 'verifiedAt',
+  expiresAt: 'expiresAt'
+} as const
+
+export type MfaEvidenceScalarFieldEnum = (typeof MfaEvidenceScalarFieldEnum)[keyof typeof MfaEvidenceScalarFieldEnum]
+
+
+export const OrganizationScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  status: 'status',
+  defaultWorkspaceId: 'defaultWorkspaceId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type OrganizationScalarFieldEnum = (typeof OrganizationScalarFieldEnum)[keyof typeof OrganizationScalarFieldEnum]
+
+
+export const WorkspaceScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  name: 'name',
+  status: 'status',
+  isDefault: 'isDefault',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type WorkspaceScalarFieldEnum = (typeof WorkspaceScalarFieldEnum)[keyof typeof WorkspaceScalarFieldEnum]
+
+
+export const MembershipScalarFieldEnum = {
+  id: 'id',
+  principalId: 'principalId',
+  organizationId: 'organizationId',
+  role: 'role',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type MembershipScalarFieldEnum = (typeof MembershipScalarFieldEnum)[keyof typeof MembershipScalarFieldEnum]
+
+
+export const ResourceGrantScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  workspaceId: 'workspaceId',
+  documentId: 'documentId',
+  recipientPrincipalId: 'recipientPrincipalId',
+  grantorPrincipalId: 'grantorPrincipalId',
+  grantorMembershipId: 'grantorMembershipId',
+  grantorPolicyVersion: 'grantorPolicyVersion',
+  status: 'status',
+  startsAt: 'startsAt',
+  expiresAt: 'expiresAt',
+  revokedAt: 'revokedAt',
+  reason: 'reason',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ResourceGrantScalarFieldEnum = (typeof ResourceGrantScalarFieldEnum)[keyof typeof ResourceGrantScalarFieldEnum]
+
+
+export const ResourceGrantPermissionScalarFieldEnum = {
+  id: 'id',
+  grantId: 'grantId',
+  action: 'action'
+} as const
+
+export type ResourceGrantPermissionScalarFieldEnum = (typeof ResourceGrantPermissionScalarFieldEnum)[keyof typeof ResourceGrantPermissionScalarFieldEnum]
+
+
+export const ShareGrantScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  workspaceId: 'workspaceId',
+  documentId: 'documentId',
+  recipientPrincipalId: 'recipientPrincipalId',
+  grantorPrincipalId: 'grantorPrincipalId',
+  grantorMembershipId: 'grantorMembershipId',
+  grantorPolicyVersion: 'grantorPolicyVersion',
+  status: 'status',
+  startsAt: 'startsAt',
+  expiresAt: 'expiresAt',
+  revokedAt: 'revokedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ShareGrantScalarFieldEnum = (typeof ShareGrantScalarFieldEnum)[keyof typeof ShareGrantScalarFieldEnum]
+
+
+export const ShareGrantPermissionScalarFieldEnum = {
+  id: 'id',
+  shareGrantId: 'shareGrantId',
+  action: 'action'
+} as const
+
+export type ShareGrantPermissionScalarFieldEnum = (typeof ShareGrantPermissionScalarFieldEnum)[keyof typeof ShareGrantPermissionScalarFieldEnum]
+
+
+export const ReviewerAssignmentScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  workspaceId: 'workspaceId',
+  documentId: 'documentId',
+  assigneePrincipalId: 'assigneePrincipalId',
+  assignorPrincipalId: 'assignorPrincipalId',
+  assignorMembershipId: 'assignorMembershipId',
+  assignorPolicyVersion: 'assignorPolicyVersion',
+  status: 'status',
+  startsAt: 'startsAt',
+  expiresAt: 'expiresAt',
+  revokedAt: 'revokedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ReviewerAssignmentScalarFieldEnum = (typeof ReviewerAssignmentScalarFieldEnum)[keyof typeof ReviewerAssignmentScalarFieldEnum]
+
+
+export const ReviewerAssignmentPermissionScalarFieldEnum = {
+  id: 'id',
+  assignmentId: 'assignmentId',
+  action: 'action'
+} as const
+
+export type ReviewerAssignmentPermissionScalarFieldEnum = (typeof ReviewerAssignmentPermissionScalarFieldEnum)[keyof typeof ReviewerAssignmentPermissionScalarFieldEnum]
+
+
+export const ChatDocumentSourceScalarFieldEnum = {
+  id: 'id',
+  chatId: 'chatId',
+  documentId: 'documentId',
+  organizationId: 'organizationId',
+  workspaceId: 'workspaceId',
+  sourceOrder: 'sourceOrder',
+  sourceKind: 'sourceKind',
+  createdAt: 'createdAt'
+} as const
+
+export type ChatDocumentSourceScalarFieldEnum = (typeof ChatDocumentSourceScalarFieldEnum)[keyof typeof ChatDocumentSourceScalarFieldEnum]
+
+
+export const AuthorizationAuditEventScalarFieldEnum = {
+  id: 'id',
+  actorPrincipalId: 'actorPrincipalId',
+  systemActor: 'systemActor',
+  organizationId: 'organizationId',
+  resourceType: 'resourceType',
+  resourceId: 'resourceId',
+  action: 'action',
+  outcome: 'outcome',
+  reasonCode: 'reasonCode',
+  correlationId: 'correlationId',
+  occurredAt: 'occurredAt',
+  metadata: 'metadata'
+} as const
+
+export type AuthorizationAuditEventScalarFieldEnum = (typeof AuthorizationAuditEventScalarFieldEnum)[keyof typeof AuthorizationAuditEventScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -223,12 +482,29 @@ export const SortOrder = {
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
 
 
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
 export const QueryMode = {
   default: 'default',
   insensitive: 'insensitive'
 } as const
 
 export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
+
+
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
 
 
 export const NullsOrder = {

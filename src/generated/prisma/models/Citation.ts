@@ -47,6 +47,7 @@ export type CitationMinAggregateOutputType = {
   startChar: number | null
   endChar: number | null
   pageNumber: number | null
+  sourceId: string | null
   createdAt: Date | null
 }
 
@@ -59,6 +60,7 @@ export type CitationMaxAggregateOutputType = {
   startChar: number | null
   endChar: number | null
   pageNumber: number | null
+  sourceId: string | null
   createdAt: Date | null
 }
 
@@ -71,6 +73,7 @@ export type CitationCountAggregateOutputType = {
   startChar: number
   endChar: number
   pageNumber: number
+  sourceId: number
   createdAt: number
   _all: number
 }
@@ -97,6 +100,7 @@ export type CitationMinAggregateInputType = {
   startChar?: true
   endChar?: true
   pageNumber?: true
+  sourceId?: true
   createdAt?: true
 }
 
@@ -109,6 +113,7 @@ export type CitationMaxAggregateInputType = {
   startChar?: true
   endChar?: true
   pageNumber?: true
+  sourceId?: true
   createdAt?: true
 }
 
@@ -121,6 +126,7 @@ export type CitationCountAggregateInputType = {
   startChar?: true
   endChar?: true
   pageNumber?: true
+  sourceId?: true
   createdAt?: true
   _all?: true
 }
@@ -220,6 +226,7 @@ export type CitationGroupByOutputType = {
   startChar: number | null
   endChar: number | null
   pageNumber: number | null
+  sourceId: string | null
   createdAt: Date
   _count: CitationCountAggregateOutputType | null
   _avg: CitationAvgAggregateOutputType | null
@@ -255,9 +262,11 @@ export type CitationWhereInput = {
   startChar?: Prisma.IntNullableFilter<"Citation"> | number | null
   endChar?: Prisma.IntNullableFilter<"Citation"> | number | null
   pageNumber?: Prisma.IntNullableFilter<"Citation"> | number | null
+  sourceId?: Prisma.StringNullableFilter<"Citation"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Citation"> | Date | string
   message?: Prisma.XOR<Prisma.MessageScalarRelationFilter, Prisma.MessageWhereInput>
   document?: Prisma.XOR<Prisma.DocumentScalarRelationFilter, Prisma.DocumentWhereInput>
+  source?: Prisma.XOR<Prisma.ChatDocumentSourceNullableScalarRelationFilter, Prisma.ChatDocumentSourceWhereInput> | null
 }
 
 export type CitationOrderByWithRelationInput = {
@@ -269,9 +278,11 @@ export type CitationOrderByWithRelationInput = {
   startChar?: Prisma.SortOrderInput | Prisma.SortOrder
   endChar?: Prisma.SortOrderInput | Prisma.SortOrder
   pageNumber?: Prisma.SortOrderInput | Prisma.SortOrder
+  sourceId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   message?: Prisma.MessageOrderByWithRelationInput
   document?: Prisma.DocumentOrderByWithRelationInput
+  source?: Prisma.ChatDocumentSourceOrderByWithRelationInput
 }
 
 export type CitationWhereUniqueInput = Prisma.AtLeast<{
@@ -286,9 +297,11 @@ export type CitationWhereUniqueInput = Prisma.AtLeast<{
   startChar?: Prisma.IntNullableFilter<"Citation"> | number | null
   endChar?: Prisma.IntNullableFilter<"Citation"> | number | null
   pageNumber?: Prisma.IntNullableFilter<"Citation"> | number | null
+  sourceId?: Prisma.StringNullableFilter<"Citation"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Citation"> | Date | string
   message?: Prisma.XOR<Prisma.MessageScalarRelationFilter, Prisma.MessageWhereInput>
   document?: Prisma.XOR<Prisma.DocumentScalarRelationFilter, Prisma.DocumentWhereInput>
+  source?: Prisma.XOR<Prisma.ChatDocumentSourceNullableScalarRelationFilter, Prisma.ChatDocumentSourceWhereInput> | null
 }, "id">
 
 export type CitationOrderByWithAggregationInput = {
@@ -300,6 +313,7 @@ export type CitationOrderByWithAggregationInput = {
   startChar?: Prisma.SortOrderInput | Prisma.SortOrder
   endChar?: Prisma.SortOrderInput | Prisma.SortOrder
   pageNumber?: Prisma.SortOrderInput | Prisma.SortOrder
+  sourceId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.CitationCountOrderByAggregateInput
   _avg?: Prisma.CitationAvgOrderByAggregateInput
@@ -320,6 +334,7 @@ export type CitationScalarWhereWithAggregatesInput = {
   startChar?: Prisma.IntNullableWithAggregatesFilter<"Citation"> | number | null
   endChar?: Prisma.IntNullableWithAggregatesFilter<"Citation"> | number | null
   pageNumber?: Prisma.IntNullableWithAggregatesFilter<"Citation"> | number | null
+  sourceId?: Prisma.StringNullableWithAggregatesFilter<"Citation"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Citation"> | Date | string
 }
 
@@ -333,6 +348,7 @@ export type CitationCreateInput = {
   createdAt?: Date | string
   message: Prisma.MessageCreateNestedOneWithoutCitationsInput
   document: Prisma.DocumentCreateNestedOneWithoutCitationsInput
+  source?: Prisma.ChatDocumentSourceCreateNestedOneWithoutCitationsInput
 }
 
 export type CitationUncheckedCreateInput = {
@@ -344,6 +360,7 @@ export type CitationUncheckedCreateInput = {
   startChar?: number | null
   endChar?: number | null
   pageNumber?: number | null
+  sourceId?: string | null
   createdAt?: Date | string
 }
 
@@ -357,6 +374,7 @@ export type CitationUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   message?: Prisma.MessageUpdateOneRequiredWithoutCitationsNestedInput
   document?: Prisma.DocumentUpdateOneRequiredWithoutCitationsNestedInput
+  source?: Prisma.ChatDocumentSourceUpdateOneWithoutCitationsNestedInput
 }
 
 export type CitationUncheckedUpdateInput = {
@@ -368,6 +386,7 @@ export type CitationUncheckedUpdateInput = {
   startChar?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   endChar?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   pageNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sourceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -380,6 +399,7 @@ export type CitationCreateManyInput = {
   startChar?: number | null
   endChar?: number | null
   pageNumber?: number | null
+  sourceId?: string | null
   createdAt?: Date | string
 }
 
@@ -402,6 +422,7 @@ export type CitationUncheckedUpdateManyInput = {
   startChar?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   endChar?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   pageNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sourceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -424,6 +445,7 @@ export type CitationCountOrderByAggregateInput = {
   startChar?: Prisma.SortOrder
   endChar?: Prisma.SortOrder
   pageNumber?: Prisma.SortOrder
+  sourceId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -442,6 +464,7 @@ export type CitationMaxOrderByAggregateInput = {
   startChar?: Prisma.SortOrder
   endChar?: Prisma.SortOrder
   pageNumber?: Prisma.SortOrder
+  sourceId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -454,6 +477,7 @@ export type CitationMinOrderByAggregateInput = {
   startChar?: Prisma.SortOrder
   endChar?: Prisma.SortOrder
   pageNumber?: Prisma.SortOrder
+  sourceId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -547,6 +571,48 @@ export type CitationUncheckedUpdateManyWithoutMessageNestedInput = {
   deleteMany?: Prisma.CitationScalarWhereInput | Prisma.CitationScalarWhereInput[]
 }
 
+export type CitationCreateNestedManyWithoutSourceInput = {
+  create?: Prisma.XOR<Prisma.CitationCreateWithoutSourceInput, Prisma.CitationUncheckedCreateWithoutSourceInput> | Prisma.CitationCreateWithoutSourceInput[] | Prisma.CitationUncheckedCreateWithoutSourceInput[]
+  connectOrCreate?: Prisma.CitationCreateOrConnectWithoutSourceInput | Prisma.CitationCreateOrConnectWithoutSourceInput[]
+  createMany?: Prisma.CitationCreateManySourceInputEnvelope
+  connect?: Prisma.CitationWhereUniqueInput | Prisma.CitationWhereUniqueInput[]
+}
+
+export type CitationUncheckedCreateNestedManyWithoutSourceInput = {
+  create?: Prisma.XOR<Prisma.CitationCreateWithoutSourceInput, Prisma.CitationUncheckedCreateWithoutSourceInput> | Prisma.CitationCreateWithoutSourceInput[] | Prisma.CitationUncheckedCreateWithoutSourceInput[]
+  connectOrCreate?: Prisma.CitationCreateOrConnectWithoutSourceInput | Prisma.CitationCreateOrConnectWithoutSourceInput[]
+  createMany?: Prisma.CitationCreateManySourceInputEnvelope
+  connect?: Prisma.CitationWhereUniqueInput | Prisma.CitationWhereUniqueInput[]
+}
+
+export type CitationUpdateManyWithoutSourceNestedInput = {
+  create?: Prisma.XOR<Prisma.CitationCreateWithoutSourceInput, Prisma.CitationUncheckedCreateWithoutSourceInput> | Prisma.CitationCreateWithoutSourceInput[] | Prisma.CitationUncheckedCreateWithoutSourceInput[]
+  connectOrCreate?: Prisma.CitationCreateOrConnectWithoutSourceInput | Prisma.CitationCreateOrConnectWithoutSourceInput[]
+  upsert?: Prisma.CitationUpsertWithWhereUniqueWithoutSourceInput | Prisma.CitationUpsertWithWhereUniqueWithoutSourceInput[]
+  createMany?: Prisma.CitationCreateManySourceInputEnvelope
+  set?: Prisma.CitationWhereUniqueInput | Prisma.CitationWhereUniqueInput[]
+  disconnect?: Prisma.CitationWhereUniqueInput | Prisma.CitationWhereUniqueInput[]
+  delete?: Prisma.CitationWhereUniqueInput | Prisma.CitationWhereUniqueInput[]
+  connect?: Prisma.CitationWhereUniqueInput | Prisma.CitationWhereUniqueInput[]
+  update?: Prisma.CitationUpdateWithWhereUniqueWithoutSourceInput | Prisma.CitationUpdateWithWhereUniqueWithoutSourceInput[]
+  updateMany?: Prisma.CitationUpdateManyWithWhereWithoutSourceInput | Prisma.CitationUpdateManyWithWhereWithoutSourceInput[]
+  deleteMany?: Prisma.CitationScalarWhereInput | Prisma.CitationScalarWhereInput[]
+}
+
+export type CitationUncheckedUpdateManyWithoutSourceNestedInput = {
+  create?: Prisma.XOR<Prisma.CitationCreateWithoutSourceInput, Prisma.CitationUncheckedCreateWithoutSourceInput> | Prisma.CitationCreateWithoutSourceInput[] | Prisma.CitationUncheckedCreateWithoutSourceInput[]
+  connectOrCreate?: Prisma.CitationCreateOrConnectWithoutSourceInput | Prisma.CitationCreateOrConnectWithoutSourceInput[]
+  upsert?: Prisma.CitationUpsertWithWhereUniqueWithoutSourceInput | Prisma.CitationUpsertWithWhereUniqueWithoutSourceInput[]
+  createMany?: Prisma.CitationCreateManySourceInputEnvelope
+  set?: Prisma.CitationWhereUniqueInput | Prisma.CitationWhereUniqueInput[]
+  disconnect?: Prisma.CitationWhereUniqueInput | Prisma.CitationWhereUniqueInput[]
+  delete?: Prisma.CitationWhereUniqueInput | Prisma.CitationWhereUniqueInput[]
+  connect?: Prisma.CitationWhereUniqueInput | Prisma.CitationWhereUniqueInput[]
+  update?: Prisma.CitationUpdateWithWhereUniqueWithoutSourceInput | Prisma.CitationUpdateWithWhereUniqueWithoutSourceInput[]
+  updateMany?: Prisma.CitationUpdateManyWithWhereWithoutSourceInput | Prisma.CitationUpdateManyWithWhereWithoutSourceInput[]
+  deleteMany?: Prisma.CitationScalarWhereInput | Prisma.CitationScalarWhereInput[]
+}
+
 export type CitationCreateWithoutDocumentInput = {
   id?: string
   quote: string
@@ -556,6 +622,7 @@ export type CitationCreateWithoutDocumentInput = {
   pageNumber?: number | null
   createdAt?: Date | string
   message: Prisma.MessageCreateNestedOneWithoutCitationsInput
+  source?: Prisma.ChatDocumentSourceCreateNestedOneWithoutCitationsInput
 }
 
 export type CitationUncheckedCreateWithoutDocumentInput = {
@@ -566,6 +633,7 @@ export type CitationUncheckedCreateWithoutDocumentInput = {
   startChar?: number | null
   endChar?: number | null
   pageNumber?: number | null
+  sourceId?: string | null
   createdAt?: Date | string
 }
 
@@ -607,6 +675,7 @@ export type CitationScalarWhereInput = {
   startChar?: Prisma.IntNullableFilter<"Citation"> | number | null
   endChar?: Prisma.IntNullableFilter<"Citation"> | number | null
   pageNumber?: Prisma.IntNullableFilter<"Citation"> | number | null
+  sourceId?: Prisma.StringNullableFilter<"Citation"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Citation"> | Date | string
 }
 
@@ -619,6 +688,7 @@ export type CitationCreateWithoutMessageInput = {
   pageNumber?: number | null
   createdAt?: Date | string
   document: Prisma.DocumentCreateNestedOneWithoutCitationsInput
+  source?: Prisma.ChatDocumentSourceCreateNestedOneWithoutCitationsInput
 }
 
 export type CitationUncheckedCreateWithoutMessageInput = {
@@ -629,6 +699,7 @@ export type CitationUncheckedCreateWithoutMessageInput = {
   startChar?: number | null
   endChar?: number | null
   pageNumber?: number | null
+  sourceId?: string | null
   createdAt?: Date | string
 }
 
@@ -658,6 +729,56 @@ export type CitationUpdateManyWithWhereWithoutMessageInput = {
   data: Prisma.XOR<Prisma.CitationUpdateManyMutationInput, Prisma.CitationUncheckedUpdateManyWithoutMessageInput>
 }
 
+export type CitationCreateWithoutSourceInput = {
+  id?: string
+  quote: string
+  verified?: boolean
+  startChar?: number | null
+  endChar?: number | null
+  pageNumber?: number | null
+  createdAt?: Date | string
+  message: Prisma.MessageCreateNestedOneWithoutCitationsInput
+  document: Prisma.DocumentCreateNestedOneWithoutCitationsInput
+}
+
+export type CitationUncheckedCreateWithoutSourceInput = {
+  id?: string
+  messageId: string
+  documentId: string
+  quote: string
+  verified?: boolean
+  startChar?: number | null
+  endChar?: number | null
+  pageNumber?: number | null
+  createdAt?: Date | string
+}
+
+export type CitationCreateOrConnectWithoutSourceInput = {
+  where: Prisma.CitationWhereUniqueInput
+  create: Prisma.XOR<Prisma.CitationCreateWithoutSourceInput, Prisma.CitationUncheckedCreateWithoutSourceInput>
+}
+
+export type CitationCreateManySourceInputEnvelope = {
+  data: Prisma.CitationCreateManySourceInput | Prisma.CitationCreateManySourceInput[]
+  skipDuplicates?: boolean
+}
+
+export type CitationUpsertWithWhereUniqueWithoutSourceInput = {
+  where: Prisma.CitationWhereUniqueInput
+  update: Prisma.XOR<Prisma.CitationUpdateWithoutSourceInput, Prisma.CitationUncheckedUpdateWithoutSourceInput>
+  create: Prisma.XOR<Prisma.CitationCreateWithoutSourceInput, Prisma.CitationUncheckedCreateWithoutSourceInput>
+}
+
+export type CitationUpdateWithWhereUniqueWithoutSourceInput = {
+  where: Prisma.CitationWhereUniqueInput
+  data: Prisma.XOR<Prisma.CitationUpdateWithoutSourceInput, Prisma.CitationUncheckedUpdateWithoutSourceInput>
+}
+
+export type CitationUpdateManyWithWhereWithoutSourceInput = {
+  where: Prisma.CitationScalarWhereInput
+  data: Prisma.XOR<Prisma.CitationUpdateManyMutationInput, Prisma.CitationUncheckedUpdateManyWithoutSourceInput>
+}
+
 export type CitationCreateManyDocumentInput = {
   id?: string
   messageId: string
@@ -666,6 +787,7 @@ export type CitationCreateManyDocumentInput = {
   startChar?: number | null
   endChar?: number | null
   pageNumber?: number | null
+  sourceId?: string | null
   createdAt?: Date | string
 }
 
@@ -678,6 +800,7 @@ export type CitationUpdateWithoutDocumentInput = {
   pageNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   message?: Prisma.MessageUpdateOneRequiredWithoutCitationsNestedInput
+  source?: Prisma.ChatDocumentSourceUpdateOneWithoutCitationsNestedInput
 }
 
 export type CitationUncheckedUpdateWithoutDocumentInput = {
@@ -688,6 +811,7 @@ export type CitationUncheckedUpdateWithoutDocumentInput = {
   startChar?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   endChar?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   pageNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sourceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -699,6 +823,7 @@ export type CitationUncheckedUpdateManyWithoutDocumentInput = {
   startChar?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   endChar?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   pageNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sourceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -710,6 +835,7 @@ export type CitationCreateManyMessageInput = {
   startChar?: number | null
   endChar?: number | null
   pageNumber?: number | null
+  sourceId?: string | null
   createdAt?: Date | string
 }
 
@@ -722,6 +848,7 @@ export type CitationUpdateWithoutMessageInput = {
   pageNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   document?: Prisma.DocumentUpdateOneRequiredWithoutCitationsNestedInput
+  source?: Prisma.ChatDocumentSourceUpdateOneWithoutCitationsNestedInput
 }
 
 export type CitationUncheckedUpdateWithoutMessageInput = {
@@ -732,11 +859,61 @@ export type CitationUncheckedUpdateWithoutMessageInput = {
   startChar?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   endChar?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   pageNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sourceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type CitationUncheckedUpdateManyWithoutMessageInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  documentId?: Prisma.StringFieldUpdateOperationsInput | string
+  quote?: Prisma.StringFieldUpdateOperationsInput | string
+  verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  startChar?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  endChar?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  pageNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sourceId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type CitationCreateManySourceInput = {
+  id?: string
+  messageId: string
+  documentId: string
+  quote: string
+  verified?: boolean
+  startChar?: number | null
+  endChar?: number | null
+  pageNumber?: number | null
+  createdAt?: Date | string
+}
+
+export type CitationUpdateWithoutSourceInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  quote?: Prisma.StringFieldUpdateOperationsInput | string
+  verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  startChar?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  endChar?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  pageNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  message?: Prisma.MessageUpdateOneRequiredWithoutCitationsNestedInput
+  document?: Prisma.DocumentUpdateOneRequiredWithoutCitationsNestedInput
+}
+
+export type CitationUncheckedUpdateWithoutSourceInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  messageId?: Prisma.StringFieldUpdateOperationsInput | string
+  documentId?: Prisma.StringFieldUpdateOperationsInput | string
+  quote?: Prisma.StringFieldUpdateOperationsInput | string
+  verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  startChar?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  endChar?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  pageNumber?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type CitationUncheckedUpdateManyWithoutSourceInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  messageId?: Prisma.StringFieldUpdateOperationsInput | string
   documentId?: Prisma.StringFieldUpdateOperationsInput | string
   quote?: Prisma.StringFieldUpdateOperationsInput | string
   verified?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -757,9 +934,11 @@ export type CitationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   startChar?: boolean
   endChar?: boolean
   pageNumber?: boolean
+  sourceId?: boolean
   createdAt?: boolean
   message?: boolean | Prisma.MessageDefaultArgs<ExtArgs>
   document?: boolean | Prisma.DocumentDefaultArgs<ExtArgs>
+  source?: boolean | Prisma.Citation$sourceArgs<ExtArgs>
 }, ExtArgs["result"]["citation"]>
 
 export type CitationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -771,9 +950,11 @@ export type CitationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   startChar?: boolean
   endChar?: boolean
   pageNumber?: boolean
+  sourceId?: boolean
   createdAt?: boolean
   message?: boolean | Prisma.MessageDefaultArgs<ExtArgs>
   document?: boolean | Prisma.DocumentDefaultArgs<ExtArgs>
+  source?: boolean | Prisma.Citation$sourceArgs<ExtArgs>
 }, ExtArgs["result"]["citation"]>
 
 export type CitationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -785,9 +966,11 @@ export type CitationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   startChar?: boolean
   endChar?: boolean
   pageNumber?: boolean
+  sourceId?: boolean
   createdAt?: boolean
   message?: boolean | Prisma.MessageDefaultArgs<ExtArgs>
   document?: boolean | Prisma.DocumentDefaultArgs<ExtArgs>
+  source?: boolean | Prisma.Citation$sourceArgs<ExtArgs>
 }, ExtArgs["result"]["citation"]>
 
 export type CitationSelectScalar = {
@@ -799,21 +982,25 @@ export type CitationSelectScalar = {
   startChar?: boolean
   endChar?: boolean
   pageNumber?: boolean
+  sourceId?: boolean
   createdAt?: boolean
 }
 
-export type CitationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "messageId" | "documentId" | "quote" | "verified" | "startChar" | "endChar" | "pageNumber" | "createdAt", ExtArgs["result"]["citation"]>
+export type CitationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "messageId" | "documentId" | "quote" | "verified" | "startChar" | "endChar" | "pageNumber" | "sourceId" | "createdAt", ExtArgs["result"]["citation"]>
 export type CitationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   message?: boolean | Prisma.MessageDefaultArgs<ExtArgs>
   document?: boolean | Prisma.DocumentDefaultArgs<ExtArgs>
+  source?: boolean | Prisma.Citation$sourceArgs<ExtArgs>
 }
 export type CitationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   message?: boolean | Prisma.MessageDefaultArgs<ExtArgs>
   document?: boolean | Prisma.DocumentDefaultArgs<ExtArgs>
+  source?: boolean | Prisma.Citation$sourceArgs<ExtArgs>
 }
 export type CitationIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   message?: boolean | Prisma.MessageDefaultArgs<ExtArgs>
   document?: boolean | Prisma.DocumentDefaultArgs<ExtArgs>
+  source?: boolean | Prisma.Citation$sourceArgs<ExtArgs>
 }
 
 export type $CitationPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -821,6 +1008,7 @@ export type $CitationPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
   objects: {
     message: Prisma.$MessagePayload<ExtArgs>
     document: Prisma.$DocumentPayload<ExtArgs>
+    source: Prisma.$ChatDocumentSourcePayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -831,6 +1019,7 @@ export type $CitationPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     startChar: number | null
     endChar: number | null
     pageNumber: number | null
+    sourceId: string | null
     createdAt: Date
   }, ExtArgs["result"]["citation"]>
   composites: {}
@@ -1228,6 +1417,7 @@ export interface Prisma__CitationClient<T, Null = never, ExtArgs extends runtime
   readonly [Symbol.toStringTag]: "PrismaPromise"
   message<T extends Prisma.MessageDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MessageDefaultArgs<ExtArgs>>): Prisma.Prisma__MessageClient<runtime.Types.Result.GetResult<Prisma.$MessagePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   document<T extends Prisma.DocumentDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DocumentDefaultArgs<ExtArgs>>): Prisma.Prisma__DocumentClient<runtime.Types.Result.GetResult<Prisma.$DocumentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  source<T extends Prisma.Citation$sourceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Citation$sourceArgs<ExtArgs>>): Prisma.Prisma__ChatDocumentSourceClient<runtime.Types.Result.GetResult<Prisma.$ChatDocumentSourcePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1265,6 +1455,7 @@ export interface CitationFieldRefs {
   readonly startChar: Prisma.FieldRef<"Citation", 'Int'>
   readonly endChar: Prisma.FieldRef<"Citation", 'Int'>
   readonly pageNumber: Prisma.FieldRef<"Citation", 'Int'>
+  readonly sourceId: Prisma.FieldRef<"Citation", 'String'>
   readonly createdAt: Prisma.FieldRef<"Citation", 'DateTime'>
 }
     
@@ -1664,6 +1855,25 @@ export type CitationDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Inte
    * Limit how many Citations to delete.
    */
   limit?: number
+}
+
+/**
+ * Citation.source
+ */
+export type Citation$sourceArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ChatDocumentSource
+   */
+  select?: Prisma.ChatDocumentSourceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ChatDocumentSource
+   */
+  omit?: Prisma.ChatDocumentSourceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ChatDocumentSourceInclude<ExtArgs> | null
+  where?: Prisma.ChatDocumentSourceWhereInput
 }
 
 /**

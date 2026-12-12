@@ -2,6 +2,7 @@ import { toNextJsHandler } from "better-auth/next-js";
 import { prisma } from "@/lib/prisma";
 import { getAuth } from "@/lib/auth/server";
 import { isSessionWithinPolicy } from "@/lib/auth/session-policy";
+import { challenge as mfaChallenge, confirm as mfaConfirm, disable as mfaDisable, enroll as mfaEnroll, verify as mfaVerify } from "@/lib/auth/mfa-routes";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -30,6 +31,13 @@ export async function GET(request: Request): Promise<Response> {
 }
 
 export async function POST(request: Request): Promise<Response> {
+  const mfaPath = new URL(request.url).pathname;
+  if (mfaPath === "/api/auth/mfa/enroll") return mfaEnroll(request);
+  if (mfaPath === "/api/auth/mfa/confirm") return mfaConfirm(request);
+  if (mfaPath === "/api/auth/mfa/challenge") return mfaChallenge(request);
+  if (mfaPath === "/api/auth/mfa/verify") return mfaVerify(request);
+  if (mfaPath === "/api/auth/mfa/disable") return mfaDisable(request);
+
   const auth = getAuth();
   const handler = toNextJsHandler(auth);
   const isEmailSignIn = new URL(request.url).pathname.endsWith("/sign-in/email");

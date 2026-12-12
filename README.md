@@ -200,6 +200,35 @@ This separates model reasoning from evidence integrity: the application itself d
 
 ---
 
+## Security and Compliance
+
+ContractLens is designed with a multi-layered security architecture to protect sensitive legal documents.
+
+### Identity and Access Management
+
+- **Genuine A1 MFA**: Mandatory multi-factor authentication (TOTP RFC 6238) with AES-256-GCM encrypted secrets for high-assurance operations.
+- **Tenant Isolation**: Strict logical separation of data using server-derived tenant context.
+- **Principal-Based Authorization**: Fine-grained access control for internal members and external collaborators.
+
+### Data Protection
+
+- **Private Object Storage**: S3-compatible storage using AWS SigV4 for private, time-limited access.
+- **Integrity Verification**: End-to-end SHA-256 checksum validation for all document reads and writes.
+- **Quarantine Lifecycle**: All uploaded documents start in a quarantined state and are only released after trusted processing and provenance verification.
+
+### Auditing and Governance
+
+- **Append-Oriented Audit Logs**: Immutable authorization audit records for all security-sensitive operations.
+- **Metadata Privacy**: Strict enforcement of audit metadata allowlists to prevent accidental disclosure of sensitive information in logs.
+- **Processing Provenance**: Detailed records of document processing, including processor versions and source integrity signatures.
+
+### Infrastructure Security
+
+- **Least-Privilege Database Roles**: Restricted runtime database permissions to minimize the blast radius of any potential compromise.
+- **Secure Fail-Closed Design**: The application defaults to denying access or processing if any security constraint (MFA, checksum, lease) cannot be verified.
+
+---
+
 ## Technology Stack
 
 - Next.js 16
@@ -275,3 +304,4 @@ prisma/
 src/
   generated/
     prisma/
+```

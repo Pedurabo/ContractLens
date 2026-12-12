@@ -1,8 +1,6 @@
 import "server-only";
 
-import { prisma } from "@/lib/prisma";
-import { getAuth } from "@/lib/auth/server";
-import { isSessionWithinPolicy } from "@/lib/auth/session-policy";
+import { getClerkAuthenticatedPrincipal } from "@/lib/auth/clerk-session";
 
 export type AuthenticatedPrincipal = {
   id: string;
@@ -11,33 +9,13 @@ export type AuthenticatedPrincipal = {
 };
 
 /**
- * Resolve identity only from a freshly validated Better Auth database session.
- * A principal must also have a verified email and an active ContractLens status.
+ * Resolve identity through the validated Clerk session and trusted ContractLens principal mapping.
+ * The Clerk resolver requires a verified email and an active ContractLens principal.
  */
 export async function getAuthenticatedPrincipal(
-  request: Request,
+  _request: Request,
 ): Promise<AuthenticatedPrincipal | null> {
-  const sessionResult = await getAuth().api.getSession({
-    headers: request.headers,
-    query: { disableCookieCache: true },
-  });
-
-  if (!sessionResult) return null;
-  if (!isSessionWithinPolicy(sessionResult.session)) return null;
-  if (!sessionResult.user.emailVerified) return null;
-
-  const principal = await prisma.contractLensPrincipal.findUnique({
-    where: { authUserId: sessionResult.user.id },
-    select: { id: true, status: true },
-  });
-
-  if (!principal || principal.status !== "ACTIVE") return null;
-
-  return {
-    id: principal.id,
-    authUserId: sessionResult.user.id,
-    sessionId: sessionResult.session.id,
-  };
+  return getClerkAuthenticatedPrincipal();
 }
 
 export function unauthenticatedResponse(): Response {

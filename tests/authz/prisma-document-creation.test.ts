@@ -1,3 +1,4 @@
+import "./w1-database-guard";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -85,6 +86,7 @@ test("document creation authorization allows an eligible member only with synthe
   const service = createDocumentCreationAuthorizationService(prisma, async () => ({
     level: "A1",
     verified: true,
+    evidenceId: "test-evidence-id",
     expiresAt: new Date(Date.now() + 5 * 60 * 1000),
   }));
 
@@ -165,6 +167,7 @@ test("reviewer cannot create documents even with current synthetic A1 evidence",
   const service = createDocumentCreationAuthorizationService(prisma, async () => ({
     level: "A1",
     verified: true,
+    evidenceId: "test-evidence-id",
     expiresAt: new Date(Date.now() + 5 * 60 * 1000),
   }));
 
@@ -187,6 +190,7 @@ test("expired F1 session denies before tenant resolution and records a non-attri
   const service = createDocumentCreationAuthorizationService(prisma, async () => ({
     level: "A1",
     verified: true,
+    evidenceId: "test-evidence-id",
     expiresAt: new Date(Date.now() + 5 * 60 * 1000),
   }));
 
@@ -212,6 +216,7 @@ test("authorized document registration atomically attributes and quarantines the
   const service = createDocumentRegistrationService(prisma, async () => ({
     level: "A1",
     verified: true,
+    evidenceId: "test-evidence-id",
     expiresAt: new Date(Date.now() + 5 * 60 * 1000),
   }));
 
@@ -287,6 +292,7 @@ test("invalid upload metadata is rejected before authorization or document creat
   const service = createDocumentRegistrationService(prisma, async () => ({
     level: "A1",
     verified: true,
+    evidenceId: "test-evidence-id",
     expiresAt: new Date(Date.now() + 5 * 60 * 1000),
   }));
   const before = await prisma.document.count({ where: { organizationId: data.organizationId } });
@@ -312,6 +318,150 @@ test("invalid upload metadata is rejected before authorization or document creat
   }
 });
 
+test("document registration retries one P2034 conflict and commits one document and audit event", async () => {
+  const data = await fixture();
+  const correlationId = randomUUID();
+  data.correlationIds.push(correlationId);
+  const before = await prisma.document.count({
+    where: { organizationId: data.organizationId },
+  });
+
+  let transactionAttempts = 0;
+  const database = new Proxy(prisma, {
+    get(target, property) {
+      if (property === "$transaction") {
+        return (...args: unknown[]) => {
+          transactionAttempts += 1;
+          if (transactionAttempts === 1) {
+            return Promise.reject(
+              Object.assign(new Error("simulated serialization conflict"), {
+                code: "P2034",
+              }),
+            );
+          }
+          return Reflect.apply(
+            Reflect.get(target, property, target),
+            target,
+            args,
+          );
+        };
+      }
+      const value = Reflect.get(target, property, target);
+      return typeof value === "function" ? value.bind(target) : value;
+    },
+  });
+
+  let documentId: string | null = null;
+  const service = createDocumentRegistrationService(database, async () => ({
+    level: "A1",
+    verified: true,
+    evidenceId: "test-evidence-id",
+    expiresAt: new Date(Date.now() + 5 * 60 * 1000),
+  }));
+
+  try {
+    const result = await service(data.principal, {
+      fileName: "retry-success.pdf",
+      mimeType: "application/pdf",
+      size: 100,
+    }, correlationId);
+
+    assert.equal(result.allowed, true);
+    assert.equal(transactionAttempts, 2);
+
+    if (result.allowed) {
+      documentId = (result.document as { id: string }).id;
+    }
+
+    assert.ok(documentId);
+
+    assert.equal(
+      await prisma.document.count({
+        where: { organizationId: data.organizationId },
+      }),
+      before + 1,
+    );
+
+    assert.equal(
+      await prisma.authorizationAuditEvent.count({
+        where: { correlationId, outcome: "ALLOW" },
+      }),
+      1,
+    );
+
+    const event = await prisma.authorizationAuditEvent.findFirst({
+      where: { correlationId },
+    });
+    assert.equal(event?.resourceId, documentId);
+  } finally {
+    if (documentId) {
+      await prisma.document.deleteMany({ where: { id: documentId } });
+    }
+    await data.cleanup();
+  }
+});
+
+test("document registration stops after three persistent P2034 conflicts without partial writes", async () => {
+  const data = await fixture();
+  const correlationId = randomUUID();
+  data.correlationIds.push(correlationId);
+  const before = await prisma.document.count({
+    where: { organizationId: data.organizationId },
+  });
+
+  let transactionAttempts = 0;
+  const database = new Proxy(prisma, {
+    get(target, property) {
+      if (property === "$transaction") {
+        return (..._args: unknown[]) => {
+          transactionAttempts += 1;
+          return Promise.reject(
+            Object.assign(new Error("simulated persistent serialization conflict"), {
+              code: "P2034",
+            }),
+          );
+        };
+      }
+      const value = Reflect.get(target, property, target);
+      return typeof value === "function" ? value.bind(target) : value;
+    },
+  });
+
+  const service = createDocumentRegistrationService(database, async () => ({
+    level: "A1",
+    verified: true,
+    evidenceId: "test-evidence-id",
+    expiresAt: new Date(Date.now() + 5 * 60 * 1000),
+  }));
+
+  try {
+    const result = await service(data.principal, {
+      fileName: "retry-exhausted.pdf",
+      mimeType: "application/pdf",
+      size: 100,
+    }, correlationId);
+
+    assert.equal(result.allowed, false);
+    assert.equal(result.reason, "DOCUMENT_REGISTRATION_TRANSACTION_FAILED");
+    assert.equal(transactionAttempts, 3);
+
+    assert.equal(
+      await prisma.document.count({
+        where: { organizationId: data.organizationId },
+      }),
+      before,
+    );
+
+    assert.equal(
+      await prisma.authorizationAuditEvent.count({
+        where: { correlationId },
+      }),
+      0,
+    );
+  } finally {
+    await data.cleanup();
+  }
+});
 test("audit persistence failure rolls back the new document registration", async () => {
   const data = await fixture();
   const correlationId = randomUUID();
@@ -347,6 +497,7 @@ test("audit persistence failure rolls back the new document registration", async
   const service = createDocumentRegistrationService(database, async () => ({
     level: "A1",
     verified: true,
+    evidenceId: "test-evidence-id",
     expiresAt: new Date(Date.now() + 5 * 60 * 1000),
   }));
 

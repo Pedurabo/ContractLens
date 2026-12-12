@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useEffect, useRef, useState, Suspense } from "react";
+import { useEffect, useRef, useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import ReactMarkdown from "react-markdown";
 
@@ -98,7 +98,7 @@ function MultiDocChatContent() {
 
   const [documents, setDocuments] = useState<DocumentInfo[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+
 
   const [question, setQuestion] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -109,33 +109,37 @@ function MultiDocChatContent() {
   const accumulatedContentRef = useRef<string>("");
 
   const selectedIds = docIdsParam ? docIdsParam.split(",") : [];
+  const error = selectedIds.length < 2 ? "Please select at least 2 documents to compare." : "";
 
   useEffect(() => {
-    if (selectedIds.length < 2) {
-      setError("Please select at least 2 documents to compare.");
-      setLoading(false);
-      return;
-    }
+    const ids = docIdsParam ? docIdsParam.split(",") : [];
+    if (ids.length < 2) return;
+
+    let cancelled = false;
 
     async function fetchDocInfo() {
       try {
         const docInfo: DocumentInfo[] = [];
-        for (const id of selectedIds) {
+        for (const id of ids) {
           const res = await fetch(`/api/documents/${id}`);
           if (res.ok) {
             const data = await res.json();
             docInfo.push({ id: data.id, name: data.name });
           }
         }
-        setDocuments(docInfo);
+        if (!cancelled) setDocuments(docInfo);
       } catch (err) {
         console.error("Failed to load document info:", err);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     }
 
     fetchDocInfo();
+
+    return () => {
+      cancelled = true;
+    };
   }, [docIdsParam]);
 
   useEffect(() => {
@@ -234,7 +238,7 @@ function MultiDocChatContent() {
     }
   }
 
-  if (loading) {
+  if (loading && !error) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-slate-50">
         <div className="text-xl font-semibold text-slate-900">Loading documents...</div>
@@ -337,7 +341,7 @@ function MultiDocChatContent() {
                               </a>
                             </div>
                             <blockquote className="text-xs leading-5 text-slate-700 italic font-medium">
-                              "{c.quote}"
+                              &quot;{c.quote}&quot;
                             </blockquote>
                           </div>
                         ))}

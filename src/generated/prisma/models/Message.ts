@@ -393,10 +393,6 @@ export type MessageUncheckedUpdateManyWithoutChatNestedInput = {
   deleteMany?: Prisma.MessageScalarWhereInput | Prisma.MessageScalarWhereInput[]
 }
 
-export type BoolFieldUpdateOperationsInput = {
-  set?: boolean
-}
-
 export type MessageCreateNestedOneWithoutCitationsInput = {
   create?: Prisma.XOR<Prisma.MessageCreateWithoutCitationsInput, Prisma.MessageUncheckedCreateWithoutCitationsInput>
   connectOrCreate?: Prisma.MessageCreateOrConnectWithoutCitationsInput

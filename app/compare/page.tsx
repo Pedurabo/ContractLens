@@ -1,4 +1,6 @@
 "use client";
+import Link from "next/link";
+
 
 import { useEffect, useMemo, useState } from "react";
 
@@ -81,46 +83,53 @@ export default function ComparePage() {
     useState<ChangeFilter>("ALL");
 
   useEffect(() => {
-    loadDocuments();
-  }, []);
+    let cancelled = false;
 
-  async function loadDocuments() {
-    try {
-      setLoadingDocuments(true);
-      setError("");
+    async function loadDocuments() {
+      try {
+        setLoadingDocuments(true);
+        setError("");
 
-      const response = await fetch("/api/documents");
+        const response = await fetch("/api/documents");
 
-      if (!response.ok) {
-        throw new Error("Could not load documents.");
+        if (!response.ok) {
+          throw new Error("Could not load documents.");
+        }
+
+        const data = await response.json();
+
+        const rawDocuments: DocumentItem[] = Array.isArray(data)
+          ? data
+          : Array.isArray(data.value)
+            ? data.value
+            : [];
+
+        const processed = rawDocuments.filter(
+          (document) => document.status === "PROCESSED"
+        );
+
+        if (!cancelled) setDocuments(processed);
+      } catch (err) {
+        console.error(err);
+
+        if (!cancelled) {
+          setError(
+            err instanceof Error
+              ? err.message
+              : "Could not load documents."
+          );
+        }
+      } finally {
+        if (!cancelled) setLoadingDocuments(false);
       }
-
-      const data = await response.json();
-
-      const rawDocuments: DocumentItem[] = Array.isArray(data)
-        ? data
-        : Array.isArray(data.value)
-          ? data.value
-          : [];
-
-      const processed = rawDocuments.filter(
-        (document) => document.status === "PROCESSED"
-      );
-
-      setDocuments(processed);
-    } catch (err) {
-      console.error(err);
-
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Could not load documents."
-      );
-    } finally {
-      setLoadingDocuments(false);
     }
-  }
 
+    loadDocuments();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
   async function compareDocuments() {
     if (!documentIdA || !documentIdB) {
       setError("Select two documents to compare.");
@@ -242,12 +251,12 @@ export default function ComparePage() {
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <a
+            <Link
               href="/"
               className="mb-3 inline-flex text-sm font-medium text-slate-500 transition hover:text-slate-900"
             >
               ← Back to document library
-            </a>
+            </Link>
 
             <h1 className="text-3xl font-bold tracking-tight">
               Compare contracts

@@ -1,10 +1,11 @@
-import "server-only";
+﻿import "server-only";
 
 import { randomUUID } from "node:crypto";
 import { writeAuthorizationAuditEvent } from "@/lib/authz/audit";
 import { prisma } from "@/lib/prisma";
 import { resolveInternalTenantContext } from "@/lib/authz/tenant-context.mjs";
 import { evaluateDocumentCreation } from "@/lib/authz/document-creation-policy.mjs";
+import { createMfaAssuranceService } from "@/lib/auth/mfa-totp.mjs";
 import type { Prisma } from "@/src/generated/prisma/client";
 import type { F1Principal } from "@/lib/authz/prisma-document-access";
 
@@ -14,6 +15,7 @@ export type DocumentCreationAssurance = {
   level: "A1" | "A2" | "A3";
   verified: true;
   expiresAt: Date;
+  evidenceId: string;
 };
 
 export type DocumentCreationAssuranceResolver = (input: {
@@ -21,7 +23,7 @@ export type DocumentCreationAssuranceResolver = (input: {
   sessionId: string;
   organizationId: string;
   action: "document:create";
-}) => Promise<DocumentCreationAssurance | null>;
+}, transaction?: Tx) => Promise<DocumentCreationAssurance | null>;
 
 function denied(reason: string) {
   return { allowed: false as const, reason, context: null };
@@ -30,11 +32,8 @@ function denied(reason: string) {
 /**
  * F2 authorization boundary for document creation.
  *
- * The default assurance resolver intentionally returns null: F1 currently
- * validates sessions and email verification but does not establish D-021 MFA
- * evidence. Production creation therefore remains denied until an accepted
- * server-side A1 assurance provider is implemented. Tests may inject synthetic
- * evidence; that does not enable the upload route.
+ * The default resolver accepts only persisted, current A1 evidence. Assurance
+ * is read through the same transaction as authorization and any creation.
  */
 export type AuthorizedDocumentCreationAction = (
   tx: Tx,
@@ -43,12 +42,16 @@ export type AuthorizedDocumentCreationAction = (
 
 export function createDocumentCreationAuthorizationService(
   database: typeof prisma = prisma,
-  resolveAssurance: DocumentCreationAssuranceResolver = async () => null,
+  resolveAssurance: DocumentCreationAssuranceResolver = async (input, transaction) => {
+    const evidence = await createMfaAssuranceService(transaction ?? database).resolveA1(input);
+    return evidence ? { level: "A1" as const, verified: true as const, expiresAt: evidence.expiresAt, evidenceId: evidence.evidenceId } : null;
+  },
 ) {
   return async function authorizeDocumentCreation(
     principal: F1Principal,
-    correlationId = randomUUID(),
+    correlationId: string = randomUUID(),
     onAuthorized?: AuthorizedDocumentCreationAction,
+    retryCount = 0,
   ) {
     if (!principal?.id || !principal.authUserId || !principal.sessionId) {
       return denied("INVALID_REQUEST_CONTEXT");
@@ -90,6 +93,7 @@ export function createDocumentCreationAuthorizationService(
           reason: "INVALID_PRINCIPAL_OR_SESSION",
         };
         let context: Record<string, unknown> | null = null;
+        let assuranceEvidenceId: string | null = null;
 
         if (
           verifiedPrincipal &&
@@ -124,10 +128,7 @@ export function createDocumentCreationAuthorizationService(
             },
           });
 
-          if (
-            verifiedPrincipal.principalType === "INTERNAL" ||
-            verifiedPrincipal.principalType === "EXTERNAL_COLLABORATOR"
-          ) {
+          if (verifiedPrincipal.principalType === "INTERNAL") {
           const tenant = resolveInternalTenantContext({
             principal: {
               id: verifiedPrincipal.id,
@@ -159,7 +160,17 @@ export function createDocumentCreationAuthorizationService(
                   sessionId: principal.sessionId,
                   organizationId,
                   action: "document:create",
-                });
+                }, tx);
+                // A1 assurance without persisted evidence must fail closed.
+                if (
+                    assurance &&
+                    (typeof assurance.evidenceId !== "string" ||
+                        assurance.evidenceId.trim().length === 0)
+                ) {
+                    assurance = null;
+                }
+
+                assuranceEvidenceId = assurance?.evidenceId ?? null;
               } catch {
                 // Treat assurance-provider failure as a distinct denial and
                 // continue to the audit write; never skip the denial event.
@@ -200,6 +211,16 @@ export function createDocumentCreationAuthorizationService(
           ? await onAuthorized(tx, context)
           : null;
 
+        // Require a resource identifier before committing an ALLOW audit.
+        if (
+          decision.allowed &&
+          onAuthorized &&
+          (!actionResult ||
+            typeof actionResult.resourceId !== "string" ||
+            actionResult.resourceId.trim().length === 0)
+        ) {
+          throw new Error("AUTHORIZED_DOCUMENT_ACTION_DID_NOT_CREATE_RESOURCE");
+        }
         await writeAuthorizationAuditEvent(tx, {
           actorPrincipalId,
           systemActor: actorPrincipalId ? null : "AUTHORIZATION_SERVICE",
@@ -210,7 +231,7 @@ export function createDocumentCreationAuthorizationService(
           outcome: decision.allowed ? "ALLOW" : "DENY",
           reasonCode: decision.reason,
           correlationId,
-          metadata: { policyVersion: "p1-f2-v1" },
+          metadata: { policyVersion: "p1-f2-v1", assuranceEvidenceId },
         });
 
         return decision.allowed
@@ -221,8 +242,29 @@ export function createDocumentCreationAuthorizationService(
               ...(actionResult?.value !== undefined ? { value: actionResult.value } : {}),
             }
           : denied(decision.reason);
-      }, { isolationLevel: "RepeatableRead" });
-    } catch {
+      }, { isolationLevel: "Serializable" });
+    } catch (error) {
+    console.error(
+        "[ITEM2_DIAGNOSTIC] transaction failure:",
+        error instanceof Error
+            ? `${error.name}: ${error.message}`
+            : "Non-Error exception",
+    );
+      const retryableSerializationConflict =
+        typeof error === "object" &&
+        error !== null &&
+        "code" in error &&
+        (error as { code?: unknown }).code === "P2034";
+
+      if (retryableSerializationConflict && retryCount < 2) {
+        return authorizeDocumentCreation(
+          principal,
+          correlationId,
+          onAuthorized,
+          retryCount + 1,
+        );
+      }
+
       return denied(
         onAuthorized
           ? "DOCUMENT_REGISTRATION_TRANSACTION_FAILED"
@@ -233,3 +275,4 @@ export function createDocumentCreationAuthorizationService(
 }
 
 export const authorizeDocumentCreation = createDocumentCreationAuthorizationService();
+

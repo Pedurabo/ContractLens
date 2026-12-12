@@ -1,6 +1,8 @@
 "use client";
+import Link from "next/link";
 
-import { useEffect, useState, useRef } from "react";
+
+import { useEffect, useState } from "react";
 
 interface DocumentItem {
   id: string;
@@ -51,8 +53,8 @@ export default function ResearchPage() {
             : [];
 
         setDocuments(rawDocs.filter(d => d.status === "PROCESSED"));
-      } catch (err: any) {
-        setError(err.message || "Could not load documents.");
+      } catch (err: unknown) {
+        setError(err instanceof Error ? err.message : "Could not load documents.");
       } finally {
         setLoadingDocs(false);
       }
@@ -134,8 +136,8 @@ export default function ResearchPage() {
         }
       }
 
-    } catch (err: any) {
-      setError(err.message || "An unexpected error occurred during research loop.");
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "An unexpected error occurred during research loop.");
     } finally {
       setLoadingResearch(false);
     }
@@ -156,9 +158,9 @@ export default function ResearchPage() {
         {/* Header */}
         <div className="mb-8 flex items-start justify-between">
           <div>
-            <a href="/" className="mb-2 inline-flex text-sm font-medium text-slate-500 hover:text-slate-900">
+            <Link href="/" className="mb-2 inline-flex text-sm font-medium text-slate-500 hover:text-slate-900">
               ← Library Dashboard
-            </a>
+            </Link>
             <h1 className="text-3xl font-bold tracking-tight">Agentic Document Research</h1>
             <p className="mt-2 text-sm text-slate-600">
               Deploy an autonomous multi-round Gemini agent with specific contract exploration tools.

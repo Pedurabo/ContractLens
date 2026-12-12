@@ -27,6 +27,7 @@ export type AggregateContractLensPrincipal = {
 export type ContractLensPrincipalMinAggregateOutputType = {
   id: string | null
   authUserId: string | null
+  principalType: string | null
   status: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -35,6 +36,7 @@ export type ContractLensPrincipalMinAggregateOutputType = {
 export type ContractLensPrincipalMaxAggregateOutputType = {
   id: string | null
   authUserId: string | null
+  principalType: string | null
   status: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -43,6 +45,7 @@ export type ContractLensPrincipalMaxAggregateOutputType = {
 export type ContractLensPrincipalCountAggregateOutputType = {
   id: number
   authUserId: number
+  principalType: number
   status: number
   createdAt: number
   updatedAt: number
@@ -53,6 +56,7 @@ export type ContractLensPrincipalCountAggregateOutputType = {
 export type ContractLensPrincipalMinAggregateInputType = {
   id?: true
   authUserId?: true
+  principalType?: true
   status?: true
   createdAt?: true
   updatedAt?: true
@@ -61,6 +65,7 @@ export type ContractLensPrincipalMinAggregateInputType = {
 export type ContractLensPrincipalMaxAggregateInputType = {
   id?: true
   authUserId?: true
+  principalType?: true
   status?: true
   createdAt?: true
   updatedAt?: true
@@ -69,6 +74,7 @@ export type ContractLensPrincipalMaxAggregateInputType = {
 export type ContractLensPrincipalCountAggregateInputType = {
   id?: true
   authUserId?: true
+  principalType?: true
   status?: true
   createdAt?: true
   updatedAt?: true
@@ -150,6 +156,7 @@ export type ContractLensPrincipalGroupByArgs<ExtArgs extends runtime.Types.Exten
 export type ContractLensPrincipalGroupByOutputType = {
   id: string
   authUserId: string
+  principalType: string
   status: string
   createdAt: Date
   updatedAt: Date
@@ -179,19 +186,43 @@ export type ContractLensPrincipalWhereInput = {
   NOT?: Prisma.ContractLensPrincipalWhereInput | Prisma.ContractLensPrincipalWhereInput[]
   id?: Prisma.StringFilter<"ContractLensPrincipal"> | string
   authUserId?: Prisma.StringFilter<"ContractLensPrincipal"> | string
+  principalType?: Prisma.StringFilter<"ContractLensPrincipal"> | string
   status?: Prisma.StringFilter<"ContractLensPrincipal"> | string
   createdAt?: Prisma.DateTimeFilter<"ContractLensPrincipal"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ContractLensPrincipal"> | Date | string
   authUser?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  createdDocuments?: Prisma.DocumentListRelationFilter
+  memberships?: Prisma.MembershipListRelationFilter
+  receivedResourceGrants?: Prisma.ResourceGrantListRelationFilter
+  issuedResourceGrants?: Prisma.ResourceGrantListRelationFilter
+  receivedShareGrants?: Prisma.ShareGrantListRelationFilter
+  issuedShareGrants?: Prisma.ShareGrantListRelationFilter
+  reviewAssignments?: Prisma.ReviewerAssignmentListRelationFilter
+  issuedReviewAssignments?: Prisma.ReviewerAssignmentListRelationFilter
+  mfaFactor?: Prisma.XOR<Prisma.MfaFactorNullableScalarRelationFilter, Prisma.MfaFactorWhereInput> | null
+  mfaChallenges?: Prisma.MfaChallengeListRelationFilter
+  mfaEvidence?: Prisma.MfaEvidenceListRelationFilter
 }
 
 export type ContractLensPrincipalOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   authUserId?: Prisma.SortOrder
+  principalType?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   authUser?: Prisma.UserOrderByWithRelationInput
+  createdDocuments?: Prisma.DocumentOrderByRelationAggregateInput
+  memberships?: Prisma.MembershipOrderByRelationAggregateInput
+  receivedResourceGrants?: Prisma.ResourceGrantOrderByRelationAggregateInput
+  issuedResourceGrants?: Prisma.ResourceGrantOrderByRelationAggregateInput
+  receivedShareGrants?: Prisma.ShareGrantOrderByRelationAggregateInput
+  issuedShareGrants?: Prisma.ShareGrantOrderByRelationAggregateInput
+  reviewAssignments?: Prisma.ReviewerAssignmentOrderByRelationAggregateInput
+  issuedReviewAssignments?: Prisma.ReviewerAssignmentOrderByRelationAggregateInput
+  mfaFactor?: Prisma.MfaFactorOrderByWithRelationInput
+  mfaChallenges?: Prisma.MfaChallengeOrderByRelationAggregateInput
+  mfaEvidence?: Prisma.MfaEvidenceOrderByRelationAggregateInput
 }
 
 export type ContractLensPrincipalWhereUniqueInput = Prisma.AtLeast<{
@@ -200,15 +231,28 @@ export type ContractLensPrincipalWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.ContractLensPrincipalWhereInput | Prisma.ContractLensPrincipalWhereInput[]
   OR?: Prisma.ContractLensPrincipalWhereInput[]
   NOT?: Prisma.ContractLensPrincipalWhereInput | Prisma.ContractLensPrincipalWhereInput[]
+  principalType?: Prisma.StringFilter<"ContractLensPrincipal"> | string
   status?: Prisma.StringFilter<"ContractLensPrincipal"> | string
   createdAt?: Prisma.DateTimeFilter<"ContractLensPrincipal"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ContractLensPrincipal"> | Date | string
   authUser?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  createdDocuments?: Prisma.DocumentListRelationFilter
+  memberships?: Prisma.MembershipListRelationFilter
+  receivedResourceGrants?: Prisma.ResourceGrantListRelationFilter
+  issuedResourceGrants?: Prisma.ResourceGrantListRelationFilter
+  receivedShareGrants?: Prisma.ShareGrantListRelationFilter
+  issuedShareGrants?: Prisma.ShareGrantListRelationFilter
+  reviewAssignments?: Prisma.ReviewerAssignmentListRelationFilter
+  issuedReviewAssignments?: Prisma.ReviewerAssignmentListRelationFilter
+  mfaFactor?: Prisma.XOR<Prisma.MfaFactorNullableScalarRelationFilter, Prisma.MfaFactorWhereInput> | null
+  mfaChallenges?: Prisma.MfaChallengeListRelationFilter
+  mfaEvidence?: Prisma.MfaEvidenceListRelationFilter
 }, "id" | "authUserId">
 
 export type ContractLensPrincipalOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   authUserId?: Prisma.SortOrder
+  principalType?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -223,6 +267,7 @@ export type ContractLensPrincipalScalarWhereWithAggregatesInput = {
   NOT?: Prisma.ContractLensPrincipalScalarWhereWithAggregatesInput | Prisma.ContractLensPrincipalScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"ContractLensPrincipal"> | string
   authUserId?: Prisma.StringWithAggregatesFilter<"ContractLensPrincipal"> | string
+  principalType?: Prisma.StringWithAggregatesFilter<"ContractLensPrincipal"> | string
   status?: Prisma.StringWithAggregatesFilter<"ContractLensPrincipal"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"ContractLensPrincipal"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"ContractLensPrincipal"> | Date | string
@@ -230,39 +275,88 @@ export type ContractLensPrincipalScalarWhereWithAggregatesInput = {
 
 export type ContractLensPrincipalCreateInput = {
   id: string
+  principalType?: string
   status?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   authUser: Prisma.UserCreateNestedOneWithoutPrincipalInput
+  createdDocuments?: Prisma.DocumentCreateNestedManyWithoutCreatorInput
+  memberships?: Prisma.MembershipCreateNestedManyWithoutPrincipalInput
+  receivedResourceGrants?: Prisma.ResourceGrantCreateNestedManyWithoutRecipientInput
+  issuedResourceGrants?: Prisma.ResourceGrantCreateNestedManyWithoutGrantorInput
+  receivedShareGrants?: Prisma.ShareGrantCreateNestedManyWithoutRecipientInput
+  issuedShareGrants?: Prisma.ShareGrantCreateNestedManyWithoutGrantorInput
+  reviewAssignments?: Prisma.ReviewerAssignmentCreateNestedManyWithoutAssigneeInput
+  issuedReviewAssignments?: Prisma.ReviewerAssignmentCreateNestedManyWithoutAssignorInput
+  mfaFactor?: Prisma.MfaFactorCreateNestedOneWithoutPrincipalInput
+  mfaChallenges?: Prisma.MfaChallengeCreateNestedManyWithoutPrincipalInput
+  mfaEvidence?: Prisma.MfaEvidenceCreateNestedManyWithoutPrincipalInput
 }
 
 export type ContractLensPrincipalUncheckedCreateInput = {
   id: string
   authUserId: string
+  principalType?: string
   status?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  createdDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutCreatorInput
+  memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutPrincipalInput
+  receivedResourceGrants?: Prisma.ResourceGrantUncheckedCreateNestedManyWithoutRecipientInput
+  issuedResourceGrants?: Prisma.ResourceGrantUncheckedCreateNestedManyWithoutGrantorInput
+  receivedShareGrants?: Prisma.ShareGrantUncheckedCreateNestedManyWithoutRecipientInput
+  issuedShareGrants?: Prisma.ShareGrantUncheckedCreateNestedManyWithoutGrantorInput
+  reviewAssignments?: Prisma.ReviewerAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
+  issuedReviewAssignments?: Prisma.ReviewerAssignmentUncheckedCreateNestedManyWithoutAssignorInput
+  mfaFactor?: Prisma.MfaFactorUncheckedCreateNestedOneWithoutPrincipalInput
+  mfaChallenges?: Prisma.MfaChallengeUncheckedCreateNestedManyWithoutPrincipalInput
+  mfaEvidence?: Prisma.MfaEvidenceUncheckedCreateNestedManyWithoutPrincipalInput
 }
 
 export type ContractLensPrincipalUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  principalType?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   authUser?: Prisma.UserUpdateOneRequiredWithoutPrincipalNestedInput
+  createdDocuments?: Prisma.DocumentUpdateManyWithoutCreatorNestedInput
+  memberships?: Prisma.MembershipUpdateManyWithoutPrincipalNestedInput
+  receivedResourceGrants?: Prisma.ResourceGrantUpdateManyWithoutRecipientNestedInput
+  issuedResourceGrants?: Prisma.ResourceGrantUpdateManyWithoutGrantorNestedInput
+  receivedShareGrants?: Prisma.ShareGrantUpdateManyWithoutRecipientNestedInput
+  issuedShareGrants?: Prisma.ShareGrantUpdateManyWithoutGrantorNestedInput
+  reviewAssignments?: Prisma.ReviewerAssignmentUpdateManyWithoutAssigneeNestedInput
+  issuedReviewAssignments?: Prisma.ReviewerAssignmentUpdateManyWithoutAssignorNestedInput
+  mfaFactor?: Prisma.MfaFactorUpdateOneWithoutPrincipalNestedInput
+  mfaChallenges?: Prisma.MfaChallengeUpdateManyWithoutPrincipalNestedInput
+  mfaEvidence?: Prisma.MfaEvidenceUpdateManyWithoutPrincipalNestedInput
 }
 
 export type ContractLensPrincipalUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   authUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  principalType?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutCreatorNestedInput
+  memberships?: Prisma.MembershipUncheckedUpdateManyWithoutPrincipalNestedInput
+  receivedResourceGrants?: Prisma.ResourceGrantUncheckedUpdateManyWithoutRecipientNestedInput
+  issuedResourceGrants?: Prisma.ResourceGrantUncheckedUpdateManyWithoutGrantorNestedInput
+  receivedShareGrants?: Prisma.ShareGrantUncheckedUpdateManyWithoutRecipientNestedInput
+  issuedShareGrants?: Prisma.ShareGrantUncheckedUpdateManyWithoutGrantorNestedInput
+  reviewAssignments?: Prisma.ReviewerAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
+  issuedReviewAssignments?: Prisma.ReviewerAssignmentUncheckedUpdateManyWithoutAssignorNestedInput
+  mfaFactor?: Prisma.MfaFactorUncheckedUpdateOneWithoutPrincipalNestedInput
+  mfaChallenges?: Prisma.MfaChallengeUncheckedUpdateManyWithoutPrincipalNestedInput
+  mfaEvidence?: Prisma.MfaEvidenceUncheckedUpdateManyWithoutPrincipalNestedInput
 }
 
 export type ContractLensPrincipalCreateManyInput = {
   id: string
   authUserId: string
+  principalType?: string
   status?: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -270,6 +364,7 @@ export type ContractLensPrincipalCreateManyInput = {
 
 export type ContractLensPrincipalUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  principalType?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -278,6 +373,7 @@ export type ContractLensPrincipalUpdateManyMutationInput = {
 export type ContractLensPrincipalUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   authUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  principalType?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -291,6 +387,7 @@ export type ContractLensPrincipalNullableScalarRelationFilter = {
 export type ContractLensPrincipalCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   authUserId?: Prisma.SortOrder
+  principalType?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -299,6 +396,7 @@ export type ContractLensPrincipalCountOrderByAggregateInput = {
 export type ContractLensPrincipalMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   authUserId?: Prisma.SortOrder
+  principalType?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -307,9 +405,31 @@ export type ContractLensPrincipalMaxOrderByAggregateInput = {
 export type ContractLensPrincipalMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   authUserId?: Prisma.SortOrder
+  principalType?: Prisma.SortOrder
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type ContractLensPrincipalScalarRelationFilter = {
+  is?: Prisma.ContractLensPrincipalWhereInput
+  isNot?: Prisma.ContractLensPrincipalWhereInput
+}
+
+export type ContractLensPrincipalCreateNestedOneWithoutCreatedDocumentsInput = {
+  create?: Prisma.XOR<Prisma.ContractLensPrincipalCreateWithoutCreatedDocumentsInput, Prisma.ContractLensPrincipalUncheckedCreateWithoutCreatedDocumentsInput>
+  connectOrCreate?: Prisma.ContractLensPrincipalCreateOrConnectWithoutCreatedDocumentsInput
+  connect?: Prisma.ContractLensPrincipalWhereUniqueInput
+}
+
+export type ContractLensPrincipalUpdateOneWithoutCreatedDocumentsNestedInput = {
+  create?: Prisma.XOR<Prisma.ContractLensPrincipalCreateWithoutCreatedDocumentsInput, Prisma.ContractLensPrincipalUncheckedCreateWithoutCreatedDocumentsInput>
+  connectOrCreate?: Prisma.ContractLensPrincipalCreateOrConnectWithoutCreatedDocumentsInput
+  upsert?: Prisma.ContractLensPrincipalUpsertWithoutCreatedDocumentsInput
+  disconnect?: Prisma.ContractLensPrincipalWhereInput | boolean
+  delete?: Prisma.ContractLensPrincipalWhereInput | boolean
+  connect?: Prisma.ContractLensPrincipalWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ContractLensPrincipalUpdateToOneWithWhereWithoutCreatedDocumentsInput, Prisma.ContractLensPrincipalUpdateWithoutCreatedDocumentsInput>, Prisma.ContractLensPrincipalUncheckedUpdateWithoutCreatedDocumentsInput>
 }
 
 export type ContractLensPrincipalCreateNestedOneWithoutAuthUserInput = {
@@ -344,18 +464,274 @@ export type ContractLensPrincipalUncheckedUpdateOneWithoutAuthUserNestedInput = 
   update?: Prisma.XOR<Prisma.XOR<Prisma.ContractLensPrincipalUpdateToOneWithWhereWithoutAuthUserInput, Prisma.ContractLensPrincipalUpdateWithoutAuthUserInput>, Prisma.ContractLensPrincipalUncheckedUpdateWithoutAuthUserInput>
 }
 
-export type ContractLensPrincipalCreateWithoutAuthUserInput = {
+export type ContractLensPrincipalCreateNestedOneWithoutMfaFactorInput = {
+  create?: Prisma.XOR<Prisma.ContractLensPrincipalCreateWithoutMfaFactorInput, Prisma.ContractLensPrincipalUncheckedCreateWithoutMfaFactorInput>
+  connectOrCreate?: Prisma.ContractLensPrincipalCreateOrConnectWithoutMfaFactorInput
+  connect?: Prisma.ContractLensPrincipalWhereUniqueInput
+}
+
+export type ContractLensPrincipalUpdateOneRequiredWithoutMfaFactorNestedInput = {
+  create?: Prisma.XOR<Prisma.ContractLensPrincipalCreateWithoutMfaFactorInput, Prisma.ContractLensPrincipalUncheckedCreateWithoutMfaFactorInput>
+  connectOrCreate?: Prisma.ContractLensPrincipalCreateOrConnectWithoutMfaFactorInput
+  upsert?: Prisma.ContractLensPrincipalUpsertWithoutMfaFactorInput
+  connect?: Prisma.ContractLensPrincipalWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ContractLensPrincipalUpdateToOneWithWhereWithoutMfaFactorInput, Prisma.ContractLensPrincipalUpdateWithoutMfaFactorInput>, Prisma.ContractLensPrincipalUncheckedUpdateWithoutMfaFactorInput>
+}
+
+export type ContractLensPrincipalCreateNestedOneWithoutMfaChallengesInput = {
+  create?: Prisma.XOR<Prisma.ContractLensPrincipalCreateWithoutMfaChallengesInput, Prisma.ContractLensPrincipalUncheckedCreateWithoutMfaChallengesInput>
+  connectOrCreate?: Prisma.ContractLensPrincipalCreateOrConnectWithoutMfaChallengesInput
+  connect?: Prisma.ContractLensPrincipalWhereUniqueInput
+}
+
+export type ContractLensPrincipalUpdateOneRequiredWithoutMfaChallengesNestedInput = {
+  create?: Prisma.XOR<Prisma.ContractLensPrincipalCreateWithoutMfaChallengesInput, Prisma.ContractLensPrincipalUncheckedCreateWithoutMfaChallengesInput>
+  connectOrCreate?: Prisma.ContractLensPrincipalCreateOrConnectWithoutMfaChallengesInput
+  upsert?: Prisma.ContractLensPrincipalUpsertWithoutMfaChallengesInput
+  connect?: Prisma.ContractLensPrincipalWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ContractLensPrincipalUpdateToOneWithWhereWithoutMfaChallengesInput, Prisma.ContractLensPrincipalUpdateWithoutMfaChallengesInput>, Prisma.ContractLensPrincipalUncheckedUpdateWithoutMfaChallengesInput>
+}
+
+export type ContractLensPrincipalCreateNestedOneWithoutMfaEvidenceInput = {
+  create?: Prisma.XOR<Prisma.ContractLensPrincipalCreateWithoutMfaEvidenceInput, Prisma.ContractLensPrincipalUncheckedCreateWithoutMfaEvidenceInput>
+  connectOrCreate?: Prisma.ContractLensPrincipalCreateOrConnectWithoutMfaEvidenceInput
+  connect?: Prisma.ContractLensPrincipalWhereUniqueInput
+}
+
+export type ContractLensPrincipalUpdateOneRequiredWithoutMfaEvidenceNestedInput = {
+  create?: Prisma.XOR<Prisma.ContractLensPrincipalCreateWithoutMfaEvidenceInput, Prisma.ContractLensPrincipalUncheckedCreateWithoutMfaEvidenceInput>
+  connectOrCreate?: Prisma.ContractLensPrincipalCreateOrConnectWithoutMfaEvidenceInput
+  upsert?: Prisma.ContractLensPrincipalUpsertWithoutMfaEvidenceInput
+  connect?: Prisma.ContractLensPrincipalWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ContractLensPrincipalUpdateToOneWithWhereWithoutMfaEvidenceInput, Prisma.ContractLensPrincipalUpdateWithoutMfaEvidenceInput>, Prisma.ContractLensPrincipalUncheckedUpdateWithoutMfaEvidenceInput>
+}
+
+export type ContractLensPrincipalCreateNestedOneWithoutMembershipsInput = {
+  create?: Prisma.XOR<Prisma.ContractLensPrincipalCreateWithoutMembershipsInput, Prisma.ContractLensPrincipalUncheckedCreateWithoutMembershipsInput>
+  connectOrCreate?: Prisma.ContractLensPrincipalCreateOrConnectWithoutMembershipsInput
+  connect?: Prisma.ContractLensPrincipalWhereUniqueInput
+}
+
+export type ContractLensPrincipalUpdateOneRequiredWithoutMembershipsNestedInput = {
+  create?: Prisma.XOR<Prisma.ContractLensPrincipalCreateWithoutMembershipsInput, Prisma.ContractLensPrincipalUncheckedCreateWithoutMembershipsInput>
+  connectOrCreate?: Prisma.ContractLensPrincipalCreateOrConnectWithoutMembershipsInput
+  upsert?: Prisma.ContractLensPrincipalUpsertWithoutMembershipsInput
+  connect?: Prisma.ContractLensPrincipalWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ContractLensPrincipalUpdateToOneWithWhereWithoutMembershipsInput, Prisma.ContractLensPrincipalUpdateWithoutMembershipsInput>, Prisma.ContractLensPrincipalUncheckedUpdateWithoutMembershipsInput>
+}
+
+export type ContractLensPrincipalCreateNestedOneWithoutReceivedResourceGrantsInput = {
+  create?: Prisma.XOR<Prisma.ContractLensPrincipalCreateWithoutReceivedResourceGrantsInput, Prisma.ContractLensPrincipalUncheckedCreateWithoutReceivedResourceGrantsInput>
+  connectOrCreate?: Prisma.ContractLensPrincipalCreateOrConnectWithoutReceivedResourceGrantsInput
+  connect?: Prisma.ContractLensPrincipalWhereUniqueInput
+}
+
+export type ContractLensPrincipalCreateNestedOneWithoutIssuedResourceGrantsInput = {
+  create?: Prisma.XOR<Prisma.ContractLensPrincipalCreateWithoutIssuedResourceGrantsInput, Prisma.ContractLensPrincipalUncheckedCreateWithoutIssuedResourceGrantsInput>
+  connectOrCreate?: Prisma.ContractLensPrincipalCreateOrConnectWithoutIssuedResourceGrantsInput
+  connect?: Prisma.ContractLensPrincipalWhereUniqueInput
+}
+
+export type ContractLensPrincipalUpdateOneRequiredWithoutReceivedResourceGrantsNestedInput = {
+  create?: Prisma.XOR<Prisma.ContractLensPrincipalCreateWithoutReceivedResourceGrantsInput, Prisma.ContractLensPrincipalUncheckedCreateWithoutReceivedResourceGrantsInput>
+  connectOrCreate?: Prisma.ContractLensPrincipalCreateOrConnectWithoutReceivedResourceGrantsInput
+  upsert?: Prisma.ContractLensPrincipalUpsertWithoutReceivedResourceGrantsInput
+  connect?: Prisma.ContractLensPrincipalWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ContractLensPrincipalUpdateToOneWithWhereWithoutReceivedResourceGrantsInput, Prisma.ContractLensPrincipalUpdateWithoutReceivedResourceGrantsInput>, Prisma.ContractLensPrincipalUncheckedUpdateWithoutReceivedResourceGrantsInput>
+}
+
+export type ContractLensPrincipalUpdateOneRequiredWithoutIssuedResourceGrantsNestedInput = {
+  create?: Prisma.XOR<Prisma.ContractLensPrincipalCreateWithoutIssuedResourceGrantsInput, Prisma.ContractLensPrincipalUncheckedCreateWithoutIssuedResourceGrantsInput>
+  connectOrCreate?: Prisma.ContractLensPrincipalCreateOrConnectWithoutIssuedResourceGrantsInput
+  upsert?: Prisma.ContractLensPrincipalUpsertWithoutIssuedResourceGrantsInput
+  connect?: Prisma.ContractLensPrincipalWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ContractLensPrincipalUpdateToOneWithWhereWithoutIssuedResourceGrantsInput, Prisma.ContractLensPrincipalUpdateWithoutIssuedResourceGrantsInput>, Prisma.ContractLensPrincipalUncheckedUpdateWithoutIssuedResourceGrantsInput>
+}
+
+export type ContractLensPrincipalCreateNestedOneWithoutReceivedShareGrantsInput = {
+  create?: Prisma.XOR<Prisma.ContractLensPrincipalCreateWithoutReceivedShareGrantsInput, Prisma.ContractLensPrincipalUncheckedCreateWithoutReceivedShareGrantsInput>
+  connectOrCreate?: Prisma.ContractLensPrincipalCreateOrConnectWithoutReceivedShareGrantsInput
+  connect?: Prisma.ContractLensPrincipalWhereUniqueInput
+}
+
+export type ContractLensPrincipalCreateNestedOneWithoutIssuedShareGrantsInput = {
+  create?: Prisma.XOR<Prisma.ContractLensPrincipalCreateWithoutIssuedShareGrantsInput, Prisma.ContractLensPrincipalUncheckedCreateWithoutIssuedShareGrantsInput>
+  connectOrCreate?: Prisma.ContractLensPrincipalCreateOrConnectWithoutIssuedShareGrantsInput
+  connect?: Prisma.ContractLensPrincipalWhereUniqueInput
+}
+
+export type ContractLensPrincipalUpdateOneRequiredWithoutReceivedShareGrantsNestedInput = {
+  create?: Prisma.XOR<Prisma.ContractLensPrincipalCreateWithoutReceivedShareGrantsInput, Prisma.ContractLensPrincipalUncheckedCreateWithoutReceivedShareGrantsInput>
+  connectOrCreate?: Prisma.ContractLensPrincipalCreateOrConnectWithoutReceivedShareGrantsInput
+  upsert?: Prisma.ContractLensPrincipalUpsertWithoutReceivedShareGrantsInput
+  connect?: Prisma.ContractLensPrincipalWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ContractLensPrincipalUpdateToOneWithWhereWithoutReceivedShareGrantsInput, Prisma.ContractLensPrincipalUpdateWithoutReceivedShareGrantsInput>, Prisma.ContractLensPrincipalUncheckedUpdateWithoutReceivedShareGrantsInput>
+}
+
+export type ContractLensPrincipalUpdateOneRequiredWithoutIssuedShareGrantsNestedInput = {
+  create?: Prisma.XOR<Prisma.ContractLensPrincipalCreateWithoutIssuedShareGrantsInput, Prisma.ContractLensPrincipalUncheckedCreateWithoutIssuedShareGrantsInput>
+  connectOrCreate?: Prisma.ContractLensPrincipalCreateOrConnectWithoutIssuedShareGrantsInput
+  upsert?: Prisma.ContractLensPrincipalUpsertWithoutIssuedShareGrantsInput
+  connect?: Prisma.ContractLensPrincipalWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ContractLensPrincipalUpdateToOneWithWhereWithoutIssuedShareGrantsInput, Prisma.ContractLensPrincipalUpdateWithoutIssuedShareGrantsInput>, Prisma.ContractLensPrincipalUncheckedUpdateWithoutIssuedShareGrantsInput>
+}
+
+export type ContractLensPrincipalCreateNestedOneWithoutReviewAssignmentsInput = {
+  create?: Prisma.XOR<Prisma.ContractLensPrincipalCreateWithoutReviewAssignmentsInput, Prisma.ContractLensPrincipalUncheckedCreateWithoutReviewAssignmentsInput>
+  connectOrCreate?: Prisma.ContractLensPrincipalCreateOrConnectWithoutReviewAssignmentsInput
+  connect?: Prisma.ContractLensPrincipalWhereUniqueInput
+}
+
+export type ContractLensPrincipalCreateNestedOneWithoutIssuedReviewAssignmentsInput = {
+  create?: Prisma.XOR<Prisma.ContractLensPrincipalCreateWithoutIssuedReviewAssignmentsInput, Prisma.ContractLensPrincipalUncheckedCreateWithoutIssuedReviewAssignmentsInput>
+  connectOrCreate?: Prisma.ContractLensPrincipalCreateOrConnectWithoutIssuedReviewAssignmentsInput
+  connect?: Prisma.ContractLensPrincipalWhereUniqueInput
+}
+
+export type ContractLensPrincipalUpdateOneRequiredWithoutReviewAssignmentsNestedInput = {
+  create?: Prisma.XOR<Prisma.ContractLensPrincipalCreateWithoutReviewAssignmentsInput, Prisma.ContractLensPrincipalUncheckedCreateWithoutReviewAssignmentsInput>
+  connectOrCreate?: Prisma.ContractLensPrincipalCreateOrConnectWithoutReviewAssignmentsInput
+  upsert?: Prisma.ContractLensPrincipalUpsertWithoutReviewAssignmentsInput
+  connect?: Prisma.ContractLensPrincipalWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ContractLensPrincipalUpdateToOneWithWhereWithoutReviewAssignmentsInput, Prisma.ContractLensPrincipalUpdateWithoutReviewAssignmentsInput>, Prisma.ContractLensPrincipalUncheckedUpdateWithoutReviewAssignmentsInput>
+}
+
+export type ContractLensPrincipalUpdateOneRequiredWithoutIssuedReviewAssignmentsNestedInput = {
+  create?: Prisma.XOR<Prisma.ContractLensPrincipalCreateWithoutIssuedReviewAssignmentsInput, Prisma.ContractLensPrincipalUncheckedCreateWithoutIssuedReviewAssignmentsInput>
+  connectOrCreate?: Prisma.ContractLensPrincipalCreateOrConnectWithoutIssuedReviewAssignmentsInput
+  upsert?: Prisma.ContractLensPrincipalUpsertWithoutIssuedReviewAssignmentsInput
+  connect?: Prisma.ContractLensPrincipalWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ContractLensPrincipalUpdateToOneWithWhereWithoutIssuedReviewAssignmentsInput, Prisma.ContractLensPrincipalUpdateWithoutIssuedReviewAssignmentsInput>, Prisma.ContractLensPrincipalUncheckedUpdateWithoutIssuedReviewAssignmentsInput>
+}
+
+export type ContractLensPrincipalCreateWithoutCreatedDocumentsInput = {
   id: string
+  principalType?: string
   status?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  authUser: Prisma.UserCreateNestedOneWithoutPrincipalInput
+  memberships?: Prisma.MembershipCreateNestedManyWithoutPrincipalInput
+  receivedResourceGrants?: Prisma.ResourceGrantCreateNestedManyWithoutRecipientInput
+  issuedResourceGrants?: Prisma.ResourceGrantCreateNestedManyWithoutGrantorInput
+  receivedShareGrants?: Prisma.ShareGrantCreateNestedManyWithoutRecipientInput
+  issuedShareGrants?: Prisma.ShareGrantCreateNestedManyWithoutGrantorInput
+  reviewAssignments?: Prisma.ReviewerAssignmentCreateNestedManyWithoutAssigneeInput
+  issuedReviewAssignments?: Prisma.ReviewerAssignmentCreateNestedManyWithoutAssignorInput
+  mfaFactor?: Prisma.MfaFactorCreateNestedOneWithoutPrincipalInput
+  mfaChallenges?: Prisma.MfaChallengeCreateNestedManyWithoutPrincipalInput
+  mfaEvidence?: Prisma.MfaEvidenceCreateNestedManyWithoutPrincipalInput
+}
+
+export type ContractLensPrincipalUncheckedCreateWithoutCreatedDocumentsInput = {
+  id: string
+  authUserId: string
+  principalType?: string
+  status?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutPrincipalInput
+  receivedResourceGrants?: Prisma.ResourceGrantUncheckedCreateNestedManyWithoutRecipientInput
+  issuedResourceGrants?: Prisma.ResourceGrantUncheckedCreateNestedManyWithoutGrantorInput
+  receivedShareGrants?: Prisma.ShareGrantUncheckedCreateNestedManyWithoutRecipientInput
+  issuedShareGrants?: Prisma.ShareGrantUncheckedCreateNestedManyWithoutGrantorInput
+  reviewAssignments?: Prisma.ReviewerAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
+  issuedReviewAssignments?: Prisma.ReviewerAssignmentUncheckedCreateNestedManyWithoutAssignorInput
+  mfaFactor?: Prisma.MfaFactorUncheckedCreateNestedOneWithoutPrincipalInput
+  mfaChallenges?: Prisma.MfaChallengeUncheckedCreateNestedManyWithoutPrincipalInput
+  mfaEvidence?: Prisma.MfaEvidenceUncheckedCreateNestedManyWithoutPrincipalInput
+}
+
+export type ContractLensPrincipalCreateOrConnectWithoutCreatedDocumentsInput = {
+  where: Prisma.ContractLensPrincipalWhereUniqueInput
+  create: Prisma.XOR<Prisma.ContractLensPrincipalCreateWithoutCreatedDocumentsInput, Prisma.ContractLensPrincipalUncheckedCreateWithoutCreatedDocumentsInput>
+}
+
+export type ContractLensPrincipalUpsertWithoutCreatedDocumentsInput = {
+  update: Prisma.XOR<Prisma.ContractLensPrincipalUpdateWithoutCreatedDocumentsInput, Prisma.ContractLensPrincipalUncheckedUpdateWithoutCreatedDocumentsInput>
+  create: Prisma.XOR<Prisma.ContractLensPrincipalCreateWithoutCreatedDocumentsInput, Prisma.ContractLensPrincipalUncheckedCreateWithoutCreatedDocumentsInput>
+  where?: Prisma.ContractLensPrincipalWhereInput
+}
+
+export type ContractLensPrincipalUpdateToOneWithWhereWithoutCreatedDocumentsInput = {
+  where?: Prisma.ContractLensPrincipalWhereInput
+  data: Prisma.XOR<Prisma.ContractLensPrincipalUpdateWithoutCreatedDocumentsInput, Prisma.ContractLensPrincipalUncheckedUpdateWithoutCreatedDocumentsInput>
+}
+
+export type ContractLensPrincipalUpdateWithoutCreatedDocumentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  principalType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  authUser?: Prisma.UserUpdateOneRequiredWithoutPrincipalNestedInput
+  memberships?: Prisma.MembershipUpdateManyWithoutPrincipalNestedInput
+  receivedResourceGrants?: Prisma.ResourceGrantUpdateManyWithoutRecipientNestedInput
+  issuedResourceGrants?: Prisma.ResourceGrantUpdateManyWithoutGrantorNestedInput
+  receivedShareGrants?: Prisma.ShareGrantUpdateManyWithoutRecipientNestedInput
+  issuedShareGrants?: Prisma.ShareGrantUpdateManyWithoutGrantorNestedInput
+  reviewAssignments?: Prisma.ReviewerAssignmentUpdateManyWithoutAssigneeNestedInput
+  issuedReviewAssignments?: Prisma.ReviewerAssignmentUpdateManyWithoutAssignorNestedInput
+  mfaFactor?: Prisma.MfaFactorUpdateOneWithoutPrincipalNestedInput
+  mfaChallenges?: Prisma.MfaChallengeUpdateManyWithoutPrincipalNestedInput
+  mfaEvidence?: Prisma.MfaEvidenceUpdateManyWithoutPrincipalNestedInput
+}
+
+export type ContractLensPrincipalUncheckedUpdateWithoutCreatedDocumentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  authUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  principalType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.MembershipUncheckedUpdateManyWithoutPrincipalNestedInput
+  receivedResourceGrants?: Prisma.ResourceGrantUncheckedUpdateManyWithoutRecipientNestedInput
+  issuedResourceGrants?: Prisma.ResourceGrantUncheckedUpdateManyWithoutGrantorNestedInput
+  receivedShareGrants?: Prisma.ShareGrantUncheckedUpdateManyWithoutRecipientNestedInput
+  issuedShareGrants?: Prisma.ShareGrantUncheckedUpdateManyWithoutGrantorNestedInput
+  reviewAssignments?: Prisma.ReviewerAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
+  issuedReviewAssignments?: Prisma.ReviewerAssignmentUncheckedUpdateManyWithoutAssignorNestedInput
+  mfaFactor?: Prisma.MfaFactorUncheckedUpdateOneWithoutPrincipalNestedInput
+  mfaChallenges?: Prisma.MfaChallengeUncheckedUpdateManyWithoutPrincipalNestedInput
+  mfaEvidence?: Prisma.MfaEvidenceUncheckedUpdateManyWithoutPrincipalNestedInput
+}
+
+export type ContractLensPrincipalCreateWithoutAuthUserInput = {
+  id: string
+  principalType?: string
+  status?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdDocuments?: Prisma.DocumentCreateNestedManyWithoutCreatorInput
+  memberships?: Prisma.MembershipCreateNestedManyWithoutPrincipalInput
+  receivedResourceGrants?: Prisma.ResourceGrantCreateNestedManyWithoutRecipientInput
+  issuedResourceGrants?: Prisma.ResourceGrantCreateNestedManyWithoutGrantorInput
+  receivedShareGrants?: Prisma.ShareGrantCreateNestedManyWithoutRecipientInput
+  issuedShareGrants?: Prisma.ShareGrantCreateNestedManyWithoutGrantorInput
+  reviewAssignments?: Prisma.ReviewerAssignmentCreateNestedManyWithoutAssigneeInput
+  issuedReviewAssignments?: Prisma.ReviewerAssignmentCreateNestedManyWithoutAssignorInput
+  mfaFactor?: Prisma.MfaFactorCreateNestedOneWithoutPrincipalInput
+  mfaChallenges?: Prisma.MfaChallengeCreateNestedManyWithoutPrincipalInput
+  mfaEvidence?: Prisma.MfaEvidenceCreateNestedManyWithoutPrincipalInput
 }
 
 export type ContractLensPrincipalUncheckedCreateWithoutAuthUserInput = {
   id: string
+  principalType?: string
   status?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  createdDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutCreatorInput
+  memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutPrincipalInput
+  receivedResourceGrants?: Prisma.ResourceGrantUncheckedCreateNestedManyWithoutRecipientInput
+  issuedResourceGrants?: Prisma.ResourceGrantUncheckedCreateNestedManyWithoutGrantorInput
+  receivedShareGrants?: Prisma.ShareGrantUncheckedCreateNestedManyWithoutRecipientInput
+  issuedShareGrants?: Prisma.ShareGrantUncheckedCreateNestedManyWithoutGrantorInput
+  reviewAssignments?: Prisma.ReviewerAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
+  issuedReviewAssignments?: Prisma.ReviewerAssignmentUncheckedCreateNestedManyWithoutAssignorInput
+  mfaFactor?: Prisma.MfaFactorUncheckedCreateNestedOneWithoutPrincipalInput
+  mfaChallenges?: Prisma.MfaChallengeUncheckedCreateNestedManyWithoutPrincipalInput
+  mfaEvidence?: Prisma.MfaEvidenceUncheckedCreateNestedManyWithoutPrincipalInput
 }
 
 export type ContractLensPrincipalCreateOrConnectWithoutAuthUserInput = {
@@ -376,32 +752,1100 @@ export type ContractLensPrincipalUpdateToOneWithWhereWithoutAuthUserInput = {
 
 export type ContractLensPrincipalUpdateWithoutAuthUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  principalType?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdDocuments?: Prisma.DocumentUpdateManyWithoutCreatorNestedInput
+  memberships?: Prisma.MembershipUpdateManyWithoutPrincipalNestedInput
+  receivedResourceGrants?: Prisma.ResourceGrantUpdateManyWithoutRecipientNestedInput
+  issuedResourceGrants?: Prisma.ResourceGrantUpdateManyWithoutGrantorNestedInput
+  receivedShareGrants?: Prisma.ShareGrantUpdateManyWithoutRecipientNestedInput
+  issuedShareGrants?: Prisma.ShareGrantUpdateManyWithoutGrantorNestedInput
+  reviewAssignments?: Prisma.ReviewerAssignmentUpdateManyWithoutAssigneeNestedInput
+  issuedReviewAssignments?: Prisma.ReviewerAssignmentUpdateManyWithoutAssignorNestedInput
+  mfaFactor?: Prisma.MfaFactorUpdateOneWithoutPrincipalNestedInput
+  mfaChallenges?: Prisma.MfaChallengeUpdateManyWithoutPrincipalNestedInput
+  mfaEvidence?: Prisma.MfaEvidenceUpdateManyWithoutPrincipalNestedInput
 }
 
 export type ContractLensPrincipalUncheckedUpdateWithoutAuthUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  principalType?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutCreatorNestedInput
+  memberships?: Prisma.MembershipUncheckedUpdateManyWithoutPrincipalNestedInput
+  receivedResourceGrants?: Prisma.ResourceGrantUncheckedUpdateManyWithoutRecipientNestedInput
+  issuedResourceGrants?: Prisma.ResourceGrantUncheckedUpdateManyWithoutGrantorNestedInput
+  receivedShareGrants?: Prisma.ShareGrantUncheckedUpdateManyWithoutRecipientNestedInput
+  issuedShareGrants?: Prisma.ShareGrantUncheckedUpdateManyWithoutGrantorNestedInput
+  reviewAssignments?: Prisma.ReviewerAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
+  issuedReviewAssignments?: Prisma.ReviewerAssignmentUncheckedUpdateManyWithoutAssignorNestedInput
+  mfaFactor?: Prisma.MfaFactorUncheckedUpdateOneWithoutPrincipalNestedInput
+  mfaChallenges?: Prisma.MfaChallengeUncheckedUpdateManyWithoutPrincipalNestedInput
+  mfaEvidence?: Prisma.MfaEvidenceUncheckedUpdateManyWithoutPrincipalNestedInput
 }
 
+export type ContractLensPrincipalCreateWithoutMfaFactorInput = {
+  id: string
+  principalType?: string
+  status?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  authUser: Prisma.UserCreateNestedOneWithoutPrincipalInput
+  createdDocuments?: Prisma.DocumentCreateNestedManyWithoutCreatorInput
+  memberships?: Prisma.MembershipCreateNestedManyWithoutPrincipalInput
+  receivedResourceGrants?: Prisma.ResourceGrantCreateNestedManyWithoutRecipientInput
+  issuedResourceGrants?: Prisma.ResourceGrantCreateNestedManyWithoutGrantorInput
+  receivedShareGrants?: Prisma.ShareGrantCreateNestedManyWithoutRecipientInput
+  issuedShareGrants?: Prisma.ShareGrantCreateNestedManyWithoutGrantorInput
+  reviewAssignments?: Prisma.ReviewerAssignmentCreateNestedManyWithoutAssigneeInput
+  issuedReviewAssignments?: Prisma.ReviewerAssignmentCreateNestedManyWithoutAssignorInput
+  mfaChallenges?: Prisma.MfaChallengeCreateNestedManyWithoutPrincipalInput
+  mfaEvidence?: Prisma.MfaEvidenceCreateNestedManyWithoutPrincipalInput
+}
+
+export type ContractLensPrincipalUncheckedCreateWithoutMfaFactorInput = {
+  id: string
+  authUserId: string
+  principalType?: string
+  status?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutCreatorInput
+  memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutPrincipalInput
+  receivedResourceGrants?: Prisma.ResourceGrantUncheckedCreateNestedManyWithoutRecipientInput
+  issuedResourceGrants?: Prisma.ResourceGrantUncheckedCreateNestedManyWithoutGrantorInput
+  receivedShareGrants?: Prisma.ShareGrantUncheckedCreateNestedManyWithoutRecipientInput
+  issuedShareGrants?: Prisma.ShareGrantUncheckedCreateNestedManyWithoutGrantorInput
+  reviewAssignments?: Prisma.ReviewerAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
+  issuedReviewAssignments?: Prisma.ReviewerAssignmentUncheckedCreateNestedManyWithoutAssignorInput
+  mfaChallenges?: Prisma.MfaChallengeUncheckedCreateNestedManyWithoutPrincipalInput
+  mfaEvidence?: Prisma.MfaEvidenceUncheckedCreateNestedManyWithoutPrincipalInput
+}
+
+export type ContractLensPrincipalCreateOrConnectWithoutMfaFactorInput = {
+  where: Prisma.ContractLensPrincipalWhereUniqueInput
+  create: Prisma.XOR<Prisma.ContractLensPrincipalCreateWithoutMfaFactorInput, Prisma.ContractLensPrincipalUncheckedCreateWithoutMfaFactorInput>
+}
+
+export type ContractLensPrincipalUpsertWithoutMfaFactorInput = {
+  update: Prisma.XOR<Prisma.ContractLensPrincipalUpdateWithoutMfaFactorInput, Prisma.ContractLensPrincipalUncheckedUpdateWithoutMfaFactorInput>
+  create: Prisma.XOR<Prisma.ContractLensPrincipalCreateWithoutMfaFactorInput, Prisma.ContractLensPrincipalUncheckedCreateWithoutMfaFactorInput>
+  where?: Prisma.ContractLensPrincipalWhereInput
+}
+
+export type ContractLensPrincipalUpdateToOneWithWhereWithoutMfaFactorInput = {
+  where?: Prisma.ContractLensPrincipalWhereInput
+  data: Prisma.XOR<Prisma.ContractLensPrincipalUpdateWithoutMfaFactorInput, Prisma.ContractLensPrincipalUncheckedUpdateWithoutMfaFactorInput>
+}
+
+export type ContractLensPrincipalUpdateWithoutMfaFactorInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  principalType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  authUser?: Prisma.UserUpdateOneRequiredWithoutPrincipalNestedInput
+  createdDocuments?: Prisma.DocumentUpdateManyWithoutCreatorNestedInput
+  memberships?: Prisma.MembershipUpdateManyWithoutPrincipalNestedInput
+  receivedResourceGrants?: Prisma.ResourceGrantUpdateManyWithoutRecipientNestedInput
+  issuedResourceGrants?: Prisma.ResourceGrantUpdateManyWithoutGrantorNestedInput
+  receivedShareGrants?: Prisma.ShareGrantUpdateManyWithoutRecipientNestedInput
+  issuedShareGrants?: Prisma.ShareGrantUpdateManyWithoutGrantorNestedInput
+  reviewAssignments?: Prisma.ReviewerAssignmentUpdateManyWithoutAssigneeNestedInput
+  issuedReviewAssignments?: Prisma.ReviewerAssignmentUpdateManyWithoutAssignorNestedInput
+  mfaChallenges?: Prisma.MfaChallengeUpdateManyWithoutPrincipalNestedInput
+  mfaEvidence?: Prisma.MfaEvidenceUpdateManyWithoutPrincipalNestedInput
+}
+
+export type ContractLensPrincipalUncheckedUpdateWithoutMfaFactorInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  authUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  principalType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutCreatorNestedInput
+  memberships?: Prisma.MembershipUncheckedUpdateManyWithoutPrincipalNestedInput
+  receivedResourceGrants?: Prisma.ResourceGrantUncheckedUpdateManyWithoutRecipientNestedInput
+  issuedResourceGrants?: Prisma.ResourceGrantUncheckedUpdateManyWithoutGrantorNestedInput
+  receivedShareGrants?: Prisma.ShareGrantUncheckedUpdateManyWithoutRecipientNestedInput
+  issuedShareGrants?: Prisma.ShareGrantUncheckedUpdateManyWithoutGrantorNestedInput
+  reviewAssignments?: Prisma.ReviewerAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
+  issuedReviewAssignments?: Prisma.ReviewerAssignmentUncheckedUpdateManyWithoutAssignorNestedInput
+  mfaChallenges?: Prisma.MfaChallengeUncheckedUpdateManyWithoutPrincipalNestedInput
+  mfaEvidence?: Prisma.MfaEvidenceUncheckedUpdateManyWithoutPrincipalNestedInput
+}
+
+export type ContractLensPrincipalCreateWithoutMfaChallengesInput = {
+  id: string
+  principalType?: string
+  status?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  authUser: Prisma.UserCreateNestedOneWithoutPrincipalInput
+  createdDocuments?: Prisma.DocumentCreateNestedManyWithoutCreatorInput
+  memberships?: Prisma.MembershipCreateNestedManyWithoutPrincipalInput
+  receivedResourceGrants?: Prisma.ResourceGrantCreateNestedManyWithoutRecipientInput
+  issuedResourceGrants?: Prisma.ResourceGrantCreateNestedManyWithoutGrantorInput
+  receivedShareGrants?: Prisma.ShareGrantCreateNestedManyWithoutRecipientInput
+  issuedShareGrants?: Prisma.ShareGrantCreateNestedManyWithoutGrantorInput
+  reviewAssignments?: Prisma.ReviewerAssignmentCreateNestedManyWithoutAssigneeInput
+  issuedReviewAssignments?: Prisma.ReviewerAssignmentCreateNestedManyWithoutAssignorInput
+  mfaFactor?: Prisma.MfaFactorCreateNestedOneWithoutPrincipalInput
+  mfaEvidence?: Prisma.MfaEvidenceCreateNestedManyWithoutPrincipalInput
+}
+
+export type ContractLensPrincipalUncheckedCreateWithoutMfaChallengesInput = {
+  id: string
+  authUserId: string
+  principalType?: string
+  status?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutCreatorInput
+  memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutPrincipalInput
+  receivedResourceGrants?: Prisma.ResourceGrantUncheckedCreateNestedManyWithoutRecipientInput
+  issuedResourceGrants?: Prisma.ResourceGrantUncheckedCreateNestedManyWithoutGrantorInput
+  receivedShareGrants?: Prisma.ShareGrantUncheckedCreateNestedManyWithoutRecipientInput
+  issuedShareGrants?: Prisma.ShareGrantUncheckedCreateNestedManyWithoutGrantorInput
+  reviewAssignments?: Prisma.ReviewerAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
+  issuedReviewAssignments?: Prisma.ReviewerAssignmentUncheckedCreateNestedManyWithoutAssignorInput
+  mfaFactor?: Prisma.MfaFactorUncheckedCreateNestedOneWithoutPrincipalInput
+  mfaEvidence?: Prisma.MfaEvidenceUncheckedCreateNestedManyWithoutPrincipalInput
+}
+
+export type ContractLensPrincipalCreateOrConnectWithoutMfaChallengesInput = {
+  where: Prisma.ContractLensPrincipalWhereUniqueInput
+  create: Prisma.XOR<Prisma.ContractLensPrincipalCreateWithoutMfaChallengesInput, Prisma.ContractLensPrincipalUncheckedCreateWithoutMfaChallengesInput>
+}
+
+export type ContractLensPrincipalUpsertWithoutMfaChallengesInput = {
+  update: Prisma.XOR<Prisma.ContractLensPrincipalUpdateWithoutMfaChallengesInput, Prisma.ContractLensPrincipalUncheckedUpdateWithoutMfaChallengesInput>
+  create: Prisma.XOR<Prisma.ContractLensPrincipalCreateWithoutMfaChallengesInput, Prisma.ContractLensPrincipalUncheckedCreateWithoutMfaChallengesInput>
+  where?: Prisma.ContractLensPrincipalWhereInput
+}
+
+export type ContractLensPrincipalUpdateToOneWithWhereWithoutMfaChallengesInput = {
+  where?: Prisma.ContractLensPrincipalWhereInput
+  data: Prisma.XOR<Prisma.ContractLensPrincipalUpdateWithoutMfaChallengesInput, Prisma.ContractLensPrincipalUncheckedUpdateWithoutMfaChallengesInput>
+}
+
+export type ContractLensPrincipalUpdateWithoutMfaChallengesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  principalType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  authUser?: Prisma.UserUpdateOneRequiredWithoutPrincipalNestedInput
+  createdDocuments?: Prisma.DocumentUpdateManyWithoutCreatorNestedInput
+  memberships?: Prisma.MembershipUpdateManyWithoutPrincipalNestedInput
+  receivedResourceGrants?: Prisma.ResourceGrantUpdateManyWithoutRecipientNestedInput
+  issuedResourceGrants?: Prisma.ResourceGrantUpdateManyWithoutGrantorNestedInput
+  receivedShareGrants?: Prisma.ShareGrantUpdateManyWithoutRecipientNestedInput
+  issuedShareGrants?: Prisma.ShareGrantUpdateManyWithoutGrantorNestedInput
+  reviewAssignments?: Prisma.ReviewerAssignmentUpdateManyWithoutAssigneeNestedInput
+  issuedReviewAssignments?: Prisma.ReviewerAssignmentUpdateManyWithoutAssignorNestedInput
+  mfaFactor?: Prisma.MfaFactorUpdateOneWithoutPrincipalNestedInput
+  mfaEvidence?: Prisma.MfaEvidenceUpdateManyWithoutPrincipalNestedInput
+}
+
+export type ContractLensPrincipalUncheckedUpdateWithoutMfaChallengesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  authUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  principalType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutCreatorNestedInput
+  memberships?: Prisma.MembershipUncheckedUpdateManyWithoutPrincipalNestedInput
+  receivedResourceGrants?: Prisma.ResourceGrantUncheckedUpdateManyWithoutRecipientNestedInput
+  issuedResourceGrants?: Prisma.ResourceGrantUncheckedUpdateManyWithoutGrantorNestedInput
+  receivedShareGrants?: Prisma.ShareGrantUncheckedUpdateManyWithoutRecipientNestedInput
+  issuedShareGrants?: Prisma.ShareGrantUncheckedUpdateManyWithoutGrantorNestedInput
+  reviewAssignments?: Prisma.ReviewerAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
+  issuedReviewAssignments?: Prisma.ReviewerAssignmentUncheckedUpdateManyWithoutAssignorNestedInput
+  mfaFactor?: Prisma.MfaFactorUncheckedUpdateOneWithoutPrincipalNestedInput
+  mfaEvidence?: Prisma.MfaEvidenceUncheckedUpdateManyWithoutPrincipalNestedInput
+}
+
+export type ContractLensPrincipalCreateWithoutMfaEvidenceInput = {
+  id: string
+  principalType?: string
+  status?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  authUser: Prisma.UserCreateNestedOneWithoutPrincipalInput
+  createdDocuments?: Prisma.DocumentCreateNestedManyWithoutCreatorInput
+  memberships?: Prisma.MembershipCreateNestedManyWithoutPrincipalInput
+  receivedResourceGrants?: Prisma.ResourceGrantCreateNestedManyWithoutRecipientInput
+  issuedResourceGrants?: Prisma.ResourceGrantCreateNestedManyWithoutGrantorInput
+  receivedShareGrants?: Prisma.ShareGrantCreateNestedManyWithoutRecipientInput
+  issuedShareGrants?: Prisma.ShareGrantCreateNestedManyWithoutGrantorInput
+  reviewAssignments?: Prisma.ReviewerAssignmentCreateNestedManyWithoutAssigneeInput
+  issuedReviewAssignments?: Prisma.ReviewerAssignmentCreateNestedManyWithoutAssignorInput
+  mfaFactor?: Prisma.MfaFactorCreateNestedOneWithoutPrincipalInput
+  mfaChallenges?: Prisma.MfaChallengeCreateNestedManyWithoutPrincipalInput
+}
+
+export type ContractLensPrincipalUncheckedCreateWithoutMfaEvidenceInput = {
+  id: string
+  authUserId: string
+  principalType?: string
+  status?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutCreatorInput
+  memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutPrincipalInput
+  receivedResourceGrants?: Prisma.ResourceGrantUncheckedCreateNestedManyWithoutRecipientInput
+  issuedResourceGrants?: Prisma.ResourceGrantUncheckedCreateNestedManyWithoutGrantorInput
+  receivedShareGrants?: Prisma.ShareGrantUncheckedCreateNestedManyWithoutRecipientInput
+  issuedShareGrants?: Prisma.ShareGrantUncheckedCreateNestedManyWithoutGrantorInput
+  reviewAssignments?: Prisma.ReviewerAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
+  issuedReviewAssignments?: Prisma.ReviewerAssignmentUncheckedCreateNestedManyWithoutAssignorInput
+  mfaFactor?: Prisma.MfaFactorUncheckedCreateNestedOneWithoutPrincipalInput
+  mfaChallenges?: Prisma.MfaChallengeUncheckedCreateNestedManyWithoutPrincipalInput
+}
+
+export type ContractLensPrincipalCreateOrConnectWithoutMfaEvidenceInput = {
+  where: Prisma.ContractLensPrincipalWhereUniqueInput
+  create: Prisma.XOR<Prisma.ContractLensPrincipalCreateWithoutMfaEvidenceInput, Prisma.ContractLensPrincipalUncheckedCreateWithoutMfaEvidenceInput>
+}
+
+export type ContractLensPrincipalUpsertWithoutMfaEvidenceInput = {
+  update: Prisma.XOR<Prisma.ContractLensPrincipalUpdateWithoutMfaEvidenceInput, Prisma.ContractLensPrincipalUncheckedUpdateWithoutMfaEvidenceInput>
+  create: Prisma.XOR<Prisma.ContractLensPrincipalCreateWithoutMfaEvidenceInput, Prisma.ContractLensPrincipalUncheckedCreateWithoutMfaEvidenceInput>
+  where?: Prisma.ContractLensPrincipalWhereInput
+}
+
+export type ContractLensPrincipalUpdateToOneWithWhereWithoutMfaEvidenceInput = {
+  where?: Prisma.ContractLensPrincipalWhereInput
+  data: Prisma.XOR<Prisma.ContractLensPrincipalUpdateWithoutMfaEvidenceInput, Prisma.ContractLensPrincipalUncheckedUpdateWithoutMfaEvidenceInput>
+}
+
+export type ContractLensPrincipalUpdateWithoutMfaEvidenceInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  principalType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  authUser?: Prisma.UserUpdateOneRequiredWithoutPrincipalNestedInput
+  createdDocuments?: Prisma.DocumentUpdateManyWithoutCreatorNestedInput
+  memberships?: Prisma.MembershipUpdateManyWithoutPrincipalNestedInput
+  receivedResourceGrants?: Prisma.ResourceGrantUpdateManyWithoutRecipientNestedInput
+  issuedResourceGrants?: Prisma.ResourceGrantUpdateManyWithoutGrantorNestedInput
+  receivedShareGrants?: Prisma.ShareGrantUpdateManyWithoutRecipientNestedInput
+  issuedShareGrants?: Prisma.ShareGrantUpdateManyWithoutGrantorNestedInput
+  reviewAssignments?: Prisma.ReviewerAssignmentUpdateManyWithoutAssigneeNestedInput
+  issuedReviewAssignments?: Prisma.ReviewerAssignmentUpdateManyWithoutAssignorNestedInput
+  mfaFactor?: Prisma.MfaFactorUpdateOneWithoutPrincipalNestedInput
+  mfaChallenges?: Prisma.MfaChallengeUpdateManyWithoutPrincipalNestedInput
+}
+
+export type ContractLensPrincipalUncheckedUpdateWithoutMfaEvidenceInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  authUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  principalType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutCreatorNestedInput
+  memberships?: Prisma.MembershipUncheckedUpdateManyWithoutPrincipalNestedInput
+  receivedResourceGrants?: Prisma.ResourceGrantUncheckedUpdateManyWithoutRecipientNestedInput
+  issuedResourceGrants?: Prisma.ResourceGrantUncheckedUpdateManyWithoutGrantorNestedInput
+  receivedShareGrants?: Prisma.ShareGrantUncheckedUpdateManyWithoutRecipientNestedInput
+  issuedShareGrants?: Prisma.ShareGrantUncheckedUpdateManyWithoutGrantorNestedInput
+  reviewAssignments?: Prisma.ReviewerAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
+  issuedReviewAssignments?: Prisma.ReviewerAssignmentUncheckedUpdateManyWithoutAssignorNestedInput
+  mfaFactor?: Prisma.MfaFactorUncheckedUpdateOneWithoutPrincipalNestedInput
+  mfaChallenges?: Prisma.MfaChallengeUncheckedUpdateManyWithoutPrincipalNestedInput
+}
+
+export type ContractLensPrincipalCreateWithoutMembershipsInput = {
+  id: string
+  principalType?: string
+  status?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  authUser: Prisma.UserCreateNestedOneWithoutPrincipalInput
+  createdDocuments?: Prisma.DocumentCreateNestedManyWithoutCreatorInput
+  receivedResourceGrants?: Prisma.ResourceGrantCreateNestedManyWithoutRecipientInput
+  issuedResourceGrants?: Prisma.ResourceGrantCreateNestedManyWithoutGrantorInput
+  receivedShareGrants?: Prisma.ShareGrantCreateNestedManyWithoutRecipientInput
+  issuedShareGrants?: Prisma.ShareGrantCreateNestedManyWithoutGrantorInput
+  reviewAssignments?: Prisma.ReviewerAssignmentCreateNestedManyWithoutAssigneeInput
+  issuedReviewAssignments?: Prisma.ReviewerAssignmentCreateNestedManyWithoutAssignorInput
+  mfaFactor?: Prisma.MfaFactorCreateNestedOneWithoutPrincipalInput
+  mfaChallenges?: Prisma.MfaChallengeCreateNestedManyWithoutPrincipalInput
+  mfaEvidence?: Prisma.MfaEvidenceCreateNestedManyWithoutPrincipalInput
+}
+
+export type ContractLensPrincipalUncheckedCreateWithoutMembershipsInput = {
+  id: string
+  authUserId: string
+  principalType?: string
+  status?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutCreatorInput
+  receivedResourceGrants?: Prisma.ResourceGrantUncheckedCreateNestedManyWithoutRecipientInput
+  issuedResourceGrants?: Prisma.ResourceGrantUncheckedCreateNestedManyWithoutGrantorInput
+  receivedShareGrants?: Prisma.ShareGrantUncheckedCreateNestedManyWithoutRecipientInput
+  issuedShareGrants?: Prisma.ShareGrantUncheckedCreateNestedManyWithoutGrantorInput
+  reviewAssignments?: Prisma.ReviewerAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
+  issuedReviewAssignments?: Prisma.ReviewerAssignmentUncheckedCreateNestedManyWithoutAssignorInput
+  mfaFactor?: Prisma.MfaFactorUncheckedCreateNestedOneWithoutPrincipalInput
+  mfaChallenges?: Prisma.MfaChallengeUncheckedCreateNestedManyWithoutPrincipalInput
+  mfaEvidence?: Prisma.MfaEvidenceUncheckedCreateNestedManyWithoutPrincipalInput
+}
+
+export type ContractLensPrincipalCreateOrConnectWithoutMembershipsInput = {
+  where: Prisma.ContractLensPrincipalWhereUniqueInput
+  create: Prisma.XOR<Prisma.ContractLensPrincipalCreateWithoutMembershipsInput, Prisma.ContractLensPrincipalUncheckedCreateWithoutMembershipsInput>
+}
+
+export type ContractLensPrincipalUpsertWithoutMembershipsInput = {
+  update: Prisma.XOR<Prisma.ContractLensPrincipalUpdateWithoutMembershipsInput, Prisma.ContractLensPrincipalUncheckedUpdateWithoutMembershipsInput>
+  create: Prisma.XOR<Prisma.ContractLensPrincipalCreateWithoutMembershipsInput, Prisma.ContractLensPrincipalUncheckedCreateWithoutMembershipsInput>
+  where?: Prisma.ContractLensPrincipalWhereInput
+}
+
+export type ContractLensPrincipalUpdateToOneWithWhereWithoutMembershipsInput = {
+  where?: Prisma.ContractLensPrincipalWhereInput
+  data: Prisma.XOR<Prisma.ContractLensPrincipalUpdateWithoutMembershipsInput, Prisma.ContractLensPrincipalUncheckedUpdateWithoutMembershipsInput>
+}
+
+export type ContractLensPrincipalUpdateWithoutMembershipsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  principalType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  authUser?: Prisma.UserUpdateOneRequiredWithoutPrincipalNestedInput
+  createdDocuments?: Prisma.DocumentUpdateManyWithoutCreatorNestedInput
+  receivedResourceGrants?: Prisma.ResourceGrantUpdateManyWithoutRecipientNestedInput
+  issuedResourceGrants?: Prisma.ResourceGrantUpdateManyWithoutGrantorNestedInput
+  receivedShareGrants?: Prisma.ShareGrantUpdateManyWithoutRecipientNestedInput
+  issuedShareGrants?: Prisma.ShareGrantUpdateManyWithoutGrantorNestedInput
+  reviewAssignments?: Prisma.ReviewerAssignmentUpdateManyWithoutAssigneeNestedInput
+  issuedReviewAssignments?: Prisma.ReviewerAssignmentUpdateManyWithoutAssignorNestedInput
+  mfaFactor?: Prisma.MfaFactorUpdateOneWithoutPrincipalNestedInput
+  mfaChallenges?: Prisma.MfaChallengeUpdateManyWithoutPrincipalNestedInput
+  mfaEvidence?: Prisma.MfaEvidenceUpdateManyWithoutPrincipalNestedInput
+}
+
+export type ContractLensPrincipalUncheckedUpdateWithoutMembershipsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  authUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  principalType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutCreatorNestedInput
+  receivedResourceGrants?: Prisma.ResourceGrantUncheckedUpdateManyWithoutRecipientNestedInput
+  issuedResourceGrants?: Prisma.ResourceGrantUncheckedUpdateManyWithoutGrantorNestedInput
+  receivedShareGrants?: Prisma.ShareGrantUncheckedUpdateManyWithoutRecipientNestedInput
+  issuedShareGrants?: Prisma.ShareGrantUncheckedUpdateManyWithoutGrantorNestedInput
+  reviewAssignments?: Prisma.ReviewerAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
+  issuedReviewAssignments?: Prisma.ReviewerAssignmentUncheckedUpdateManyWithoutAssignorNestedInput
+  mfaFactor?: Prisma.MfaFactorUncheckedUpdateOneWithoutPrincipalNestedInput
+  mfaChallenges?: Prisma.MfaChallengeUncheckedUpdateManyWithoutPrincipalNestedInput
+  mfaEvidence?: Prisma.MfaEvidenceUncheckedUpdateManyWithoutPrincipalNestedInput
+}
+
+export type ContractLensPrincipalCreateWithoutReceivedResourceGrantsInput = {
+  id: string
+  principalType?: string
+  status?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  authUser: Prisma.UserCreateNestedOneWithoutPrincipalInput
+  createdDocuments?: Prisma.DocumentCreateNestedManyWithoutCreatorInput
+  memberships?: Prisma.MembershipCreateNestedManyWithoutPrincipalInput
+  issuedResourceGrants?: Prisma.ResourceGrantCreateNestedManyWithoutGrantorInput
+  receivedShareGrants?: Prisma.ShareGrantCreateNestedManyWithoutRecipientInput
+  issuedShareGrants?: Prisma.ShareGrantCreateNestedManyWithoutGrantorInput
+  reviewAssignments?: Prisma.ReviewerAssignmentCreateNestedManyWithoutAssigneeInput
+  issuedReviewAssignments?: Prisma.ReviewerAssignmentCreateNestedManyWithoutAssignorInput
+  mfaFactor?: Prisma.MfaFactorCreateNestedOneWithoutPrincipalInput
+  mfaChallenges?: Prisma.MfaChallengeCreateNestedManyWithoutPrincipalInput
+  mfaEvidence?: Prisma.MfaEvidenceCreateNestedManyWithoutPrincipalInput
+}
+
+export type ContractLensPrincipalUncheckedCreateWithoutReceivedResourceGrantsInput = {
+  id: string
+  authUserId: string
+  principalType?: string
+  status?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutCreatorInput
+  memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutPrincipalInput
+  issuedResourceGrants?: Prisma.ResourceGrantUncheckedCreateNestedManyWithoutGrantorInput
+  receivedShareGrants?: Prisma.ShareGrantUncheckedCreateNestedManyWithoutRecipientInput
+  issuedShareGrants?: Prisma.ShareGrantUncheckedCreateNestedManyWithoutGrantorInput
+  reviewAssignments?: Prisma.ReviewerAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
+  issuedReviewAssignments?: Prisma.ReviewerAssignmentUncheckedCreateNestedManyWithoutAssignorInput
+  mfaFactor?: Prisma.MfaFactorUncheckedCreateNestedOneWithoutPrincipalInput
+  mfaChallenges?: Prisma.MfaChallengeUncheckedCreateNestedManyWithoutPrincipalInput
+  mfaEvidence?: Prisma.MfaEvidenceUncheckedCreateNestedManyWithoutPrincipalInput
+}
+
+export type ContractLensPrincipalCreateOrConnectWithoutReceivedResourceGrantsInput = {
+  where: Prisma.ContractLensPrincipalWhereUniqueInput
+  create: Prisma.XOR<Prisma.ContractLensPrincipalCreateWithoutReceivedResourceGrantsInput, Prisma.ContractLensPrincipalUncheckedCreateWithoutReceivedResourceGrantsInput>
+}
+
+export type ContractLensPrincipalCreateWithoutIssuedResourceGrantsInput = {
+  id: string
+  principalType?: string
+  status?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  authUser: Prisma.UserCreateNestedOneWithoutPrincipalInput
+  createdDocuments?: Prisma.DocumentCreateNestedManyWithoutCreatorInput
+  memberships?: Prisma.MembershipCreateNestedManyWithoutPrincipalInput
+  receivedResourceGrants?: Prisma.ResourceGrantCreateNestedManyWithoutRecipientInput
+  receivedShareGrants?: Prisma.ShareGrantCreateNestedManyWithoutRecipientInput
+  issuedShareGrants?: Prisma.ShareGrantCreateNestedManyWithoutGrantorInput
+  reviewAssignments?: Prisma.ReviewerAssignmentCreateNestedManyWithoutAssigneeInput
+  issuedReviewAssignments?: Prisma.ReviewerAssignmentCreateNestedManyWithoutAssignorInput
+  mfaFactor?: Prisma.MfaFactorCreateNestedOneWithoutPrincipalInput
+  mfaChallenges?: Prisma.MfaChallengeCreateNestedManyWithoutPrincipalInput
+  mfaEvidence?: Prisma.MfaEvidenceCreateNestedManyWithoutPrincipalInput
+}
+
+export type ContractLensPrincipalUncheckedCreateWithoutIssuedResourceGrantsInput = {
+  id: string
+  authUserId: string
+  principalType?: string
+  status?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutCreatorInput
+  memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutPrincipalInput
+  receivedResourceGrants?: Prisma.ResourceGrantUncheckedCreateNestedManyWithoutRecipientInput
+  receivedShareGrants?: Prisma.ShareGrantUncheckedCreateNestedManyWithoutRecipientInput
+  issuedShareGrants?: Prisma.ShareGrantUncheckedCreateNestedManyWithoutGrantorInput
+  reviewAssignments?: Prisma.ReviewerAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
+  issuedReviewAssignments?: Prisma.ReviewerAssignmentUncheckedCreateNestedManyWithoutAssignorInput
+  mfaFactor?: Prisma.MfaFactorUncheckedCreateNestedOneWithoutPrincipalInput
+  mfaChallenges?: Prisma.MfaChallengeUncheckedCreateNestedManyWithoutPrincipalInput
+  mfaEvidence?: Prisma.MfaEvidenceUncheckedCreateNestedManyWithoutPrincipalInput
+}
+
+export type ContractLensPrincipalCreateOrConnectWithoutIssuedResourceGrantsInput = {
+  where: Prisma.ContractLensPrincipalWhereUniqueInput
+  create: Prisma.XOR<Prisma.ContractLensPrincipalCreateWithoutIssuedResourceGrantsInput, Prisma.ContractLensPrincipalUncheckedCreateWithoutIssuedResourceGrantsInput>
+}
+
+export type ContractLensPrincipalUpsertWithoutReceivedResourceGrantsInput = {
+  update: Prisma.XOR<Prisma.ContractLensPrincipalUpdateWithoutReceivedResourceGrantsInput, Prisma.ContractLensPrincipalUncheckedUpdateWithoutReceivedResourceGrantsInput>
+  create: Prisma.XOR<Prisma.ContractLensPrincipalCreateWithoutReceivedResourceGrantsInput, Prisma.ContractLensPrincipalUncheckedCreateWithoutReceivedResourceGrantsInput>
+  where?: Prisma.ContractLensPrincipalWhereInput
+}
+
+export type ContractLensPrincipalUpdateToOneWithWhereWithoutReceivedResourceGrantsInput = {
+  where?: Prisma.ContractLensPrincipalWhereInput
+  data: Prisma.XOR<Prisma.ContractLensPrincipalUpdateWithoutReceivedResourceGrantsInput, Prisma.ContractLensPrincipalUncheckedUpdateWithoutReceivedResourceGrantsInput>
+}
+
+export type ContractLensPrincipalUpdateWithoutReceivedResourceGrantsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  principalType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  authUser?: Prisma.UserUpdateOneRequiredWithoutPrincipalNestedInput
+  createdDocuments?: Prisma.DocumentUpdateManyWithoutCreatorNestedInput
+  memberships?: Prisma.MembershipUpdateManyWithoutPrincipalNestedInput
+  issuedResourceGrants?: Prisma.ResourceGrantUpdateManyWithoutGrantorNestedInput
+  receivedShareGrants?: Prisma.ShareGrantUpdateManyWithoutRecipientNestedInput
+  issuedShareGrants?: Prisma.ShareGrantUpdateManyWithoutGrantorNestedInput
+  reviewAssignments?: Prisma.ReviewerAssignmentUpdateManyWithoutAssigneeNestedInput
+  issuedReviewAssignments?: Prisma.ReviewerAssignmentUpdateManyWithoutAssignorNestedInput
+  mfaFactor?: Prisma.MfaFactorUpdateOneWithoutPrincipalNestedInput
+  mfaChallenges?: Prisma.MfaChallengeUpdateManyWithoutPrincipalNestedInput
+  mfaEvidence?: Prisma.MfaEvidenceUpdateManyWithoutPrincipalNestedInput
+}
+
+export type ContractLensPrincipalUncheckedUpdateWithoutReceivedResourceGrantsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  authUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  principalType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutCreatorNestedInput
+  memberships?: Prisma.MembershipUncheckedUpdateManyWithoutPrincipalNestedInput
+  issuedResourceGrants?: Prisma.ResourceGrantUncheckedUpdateManyWithoutGrantorNestedInput
+  receivedShareGrants?: Prisma.ShareGrantUncheckedUpdateManyWithoutRecipientNestedInput
+  issuedShareGrants?: Prisma.ShareGrantUncheckedUpdateManyWithoutGrantorNestedInput
+  reviewAssignments?: Prisma.ReviewerAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
+  issuedReviewAssignments?: Prisma.ReviewerAssignmentUncheckedUpdateManyWithoutAssignorNestedInput
+  mfaFactor?: Prisma.MfaFactorUncheckedUpdateOneWithoutPrincipalNestedInput
+  mfaChallenges?: Prisma.MfaChallengeUncheckedUpdateManyWithoutPrincipalNestedInput
+  mfaEvidence?: Prisma.MfaEvidenceUncheckedUpdateManyWithoutPrincipalNestedInput
+}
+
+export type ContractLensPrincipalUpsertWithoutIssuedResourceGrantsInput = {
+  update: Prisma.XOR<Prisma.ContractLensPrincipalUpdateWithoutIssuedResourceGrantsInput, Prisma.ContractLensPrincipalUncheckedUpdateWithoutIssuedResourceGrantsInput>
+  create: Prisma.XOR<Prisma.ContractLensPrincipalCreateWithoutIssuedResourceGrantsInput, Prisma.ContractLensPrincipalUncheckedCreateWithoutIssuedResourceGrantsInput>
+  where?: Prisma.ContractLensPrincipalWhereInput
+}
+
+export type ContractLensPrincipalUpdateToOneWithWhereWithoutIssuedResourceGrantsInput = {
+  where?: Prisma.ContractLensPrincipalWhereInput
+  data: Prisma.XOR<Prisma.ContractLensPrincipalUpdateWithoutIssuedResourceGrantsInput, Prisma.ContractLensPrincipalUncheckedUpdateWithoutIssuedResourceGrantsInput>
+}
+
+export type ContractLensPrincipalUpdateWithoutIssuedResourceGrantsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  principalType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  authUser?: Prisma.UserUpdateOneRequiredWithoutPrincipalNestedInput
+  createdDocuments?: Prisma.DocumentUpdateManyWithoutCreatorNestedInput
+  memberships?: Prisma.MembershipUpdateManyWithoutPrincipalNestedInput
+  receivedResourceGrants?: Prisma.ResourceGrantUpdateManyWithoutRecipientNestedInput
+  receivedShareGrants?: Prisma.ShareGrantUpdateManyWithoutRecipientNestedInput
+  issuedShareGrants?: Prisma.ShareGrantUpdateManyWithoutGrantorNestedInput
+  reviewAssignments?: Prisma.ReviewerAssignmentUpdateManyWithoutAssigneeNestedInput
+  issuedReviewAssignments?: Prisma.ReviewerAssignmentUpdateManyWithoutAssignorNestedInput
+  mfaFactor?: Prisma.MfaFactorUpdateOneWithoutPrincipalNestedInput
+  mfaChallenges?: Prisma.MfaChallengeUpdateManyWithoutPrincipalNestedInput
+  mfaEvidence?: Prisma.MfaEvidenceUpdateManyWithoutPrincipalNestedInput
+}
+
+export type ContractLensPrincipalUncheckedUpdateWithoutIssuedResourceGrantsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  authUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  principalType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutCreatorNestedInput
+  memberships?: Prisma.MembershipUncheckedUpdateManyWithoutPrincipalNestedInput
+  receivedResourceGrants?: Prisma.ResourceGrantUncheckedUpdateManyWithoutRecipientNestedInput
+  receivedShareGrants?: Prisma.ShareGrantUncheckedUpdateManyWithoutRecipientNestedInput
+  issuedShareGrants?: Prisma.ShareGrantUncheckedUpdateManyWithoutGrantorNestedInput
+  reviewAssignments?: Prisma.ReviewerAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
+  issuedReviewAssignments?: Prisma.ReviewerAssignmentUncheckedUpdateManyWithoutAssignorNestedInput
+  mfaFactor?: Prisma.MfaFactorUncheckedUpdateOneWithoutPrincipalNestedInput
+  mfaChallenges?: Prisma.MfaChallengeUncheckedUpdateManyWithoutPrincipalNestedInput
+  mfaEvidence?: Prisma.MfaEvidenceUncheckedUpdateManyWithoutPrincipalNestedInput
+}
+
+export type ContractLensPrincipalCreateWithoutReceivedShareGrantsInput = {
+  id: string
+  principalType?: string
+  status?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  authUser: Prisma.UserCreateNestedOneWithoutPrincipalInput
+  createdDocuments?: Prisma.DocumentCreateNestedManyWithoutCreatorInput
+  memberships?: Prisma.MembershipCreateNestedManyWithoutPrincipalInput
+  receivedResourceGrants?: Prisma.ResourceGrantCreateNestedManyWithoutRecipientInput
+  issuedResourceGrants?: Prisma.ResourceGrantCreateNestedManyWithoutGrantorInput
+  issuedShareGrants?: Prisma.ShareGrantCreateNestedManyWithoutGrantorInput
+  reviewAssignments?: Prisma.ReviewerAssignmentCreateNestedManyWithoutAssigneeInput
+  issuedReviewAssignments?: Prisma.ReviewerAssignmentCreateNestedManyWithoutAssignorInput
+  mfaFactor?: Prisma.MfaFactorCreateNestedOneWithoutPrincipalInput
+  mfaChallenges?: Prisma.MfaChallengeCreateNestedManyWithoutPrincipalInput
+  mfaEvidence?: Prisma.MfaEvidenceCreateNestedManyWithoutPrincipalInput
+}
+
+export type ContractLensPrincipalUncheckedCreateWithoutReceivedShareGrantsInput = {
+  id: string
+  authUserId: string
+  principalType?: string
+  status?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutCreatorInput
+  memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutPrincipalInput
+  receivedResourceGrants?: Prisma.ResourceGrantUncheckedCreateNestedManyWithoutRecipientInput
+  issuedResourceGrants?: Prisma.ResourceGrantUncheckedCreateNestedManyWithoutGrantorInput
+  issuedShareGrants?: Prisma.ShareGrantUncheckedCreateNestedManyWithoutGrantorInput
+  reviewAssignments?: Prisma.ReviewerAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
+  issuedReviewAssignments?: Prisma.ReviewerAssignmentUncheckedCreateNestedManyWithoutAssignorInput
+  mfaFactor?: Prisma.MfaFactorUncheckedCreateNestedOneWithoutPrincipalInput
+  mfaChallenges?: Prisma.MfaChallengeUncheckedCreateNestedManyWithoutPrincipalInput
+  mfaEvidence?: Prisma.MfaEvidenceUncheckedCreateNestedManyWithoutPrincipalInput
+}
+
+export type ContractLensPrincipalCreateOrConnectWithoutReceivedShareGrantsInput = {
+  where: Prisma.ContractLensPrincipalWhereUniqueInput
+  create: Prisma.XOR<Prisma.ContractLensPrincipalCreateWithoutReceivedShareGrantsInput, Prisma.ContractLensPrincipalUncheckedCreateWithoutReceivedShareGrantsInput>
+}
+
+export type ContractLensPrincipalCreateWithoutIssuedShareGrantsInput = {
+  id: string
+  principalType?: string
+  status?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  authUser: Prisma.UserCreateNestedOneWithoutPrincipalInput
+  createdDocuments?: Prisma.DocumentCreateNestedManyWithoutCreatorInput
+  memberships?: Prisma.MembershipCreateNestedManyWithoutPrincipalInput
+  receivedResourceGrants?: Prisma.ResourceGrantCreateNestedManyWithoutRecipientInput
+  issuedResourceGrants?: Prisma.ResourceGrantCreateNestedManyWithoutGrantorInput
+  receivedShareGrants?: Prisma.ShareGrantCreateNestedManyWithoutRecipientInput
+  reviewAssignments?: Prisma.ReviewerAssignmentCreateNestedManyWithoutAssigneeInput
+  issuedReviewAssignments?: Prisma.ReviewerAssignmentCreateNestedManyWithoutAssignorInput
+  mfaFactor?: Prisma.MfaFactorCreateNestedOneWithoutPrincipalInput
+  mfaChallenges?: Prisma.MfaChallengeCreateNestedManyWithoutPrincipalInput
+  mfaEvidence?: Prisma.MfaEvidenceCreateNestedManyWithoutPrincipalInput
+}
+
+export type ContractLensPrincipalUncheckedCreateWithoutIssuedShareGrantsInput = {
+  id: string
+  authUserId: string
+  principalType?: string
+  status?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutCreatorInput
+  memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutPrincipalInput
+  receivedResourceGrants?: Prisma.ResourceGrantUncheckedCreateNestedManyWithoutRecipientInput
+  issuedResourceGrants?: Prisma.ResourceGrantUncheckedCreateNestedManyWithoutGrantorInput
+  receivedShareGrants?: Prisma.ShareGrantUncheckedCreateNestedManyWithoutRecipientInput
+  reviewAssignments?: Prisma.ReviewerAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
+  issuedReviewAssignments?: Prisma.ReviewerAssignmentUncheckedCreateNestedManyWithoutAssignorInput
+  mfaFactor?: Prisma.MfaFactorUncheckedCreateNestedOneWithoutPrincipalInput
+  mfaChallenges?: Prisma.MfaChallengeUncheckedCreateNestedManyWithoutPrincipalInput
+  mfaEvidence?: Prisma.MfaEvidenceUncheckedCreateNestedManyWithoutPrincipalInput
+}
+
+export type ContractLensPrincipalCreateOrConnectWithoutIssuedShareGrantsInput = {
+  where: Prisma.ContractLensPrincipalWhereUniqueInput
+  create: Prisma.XOR<Prisma.ContractLensPrincipalCreateWithoutIssuedShareGrantsInput, Prisma.ContractLensPrincipalUncheckedCreateWithoutIssuedShareGrantsInput>
+}
+
+export type ContractLensPrincipalUpsertWithoutReceivedShareGrantsInput = {
+  update: Prisma.XOR<Prisma.ContractLensPrincipalUpdateWithoutReceivedShareGrantsInput, Prisma.ContractLensPrincipalUncheckedUpdateWithoutReceivedShareGrantsInput>
+  create: Prisma.XOR<Prisma.ContractLensPrincipalCreateWithoutReceivedShareGrantsInput, Prisma.ContractLensPrincipalUncheckedCreateWithoutReceivedShareGrantsInput>
+  where?: Prisma.ContractLensPrincipalWhereInput
+}
+
+export type ContractLensPrincipalUpdateToOneWithWhereWithoutReceivedShareGrantsInput = {
+  where?: Prisma.ContractLensPrincipalWhereInput
+  data: Prisma.XOR<Prisma.ContractLensPrincipalUpdateWithoutReceivedShareGrantsInput, Prisma.ContractLensPrincipalUncheckedUpdateWithoutReceivedShareGrantsInput>
+}
+
+export type ContractLensPrincipalUpdateWithoutReceivedShareGrantsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  principalType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  authUser?: Prisma.UserUpdateOneRequiredWithoutPrincipalNestedInput
+  createdDocuments?: Prisma.DocumentUpdateManyWithoutCreatorNestedInput
+  memberships?: Prisma.MembershipUpdateManyWithoutPrincipalNestedInput
+  receivedResourceGrants?: Prisma.ResourceGrantUpdateManyWithoutRecipientNestedInput
+  issuedResourceGrants?: Prisma.ResourceGrantUpdateManyWithoutGrantorNestedInput
+  issuedShareGrants?: Prisma.ShareGrantUpdateManyWithoutGrantorNestedInput
+  reviewAssignments?: Prisma.ReviewerAssignmentUpdateManyWithoutAssigneeNestedInput
+  issuedReviewAssignments?: Prisma.ReviewerAssignmentUpdateManyWithoutAssignorNestedInput
+  mfaFactor?: Prisma.MfaFactorUpdateOneWithoutPrincipalNestedInput
+  mfaChallenges?: Prisma.MfaChallengeUpdateManyWithoutPrincipalNestedInput
+  mfaEvidence?: Prisma.MfaEvidenceUpdateManyWithoutPrincipalNestedInput
+}
+
+export type ContractLensPrincipalUncheckedUpdateWithoutReceivedShareGrantsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  authUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  principalType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutCreatorNestedInput
+  memberships?: Prisma.MembershipUncheckedUpdateManyWithoutPrincipalNestedInput
+  receivedResourceGrants?: Prisma.ResourceGrantUncheckedUpdateManyWithoutRecipientNestedInput
+  issuedResourceGrants?: Prisma.ResourceGrantUncheckedUpdateManyWithoutGrantorNestedInput
+  issuedShareGrants?: Prisma.ShareGrantUncheckedUpdateManyWithoutGrantorNestedInput
+  reviewAssignments?: Prisma.ReviewerAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
+  issuedReviewAssignments?: Prisma.ReviewerAssignmentUncheckedUpdateManyWithoutAssignorNestedInput
+  mfaFactor?: Prisma.MfaFactorUncheckedUpdateOneWithoutPrincipalNestedInput
+  mfaChallenges?: Prisma.MfaChallengeUncheckedUpdateManyWithoutPrincipalNestedInput
+  mfaEvidence?: Prisma.MfaEvidenceUncheckedUpdateManyWithoutPrincipalNestedInput
+}
+
+export type ContractLensPrincipalUpsertWithoutIssuedShareGrantsInput = {
+  update: Prisma.XOR<Prisma.ContractLensPrincipalUpdateWithoutIssuedShareGrantsInput, Prisma.ContractLensPrincipalUncheckedUpdateWithoutIssuedShareGrantsInput>
+  create: Prisma.XOR<Prisma.ContractLensPrincipalCreateWithoutIssuedShareGrantsInput, Prisma.ContractLensPrincipalUncheckedCreateWithoutIssuedShareGrantsInput>
+  where?: Prisma.ContractLensPrincipalWhereInput
+}
+
+export type ContractLensPrincipalUpdateToOneWithWhereWithoutIssuedShareGrantsInput = {
+  where?: Prisma.ContractLensPrincipalWhereInput
+  data: Prisma.XOR<Prisma.ContractLensPrincipalUpdateWithoutIssuedShareGrantsInput, Prisma.ContractLensPrincipalUncheckedUpdateWithoutIssuedShareGrantsInput>
+}
+
+export type ContractLensPrincipalUpdateWithoutIssuedShareGrantsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  principalType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  authUser?: Prisma.UserUpdateOneRequiredWithoutPrincipalNestedInput
+  createdDocuments?: Prisma.DocumentUpdateManyWithoutCreatorNestedInput
+  memberships?: Prisma.MembershipUpdateManyWithoutPrincipalNestedInput
+  receivedResourceGrants?: Prisma.ResourceGrantUpdateManyWithoutRecipientNestedInput
+  issuedResourceGrants?: Prisma.ResourceGrantUpdateManyWithoutGrantorNestedInput
+  receivedShareGrants?: Prisma.ShareGrantUpdateManyWithoutRecipientNestedInput
+  reviewAssignments?: Prisma.ReviewerAssignmentUpdateManyWithoutAssigneeNestedInput
+  issuedReviewAssignments?: Prisma.ReviewerAssignmentUpdateManyWithoutAssignorNestedInput
+  mfaFactor?: Prisma.MfaFactorUpdateOneWithoutPrincipalNestedInput
+  mfaChallenges?: Prisma.MfaChallengeUpdateManyWithoutPrincipalNestedInput
+  mfaEvidence?: Prisma.MfaEvidenceUpdateManyWithoutPrincipalNestedInput
+}
+
+export type ContractLensPrincipalUncheckedUpdateWithoutIssuedShareGrantsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  authUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  principalType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutCreatorNestedInput
+  memberships?: Prisma.MembershipUncheckedUpdateManyWithoutPrincipalNestedInput
+  receivedResourceGrants?: Prisma.ResourceGrantUncheckedUpdateManyWithoutRecipientNestedInput
+  issuedResourceGrants?: Prisma.ResourceGrantUncheckedUpdateManyWithoutGrantorNestedInput
+  receivedShareGrants?: Prisma.ShareGrantUncheckedUpdateManyWithoutRecipientNestedInput
+  reviewAssignments?: Prisma.ReviewerAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
+  issuedReviewAssignments?: Prisma.ReviewerAssignmentUncheckedUpdateManyWithoutAssignorNestedInput
+  mfaFactor?: Prisma.MfaFactorUncheckedUpdateOneWithoutPrincipalNestedInput
+  mfaChallenges?: Prisma.MfaChallengeUncheckedUpdateManyWithoutPrincipalNestedInput
+  mfaEvidence?: Prisma.MfaEvidenceUncheckedUpdateManyWithoutPrincipalNestedInput
+}
+
+export type ContractLensPrincipalCreateWithoutReviewAssignmentsInput = {
+  id: string
+  principalType?: string
+  status?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  authUser: Prisma.UserCreateNestedOneWithoutPrincipalInput
+  createdDocuments?: Prisma.DocumentCreateNestedManyWithoutCreatorInput
+  memberships?: Prisma.MembershipCreateNestedManyWithoutPrincipalInput
+  receivedResourceGrants?: Prisma.ResourceGrantCreateNestedManyWithoutRecipientInput
+  issuedResourceGrants?: Prisma.ResourceGrantCreateNestedManyWithoutGrantorInput
+  receivedShareGrants?: Prisma.ShareGrantCreateNestedManyWithoutRecipientInput
+  issuedShareGrants?: Prisma.ShareGrantCreateNestedManyWithoutGrantorInput
+  issuedReviewAssignments?: Prisma.ReviewerAssignmentCreateNestedManyWithoutAssignorInput
+  mfaFactor?: Prisma.MfaFactorCreateNestedOneWithoutPrincipalInput
+  mfaChallenges?: Prisma.MfaChallengeCreateNestedManyWithoutPrincipalInput
+  mfaEvidence?: Prisma.MfaEvidenceCreateNestedManyWithoutPrincipalInput
+}
+
+export type ContractLensPrincipalUncheckedCreateWithoutReviewAssignmentsInput = {
+  id: string
+  authUserId: string
+  principalType?: string
+  status?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutCreatorInput
+  memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutPrincipalInput
+  receivedResourceGrants?: Prisma.ResourceGrantUncheckedCreateNestedManyWithoutRecipientInput
+  issuedResourceGrants?: Prisma.ResourceGrantUncheckedCreateNestedManyWithoutGrantorInput
+  receivedShareGrants?: Prisma.ShareGrantUncheckedCreateNestedManyWithoutRecipientInput
+  issuedShareGrants?: Prisma.ShareGrantUncheckedCreateNestedManyWithoutGrantorInput
+  issuedReviewAssignments?: Prisma.ReviewerAssignmentUncheckedCreateNestedManyWithoutAssignorInput
+  mfaFactor?: Prisma.MfaFactorUncheckedCreateNestedOneWithoutPrincipalInput
+  mfaChallenges?: Prisma.MfaChallengeUncheckedCreateNestedManyWithoutPrincipalInput
+  mfaEvidence?: Prisma.MfaEvidenceUncheckedCreateNestedManyWithoutPrincipalInput
+}
+
+export type ContractLensPrincipalCreateOrConnectWithoutReviewAssignmentsInput = {
+  where: Prisma.ContractLensPrincipalWhereUniqueInput
+  create: Prisma.XOR<Prisma.ContractLensPrincipalCreateWithoutReviewAssignmentsInput, Prisma.ContractLensPrincipalUncheckedCreateWithoutReviewAssignmentsInput>
+}
+
+export type ContractLensPrincipalCreateWithoutIssuedReviewAssignmentsInput = {
+  id: string
+  principalType?: string
+  status?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  authUser: Prisma.UserCreateNestedOneWithoutPrincipalInput
+  createdDocuments?: Prisma.DocumentCreateNestedManyWithoutCreatorInput
+  memberships?: Prisma.MembershipCreateNestedManyWithoutPrincipalInput
+  receivedResourceGrants?: Prisma.ResourceGrantCreateNestedManyWithoutRecipientInput
+  issuedResourceGrants?: Prisma.ResourceGrantCreateNestedManyWithoutGrantorInput
+  receivedShareGrants?: Prisma.ShareGrantCreateNestedManyWithoutRecipientInput
+  issuedShareGrants?: Prisma.ShareGrantCreateNestedManyWithoutGrantorInput
+  reviewAssignments?: Prisma.ReviewerAssignmentCreateNestedManyWithoutAssigneeInput
+  mfaFactor?: Prisma.MfaFactorCreateNestedOneWithoutPrincipalInput
+  mfaChallenges?: Prisma.MfaChallengeCreateNestedManyWithoutPrincipalInput
+  mfaEvidence?: Prisma.MfaEvidenceCreateNestedManyWithoutPrincipalInput
+}
+
+export type ContractLensPrincipalUncheckedCreateWithoutIssuedReviewAssignmentsInput = {
+  id: string
+  authUserId: string
+  principalType?: string
+  status?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  createdDocuments?: Prisma.DocumentUncheckedCreateNestedManyWithoutCreatorInput
+  memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutPrincipalInput
+  receivedResourceGrants?: Prisma.ResourceGrantUncheckedCreateNestedManyWithoutRecipientInput
+  issuedResourceGrants?: Prisma.ResourceGrantUncheckedCreateNestedManyWithoutGrantorInput
+  receivedShareGrants?: Prisma.ShareGrantUncheckedCreateNestedManyWithoutRecipientInput
+  issuedShareGrants?: Prisma.ShareGrantUncheckedCreateNestedManyWithoutGrantorInput
+  reviewAssignments?: Prisma.ReviewerAssignmentUncheckedCreateNestedManyWithoutAssigneeInput
+  mfaFactor?: Prisma.MfaFactorUncheckedCreateNestedOneWithoutPrincipalInput
+  mfaChallenges?: Prisma.MfaChallengeUncheckedCreateNestedManyWithoutPrincipalInput
+  mfaEvidence?: Prisma.MfaEvidenceUncheckedCreateNestedManyWithoutPrincipalInput
+}
+
+export type ContractLensPrincipalCreateOrConnectWithoutIssuedReviewAssignmentsInput = {
+  where: Prisma.ContractLensPrincipalWhereUniqueInput
+  create: Prisma.XOR<Prisma.ContractLensPrincipalCreateWithoutIssuedReviewAssignmentsInput, Prisma.ContractLensPrincipalUncheckedCreateWithoutIssuedReviewAssignmentsInput>
+}
+
+export type ContractLensPrincipalUpsertWithoutReviewAssignmentsInput = {
+  update: Prisma.XOR<Prisma.ContractLensPrincipalUpdateWithoutReviewAssignmentsInput, Prisma.ContractLensPrincipalUncheckedUpdateWithoutReviewAssignmentsInput>
+  create: Prisma.XOR<Prisma.ContractLensPrincipalCreateWithoutReviewAssignmentsInput, Prisma.ContractLensPrincipalUncheckedCreateWithoutReviewAssignmentsInput>
+  where?: Prisma.ContractLensPrincipalWhereInput
+}
+
+export type ContractLensPrincipalUpdateToOneWithWhereWithoutReviewAssignmentsInput = {
+  where?: Prisma.ContractLensPrincipalWhereInput
+  data: Prisma.XOR<Prisma.ContractLensPrincipalUpdateWithoutReviewAssignmentsInput, Prisma.ContractLensPrincipalUncheckedUpdateWithoutReviewAssignmentsInput>
+}
+
+export type ContractLensPrincipalUpdateWithoutReviewAssignmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  principalType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  authUser?: Prisma.UserUpdateOneRequiredWithoutPrincipalNestedInput
+  createdDocuments?: Prisma.DocumentUpdateManyWithoutCreatorNestedInput
+  memberships?: Prisma.MembershipUpdateManyWithoutPrincipalNestedInput
+  receivedResourceGrants?: Prisma.ResourceGrantUpdateManyWithoutRecipientNestedInput
+  issuedResourceGrants?: Prisma.ResourceGrantUpdateManyWithoutGrantorNestedInput
+  receivedShareGrants?: Prisma.ShareGrantUpdateManyWithoutRecipientNestedInput
+  issuedShareGrants?: Prisma.ShareGrantUpdateManyWithoutGrantorNestedInput
+  issuedReviewAssignments?: Prisma.ReviewerAssignmentUpdateManyWithoutAssignorNestedInput
+  mfaFactor?: Prisma.MfaFactorUpdateOneWithoutPrincipalNestedInput
+  mfaChallenges?: Prisma.MfaChallengeUpdateManyWithoutPrincipalNestedInput
+  mfaEvidence?: Prisma.MfaEvidenceUpdateManyWithoutPrincipalNestedInput
+}
+
+export type ContractLensPrincipalUncheckedUpdateWithoutReviewAssignmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  authUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  principalType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutCreatorNestedInput
+  memberships?: Prisma.MembershipUncheckedUpdateManyWithoutPrincipalNestedInput
+  receivedResourceGrants?: Prisma.ResourceGrantUncheckedUpdateManyWithoutRecipientNestedInput
+  issuedResourceGrants?: Prisma.ResourceGrantUncheckedUpdateManyWithoutGrantorNestedInput
+  receivedShareGrants?: Prisma.ShareGrantUncheckedUpdateManyWithoutRecipientNestedInput
+  issuedShareGrants?: Prisma.ShareGrantUncheckedUpdateManyWithoutGrantorNestedInput
+  issuedReviewAssignments?: Prisma.ReviewerAssignmentUncheckedUpdateManyWithoutAssignorNestedInput
+  mfaFactor?: Prisma.MfaFactorUncheckedUpdateOneWithoutPrincipalNestedInput
+  mfaChallenges?: Prisma.MfaChallengeUncheckedUpdateManyWithoutPrincipalNestedInput
+  mfaEvidence?: Prisma.MfaEvidenceUncheckedUpdateManyWithoutPrincipalNestedInput
+}
+
+export type ContractLensPrincipalUpsertWithoutIssuedReviewAssignmentsInput = {
+  update: Prisma.XOR<Prisma.ContractLensPrincipalUpdateWithoutIssuedReviewAssignmentsInput, Prisma.ContractLensPrincipalUncheckedUpdateWithoutIssuedReviewAssignmentsInput>
+  create: Prisma.XOR<Prisma.ContractLensPrincipalCreateWithoutIssuedReviewAssignmentsInput, Prisma.ContractLensPrincipalUncheckedCreateWithoutIssuedReviewAssignmentsInput>
+  where?: Prisma.ContractLensPrincipalWhereInput
+}
+
+export type ContractLensPrincipalUpdateToOneWithWhereWithoutIssuedReviewAssignmentsInput = {
+  where?: Prisma.ContractLensPrincipalWhereInput
+  data: Prisma.XOR<Prisma.ContractLensPrincipalUpdateWithoutIssuedReviewAssignmentsInput, Prisma.ContractLensPrincipalUncheckedUpdateWithoutIssuedReviewAssignmentsInput>
+}
+
+export type ContractLensPrincipalUpdateWithoutIssuedReviewAssignmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  principalType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  authUser?: Prisma.UserUpdateOneRequiredWithoutPrincipalNestedInput
+  createdDocuments?: Prisma.DocumentUpdateManyWithoutCreatorNestedInput
+  memberships?: Prisma.MembershipUpdateManyWithoutPrincipalNestedInput
+  receivedResourceGrants?: Prisma.ResourceGrantUpdateManyWithoutRecipientNestedInput
+  issuedResourceGrants?: Prisma.ResourceGrantUpdateManyWithoutGrantorNestedInput
+  receivedShareGrants?: Prisma.ShareGrantUpdateManyWithoutRecipientNestedInput
+  issuedShareGrants?: Prisma.ShareGrantUpdateManyWithoutGrantorNestedInput
+  reviewAssignments?: Prisma.ReviewerAssignmentUpdateManyWithoutAssigneeNestedInput
+  mfaFactor?: Prisma.MfaFactorUpdateOneWithoutPrincipalNestedInput
+  mfaChallenges?: Prisma.MfaChallengeUpdateManyWithoutPrincipalNestedInput
+  mfaEvidence?: Prisma.MfaEvidenceUpdateManyWithoutPrincipalNestedInput
+}
+
+export type ContractLensPrincipalUncheckedUpdateWithoutIssuedReviewAssignmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  authUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  principalType?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdDocuments?: Prisma.DocumentUncheckedUpdateManyWithoutCreatorNestedInput
+  memberships?: Prisma.MembershipUncheckedUpdateManyWithoutPrincipalNestedInput
+  receivedResourceGrants?: Prisma.ResourceGrantUncheckedUpdateManyWithoutRecipientNestedInput
+  issuedResourceGrants?: Prisma.ResourceGrantUncheckedUpdateManyWithoutGrantorNestedInput
+  receivedShareGrants?: Prisma.ShareGrantUncheckedUpdateManyWithoutRecipientNestedInput
+  issuedShareGrants?: Prisma.ShareGrantUncheckedUpdateManyWithoutGrantorNestedInput
+  reviewAssignments?: Prisma.ReviewerAssignmentUncheckedUpdateManyWithoutAssigneeNestedInput
+  mfaFactor?: Prisma.MfaFactorUncheckedUpdateOneWithoutPrincipalNestedInput
+  mfaChallenges?: Prisma.MfaChallengeUncheckedUpdateManyWithoutPrincipalNestedInput
+  mfaEvidence?: Prisma.MfaEvidenceUncheckedUpdateManyWithoutPrincipalNestedInput
+}
+
+
+/**
+ * Count Type ContractLensPrincipalCountOutputType
+ */
+
+export type ContractLensPrincipalCountOutputType = {
+  createdDocuments: number
+  memberships: number
+  receivedResourceGrants: number
+  issuedResourceGrants: number
+  receivedShareGrants: number
+  issuedShareGrants: number
+  reviewAssignments: number
+  issuedReviewAssignments: number
+  mfaChallenges: number
+  mfaEvidence: number
+}
+
+export type ContractLensPrincipalCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  createdDocuments?: boolean | ContractLensPrincipalCountOutputTypeCountCreatedDocumentsArgs
+  memberships?: boolean | ContractLensPrincipalCountOutputTypeCountMembershipsArgs
+  receivedResourceGrants?: boolean | ContractLensPrincipalCountOutputTypeCountReceivedResourceGrantsArgs
+  issuedResourceGrants?: boolean | ContractLensPrincipalCountOutputTypeCountIssuedResourceGrantsArgs
+  receivedShareGrants?: boolean | ContractLensPrincipalCountOutputTypeCountReceivedShareGrantsArgs
+  issuedShareGrants?: boolean | ContractLensPrincipalCountOutputTypeCountIssuedShareGrantsArgs
+  reviewAssignments?: boolean | ContractLensPrincipalCountOutputTypeCountReviewAssignmentsArgs
+  issuedReviewAssignments?: boolean | ContractLensPrincipalCountOutputTypeCountIssuedReviewAssignmentsArgs
+  mfaChallenges?: boolean | ContractLensPrincipalCountOutputTypeCountMfaChallengesArgs
+  mfaEvidence?: boolean | ContractLensPrincipalCountOutputTypeCountMfaEvidenceArgs
+}
+
+/**
+ * ContractLensPrincipalCountOutputType without action
+ */
+export type ContractLensPrincipalCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ContractLensPrincipalCountOutputType
+   */
+  select?: Prisma.ContractLensPrincipalCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * ContractLensPrincipalCountOutputType without action
+ */
+export type ContractLensPrincipalCountOutputTypeCountCreatedDocumentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DocumentWhereInput
+}
+
+/**
+ * ContractLensPrincipalCountOutputType without action
+ */
+export type ContractLensPrincipalCountOutputTypeCountMembershipsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.MembershipWhereInput
+}
+
+/**
+ * ContractLensPrincipalCountOutputType without action
+ */
+export type ContractLensPrincipalCountOutputTypeCountReceivedResourceGrantsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ResourceGrantWhereInput
+}
+
+/**
+ * ContractLensPrincipalCountOutputType without action
+ */
+export type ContractLensPrincipalCountOutputTypeCountIssuedResourceGrantsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ResourceGrantWhereInput
+}
+
+/**
+ * ContractLensPrincipalCountOutputType without action
+ */
+export type ContractLensPrincipalCountOutputTypeCountReceivedShareGrantsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ShareGrantWhereInput
+}
+
+/**
+ * ContractLensPrincipalCountOutputType without action
+ */
+export type ContractLensPrincipalCountOutputTypeCountIssuedShareGrantsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ShareGrantWhereInput
+}
+
+/**
+ * ContractLensPrincipalCountOutputType without action
+ */
+export type ContractLensPrincipalCountOutputTypeCountReviewAssignmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ReviewerAssignmentWhereInput
+}
+
+/**
+ * ContractLensPrincipalCountOutputType without action
+ */
+export type ContractLensPrincipalCountOutputTypeCountIssuedReviewAssignmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ReviewerAssignmentWhereInput
+}
+
+/**
+ * ContractLensPrincipalCountOutputType without action
+ */
+export type ContractLensPrincipalCountOutputTypeCountMfaChallengesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.MfaChallengeWhereInput
+}
+
+/**
+ * ContractLensPrincipalCountOutputType without action
+ */
+export type ContractLensPrincipalCountOutputTypeCountMfaEvidenceArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.MfaEvidenceWhereInput
+}
 
 
 export type ContractLensPrincipalSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   authUserId?: boolean
+  principalType?: boolean
   status?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   authUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  createdDocuments?: boolean | Prisma.ContractLensPrincipal$createdDocumentsArgs<ExtArgs>
+  memberships?: boolean | Prisma.ContractLensPrincipal$membershipsArgs<ExtArgs>
+  receivedResourceGrants?: boolean | Prisma.ContractLensPrincipal$receivedResourceGrantsArgs<ExtArgs>
+  issuedResourceGrants?: boolean | Prisma.ContractLensPrincipal$issuedResourceGrantsArgs<ExtArgs>
+  receivedShareGrants?: boolean | Prisma.ContractLensPrincipal$receivedShareGrantsArgs<ExtArgs>
+  issuedShareGrants?: boolean | Prisma.ContractLensPrincipal$issuedShareGrantsArgs<ExtArgs>
+  reviewAssignments?: boolean | Prisma.ContractLensPrincipal$reviewAssignmentsArgs<ExtArgs>
+  issuedReviewAssignments?: boolean | Prisma.ContractLensPrincipal$issuedReviewAssignmentsArgs<ExtArgs>
+  mfaFactor?: boolean | Prisma.ContractLensPrincipal$mfaFactorArgs<ExtArgs>
+  mfaChallenges?: boolean | Prisma.ContractLensPrincipal$mfaChallengesArgs<ExtArgs>
+  mfaEvidence?: boolean | Prisma.ContractLensPrincipal$mfaEvidenceArgs<ExtArgs>
+  _count?: boolean | Prisma.ContractLensPrincipalCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["contractLensPrincipal"]>
 
 export type ContractLensPrincipalSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   authUserId?: boolean
+  principalType?: boolean
   status?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -411,6 +1855,7 @@ export type ContractLensPrincipalSelectCreateManyAndReturn<ExtArgs extends runti
 export type ContractLensPrincipalSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   authUserId?: boolean
+  principalType?: boolean
   status?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -420,14 +1865,27 @@ export type ContractLensPrincipalSelectUpdateManyAndReturn<ExtArgs extends runti
 export type ContractLensPrincipalSelectScalar = {
   id?: boolean
   authUserId?: boolean
+  principalType?: boolean
   status?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ContractLensPrincipalOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "authUserId" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["contractLensPrincipal"]>
+export type ContractLensPrincipalOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "authUserId" | "principalType" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["contractLensPrincipal"]>
 export type ContractLensPrincipalInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   authUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  createdDocuments?: boolean | Prisma.ContractLensPrincipal$createdDocumentsArgs<ExtArgs>
+  memberships?: boolean | Prisma.ContractLensPrincipal$membershipsArgs<ExtArgs>
+  receivedResourceGrants?: boolean | Prisma.ContractLensPrincipal$receivedResourceGrantsArgs<ExtArgs>
+  issuedResourceGrants?: boolean | Prisma.ContractLensPrincipal$issuedResourceGrantsArgs<ExtArgs>
+  receivedShareGrants?: boolean | Prisma.ContractLensPrincipal$receivedShareGrantsArgs<ExtArgs>
+  issuedShareGrants?: boolean | Prisma.ContractLensPrincipal$issuedShareGrantsArgs<ExtArgs>
+  reviewAssignments?: boolean | Prisma.ContractLensPrincipal$reviewAssignmentsArgs<ExtArgs>
+  issuedReviewAssignments?: boolean | Prisma.ContractLensPrincipal$issuedReviewAssignmentsArgs<ExtArgs>
+  mfaFactor?: boolean | Prisma.ContractLensPrincipal$mfaFactorArgs<ExtArgs>
+  mfaChallenges?: boolean | Prisma.ContractLensPrincipal$mfaChallengesArgs<ExtArgs>
+  mfaEvidence?: boolean | Prisma.ContractLensPrincipal$mfaEvidenceArgs<ExtArgs>
+  _count?: boolean | Prisma.ContractLensPrincipalCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ContractLensPrincipalIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   authUser?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -440,10 +1898,22 @@ export type $ContractLensPrincipalPayload<ExtArgs extends runtime.Types.Extensio
   name: "ContractLensPrincipal"
   objects: {
     authUser: Prisma.$UserPayload<ExtArgs>
+    createdDocuments: Prisma.$DocumentPayload<ExtArgs>[]
+    memberships: Prisma.$MembershipPayload<ExtArgs>[]
+    receivedResourceGrants: Prisma.$ResourceGrantPayload<ExtArgs>[]
+    issuedResourceGrants: Prisma.$ResourceGrantPayload<ExtArgs>[]
+    receivedShareGrants: Prisma.$ShareGrantPayload<ExtArgs>[]
+    issuedShareGrants: Prisma.$ShareGrantPayload<ExtArgs>[]
+    reviewAssignments: Prisma.$ReviewerAssignmentPayload<ExtArgs>[]
+    issuedReviewAssignments: Prisma.$ReviewerAssignmentPayload<ExtArgs>[]
+    mfaFactor: Prisma.$MfaFactorPayload<ExtArgs> | null
+    mfaChallenges: Prisma.$MfaChallengePayload<ExtArgs>[]
+    mfaEvidence: Prisma.$MfaEvidencePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     authUserId: string
+    principalType: string
     status: string
     createdAt: Date
     updatedAt: Date
@@ -842,6 +2312,17 @@ readonly fields: ContractLensPrincipalFieldRefs;
 export interface Prisma__ContractLensPrincipalClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   authUser<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  createdDocuments<T extends Prisma.ContractLensPrincipal$createdDocumentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ContractLensPrincipal$createdDocumentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  memberships<T extends Prisma.ContractLensPrincipal$membershipsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ContractLensPrincipal$membershipsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MembershipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  receivedResourceGrants<T extends Prisma.ContractLensPrincipal$receivedResourceGrantsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ContractLensPrincipal$receivedResourceGrantsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ResourceGrantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  issuedResourceGrants<T extends Prisma.ContractLensPrincipal$issuedResourceGrantsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ContractLensPrincipal$issuedResourceGrantsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ResourceGrantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  receivedShareGrants<T extends Prisma.ContractLensPrincipal$receivedShareGrantsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ContractLensPrincipal$receivedShareGrantsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ShareGrantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  issuedShareGrants<T extends Prisma.ContractLensPrincipal$issuedShareGrantsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ContractLensPrincipal$issuedShareGrantsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ShareGrantPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  reviewAssignments<T extends Prisma.ContractLensPrincipal$reviewAssignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ContractLensPrincipal$reviewAssignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReviewerAssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  issuedReviewAssignments<T extends Prisma.ContractLensPrincipal$issuedReviewAssignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ContractLensPrincipal$issuedReviewAssignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReviewerAssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  mfaFactor<T extends Prisma.ContractLensPrincipal$mfaFactorArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ContractLensPrincipal$mfaFactorArgs<ExtArgs>>): Prisma.Prisma__MfaFactorClient<runtime.Types.Result.GetResult<Prisma.$MfaFactorPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  mfaChallenges<T extends Prisma.ContractLensPrincipal$mfaChallengesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ContractLensPrincipal$mfaChallengesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MfaChallengePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  mfaEvidence<T extends Prisma.ContractLensPrincipal$mfaEvidenceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ContractLensPrincipal$mfaEvidenceArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MfaEvidencePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -873,6 +2354,7 @@ export interface Prisma__ContractLensPrincipalClient<T, Null = never, ExtArgs ex
 export interface ContractLensPrincipalFieldRefs {
   readonly id: Prisma.FieldRef<"ContractLensPrincipal", 'String'>
   readonly authUserId: Prisma.FieldRef<"ContractLensPrincipal", 'String'>
+  readonly principalType: Prisma.FieldRef<"ContractLensPrincipal", 'String'>
   readonly status: Prisma.FieldRef<"ContractLensPrincipal", 'String'>
   readonly createdAt: Prisma.FieldRef<"ContractLensPrincipal", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"ContractLensPrincipal", 'DateTime'>
@@ -1274,6 +2756,265 @@ export type ContractLensPrincipalDeleteManyArgs<ExtArgs extends runtime.Types.Ex
    * Limit how many ContractLensPrincipals to delete.
    */
   limit?: number
+}
+
+/**
+ * ContractLensPrincipal.createdDocuments
+ */
+export type ContractLensPrincipal$createdDocumentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Document
+   */
+  select?: Prisma.DocumentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Document
+   */
+  omit?: Prisma.DocumentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DocumentInclude<ExtArgs> | null
+  where?: Prisma.DocumentWhereInput
+  orderBy?: Prisma.DocumentOrderByWithRelationInput | Prisma.DocumentOrderByWithRelationInput[]
+  cursor?: Prisma.DocumentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DocumentScalarFieldEnum | Prisma.DocumentScalarFieldEnum[]
+}
+
+/**
+ * ContractLensPrincipal.memberships
+ */
+export type ContractLensPrincipal$membershipsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Membership
+   */
+  select?: Prisma.MembershipSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Membership
+   */
+  omit?: Prisma.MembershipOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MembershipInclude<ExtArgs> | null
+  where?: Prisma.MembershipWhereInput
+  orderBy?: Prisma.MembershipOrderByWithRelationInput | Prisma.MembershipOrderByWithRelationInput[]
+  cursor?: Prisma.MembershipWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.MembershipScalarFieldEnum | Prisma.MembershipScalarFieldEnum[]
+}
+
+/**
+ * ContractLensPrincipal.receivedResourceGrants
+ */
+export type ContractLensPrincipal$receivedResourceGrantsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ResourceGrant
+   */
+  select?: Prisma.ResourceGrantSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ResourceGrant
+   */
+  omit?: Prisma.ResourceGrantOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ResourceGrantInclude<ExtArgs> | null
+  where?: Prisma.ResourceGrantWhereInput
+  orderBy?: Prisma.ResourceGrantOrderByWithRelationInput | Prisma.ResourceGrantOrderByWithRelationInput[]
+  cursor?: Prisma.ResourceGrantWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ResourceGrantScalarFieldEnum | Prisma.ResourceGrantScalarFieldEnum[]
+}
+
+/**
+ * ContractLensPrincipal.issuedResourceGrants
+ */
+export type ContractLensPrincipal$issuedResourceGrantsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ResourceGrant
+   */
+  select?: Prisma.ResourceGrantSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ResourceGrant
+   */
+  omit?: Prisma.ResourceGrantOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ResourceGrantInclude<ExtArgs> | null
+  where?: Prisma.ResourceGrantWhereInput
+  orderBy?: Prisma.ResourceGrantOrderByWithRelationInput | Prisma.ResourceGrantOrderByWithRelationInput[]
+  cursor?: Prisma.ResourceGrantWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ResourceGrantScalarFieldEnum | Prisma.ResourceGrantScalarFieldEnum[]
+}
+
+/**
+ * ContractLensPrincipal.receivedShareGrants
+ */
+export type ContractLensPrincipal$receivedShareGrantsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ShareGrant
+   */
+  select?: Prisma.ShareGrantSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ShareGrant
+   */
+  omit?: Prisma.ShareGrantOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ShareGrantInclude<ExtArgs> | null
+  where?: Prisma.ShareGrantWhereInput
+  orderBy?: Prisma.ShareGrantOrderByWithRelationInput | Prisma.ShareGrantOrderByWithRelationInput[]
+  cursor?: Prisma.ShareGrantWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ShareGrantScalarFieldEnum | Prisma.ShareGrantScalarFieldEnum[]
+}
+
+/**
+ * ContractLensPrincipal.issuedShareGrants
+ */
+export type ContractLensPrincipal$issuedShareGrantsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ShareGrant
+   */
+  select?: Prisma.ShareGrantSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ShareGrant
+   */
+  omit?: Prisma.ShareGrantOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ShareGrantInclude<ExtArgs> | null
+  where?: Prisma.ShareGrantWhereInput
+  orderBy?: Prisma.ShareGrantOrderByWithRelationInput | Prisma.ShareGrantOrderByWithRelationInput[]
+  cursor?: Prisma.ShareGrantWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ShareGrantScalarFieldEnum | Prisma.ShareGrantScalarFieldEnum[]
+}
+
+/**
+ * ContractLensPrincipal.reviewAssignments
+ */
+export type ContractLensPrincipal$reviewAssignmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ReviewerAssignment
+   */
+  select?: Prisma.ReviewerAssignmentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ReviewerAssignment
+   */
+  omit?: Prisma.ReviewerAssignmentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReviewerAssignmentInclude<ExtArgs> | null
+  where?: Prisma.ReviewerAssignmentWhereInput
+  orderBy?: Prisma.ReviewerAssignmentOrderByWithRelationInput | Prisma.ReviewerAssignmentOrderByWithRelationInput[]
+  cursor?: Prisma.ReviewerAssignmentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ReviewerAssignmentScalarFieldEnum | Prisma.ReviewerAssignmentScalarFieldEnum[]
+}
+
+/**
+ * ContractLensPrincipal.issuedReviewAssignments
+ */
+export type ContractLensPrincipal$issuedReviewAssignmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ReviewerAssignment
+   */
+  select?: Prisma.ReviewerAssignmentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ReviewerAssignment
+   */
+  omit?: Prisma.ReviewerAssignmentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReviewerAssignmentInclude<ExtArgs> | null
+  where?: Prisma.ReviewerAssignmentWhereInput
+  orderBy?: Prisma.ReviewerAssignmentOrderByWithRelationInput | Prisma.ReviewerAssignmentOrderByWithRelationInput[]
+  cursor?: Prisma.ReviewerAssignmentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ReviewerAssignmentScalarFieldEnum | Prisma.ReviewerAssignmentScalarFieldEnum[]
+}
+
+/**
+ * ContractLensPrincipal.mfaFactor
+ */
+export type ContractLensPrincipal$mfaFactorArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MfaFactor
+   */
+  select?: Prisma.MfaFactorSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the MfaFactor
+   */
+  omit?: Prisma.MfaFactorOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MfaFactorInclude<ExtArgs> | null
+  where?: Prisma.MfaFactorWhereInput
+}
+
+/**
+ * ContractLensPrincipal.mfaChallenges
+ */
+export type ContractLensPrincipal$mfaChallengesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MfaChallenge
+   */
+  select?: Prisma.MfaChallengeSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the MfaChallenge
+   */
+  omit?: Prisma.MfaChallengeOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MfaChallengeInclude<ExtArgs> | null
+  where?: Prisma.MfaChallengeWhereInput
+  orderBy?: Prisma.MfaChallengeOrderByWithRelationInput | Prisma.MfaChallengeOrderByWithRelationInput[]
+  cursor?: Prisma.MfaChallengeWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.MfaChallengeScalarFieldEnum | Prisma.MfaChallengeScalarFieldEnum[]
+}
+
+/**
+ * ContractLensPrincipal.mfaEvidence
+ */
+export type ContractLensPrincipal$mfaEvidenceArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MfaEvidence
+   */
+  select?: Prisma.MfaEvidenceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the MfaEvidence
+   */
+  omit?: Prisma.MfaEvidenceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MfaEvidenceInclude<ExtArgs> | null
+  where?: Prisma.MfaEvidenceWhereInput
+  orderBy?: Prisma.MfaEvidenceOrderByWithRelationInput | Prisma.MfaEvidenceOrderByWithRelationInput[]
+  cursor?: Prisma.MfaEvidenceWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.MfaEvidenceScalarFieldEnum | Prisma.MfaEvidenceScalarFieldEnum[]
 }
 
 /**

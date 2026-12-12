@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { authClient } from "@/lib/auth/client";
+import { useClerk, useUser } from "@clerk/nextjs";
 
 interface Document {
   id: string;
@@ -18,7 +18,8 @@ interface Document {
 
 export default function Home() {
   const router = useRouter();
-  const { data: session, isPending: isSessionPending } = authClient.useSession();
+  const { isLoaded, isSignedIn, user } = useUser();
+  const { signOut } = useClerk();
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -244,14 +245,15 @@ export default function Home() {
           </div>
 
           <div className="flex items-center gap-4">
-            {!isSessionPending && session ? (
+            {!isLoaded ? null : isSignedIn ? (
               <>
-                <span className="hidden text-sm text-slate-600 sm:inline">{session.user.name}</span>
+                <span className="hidden text-sm text-slate-600 sm:inline">
+                  {user?.fullName || user?.primaryEmailAddress?.emailAddress || "Account"}
+                </span>
                 <button
                   type="button"
                   onClick={async () => {
-                    await authClient.signOut();
-                    router.refresh();
+                    await signOut({ redirectUrl: "/sign-in" });
                   }}
                   className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
                 >

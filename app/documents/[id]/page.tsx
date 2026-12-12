@@ -13,6 +13,14 @@ type Citation = {
   pageNumber?: number | null;
 };
 
+type StoredChatMessage = {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  citations?: Citation[];
+  stopped?: boolean;
+};
+
 type ChatMessage = {
   id: string;
   role: "user" | "assistant";
@@ -126,8 +134,14 @@ export default function DocumentWorkspace({
   const [isAsking, setIsAsking] = useState(false);
   const [chatError, setChatError] = useState("");
 
-  const [highlightStart, setHighlightStart] = useState<number | null>(null);
-  const [highlightEnd, setHighlightEnd] = useState<number | null>(null);
+  const [highlightStart, setHighlightStart] = useState<number | null>(() => {
+    const value = searchParams.get("start");
+    return value === null ? null : Number.parseInt(value, 10);
+  });
+  const [highlightEnd, setHighlightEnd] = useState<number | null>(() => {
+    const value = searchParams.get("end");
+    return value === null ? null : Number.parseInt(value, 10);
+  });
 
   const highlightRef = useRef<HTMLElement | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
@@ -157,8 +171,8 @@ export default function DocumentWorkspace({
         if (chatsResponse.ok && chatsData.chatId) {
           setChatId(chatsData.chatId);
           if (Array.isArray(chatsData.messages)) {
-            const mappedMessages: ChatMessage[] = chatsData.messages.map((m: any) => {
-              const hasVerifiedCitations = Array.isArray(m.citations) && m.citations.some((c: any) => c.verified);
+            const mappedMessages: ChatMessage[] = chatsData.messages.map((m: StoredChatMessage) => {
+              const hasVerifiedCitations = Array.isArray(m.citations) && m.citations.some((c) => c.verified);
               return {
                 id: m.id,
                 role: m.role,
@@ -182,29 +196,6 @@ export default function DocumentWorkspace({
     loadWorkspace();
   }, [id]);
 
-  // Handle cross-document citation navigation via URL query parameters
-  useEffect(() => {
-    if (!document) return;
-
-    const startStr = searchParams.get("start");
-    const endStr = searchParams.get("end");
-
-    if (startStr !== null && endStr !== null) {
-      const start = parseInt(startStr, 10);
-      const end = parseInt(endStr, 10);
-
-      if (
-        !isNaN(start) &&
-        !isNaN(end) &&
-        start >= 0 &&
-        end > start &&
-        end <= document.extractedText.length
-      ) {
-        setHighlightStart(start);
-        setHighlightEnd(end);
-      }
-    }
-  }, [document, searchParams]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({
@@ -289,7 +280,7 @@ export default function DocumentWorkspace({
       const decoder = new TextDecoder();
       let buffer = "";
       let currentCoverage = true;
-      let serverMessageId: string | null = null;
+
 
       while (true) {
         const { done, value } = await reader.read();
@@ -308,7 +299,7 @@ export default function DocumentWorkspace({
                 setChatId(event.chatId);
               }
               if (event.messageId) {
-                serverMessageId = event.messageId;
+
                 setActiveMessageId(event.messageId);
               }
               if (event.fullDocumentCoverage !== undefined) {
@@ -334,7 +325,7 @@ export default function DocumentWorkspace({
             } else if (event.type === "final") {
               if (event.message) {
                 const serverMsg = event.message;
-                const hasVerifiedCitations = Array.isArray(serverMsg.citations) && serverMsg.citations.some((c: any) => c.verified);
+                const hasVerifiedCitations = Array.isArray(serverMsg.citations) && serverMsg.citations.some((c: Citation) => c.verified);
                 setMessages((current) =>
                   current.map((m) =>
                     m.id === tempAssistantMsgId
@@ -441,7 +432,8 @@ export default function DocumentWorkspace({
     if (
       highlightStart === null ||
       highlightEnd === null ||
-      highlightStart < 0 ||
+      !Number.isFinite(highlightStart) ||
+      !Number.isFinite(highlightEnd) ||
       highlightEnd <= highlightStart ||
       highlightEnd > document.extractedText.length
     ) {
