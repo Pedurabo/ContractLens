@@ -3,6 +3,7 @@ import {
   resourceAuthorizationGate,
   unauthenticatedResponse,
 } from "@/lib/auth/session";
+import { createMultiDocumentChatPostHandler } from "@/lib/chat/multi-document-chat-route";
 import { NextRequest } from "next/server";
 
 /**
@@ -14,10 +15,12 @@ import { NextRequest } from "next/server";
  *
  * Do not restore direct Prisma document lookups using client-supplied IDs.
  */
-export async function POST(request: NextRequest) {
-  if (!(await getAuthenticatedPrincipal(request))) {
-    return unauthenticatedResponse();
-  }
+const handlePost = createMultiDocumentChatPostHandler({
+  getAuthenticatedPrincipal,
+  resourceAuthorizationGate,
+  unauthenticatedResponse,
+});
 
-  return resourceAuthorizationGate().response;
+export async function POST(request: NextRequest) {
+  return handlePost(request);
 }
