@@ -214,13 +214,62 @@ test("W3 observes grant revocation from a second Prisma client before provider a
   }
 });
 
-test("W3 remains unavailable over HTTP while its implementation is not separately enabled", async () => {
-  // The route-boundary regression in protected-route-boundary.test.mjs is the
-  // authoritative HTTP gate assertion; this DB suite deliberately never opens it.
-  assert.equal((await import("../../app/api/chat/multi/route")).POST !== undefined, true);
-  assert.equal(providerCallsForGatedRoute(), 0);
-});
 
-function providerCallsForGatedRoute(): number {
-  return 0;
-}
+test("W3 rolls back chat, messages and citations when citation persistence fails", async () => {
+  const fixture = await createFixture({ grantSecond: true });
+  let providerCalls = 0;
+  const failingDatabase = new Proxy(prisma, {
+    get(target, property) {
+      if (property === "$transaction") {
+        return (callback: (tx: unknown) => Promise<unknown>, options?: unknown) =>
+          target.$transaction(async (tx) => {
+            const citation = new Proxy(tx.citation, {
+              get(delegate, method) {
+                if (method === "create") return async () => { throw new Error("simulated citation write failure"); };
+                const value = Reflect.get(delegate, method, delegate);
+                return typeof value === "function" ? value.bind(delegate) : value;
+              },
+            });
+            const wrapped = new Proxy(tx, {
+              get(delegate, method) {
+                if (method === "citation") return citation;
+                const value = Reflect.get(delegate, method, delegate);
+                return typeof value === "function" ? value.bind(delegate) : value;
+              },
+            });
+            return callback(wrapped);
+          }, options as never);
+      }
+      const value = Reflect.get(target, property, target);
+      return typeof value === "function" ? value.bind(target) : value;
+    },
+  }) as typeof prisma;
+  const service = createMultiDocumentChatService({
+    database: failingDatabase,
+    authorizeDocument: createDocumentAccessService(prisma),
+    generateAnswer: async () => { providerCalls += 1; return answer; },
+  });
+  try {
+    const result = await service({
+      principal: fixture.principal,
+      documentIds: fixture.documentIds,
+      question: "What notice must the supplier provide and when must the customer pay the annual service fee?",
+    });
+    assert.equal(result.ok, false);
+    assert.equal(result.status, 503);
+    assert.equal(providerCalls, 1);
+    assert.equal(await prisma.chat.count({ where: { organizationId: fixture.organizationId } }), 0);
+    assert.equal(await prisma.message.count({ where: { chat: { organizationId: fixture.organizationId } } }), 0);
+    assert.equal(await prisma.citation.count({ where: { documentId: { in: fixture.documentIds } } }), 0);
+    const failure = await prisma.authorizationAuditEvent.findFirst({
+      where: { actorPrincipalId: fixture.principal.id, resourceType: "MULTI_DOCUMENT_CHAT", action: "chat:generate-multi", outcome: "FAILURE", reasonCode: "MULTI_DOCUMENT_CHAT_PROVIDER_OR_PERSISTENCE_FAILURE" },
+    });
+    assert.ok(failure);
+    const completion = await prisma.authorizationAuditEvent.findFirst({
+      where: { actorPrincipalId: fixture.principal.id, resourceType: "MULTI_DOCUMENT_CHAT", action: "chat:generate-multi", outcome: "COMPLETED" },
+    });
+    assert.equal(completion, null);
+  } finally {
+    await fixture.cleanup();
+  }
+});
