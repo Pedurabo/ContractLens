@@ -89,3 +89,10 @@ The suite did not touch production/shared databases, deployment, infrastructure 
 ## Expanded PostgreSQL acceptance checkpoint — 2026-12-12
 
 Application commit `ac4e87bb310ee3533c3a41d1d0f7cc91478e8631` was tested by the product owner using the guarded local PostgreSQL harness. `npm run test:chat-multi-db`: **6/6 passed**. Coverage includes ordered lineage/citations/completion audit; atomic mixed-grant denial; revocation visibility through two separately constructed service instances and independent Prisma clients; citation-persistence rollback; provider failure with FAILURE audit; and audit-persistence failure with fail-closed rollback. No public route wiring, route-gate modification, production/shared database access, deployment or infrastructure change occurred. Remaining W3 acceptance work: isolated HTTP lifecycle coverage and runtime verification of the unchanged no-store 503 route gate.
+
+
+## Isolated HTTP lifecycle harness authored — execution pending
+
+Application branch commits through `d03726c8b04f4924c5a1843262c034cb5b3c95c3` add a dependency-injected HTTP handler factory used by the actual `POST /api/chat/multi` route, extract the unchanged no-store resource-gate response into a small shared helper, and add `npm run test:chat-multi-http`. The HTTP harness covers unauthenticated 401/no-store without reaching the resource gate; authenticated requests returning the actual shared resource-gate 503/no-store response; and proof that the closed handler does not inspect the request body. A source-boundary regression also verifies that the Next route delegates to this factory and retains authentication and gate dependencies.
+
+These tests are **authored but not yet executed** by the product owner. They exercise the same handler factory and actual response helper used by the route through standard Request/Response objects; they are not a live Next.js server or deployed HTTP smoke test. The public route remains closed and the multi-document service remains unwired. W3 formal acceptance is pending successful local execution and review of the resulting output.
