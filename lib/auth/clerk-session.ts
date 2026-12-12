@@ -93,7 +93,11 @@ export async function getClerkAuthenticatedPrincipal():
     return null;
   }
 
-  // Load the database client only when an authenticated request reaches persistence.\n  // This keeps route modules importable during builds without DATABASE_URL.\n  const { prisma } = await import("@/lib/prisma");\n\n  const user = await prisma.user.findUnique({
+  // Load the database client only when an authenticated request reaches persistence.
+  // This keeps route modules importable during builds without DATABASE_URL.
+  const { prisma } = await import("@/lib/prisma");
+
+  const user = await prisma.user.findUnique({
     where: { id: internalUserId },
     select: { id: true, email: true },
   });
