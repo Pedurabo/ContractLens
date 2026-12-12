@@ -30,8 +30,8 @@ This directory is the durable source of truth for the agreed long-term direction
 
 ## Current programme status
 
-**Stage:** P1 enterprise foundations; P1-F2 accepted and P1-F3 detailed baseline approved.
+**Stage:** P1 enterprise foundations; P1-F1 and P1-F2 accepted; P1-F3 implementation in progress.
 
-**Current milestone:** P1-F3 — Workflow Integration. Implementation is to proceed in the approved sequence, beginning with shared F3 foundation and W1 document ingestion. Each endpoint remains fail-closed until its own acceptance and separate enablement approval.
+**Current milestone:** P1-F3 — Workflow Integration. W1 Document Ingestion is ACCEPTED (2026-12-12), including implementation, migration, test and live private-storage provider verification as confirmed by the product owner. W2–W6 remain the subsequent workflow work packages; W7 deletion remains deferred. Acceptance does not authorize production deployment or opening the public upload route. See the 2026-12-12 programme checkpoint in the status and progress documents.
 
 See [Programme Roadmap Status](PROGRAMME_ROADMAP_STATUS.md) and [Progress Tracker](PROGRESS_TRACKER.md) for the operational status.
