@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createSingleDocumentChatService } from "../../lib/chat/single-document-chat.ts";
 
+type MockRecord = Record<string, any>;
+
 const documentText =
   "The supplier must provide written notice within thirty days of discovering the issue.";
 
@@ -10,6 +12,11 @@ const document = {
   organizationId: "org-1",
   workspaceId: "ws-1",
   name: "Supplier Agreement",
+  originalName: "supplier-agreement.pdf",
+  mimeType: "application/pdf",
+  size: 1024,
+  createdAt: new Date("2026-01-01T00:00:00.000Z"),
+  updatedAt: new Date("2026-01-01T00:00:00.000Z"),
   status: "PROCESSED",
   extractedText: documentText,
   chunks: [{
@@ -24,18 +31,18 @@ const document = {
 
 const principal = { id: "principal-1", authUserId: "user-1", sessionId: "session-1" };
 
-function fakeDatabase(existingChat = null) {
-  const events = [];
-  const messages = [];
-  const citations = [];
+function fakeDatabase(existingChat: MockRecord | null = null) {
+  const events: MockRecord[] = [];
+  const messages: MockRecord[] = [];
+  const citations: MockRecord[] = [];
   let nextId = 0;
   const tx = {
     authorizationAuditEvent: {
-      create: async ({ data }) => { events.push(data); return data; },
+      create: async ({ data }: { data: MockRecord }) => { events.push(data); return data; },
     },
     chat: {
       findUnique: async () => existingChat,
-      create: async ({ data }) => ({
+      create: async ({ data }: { data: MockRecord }) => ({
         id: "chat-created",
         documentId: data.documentId,
         organizationId: data.organizationId,
@@ -50,14 +57,14 @@ function fakeDatabase(existingChat = null) {
       }),
     },
     message: {
-      create: async ({ data }) => {
+      create: async ({ data }: { data: MockRecord }) => {
         const record = { id: `message-${++nextId}`, ...data, createdAt: new Date() };
         messages.push(record);
         return record;
       },
     },
     citation: {
-      create: async ({ data }) => {
+      create: async ({ data }: { data: MockRecord }) => {
         const record = { id: `citation-${++nextId}`, ...data };
         citations.push(record);
         return record;
@@ -66,9 +73,9 @@ function fakeDatabase(existingChat = null) {
   };
   const database = {
     chat: { findUnique: async () => existingChat },
-    $transaction: async (callback) => callback(tx),
+    $transaction: async (callback: (transaction: typeof tx) => Promise<unknown>) => callback(tx),
   };
-  return { database, events, messages, citations };
+  return { database: database as never, events, messages, citations };
 }
 
 test("unauthorized document requests never invoke the provider or persist chat messages", async () => {
@@ -76,7 +83,7 @@ test("unauthorized document requests never invoke the provider or persist chat m
   let providerCalls = 0;
   const service = createSingleDocumentChatService({
     database: db.database,
-    authorizeDocument: async () => ({ allowed: false, reason: "RESOURCE_NOT_FOUND", document: null }),
+    authorizeDocument: (async () => ({ allowed: false, reason: "RESOURCE_NOT_FOUND", document: null })) as never,
     generateAnswer: async () => { providerCalls += 1; return "should not run"; },
   });
 
@@ -92,11 +99,11 @@ test("authorized single-document chat persists user, assistant, verified citatio
   const db = fakeDatabase();
   const service = createSingleDocumentChatService({
     database: db.database,
-    authorizeDocument: async () => ({
+    authorizeDocument: (async () => ({
       allowed: true,
       reason: "EXACT_RESOURCE_PERMISSION",
       document,
-    }),
+    })) as never,
     generateAnswer: async () => "The supplier must provide written notice within thirty days.",
   });
 
@@ -124,11 +131,11 @@ test("external ShareGrant document viewing cannot be used to generate chat", asy
   let providerCalls = 0;
   const service = createSingleDocumentChatService({
     database: db.database,
-    authorizeDocument: async () => ({
+    authorizeDocument: (async () => ({
       allowed: true,
       reason: "EXACT_SHARE_GRANT",
       document,
-    }),
+    })) as never,
     generateAnswer: async () => { providerCalls += 1; return "should not run"; },
   });
 
@@ -152,11 +159,11 @@ test("invalid existing chat lineage is denied before provider invocation", async
   let providerCalls = 0;
   const service = createSingleDocumentChatService({
     database: db.database,
-    authorizeDocument: async () => ({
+    authorizeDocument: (async () => ({
       allowed: true,
       reason: "EXACT_RESOURCE_PERMISSION",
       document,
-    }),
+    })) as never,
     generateAnswer: async () => { providerCalls += 1; return "should not run"; },
   });
 
@@ -177,11 +184,11 @@ test("provider failure is audited and does not persist a completed response", as
   const db = fakeDatabase();
   const service = createSingleDocumentChatService({
     database: db.database,
-    authorizeDocument: async () => ({
+    authorizeDocument: (async () => ({
       allowed: true,
       reason: "EXACT_RESOURCE_PERMISSION",
       document,
-    }),
+    })) as never,
     generateAnswer: async () => { throw new Error("provider unavailable"); },
   });
 
