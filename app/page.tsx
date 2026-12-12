@@ -38,8 +38,16 @@ export default function Home() {
   const [selectedDocIds, setSelectedDocIds] = useState<Set<string>>(new Set());
 
   useEffect(() => {
-    fetchDocuments();
-  }, []);
+    if (!isLoaded) return;
+
+    if (!isSignedIn) {
+      setDocuments([]);
+      setIsLoadingDocs(false);
+      return;
+    }
+
+    void fetchDocuments();
+  }, [isLoaded, isSignedIn]);
 
   async function fetchDocuments() {
     setIsLoadingDocs(true);
