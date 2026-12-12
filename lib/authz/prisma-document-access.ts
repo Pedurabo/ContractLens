@@ -734,7 +734,7 @@ export function createDocumentAccessService(database?: PrismaClient) {
     };
   }, { isolationLevel: "RepeatableRead" });
   };
-  return service as DocumentAccessService;
+  return service as unknown as DocumentAccessService;
 }
 
 export const getReadableDocumentForPrincipal = createDocumentAccessService();
