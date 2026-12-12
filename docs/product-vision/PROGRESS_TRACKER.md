@@ -3075,3 +3075,53 @@ Architecture-assessment candidates for the F3 baseline are secure document inges
 
 **Continuing controls:** P0 remains ADMINISTRATIVELY COMPLETE / INDEFINITELY FROZEN. PR #1 remains open, draft and unmerged. Do not merge/ready PR #1, deploy, change infrastructure, alter migration history, or modify shared/production databases without separate explicit approval. Unsupported operations retain their no-store HTTP 503 fail-closed gates until each operation independently passes acceptance and the product owner authorizes enabling it. The `.vercel/` directory remains outside source staging and must be preserved.
 NaN
+
+## 2026-12-12 programme reconciliation — W1 accepted
+
+**Controlling update:** This entry supersedes earlier historical checkpoints in this tracker that describe P1-F3 as not started or W1 as pending. Historical entries are retained for audit history and must not be treated as current status.
+
+### W1 — Document ingestion: ACCEPTED / COMPLETE
+
+The product owner confirms that all W1 implementation and verification work is complete, including:
+- Clerk authentication and integration acceptance evidence (60/60).
+- Authorization acceptance evidence (56/56).
+- PostgreSQL document acceptance (9/9).
+- Upload concurrency (4/4) and MFA concurrency (6/6).
+- Processing (5/5) and processing trust-boundary (8/8).
+- Upload regression (15/15).
+- Private-storage adapter tests (4/4) and live private-storage provider verification.
+- Prisma schema validation and ESLint.
+- PostgreSQL migration work, confirmed complete by the product owner.
+
+The W1 acceptance record was updated locally on 2026-12-12 and the PowerShell output confirmed “W1 ACCEPTANCE RECORDED” and “W1 ACCEPTANCE: COMPLETE”. The tracker backup was created locally. No further W1 implementation or regression testing is required. Do not reopen W1.
+
+### P1-F3 remaining work
+
+| Work package | Status |
+|---|---|
+| W1 Document ingestion | **ACCEPTED / COMPLETE** |
+| W2 Single-document chat | NOT YET ACCEPTED |
+| W3 Multi-document chat | NOT YET ACCEPTED |
+| W4 Document comparison | NOT YET ACCEPTED |
+| W5 Document research | NOT YET ACCEPTED |
+| W6 Chat stopping | NOT YET ACCEPTED |
+| W7 Document deletion | DEFERRED pending separate lifecycle/retention/recovery definition |
+
+W2–W6 remain sequenced by the approved P1-F3 detailed baseline. Each requires its own implementation evidence, acceptance and separate enablement decision.
+
+### Programme state after W1
+- P0: ADMINISTRATIVELY COMPLETE / INDEFINITELY FROZEN.
+- P1-A Design 1.0: APPROVED / CLOSED.
+- F0: COMPLETE / CLOSED.
+- P1-F1: COMPLETE within accepted scope.
+- P1-F2: COMPLETE / ACCEPTED.
+- P1-F3: ACTIVE; W1 accepted; W2–W6 remain; W7 deferred.
+- P1-F4: PLANNED — Security and Operational Hardening.
+- P1-F5: PLANNED — Release and Deployment Readiness.
+- P2–P7: FUTURE ROADMAP PHASES, not represented as delivered by W1.
+
+### Release boundary and next authorised planning step
+
+W1 acceptance does not authorize production deployment, production configuration changes, removal of HTTP 503 gates, or opening the public upload route. Each operation requires its own acceptance and separate explicit enablement approval. P0 remains frozen.
+
+**Next roadmap work package:** W2 Single-document chat, under the approved P1-F3 baseline. Before implementation, reconcile W2 scope and acceptance evidence against the current authoritative application source and preserve all existing product behavior. Do not repeat W1 checks.
