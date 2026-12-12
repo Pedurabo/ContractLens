@@ -4,7 +4,6 @@ import { betterAuth, type BetterAuthOptions } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { nextCookies } from "better-auth/next-js";
 import { customSession } from "better-auth/plugins";
-import { prisma } from "@/lib/prisma";
 import { sendResendVerificationEmail } from "@/lib/auth/resend-email.mjs";
 import {
   consumeEmailVerificationSendAllowance,
@@ -21,6 +20,7 @@ function verificationTokenLifetimeSeconds(): number {
 }
 
 function createAuth(
+  prisma: typeof import("@/lib/prisma").prisma,
   secret: string,
   baseURL: string,
   trustedOrigins: string[] | undefined,
@@ -157,7 +157,7 @@ let authInstance: AuthInstance | undefined;
  * Lazily create Better Auth so build-time module evaluation does not require
  * deployment secrets. Requests fail closed until both runtime settings exist.
  */
-export function getAuth(): AuthInstance {
+export async function getAuth(): Promise<AuthInstance> {
   if (authInstance) return authInstance;
 
   const secret = process.env.BETTER_AUTH_SECRET;
@@ -176,7 +176,11 @@ export function getAuth(): AuthInstance {
     .map((origin) => origin.trim())
     .filter(Boolean);
 
+  // Defer database client construction until a real auth request needs it.
+  const { prisma } = await import("@/lib/prisma");
+
   const instance = createAuth(
+    prisma,
     secret,
     baseURL,
     trustedOrigins.length > 0 ? trustedOrigins : undefined,
