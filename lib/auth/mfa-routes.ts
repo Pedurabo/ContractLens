@@ -16,9 +16,24 @@ function response(body: unknown, status = 200) {
 
 function sameOrigin(request: Request) {
   const origin = request.headers.get("origin");
-  const allowed = [process.env.BETTER_AUTH_URL, ...(process.env.BETTER_AUTH_TRUSTED_ORIGINS ?? "").split(",")]
-    .filter((value): value is string => Boolean(value))
-    .map((value) => { try { return new URL(value).origin; } catch { return ""; } });
+  // Explicit application origins replace the retired Better Auth configuration.
+  // Missing or malformed configuration fails closed.
+  const configured = [
+    process.env.CONTRACTLENS_APP_URL,
+    ...(process.env.CONTRACTLENS_TRUSTED_ORIGINS ?? "").split(","),
+  ];
+  const allowed = configured
+    .filter((value): value is string => Boolean(value?.trim()))
+    .map((value) => {
+      try {
+        const parsed = new URL(value.trim());
+        if (parsed.protocol !== "https:" && parsed.hostname !== "localhost" && parsed.hostname !== "127.0.0.1") return "";
+        return parsed.origin;
+      } catch {
+        return "";
+      }
+    })
+    .filter(Boolean);
   return Boolean(origin && allowed.includes(origin));
 }
 
