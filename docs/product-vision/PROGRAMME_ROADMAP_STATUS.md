@@ -1,12 +1,12 @@
 # ContractLens Enterprise Platform — Consolidated Programme Roadmap and Status
 
-**Status date:** 2026-12-07  
+**Status date:** 2026-12-12  
 **Repository:** `Pedurabo/ContractLens`  
 **Documentation branch:** `product/enterprise-platform-vision`  
-**Application source branch:** `feature/p1-f3-workflow-integration` (local branch at accepted F2 head; not yet pushed; upstream correction required before push)  
+**Application source branch:** `feature/p1-f3-workflow-integration` (application implementation workstream; consult current GitHub branch state for commit-level source authority)  
 **Programme direction:** Full enterprise platform  
 **Current phase:** P1 — Enterprise foundations  
-**Current closed milestones:** P1-A Design 1.0; F0 Compatibility and Repository Preflight; P1-F1 Core Identity and Session Foundation (within defined scope)  
+**Current closed milestones:** P1-A Design 1.0; F0 Compatibility and Repository Preflight; P1-F1 Core Identity and Session Foundation (within defined scope); P1-F2 Tenant and Resource Authorization; P1-F3 W1 Document Ingestion  
 **Current milestone:** P1-F3 — Workflow Integration (ACTIVE; approved detailed baseline; W1 Document Ingestion ACCEPTED / COMPLETE on 2026-12-12; W2–W6 remain; W7 deletion deferred)
 
 > This is the concise, operational tracking view. The [Master Roadmap](MASTER_ROADMAP.md) remains the authoritative scope and phase-exit definition; the [Progress Tracker](PROGRESS_TRACKER.md) is the session hand-off record; the [Decision Log](DECISION_LOG.md) remains authoritative for product decisions.
