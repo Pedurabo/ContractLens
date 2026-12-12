@@ -157,7 +157,7 @@ export function createMultiDocumentChatService(dependencies: ServiceDependencies
 
       // Phase 1: independently authorize every requested source using metadata
       // only. No extracted text or chunk query is permitted in this phase.
-      const metadata: Array<{ id: string; organizationId: string; workspaceId: string; status: string; quarantined?: boolean }> = [];
+      const metadata: Array<{ id: string; organizationId: string | null; workspaceId: string | null; status: string; quarantined?: boolean }> = [];
       for (const documentId of documentIds) {
         const result = await authorize(input.principal, documentId, { metadataOnly: true });
         if (!result.allowed) {
@@ -180,7 +180,7 @@ export function createMultiDocumentChatService(dependencies: ServiceDependencies
         metadata.push(result.document);
       }
 
-      const first = metadata[0];
+      const first = metadata[0]!;
       organizationId = first?.organizationId ?? null;
       if (
         !first?.organizationId || !first.workspaceId ||
@@ -199,6 +199,10 @@ export function createMultiDocumentChatService(dependencies: ServiceDependencies
         return { ok: false, status: 409, error: "All documents must be ready in the same authorized workspace." };
       }
 
+      const authorizedMetadata = metadata as Array<{
+        id: string; organizationId: string; workspaceId: string; status: string; quarantined?: boolean;
+      }>;
+
       // A supplied chat is checked against the exact metadata-authorized source
       // set before any content is fetched.
       if (input.chatId) {
@@ -206,7 +210,7 @@ export function createMultiDocumentChatService(dependencies: ServiceDependencies
         const existing = await database.chat.findUnique({
           where: { id: input.chatId }, include: { sources: true },
         });
-        if (!isValidMultiDocumentChatLineage(existing, metadata)) {
+        if (!isValidMultiDocumentChatLineage(existing, authorizedMetadata)) {
           await audit({
             principalId: input.principal.id, organizationId, documentIds, chatId: input.chatId,
             outcome: "DENY", reasonCode: "CHAT_SOURCE_SET_LINEAGE_INVALID",
@@ -292,7 +296,7 @@ export function createMultiDocumentChatService(dependencies: ServiceDependencies
         let chat;
         if (input.chatId) {
           chat = await tx.chat.findUnique({ where: { id: input.chatId }, include: { sources: true } });
-          if (!isValidMultiDocumentChatLineage(chat, documents)) throw new Error("CHAT_SOURCE_SET_LINEAGE_CHANGED");
+          if (!chat || !isValidMultiDocumentChatLineage(chat, documents)) throw new Error("CHAT_SOURCE_SET_LINEAGE_CHANGED");
         } else {
           const primary = documents[0]!;
           chat = await tx.chat.create({
@@ -314,7 +318,7 @@ export function createMultiDocumentChatService(dependencies: ServiceDependencies
             include: { sources: true },
           });
         }
-        if (!isValidMultiDocumentChatLineage(chat, documents)) throw new Error("CHAT_SOURCE_SET_LINEAGE_INVALID");
+        if (!chat || !isValidMultiDocumentChatLineage(chat, documents)) throw new Error("CHAT_SOURCE_SET_LINEAGE_INVALID");
         const sourceByDocument = new Map(chat.sources.map((source) => [source.documentId, source]));
         await tx.message.create({ data: { chatId: chat.id, role: "user", content: question, stopped: false } });
         const assistant = await tx.message.create({
@@ -332,7 +336,7 @@ export function createMultiDocumentChatService(dependencies: ServiceDependencies
             },
           });
           saved.push({
-            id: item.id, documentId: item.documentId, sourceId: item.sourceId,
+            id: item.id, documentId: item.documentId, sourceId: item.sourceId ?? source.id,
             quote: item.quote, verified: item.verified, startChar: item.startChar,
             endChar: item.endChar, pageNumber: item.pageNumber,
           });
