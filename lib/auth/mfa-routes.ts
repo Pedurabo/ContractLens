@@ -1,12 +1,14 @@
 import "server-only";
 
 import { createHash } from "node:crypto";
-import { prisma } from "@/lib/prisma";
 import { getAuthenticatedPrincipal } from "@/lib/auth/session";
 import { createMfaAssuranceService } from "@/lib/auth/mfa-totp.mjs";
 
-const mfa = createMfaAssuranceService(prisma);
 const ACTION = "document:create" as const;
+
+async function getDatabase() {
+  return (await import("@/lib/prisma")).prisma;
+}
 
 function response(body: unknown, status = 200) {
   return Response.json(body, { status, headers: { "Cache-Control": "no-store", "Pragma": "no-cache" } });
@@ -27,9 +29,9 @@ async function context(request: Request) {
   return { principal };
 }
 
-async function limited(principalId: string, purpose: string) {
+async function limited(database: Awaited<ReturnType<typeof getDatabase>>, principalId: string, purpose: string) {
   const id = `contractlens-mfa-rate:${createHash("sha256").update(`${principalId}:${purpose}`).digest("hex")}`;
-  const rows = await prisma.$queryRaw<Array<{ count: number }>>`
+  const rows = await database.$queryRaw<Array<{ count: number }>>`
     INSERT INTO "verification" ("id", "identifier", "value", "expiresAt", "createdAt", "updatedAt")
     VALUES (${id}, ${principalId}, '1', NOW() + (60 * INTERVAL '1 second'), NOW(), NOW())
     ON CONFLICT ("id") DO UPDATE SET
@@ -64,9 +66,9 @@ async function body(request: Request): Promise<Record<string, unknown> | null> {
   } catch { return null; }
 }
 
-async function tenant(principalId: string, requested: unknown) {
+async function tenant(database: Awaited<ReturnType<typeof getDatabase>>, principalId: string, requested: unknown) {
   if (typeof requested !== "string" || requested.length > 128) return null;
-  return prisma.membership.findFirst({
+  return database.membership.findFirst({
     where: { principalId, organizationId: requested, status: "ACTIVE", principal: { status: "ACTIVE", principalType: "INTERNAL" }, organization: { status: "ACTIVE" } },
     select: { organizationId: true },
   });
@@ -75,8 +77,10 @@ async function tenant(principalId: string, requested: unknown) {
 export async function enroll(request: Request) {
   try {
     const auth = await context(request); if (auth.error) return auth.error;
-    if (!await limited(auth.principal.id, "enroll")) return response({ error: "Try again later." }, 429);
-    const data = await body(request); const org = await tenant(auth.principal.id, data?.organizationId);
+    const database = await getDatabase();
+    const mfa = createMfaAssuranceService(database);
+    if (!await limited(database, auth.principal.id, "enroll")) return response({ error: "Try again later." }, 429);
+    const data = await body(request); const org = await tenant(database, auth.principal.id, data?.organizationId);
     if (!org) return response({ error: "Invalid request." }, 400);
     const enrollment = await mfa.beginEnrollment({ principalId: auth.principal.id, sessionId: auth.principal.sessionId, organizationId: org.organizationId, existingFactorCode: data?.existingFactorCode });
     const label = encodeURIComponent(auth.principal.authUserId);
@@ -89,8 +93,10 @@ export async function enroll(request: Request) {
 export async function confirm(request: Request) {
   try {
     const auth = await context(request); if (auth.error) return auth.error;
-    if (!await limited(auth.principal.id, "confirm")) return response({ error: "Try again later." }, 429);
-    const data = await body(request); const org = await tenant(auth.principal.id, data?.organizationId);
+    const database = await getDatabase();
+    const mfa = createMfaAssuranceService(database);
+    if (!await limited(database, auth.principal.id, "confirm")) return response({ error: "Try again later." }, 429);
+    const data = await body(request); const org = await tenant(database, auth.principal.id, data?.organizationId);
     if (!org || typeof data?.challengeId !== "string" || typeof data?.code !== "string") return response({ error: "Invalid request." }, 400);
     const active = await mfa.confirmEnrollment({ principalId: auth.principal.id, sessionId: auth.principal.sessionId, challengeId: data.challengeId, organizationId: org.organizationId, code: data.code });
     return active ? response({ active: true }) : response({ error: "Invalid or expired confirmation." }, 400);
@@ -100,8 +106,10 @@ export async function confirm(request: Request) {
 export async function challenge(request: Request) {
   try {
     const auth = await context(request); if (auth.error) return auth.error;
-    if (!await limited(auth.principal.id, "challenge")) return response({ error: "Try again later." }, 429);
-    const data = await body(request); const org = await tenant(auth.principal.id, data?.organizationId);
+    const database = await getDatabase();
+    const mfa = createMfaAssuranceService(database);
+    if (!await limited(database, auth.principal.id, "challenge")) return response({ error: "Try again later." }, 429);
+    const data = await body(request); const org = await tenant(database, auth.principal.id, data?.organizationId);
     if (!org) return response({ error: "Invalid request." }, 400);
     const result = await mfa.issueChallenge({ principalId: auth.principal.id, sessionId: auth.principal.sessionId, organizationId: org.organizationId, action: ACTION });
     return result ? response(result) : response({ error: "MFA factor is not active." }, 403);
@@ -111,8 +119,10 @@ export async function challenge(request: Request) {
 export async function verify(request: Request) {
   try {
     const auth = await context(request); if (auth.error) return auth.error;
-    if (!await limited(auth.principal.id, "verify")) return response({ error: "Try again later." }, 429);
-    const data = await body(request); const org = await tenant(auth.principal.id, data?.organizationId);
+    const database = await getDatabase();
+    const mfa = createMfaAssuranceService(database);
+    if (!await limited(database, auth.principal.id, "verify")) return response({ error: "Try again later." }, 429);
+    const data = await body(request); const org = await tenant(database, auth.principal.id, data?.organizationId);
     if (!org || typeof data?.challengeId !== "string" || typeof data?.code !== "string") return response({ error: "Invalid request." }, 400);
     const evidence = await mfa.verify({ principalId: auth.principal.id, sessionId: auth.principal.sessionId, organizationId: org.organizationId, challengeId: data.challengeId, action: ACTION, code: data.code });
     return evidence ? response({ verified: true, expiresAt: evidence.expiresAt }) : response({ error: "Invalid or expired verification." }, 400);
@@ -122,8 +132,10 @@ export async function verify(request: Request) {
 export async function disable(request: Request) {
   try {
     const auth = await context(request); if (auth.error) return auth.error;
-    if (!await limited(auth.principal.id, "disable")) return response({ error: "Try again later." }, 429);
-    const data = await body(request); const org = await tenant(auth.principal.id, data?.organizationId);
+    const database = await getDatabase();
+    const mfa = createMfaAssuranceService(database);
+    if (!await limited(database, auth.principal.id, "disable")) return response({ error: "Try again later." }, 429);
+    const data = await body(request); const org = await tenant(database, auth.principal.id, data?.organizationId);
     if (!org || typeof data?.code !== "string") return response({ error: "Invalid request." }, 400);
     const ok = await mfa.revoke({ principalId: auth.principal.id, sessionId: auth.principal.sessionId, organizationId: org.organizationId, code: data.code });
     return ok ? response({ revoked: true }) : response({ error: "MFA factor unavailable." }, 404);
