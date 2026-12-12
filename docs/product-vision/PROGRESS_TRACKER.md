@@ -3125,3 +3125,16 @@ W2–W6 remain sequenced by the approved P1-F3 detailed baseline. Each requires 
 W1 acceptance does not authorize production deployment, production configuration changes, removal of HTTP 503 gates, or opening the public upload route. Each operation requires its own acceptance and separate explicit enablement approval. P0 remains frozen.
 
 **Next roadmap work package:** W2 Single-document chat, under the approved P1-F3 baseline. Before implementation, reconcile W2 scope and acceptance evidence against the current authoritative application source and preserve all existing product behavior. Do not repeat W1 checks.
+
+
+## 2026-12-12 acceptance checkpoint — P1-F3 W2
+
+**W2 Single-document chat: ACCEPTED / COMPLETE (2026-12-12).** The product owner explicitly accepted W2 after reviewing the implementation and verification results. The formal record is `docs/product-vision/W2_ACCEPTANCE_RECORD.md`.
+
+Application source head at acceptance: `876339f894acd974caca6f5989e8e9a414cff195` on `feature/p1-f3-workflow-integration`.
+
+Evidence: focused chat-service tests 5/5 passed; TypeScript check passed; ESLint reported 0 errors and 3 non-blocking unused-variable warnings; the full test suite previously reported 122/122 passed; production build passed at preceding source commit `cbc7dd4`. See the W2 acceptance record for evidence boundaries.
+
+**Release controls remain unchanged:** `POST /api/chat` continues to return the intentional HTTP 503 gate. W2 acceptance does not authorize gate removal, public/production chat traffic, deployment, production configuration, database/migration or infrastructure changes. A separate explicit enablement decision is required.
+
+**Next work package:** W3 Multi-document chat. W2 is closed; do not repeat W2 checks or reopen it absent a specific defect/new scope decision.
