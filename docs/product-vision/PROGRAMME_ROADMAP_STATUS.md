@@ -542,3 +542,28 @@ W2–W6 are ordered by the approved baseline. Do not infer implementation comple
 
 ### Release and change-control boundaries
 W1 acceptance does not authorize production deployment, production configuration changes, removal of HTTP 503 gates, or opening the public upload route. Each workflow needs its own acceptance and separate explicit product-owner enablement approval. P0 remains frozen. No application-source, database, infrastructure, environment or deployment change was made by this documentation update.
+
+
+## 2026-12-12 controlling update — W2 accepted
+
+**P1-F3 W2 Single-document chat: ACCEPTED / COMPLETE (12 December 2026).** The product owner explicitly accepted W2. The formal evidence and release boundaries are recorded in `docs/product-vision/W2_ACCEPTANCE_RECORD.md`.
+
+Application source head at acceptance: `876339f894acd974caca6f5989e8e9a414cff195` on `feature/p1-f3-workflow-integration`. Product-owner-supplied checks: focused chat service 5/5 passed; TypeScript passed; ESLint 0 errors with 3 non-blocking warnings; full suite previously 122/122 passed; build passed at preceding commit `cbc7dd4`.
+
+### P1-F3 work package status
+
+| Work package | Current status |
+|---|---|
+| W1 Document ingestion | **ACCEPTED / COMPLETE** |
+| W2 Single-document chat | **ACCEPTED / COMPLETE** |
+| W3 Multi-document chat | NEXT — not yet accepted |
+| W4 Document comparison | NOT YET ACCEPTED |
+| W5 Document research | NOT YET ACCEPTED |
+| W6 Chat stopping | NOT YET ACCEPTED |
+| W7 Document deletion | DEFERRED |
+
+### Enablement and release boundary
+
+W2 acceptance is implementation acceptance only. The `POST /api/chat` HTTP 503 gate remains in place. No production deployment/configuration, shared or production database, migration, infrastructure, or gate-removal action is authorized by this acceptance. Enabling chat requires a separate explicit product-owner decision. All other operation gates remain unchanged.
+
+**Next authorised implementation package:** W3 Multi-document chat, following the approved baseline's atomic authorization of every requested source before any retrieval/provider access.
