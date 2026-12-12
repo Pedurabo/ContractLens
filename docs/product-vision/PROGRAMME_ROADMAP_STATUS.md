@@ -7,7 +7,7 @@
 **Programme direction:** Full enterprise platform  
 **Current phase:** P1 — Enterprise foundations  
 **Current closed milestones:** P1-A Design 1.0; F0 Compatibility and Repository Preflight; P1-F1 Core Identity and Session Foundation (within defined scope); P1-F2 Tenant and Resource Authorization; P1-F3 W1 Document Ingestion and W2 Single-document chat  
-**Current milestone:** P1-F3 — Workflow Integration (ACTIVE; approved detailed baseline; W1–W2 ACCEPTED / COMPLETE; W3 implementation locally verified but formal acceptance pending; W4–W6 remain; W7 deletion deferred)
+**Current milestone:** P1-F3 — Workflow Integration (ACTIVE; approved detailed baseline; W1–W2 ACCEPTED / COMPLETE; W3 PostgreSQL service tests passed 4/4; formal acceptance pending HTTP/two-instance/failure evidence; W4–W6 remain; W7 deletion deferred)
 
 > This is the concise, operational tracking view. The [Master Roadmap](MASTER_ROADMAP.md) remains the authoritative scope and phase-exit definition; the [Progress Tracker](PROGRESS_TRACKER.md) is the session hand-off record; the [Decision Log](DECISION_LOG.md) remains authoritative for product decisions.
 
@@ -36,7 +36,7 @@ Completion is evidence-based. A design approval is not an implementation approva
 | F0 — Compatibility and Repository Preflight | **COMPLETE / CLOSED** | All F0 acceptance items completed and recorded 2026-12-06. |
 | P1-F1 — Core identity and session foundation | **COMPLETE WITHIN DEFINED SCOPE (2026-12-07)** | CI run #103 succeeded; local authentication tests passed 13/13. Delivered verified-email gating, identity/session lifecycle, cross-instance revocation, self-service revoke-all, minimal session DTO and fail-closed protected routes. Deferred boundaries are carried forward explicitly; PR #1 remains open and draft. |
 | P1-F2 — Tenant and resource authorization | **COMPLETE / ACCEPTED (2026-12-07)** | Commits `09e4d4b` and `a125bb9`; [CI #145](https://github.com/Pedurabo/ContractLens/actions/runs/47891480697) passed 118 pure tests, 54 database-backed tests and 2 runtime regressions; HTTP acceptance passed across two instances. Remaining unsupported operations retain HTTP 503 gates. |
-| P1-F3 — Workflow Integration | **ACTIVE — W1–W2 ACCEPTED; W3 IMPLEMENTED, ACCEPTANCE PENDING** | W3 local TypeScript, focused service tests (3/3), full regression suite (123/123) and production build passed at application head `8521fa4`. Database-backed/HTTP integration, multi-instance/revocation and complete failure-path acceptance evidence remain outstanding. W7 deletion deferred. |
+| P1-F3 — Workflow Integration | **ACTIVE — W1–W2 ACCEPTED; W3 IMPLEMENTED, SERVICE-LEVEL POSTGRESQL TESTS PASSED, FORMAL ACCEPTANCE PENDING** | At application head `33806285779a0a297e5b2243016c89596b26e3e8`, TypeScript, focused service tests (3/3), full regression suite (123/123), production build and dedicated PostgreSQL acceptance (4/4) passed. Remaining: isolated HTTP lifecycle/live gate verification, two-running-app-instance revocation consistency, and provider/audit-persistence failure evidence. W7 deletion deferred. |
 | P1-F4 — Security and Operational Hardening | **PLANNED / NOT STARTED** | Security assurance, operational resilience and hardening after workflow integration baseline. |
 | P1-F5 — Release and Deployment Readiness | **PLANNED / NOT STARTED** | Release controls and deployment readiness after accepted foundations and hardening. |
 | P2 — Contract intelligence | **NOT STARTED** | Starts after required P1 foundations and dependencies. |
@@ -46,6 +46,16 @@ Completion is evidence-based. A design approval is not an implementation approva
 | P6 — Integrations and commercialisation | **NOT STARTED** | Billing, entitlements, integrations and customer operations. |
 | P7 — Hardening and acceptance | **NOT STARTED** | Programme-level release and enterprise acceptance. |
 
+
+## 2A. Latest implementation checkpoint — 2026-12-12
+
+### P1-F3 W3 PostgreSQL service acceptance — 2026-12-12
+
+The dedicated local PostgreSQL database `contractlens_w3_acceptance_20261212` was initialized with the repository's PostgreSQL-specific migration set. The user verified 25 application tables, including the W3 lineage, audit and grant tables. On application source head `33806285779a0a297e5b2243016c89596b26e3e8`, `npm run test:chat-multi-db` passed **4/4**: ordered source lineage/citations/completion audit persistence; atomic mixed-source denial before provider/persistence; revocation observed through a second independent Prisma client; and transactional rollback on citation-persistence failure with FAILURE audit.
+
+This closes the dedicated PostgreSQL service-test scope only. It does not prove two running application instances or a live HTTP request lifecycle. W3 remains formally unaccepted pending isolated HTTP lifecycle/live 503-gate evidence, two-app-instance revocation consistency, and provider/audit-persistence failure evidence. The service remains unwired to the public route; `POST /api/chat/multi` stays HTTP 503.
+
+No production/shared database, deployment, configuration, infrastructure, migration-history or public-route change was made or authorized.
 
 ## 2A. Latest implementation checkpoint — 2026-12-07
 
