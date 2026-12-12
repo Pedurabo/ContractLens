@@ -1,7 +1,7 @@
 export type MultiDocumentChatRouteDependencies = {
   getAuthenticatedPrincipal: (request: Request) => Promise<unknown | null>;
   unauthenticatedResponse: () => Response;
-  resourceAuthorizationGate: () => { allowed: false; response: Response };
+  resourceAuthorizationGate: () => { allowed: boolean; response: Response };
 };
 
 /**
