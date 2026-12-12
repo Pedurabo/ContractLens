@@ -73,9 +73,7 @@ test("authenticated HTTP request reaches the resource gate and returns its no-st
   });
 });
 
-test("HTTP handler does not inspect the body or invoke provider, database, or workflow dependencies", async () => {
-  let providerCalls = 0;
-  let databaseCalls = 0;
+test("HTTP handler does not inspect the request body before returning the closed gate", async () => {
   let bodyReads = 0;
   const request = new Request("http://localhost/api/chat/multi", {
     method: "POST",
@@ -102,14 +100,8 @@ test("HTTP handler does not inspect the body or invoke provider, database, or wo
     }),
   });
 
-  // These counters represent protected dependencies. The closed handler has no
-  // dependency injection path to them and must leave them untouched.
-  void providerCalls;
-  void databaseCalls;
   const response = await handler(guardedRequest);
 
   assert.equal(response.status, 503);
   assert.equal(bodyReads, 0);
-  assert.equal(providerCalls, 0);
-  assert.equal(databaseCalls, 0);
 });
