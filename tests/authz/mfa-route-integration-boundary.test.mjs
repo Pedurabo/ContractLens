@@ -4,7 +4,13 @@ import { readFileSync } from "node:fs";
 
 const read = (path) => readFileSync(path, "utf8");
 
-const dispatcher = read("app/api/auth/[...all]/route.ts");
+const mfaRouteFiles = {
+  enroll: "app/api/auth/mfa/enroll/route.ts",
+  confirm: "app/api/auth/mfa/confirm/route.ts",
+  challenge: "app/api/auth/mfa/challenge/route.ts",
+  verify: "app/api/auth/mfa/verify/route.ts",
+  disable: "app/api/auth/mfa/disable/route.ts",
+};
 const session = read("lib/auth/session.ts");
 const sessionPolicy = read("lib/auth/session-policy.js");
 const routes = read("lib/auth/mfa-routes.ts");
@@ -18,32 +24,27 @@ function section(source, start, end) {
   return source.slice(from, to);
 }
 
-test("Better Auth POST dispatcher maps all five MFA endpoints", () => {
-  const mappings = [
-    ["/api/auth/mfa/enroll", "mfaEnroll"],
-    ["/api/auth/mfa/confirm", "mfaConfirm"],
-    ["/api/auth/mfa/challenge", "mfaChallenge"],
-    ["/api/auth/mfa/verify", "mfaVerify"],
-    ["/api/auth/mfa/disable", "mfaDisable"],
-  ];
+test("Clerk architecture exposes each MFA operation through a dedicated POST route", () => {
+  const expected = {
+    enroll: "enroll",
+    confirm: "confirm",
+    challenge: "challenge",
+    verify: "verify",
+    disable: "disable",
+  };
 
-  for (const [path, handler] of mappings) {
-    assert.match(
-      dispatcher,
-      new RegExp(`mfaPath\\s*===\\s*["']${path.replaceAll("/", "\\/")}["']\\s*\\)\\s*return\\s*${handler}\\(request\\)`),
-      `${path} must dispatch to ${handler}`,
-    );
+  for (const [name, handler] of Object.entries(expected)) {
+    const source = read(mfaRouteFiles[name]);
+    assert.match(source, new RegExp(`import\\s*\\{\\s*${handler}\\s*\\}\\s*from\\s*["']@/lib/auth/mfa-routes["']`));
+    assert.match(source, /export const runtime = ["']nodejs["']/);
+    assert.match(source, /export const dynamic = ["']force-dynamic["']/);
+    assert.match(source, /export async function POST\\(request: Request\\)/);
+    assert.match(source, new RegExp(`return ${handler}\\(request\\)`));
   }
-
-  assert.match(dispatcher, /export async function POST\(request: Request\)/);
 });
 
-test("Better Auth session introspection enforces the absolute session policy", () => {
-  assert.match(dispatcher, /pathname\.endsWith\(["']\/get-session["']\)/);
-  assert.match(dispatcher, /disableCookieCache:\s*true/);
-  assert.match(dispatcher, /isSessionWithinPolicy\(sessionResult\.session\)/);
-  assert.match(dispatcher, /Response\.json\(null/);
-  assert.match(dispatcher, /Cache-Control/);
+test("legacy Better Auth catch-all is retired", () => {
+  assert.throws(() => read("app/api/auth/[...all]/route.ts"), /ENOENT/);
 });
 
 test("authenticated principal delegates to the validated Clerk session", () => {
@@ -85,8 +86,9 @@ test("MFA routes validate origin before resolving the principal", () => {
   assert.ok(context.indexOf("sameOrigin(request)") < context.indexOf("getAuthenticatedPrincipal(request)"));
   assert.match(context, /response\(\{ error: "Request rejected\." \},\s*403\)/);
   assert.match(context, /response\(\{ error: "Authentication required\." \},\s*401\)/);
-  assert.match(routes, /BETTER_AUTH_URL/);
-  assert.match(routes, /BETTER_AUTH_TRUSTED_ORIGINS/);
+  assert.match(routes, /CONTRACTLENS_APP_URL/);
+  assert.match(routes, /CONTRACTLENS_TRUSTED_ORIGINS/);
+  assert.doesNotMatch(routes, /BETTER_AUTH_URL|BETTER_AUTH_TRUSTED_ORIGINS/);
 });
 
 test("MFA tenant selection requires active internal membership and organization", () => {
