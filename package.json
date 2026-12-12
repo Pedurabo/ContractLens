@@ -11,7 +11,8 @@
     "test:authz-db": "node --experimental-strip-types --experimental-test-isolation=none --loader ./tests/documents/tsconfig-paths-loader.mjs --test --test-concurrency=1 tests/authz/prisma-document-access.test.ts tests/authz/prisma-share-grant-access.test.ts tests/authz/prisma-document-creation.test.ts tests/authz/prisma-document-processing.test.ts tests/authz/prisma-chat-history-audit.test.ts",
     "test:documents-postgres": "node --experimental-strip-types --experimental-test-isolation=none --loader ./tests/documents/tsconfig-paths-loader.mjs --test --test-concurrency=1 tests/authz/prisma-document-processing.test.ts tests/documents/prisma-upload-postgres-concurrency.test.ts",
     "test:chat-service": "node --experimental-strip-types --experimental-test-isolation=none --loader ./tests/documents/tsconfig-paths-loader.mjs --test --test-concurrency=1 tests/authz/single-document-chat-service.test.ts",
-    "test:chat-multi": "node --experimental-strip-types --experimental-test-isolation=none --loader ./tests/documents/tsconfig-paths-loader.mjs --test --test-concurrency=1 tests/authz/multi-document-chat-service.test.ts"
+    "test:chat-multi": "node --experimental-strip-types --experimental-test-isolation=none --loader ./tests/documents/tsconfig-paths-loader.mjs --test --test-concurrency=1 tests/authz/multi-document-chat-service.test.ts",
+    "test:chat-multi-db": "node --experimental-strip-types --experimental-test-isolation=none --loader ./tests/documents/tsconfig-paths-loader.mjs --test --test-concurrency=1 tests/authz/multi-document-chat-postgres.test.ts"
   },
   "dependencies": {
     "@better-auth/prisma-adapter": "1.7.29",
