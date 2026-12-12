@@ -59,6 +59,7 @@ export function createDocumentAccessService(database?: PrismaClient) {
   return async function getReadableDocumentForPrincipal(
     principal: F1Principal,
     documentId: string,
+    options: { metadataOnly?: boolean } = {},
   ) {
   if (!principal?.id || !principal.authUserId || !principal.sessionId || !documentId) {
     return denied("INVALID_REQUEST_CONTEXT");
@@ -261,6 +262,29 @@ export function createDocumentAccessService(database?: PrismaClient) {
 
       // RA-04 permits in-app content viewing, but not the original binary,
       // download, export, print-to-file, chat, citation or derived resources.
+      if (options.metadataOnly) {
+        await auditDocumentRead(tx, {
+          actorPrincipalId: verifiedPrincipal.id,
+          organizationId: shareGrant.organizationId,
+          documentId: shareGrant.documentId,
+          outcome: "ALLOW",
+          reasonCode: decision.reason,
+          correlationId,
+          authorizationPath: "SHARE_GRANT",
+        });
+        return {
+          allowed: true as const,
+          reason: decision.reason,
+          document: {
+            id: shareGrant.document.id,
+            organizationId: shareGrant.document.organizationId,
+            workspaceId: shareGrant.document.workspaceId,
+            status: shareGrant.document.status,
+            quarantined: shareGrant.document.quarantined,
+          },
+        };
+      }
+
       const document = await tx.document.findFirst({
         where: {
           id: shareGrant.documentId,
@@ -583,6 +607,25 @@ export function createDocumentAccessService(database?: PrismaClient) {
         authorizationPath: "INTERNAL_TENANT",
       });
       return denied(decision.reason);
+    }
+
+    // W3 uses this metadata-only pass to authorize the complete source set
+    // before any document text or chunks are selected.
+    if (options.metadataOnly) {
+      await auditDocumentRead(tx, {
+        actorPrincipalId: verifiedPrincipal.id,
+        organizationId: context.organizationId,
+        documentId: resource.id,
+        outcome: "ALLOW",
+        reasonCode: decision.reason,
+        correlationId,
+        authorizationPath: "INTERNAL_TENANT",
+      });
+      return {
+        allowed: true as const,
+        reason: decision.reason,
+        document: resource,
+      };
     }
 
     // Content is fetched only after the exact-resource decision succeeds.
