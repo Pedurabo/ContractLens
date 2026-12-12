@@ -52,3 +52,19 @@ This record does not authorize:
 - Changes to Anna's site/directory or the separate CovenantEvidenceDesk project.
 
 W3 implementation acceptance, when later granted, will still require a separate explicit product-owner enablement decision before the route can be opened.
+
+
+## Additional PostgreSQL acceptance harness — added, execution pending
+
+Application branch commits `199aff1`, `0297fd1`, `9943974` and `3380628` add a dedicated W3 PostgreSQL acceptance suite and command:
+`npm run test:chat-multi-db`.
+
+The suite is guarded to accept only PostgreSQL on local loopback `127.0.0.1:5433` and the specifically named database `contractlens_w3_acceptance_20261212`; it refuses any other host, port or database. It uses unique fixtures and cleanup, and does not run migrations, modify schema, or access production/shared databases.
+
+Coverage authored:
+- Real PostgreSQL persistence of ordered source lineage, verified source-specific citations and COMPLETED audit.
+- Atomic denial when one source lacks an exact active grant, with provider spy and no chat/message persistence.
+- Revocation observed by a second independent Prisma client before provider invocation.
+- Transaction rollback when citation persistence fails, with no chat/messages/citations or COMPLETED audit and a FAILURE audit instead.
+
+**These new tests have not yet been executed.** They are not acceptance evidence until run successfully against the isolated W3 database. Existing HTTP boundary regression continues to assert the public route remains gated; no public endpoint was opened.
