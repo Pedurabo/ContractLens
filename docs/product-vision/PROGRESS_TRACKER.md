@@ -1,7 +1,7 @@
 # ContractLens Enterprise Programme — Progress Tracker
 
 **Last updated:** 2026-12-12  
-**Status (2026-12-12):** P0 is ADMINISTRATIVELY COMPLETE and INDEFINITELY FROZEN; P1-A Design 1.0 is APPROVED / CLOSED; F0 is COMPLETE / CLOSED; P1-F1 is COMPLETE within scope; P1-F2 is COMPLETE / ACCEPTED; P1-F3 is ACTIVE under its approved detailed baseline, with W1 Document Ingestion ACCEPTED / COMPLETE (2026-12-12), W2–W6 remaining and W7 deletion deferred. P1-F4 Security and Operational Hardening and P1-F5 Release and Deployment Readiness remain planned.
+**Status (2026-12-12):** P0 is ADMINISTRATIVELY COMPLETE and INDEFINITELY FROZEN; P1-A Design 1.0 is APPROVED / CLOSED; F0 is COMPLETE / CLOSED; P1-F1 is COMPLETE within scope; P1-F2 is COMPLETE / ACCEPTED; P1-F3 is ACTIVE under its approved detailed baseline, with W1 and W2 ACCEPTED / COMPLETE, W3 IMPLEMENTED with local verification passed but FORMAL ACCEPTANCE PENDING, W4–W6 remaining and W7 deletion deferred. P1-F4 Security and Operational Hardening and P1-F5 Release and Deployment Readiness remain planned.
 
 > This file is the persistent hand-off point between work sessions. Read it before proposing or starting the next ContractLens task. Update it whenever status changes.
 
@@ -11,11 +11,11 @@
 |---|---|
 | Programme | ContractLens Enterprise Platform |
 | Strategic decision | Expand into a full enterprise platform |
-| Current phase | P1 — Enterprise foundations; P1-A, F0, P1-F1 and P1-F2 closed/accepted; P1-F3 active, W1 accepted |
-| Current milestone | P1-F3 — Workflow Integration: approved baseline; W1 accepted; W2–W6 remain; W7 deletion deferred. |
+| Current phase | P1 — Enterprise foundations; P1-A, F0, P1-F1 and P1-F2 closed/accepted; P1-F3 active, W1–W2 accepted; W3 implementation evidence recorded |
+| Current milestone | P1-F3 — Workflow Integration: approved baseline; W1–W2 accepted; W3 implementation locally verified but not accepted; W4–W6 remain; W7 deletion deferred. |
 | Overall completion | Not estimated; baseline evidence is insufficient |
-| Current blocker | No W1 blocker remains. W2 single-document chat is the next workflow package under the approved baseline. Unsupported operations remain behind operation-specific no-store HTTP 503 gates until individually accepted and explicitly authorized. P0 is frozen. |
-| Next authorised activity | Begin W2 single-document chat planning and source/acceptance reconciliation under the already approved P1-F3 baseline. Do not repeat W1. Preserve operation-specific 503 gates and do not reopen P0. |
+| Current blocker | W3 database-backed/HTTP, multi-instance/revocation and failure-path acceptance evidence remains outstanding. Unsupported operations remain behind operation-specific no-store HTTP 503 gates until individually accepted and explicitly authorized. P0 is frozen. |
+| Next authorised activity | Complete W3 integration and acceptance evidence against the approved P1-F3 baseline. Do not repeat accepted W1/W2 checks. Preserve operation-specific 503 gates and do not reopen P0. |
 | Production changes authorised by this roadmap | No |
 
 
@@ -3138,3 +3138,25 @@ Evidence: focused chat-service tests 5/5 passed; TypeScript check passed; ESLint
 **Release controls remain unchanged:** `POST /api/chat` continues to return the intentional HTTP 503 gate. W2 acceptance does not authorize gate removal, public/production chat traffic, deployment, production configuration, database/migration or infrastructure changes. A separate explicit enablement decision is required.
 
 **Next work package:** W3 Multi-document chat. W2 is closed; do not repeat W2 checks or reopen it absent a specific defect/new scope decision.
+
+
+## 2026-12-12 W3 implementation checkpoint
+
+**W3 Multi-document chat: IMPLEMENTED; LOCAL VERIFICATION PASSED; FORMAL ACCEPTANCE PENDING.**
+
+Application source head: `8521fa471a980497392a00a2ba984f2b5344a28a` on `feature/p1-f3-workflow-integration`.
+
+Product-owner-supplied local evidence at that head:
+- `npx tsc --noEmit`: PASS.
+- `npm run test:chat-multi`: 3/3 passed.
+- `npm test`: 123/123 passed.
+- `npm run build`: PASS (Prisma generation, Next.js compile, TypeScript, page-data collection and static generation).
+- Last reported ESLint result: 0 errors, 3 non-blocking warnings; not rerun after final TypeScript-only fixes.
+
+The focused tests prove metadata authorization precedes content retrieval/provider invocation, unauthorized source sets do not proceed, authorized source lineage/citations persist in the service test, and mixed-workspace source sets are rejected before retrieval. The full regression suite retains the route-boundary test confirming HTTP 503.
+
+Detailed evidence and limitations: `docs/product-vision/W3_IMPLEMENTATION_EVIDENCE.md`.
+
+**Not accepted:** approved-baseline database-backed/HTTP integration, multi-instance/revocation consistency, and complete HTTP failure/audit/persistence behavior remain unproven by the supplied local test output. The service is not wired to the public route. `POST /api/chat/multi` remains HTTP 503.
+
+No deployment, production configuration, shared/production database, migration, infrastructure or gate-removal action is authorized. Formal W3 acceptance and route enablement are separate product-owner decisions.
