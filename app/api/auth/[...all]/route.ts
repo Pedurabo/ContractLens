@@ -1,5 +1,4 @@
 import { toNextJsHandler } from "better-auth/next-js";
-import { prisma } from "@/lib/prisma";
 import { getAuth } from "@/lib/auth/server";
 import { isSessionWithinPolicy } from "@/lib/auth/session-policy";
 import { challenge as mfaChallenge, confirm as mfaConfirm, disable as mfaDisable, enroll as mfaEnroll, verify as mfaVerify } from "@/lib/auth/mfa-routes";
@@ -8,7 +7,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request): Promise<Response> {
-  const auth = getAuth();
+  const auth = await getAuth();
   const pathname = new URL(request.url).pathname;
 
   // Keep the browser-facing session state consistent with the same absolute
@@ -38,7 +37,7 @@ export async function POST(request: Request): Promise<Response> {
   if (mfaPath === "/api/auth/mfa/verify") return mfaVerify(request);
   if (mfaPath === "/api/auth/mfa/disable") return mfaDisable(request);
 
-  const auth = getAuth();
+  const auth = await getAuth();
   const handler = toNextJsHandler(auth);
   const isEmailSignIn = new URL(request.url).pathname.endsWith("/sign-in/email");
 
@@ -62,6 +61,7 @@ export async function POST(request: Request): Promise<Response> {
     if (payload?.token && payload.user?.id) {
       // The old identifier must stop authenticating before the replacement
       // cookie is returned to the browser. Other device sessions are untouched.
+      const { prisma } = await import("@/lib/prisma");
       await prisma.session.deleteMany({
         where: { id: previousSession.session.id },
       });
