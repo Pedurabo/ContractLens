@@ -390,7 +390,7 @@ test("W3 separate operating-system process observes committed grant revocation b
 
     assert.equal(child.error, undefined, child.error?.message);
     assert.equal(child.status, 0, child.stderr || child.stdout);
-    const resultLine = child.stdout.split("\\r?\\n").find((line) => line.startsWith("W3_RESULT:"));
+    const resultLine = child.stdout.split(/\\r?\\n/).find((line) => line.startsWith("W3_RESULT:"));
     assert.ok(resultLine, child.stdout + "\\n" + child.stderr);
     const result = JSON.parse(resultLine.slice("W3_RESULT:".length)) as { ok: boolean; status?: number };
     assert.equal(result.ok, false);
