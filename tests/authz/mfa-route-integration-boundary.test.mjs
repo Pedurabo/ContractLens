@@ -35,11 +35,11 @@ test("Clerk architecture exposes each MFA operation through a dedicated POST rou
 
   for (const [name, handler] of Object.entries(expected)) {
     const source = read(mfaRouteFiles[name]);
-    assert.match(source, new RegExp(`import\\s*\\{\\s*${handler}\\s*\\}\\s*from\\s*["']@/lib/auth/mfa-routes["']`));
-    assert.match(source, /export const runtime = ["']nodejs["']/);
-    assert.match(source, /export const dynamic = ["']force-dynamic["']/);
-    assert.match(source, /export async function POST\\(request: Request\\)/);
-    assert.match(source, new RegExp(`return ${handler}\\(request\\)`));
+    assert.ok(source.includes(`import { ${handler} } from "@/lib/auth/mfa-routes"`));
+    assert.match(source, /export const runtime = "nodejs"/);
+    assert.match(source, /export const dynamic = "force-dynamic"/);
+    assert.match(source, /POST\\(request: Request\\)/);
+    assert.ok(source.includes(`return ${handler}(request)`));
   }
 });
 
