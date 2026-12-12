@@ -1,9 +1,9 @@
 # P1-F3 W3 Multi-document Chat — Implementation Evidence
 
 **Recorded:** 2026-12-12  
-**Disposition:** IMPLEMENTED; LOCAL VERIFICATION PASSED; FORMAL ACCEPTANCE PENDING  
+**Disposition:** IMPLEMENTED; LOCAL UNIT/REGRESSION AND POSTGRESQL SERVICE ACCEPTANCE PASSED; FORMAL ACCEPTANCE PENDING  
 **Application branch:** `feature/p1-f3-workflow-integration`  
-**Application source head reviewed:** `8521fa471a980497392a00a2ba984f2b5344a28a`
+**Application source head reviewed:** `33806285779a0a297e5b2243016c89596b26e3e8`
 
 ## Scope delivered
 
@@ -32,16 +32,31 @@ The full regression suite included the multi-document lineage policy and protect
 
 The build output reported Prisma Client 7.10.1 and Next.js 16.5.0 in the user's local environment. These are recorded as observed build output, not as a dependency-upgrade decision.
 
+## PostgreSQL acceptance results — 2026-12-12
+
+The product owner executed `npm run test:chat-multi-db` successfully against the dedicated local PostgreSQL database `contractlens_w3_acceptance_20261212` on loopback `127.0.0.1:5433`. The schema was initialized from the repository's four PostgreSQL-specific migrations before test execution; the test command itself does not run migrations or change schema.
+
+| Database-backed test | Result |
+|---|---:|
+| Persist ordered source lineage, verified source-specific citations and COMPLETED audit in PostgreSQL | PASS |
+| Atomically reject a mixed authorized/unauthorized source set before provider access or persistence | PASS |
+| Observe grant revocation through a second independent Prisma client before provider access | PASS |
+| Roll back chat, messages and citations when citation persistence fails; record FAILURE rather than COMPLETED | PASS |
+
+**Result: 4 passed, 0 failed.** Node emitted non-fatal experimental loader/type-stripping and module-typeless warnings. The user also supplied successful TypeScript, focused service (3/3), full regression (123/123), and production-build results from the preceding application head. The PostgreSQL results apply to the test suite at `33806285779a0a297e5b2243016c89596b26e3e8`.
+
+This proves database-backed service behavior for the four tested scenarios. The independent Prisma client is evidence of cross-client revocation visibility; it is **not** a full two-application-instance HTTP acceptance test.
+
 ## Acceptance still outstanding
 
-These local checks are not the complete W3 acceptance evidence required by the approved P1-F3 baseline. In particular, the following have not been demonstrated by the supplied output:
-- Database-backed/HTTP integration acceptance of the W3 request lifecycle and persisted lineage.
-- Multi-instance authorization/revocation consistency and the approved revocation consistency point.
-- HTTP-level positive and negative behavior, including no protected read/provider call and no unauthorized persistence for every denial/failure path.
-- Audit persistence failure behavior and transaction rollback/recovery under database/provider/citation failures.
-- End-to-end validation that the public route remains gated while the service is not exposed.
+W3 remains **implemented with substantial service-level acceptance evidence, but not formally accepted** against the complete approved baseline. Remaining evidence gaps are:
 
-Accordingly, W3 is **not marked accepted or complete**. The service implementation may advance to the remaining scoped integration/acceptance work only after those gaps are addressed and evidenced.
+- HTTP-level positive and negative request lifecycle coverage for the W3 service, including proof that every denial/failure path stops before protected reads/provider calls and creates no unauthorized persistence. The service remains intentionally unwired to the public route, so these tests must use a safe isolated HTTP/test harness without removing the production route gate.
+- Actual two-application-instance authorization/revocation consistency and explicit evidence for the approved revocation consistency point. The current test uses two independent Prisma clients, not two running application instances.
+- Additional failure-path evidence for provider failure and audit-persistence failure, including defined behavior when required audit persistence itself fails.
+- Runtime verification that the public `POST /api/chat/multi` endpoint still returns the intended no-store HTTP 503 response while the service remains unexposed. The existing regression is a protected-route boundary test, not a full live HTTP request test.
+
+The current PostgreSQL tests materially close the database persistence, atomic-denial, independent-client revocation and citation-transaction rollback gaps. They do not by themselves satisfy the remaining HTTP, two-app-instance and broader failure-path criteria. Therefore W3 is **not marked accepted or complete**. Next work is limited to closing those remaining acceptance gaps without wiring the service into the public route or changing its 503 gate.
 
 ## Release and change boundaries
 
@@ -54,17 +69,10 @@ This record does not authorize:
 W3 implementation acceptance, when later granted, will still require a separate explicit product-owner enablement decision before the route can be opened.
 
 
-## Additional PostgreSQL acceptance harness — added, execution pending
+## PostgreSQL acceptance harness — executed successfully
 
-Application branch commits `199aff1`, `0297fd1`, `9943974` and `3380628` add a dedicated W3 PostgreSQL acceptance suite and command:
-`npm run test:chat-multi-db`.
+Application branch commits `199aff1`, `0297fd1`, `9943974` and `3380628` add the dedicated W3 PostgreSQL suite and command `npm run test:chat-multi-db`. The suite is guarded to accept only PostgreSQL at `127.0.0.1:5433` and database `contractlens_w3_acceptance_20261212`; it refuses other hosts, ports or database names. It uses unique fixtures and cleanup and does not run migrations or alter schema.
 
-The suite is guarded to accept only PostgreSQL on local loopback `127.0.0.1:5433` and the specifically named database `contractlens_w3_acceptance_20261212`; it refuses any other host, port or database. It uses unique fixtures and cleanup, and does not run migrations, modify schema, or access production/shared databases.
+The user initialized the isolated database using the repository's PostgreSQL-specific migration set and verified 25 application tables, including `ChatDocumentSource`, `AuthorizationAuditEvent` and `ResourceGrant`. The acceptance command then passed **4/4 tests** (ordered lineage/citations/completion audit; atomic authorization denial; revocation through a second independent Prisma client; citation-persistence rollback with FAILURE audit). See the results above.
 
-Coverage authored:
-- Real PostgreSQL persistence of ordered source lineage, verified source-specific citations and COMPLETED audit.
-- Atomic denial when one source lacks an exact active grant, with provider spy and no chat/message persistence.
-- Revocation observed by a second independent Prisma client before provider invocation.
-- Transaction rollback when citation persistence fails, with no chat/messages/citations or COMPLETED audit and a FAILURE audit instead.
-
-**These new tests have not yet been executed.** They are not acceptance evidence until run successfully against the isolated W3 database. Existing HTTP boundary regression continues to assert the public route remains gated; no public endpoint was opened.
+The suite did not touch production/shared databases, deployment, infrastructure or the public route. The `POST /api/chat/multi` 503 gate remains unchanged.
