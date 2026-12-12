@@ -10,7 +10,7 @@ export type AuthorizationAuditEventInput = {
   resourceType: string;
   resourceId?: string | null;
   action: string;
-  outcome: "ALLOW" | "DENY";
+  outcome: "ALLOW" | "DENY" | "FAILURE" | "COMPLETED";
   reasonCode?: string | null;
   correlationId: string;
   metadata?: Prisma.InputJsonValue;
