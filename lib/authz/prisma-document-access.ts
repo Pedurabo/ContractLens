@@ -65,7 +65,9 @@ export function createDocumentAccessService(database?: typeof prisma) {
     return denied("INVALID_REQUEST_CONTEXT");
   }
 
-  return database.$transaction(async (tx: Tx) => {
+  const db = database ?? (await import("@/lib/prisma")).prisma;
+
+  return db.$transaction(async (tx: Tx) => {
     const now = Date.now();
     const nowDate = new Date(now);
 
