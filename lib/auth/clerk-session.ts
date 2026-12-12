@@ -3,7 +3,6 @@ import "server-only";
 import { createHmac, randomUUID } from "node:crypto";
 import { auth, clerkClient } from "@clerk/nextjs/server";
 
-import { prisma } from "@/lib/prisma";
 import { isSessionWithinPolicy } from "@/lib/auth/session-policy";
 
 const ABSOLUTE_SESSION_LIFETIME_MS = 12 * 60 * 60 * 1000;
@@ -94,7 +93,7 @@ export async function getClerkAuthenticatedPrincipal():
     return null;
   }
 
-  const user = await prisma.user.findUnique({
+  // Load the database client only when an authenticated request reaches persistence.\n  // This keeps route modules importable during builds without DATABASE_URL.\n  const { prisma } = await import("@/lib/prisma");\n\n  const user = await prisma.user.findUnique({
     where: { id: internalUserId },
     select: { id: true, email: true },
   });
