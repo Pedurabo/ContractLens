@@ -3220,3 +3220,15 @@ The product owner supplied the complete local verification results on applicatio
 The Node experimental loader/type-stripping/module-typeless notices were non-fatal. The HTTP tests use standard Request/Response objects against the same handler factory and resource-gate helper used by the Next route; they are not a live Next.js server or deployed HTTP smoke test. The two W3 service instances use independent Prisma clients within one test process, not separate operating-system processes or deployed application instances.
 
 **Disposition: W3 IMPLEMENTATION AND LOCAL VERIFICATION COMPLETE; FORMAL ACCEPTANCE PENDING.** Remaining baseline review items are live Next.js HTTP/runtime verification and separate-process/deployed-instance revocation consistency. The public `POST /api/chat/multi` route remains closed at no-store HTTP 503 and the service remains unwired. No production deployment/configuration, shared/production database operation, migration, infrastructure change or route enablement is authorized.
+
+
+## Latest W3 acceptance slice — runtime and process-isolation tests authored
+
+Application branch `feature/p1-f3-workflow-integration` now contains:
+
+- `npm run test:chat-multi-runtime`: starts the built Next.js production server on loopback and performs a real unauthenticated HTTP POST to `/api/chat/multi`, asserting HTTP 401, `no-store`, and the authentication response. This is a live route/runtime smoke test for the unauthenticated boundary; it does not prove the authenticated live 503 response.
+- An expanded `npm run test:chat-multi-db` scenario that commits grant revocation in the parent test process, launches a separate Node OS process with an independent Prisma client, and asserts denial before provider access. The child has its own strict database-target guard.
+
+Latest application test-source commit: `8b5bbb1c57b2eba79bbc669f6197b80e710eb011`. **Execution pending** for both the new runtime command and expanded PostgreSQL suite. Existing W3 results remain 6/6 PostgreSQL, 3/3 isolated HTTP, 123/123 regression, TypeScript/build passed, and lint 0 errors/3 warnings on the prior source head `abbe05d`; those results do not cover these newly authored tests.
+
+W3 remains **FORMAL ACCEPTANCE PENDING**. The public route remains closed; no service wiring, production deployment/configuration, shared/production database operation, migration, infrastructure change or route enablement is authorized.
