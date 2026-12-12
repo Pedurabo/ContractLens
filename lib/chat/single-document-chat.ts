@@ -288,7 +288,7 @@ export function createSingleDocumentChatService(dependencies: ServiceDependencie
             where: { id: input.chatId },
             include: { sources: true },
           });
-          if (!isValidSingleDocumentChatLineage(chat, document)) {
+          if (!chat || !isValidSingleDocumentChatLineage(chat, document)) {
             throw new Error("CHAT_SOURCE_LINEAGE_CHANGED");
           }
         } else {
@@ -312,7 +312,7 @@ export function createSingleDocumentChatService(dependencies: ServiceDependencie
           });
         }
 
-        if (!isValidSingleDocumentChatLineage(chat, document)) {
+        if (!chat || !isValidSingleDocumentChatLineage(chat, document)) {
           throw new Error("CHAT_SOURCE_LINEAGE_INVALID");
         }
 
