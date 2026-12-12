@@ -76,7 +76,8 @@ test("all sources are metadata-authorized before any source content is retrieved
   let providerCalls = 0;
   const service = createMultiDocumentChatService({
     database: db.database,
-    authorizeDocument: (async (_principal: unknown, id: string, options?: { metadataOnly?: boolean }) => {
+    authorizeDocument: (async (principal: unknown, id: string, options?: { metadataOnly?: boolean }) => {
+      void principal;
       calls.push((options?.metadataOnly ? "metadata:" : "content:") + id);
       if (id === "doc-b" && options?.metadataOnly) {
         return { allowed: false, reason: "RESOURCE_NOT_FOUND", document: null };
@@ -105,7 +106,8 @@ test("authorized source set persists complete lineage and source-specific verifi
   const calls: string[] = [];
   const service = createMultiDocumentChatService({
     database: db.database,
-    authorizeDocument: (async (_principal: unknown, id: string, options?: { metadataOnly?: boolean }) => {
+    authorizeDocument: (async (principal: unknown, id: string, options?: { metadataOnly?: boolean }) => {
+      void principal;
       calls.push((options?.metadataOnly ? "metadata:" : "content:") + id);
       const doc = documents.find((item) => item.id === id)!;
       return {
@@ -121,7 +123,7 @@ test("authorized source set persists complete lineage and source-specific verifi
   const result = await service({
     principal,
     documentIds: ["doc-a", "doc-b"],
-    question: "What are the supplier notice and customer payment deadlines?",
+    question: "What notice must the supplier provide and when must the customer pay the annual service fee?",
   });
   assert.equal(result.ok, true);
   assert.deepEqual(calls, ["metadata:doc-a", "metadata:doc-b", "content:doc-a", "content:doc-b"]);
@@ -141,7 +143,8 @@ test("mixed workspace sources are rejected before content retrieval", async () =
   const calls: string[] = [];
   const service = createMultiDocumentChatService({
     database: db.database,
-    authorizeDocument: (async (_principal: unknown, id: string, options?: { metadataOnly?: boolean }) => {
+    authorizeDocument: (async (principal: unknown, id: string, options?: { metadataOnly?: boolean }) => {
+      void principal;
       calls.push((options?.metadataOnly ? "metadata:" : "content:") + id);
       const doc = documents.find((item) => item.id === id)!;
       return {
