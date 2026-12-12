@@ -14,6 +14,47 @@ export type F1Principal = {
 
 type Tx = Prisma.TransactionClient;
 
+type DocumentChunkAccess = {
+  id: string;
+  content: string;
+  chunkIndex: number;
+  startChar: number;
+  endChar: number;
+  pageNumber: number | null;
+};
+type FullReadableDocument = {
+  id: string;
+  organizationId: string | null;
+  workspaceId: string | null;
+  name: string;
+  originalName: string;
+  mimeType: string;
+  size: number;
+  status: string;
+  extractedText: string;
+  createdAt: Date;
+  updatedAt: Date;
+  chunks: DocumentChunkAccess[];
+};
+type MetadataReadableDocument = {
+  id: string;
+  organizationId: string | null;
+  workspaceId: string | null;
+  status: string;
+  quarantined: boolean;
+};
+type DeniedDocumentAccess = { allowed: false; reason: string; document: null };
+type FullDocumentAccess =
+  | { allowed: true; reason: string; document: FullReadableDocument }
+  | DeniedDocumentAccess;
+type MetadataDocumentAccess =
+  | { allowed: true; reason: string; document: MetadataReadableDocument }
+  | DeniedDocumentAccess;
+export type DocumentAccessService = {
+  (principal: F1Principal, documentId: string): Promise<FullDocumentAccess>;
+  (principal: F1Principal, documentId: string, options: { metadataOnly: true }): Promise<MetadataDocumentAccess>;
+};
+
 async function auditDocumentRead(
   tx: Tx,
   input: {
@@ -56,7 +97,7 @@ function denied(reason: string) {
  * ShareGrant and receive the RA-04 in-app document content envelope.
  */
 export function createDocumentAccessService(database?: PrismaClient) {
-  return async function getReadableDocumentForPrincipal(
+  const service = async function getReadableDocumentForPrincipal(
     principal: F1Principal,
     documentId: string,
     options: { metadataOnly?: boolean } = {},
@@ -693,6 +734,7 @@ export function createDocumentAccessService(database?: PrismaClient) {
     };
   }, { isolationLevel: "RepeatableRead" });
   };
+  return service as DocumentAccessService;
 }
 
 export const getReadableDocumentForPrincipal = createDocumentAccessService();
