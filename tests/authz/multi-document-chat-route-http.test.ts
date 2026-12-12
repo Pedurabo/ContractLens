@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createMultiDocumentChatPostHandler } from "../../lib/chat/multi-document-chat-route.ts";
+import { resourceAuthorizationGate } from "../../lib/auth/resource-authorization-gate.ts";
 
 function jsonResponse(status: number, payload: Record<string, unknown>) {
   return Response.json(payload, {
@@ -41,9 +42,9 @@ test("unauthenticated HTTP request returns 401 no-store and never reaches the re
 test("authenticated HTTP request reaches the resource gate and returns its no-store 503 unchanged", async () => {
   let gateCalls = 0;
   let authenticatedRequest: Request | null = null;
-  const gateResponse = jsonResponse(503, {
-    error: "Resource access is not enabled until tenant and resource authorization is complete.",
-  });
+  const gateResult = resourceAuthorizationGate();
+  const gateResponse = gateResult.response;
+  assert.equal(gateResult.allowed, false);
   const handler = createMultiDocumentChatPostHandler({
     getAuthenticatedPrincipal: async (request) => {
       authenticatedRequest = request;
@@ -94,10 +95,7 @@ test("HTTP handler does not inspect the request body before returning the closed
   const handler = createMultiDocumentChatPostHandler({
     getAuthenticatedPrincipal: async () => ({ id: "principal-test" }),
     unauthenticatedResponse: () => jsonResponse(401, { error: "unexpected" }),
-    resourceAuthorizationGate: () => ({
-      allowed: false,
-      response: jsonResponse(503, { error: "closed" }),
-    }),
+    resourceAuthorizationGate,
   });
 
   const response = await handler(guardedRequest);
