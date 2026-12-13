@@ -241,7 +241,7 @@ export default function SignUpPage() {
                 name="password"
                 type="password"
                 autoComplete="new-password"
-                minLength={12}
+                minLength={15}
                 maxLength={128}
                 required
                 value={password}
@@ -249,7 +249,7 @@ export default function SignUpPage() {
                 className="w-full rounded-lg border border-neutral-300 bg-transparent px-3 py-2.5 text-sm outline-none focus:border-neutral-600 dark:border-neutral-700"
               />
               <p className="mt-1 text-xs text-neutral-500">
-                Use at least 12 characters.
+                Use at least 15 characters.
               </p>
             </div>
 
