@@ -22,5 +22,31 @@ const handlePost = createMultiDocumentChatPostHandler({
 });
 
 export async function POST(request: NextRequest) {
-  return handlePost(request);
+  const diagnosticsEnabled = process.env.W3_RUNTIME_DIAGNOSTICS === "1";
+  const startedAt = performance.now();
+
+  if (diagnosticsEnabled) {
+    console.info("[W3 API trace] route.enter method=POST path=/api/chat/multi");
+  }
+
+  try {
+    const response = await handlePost(request);
+
+    if (diagnosticsEnabled) {
+      console.info(
+        `[W3 API trace] route.complete elapsedMs=${Math.round(performance.now() - startedAt)} status=${response.status}`,
+      );
+    }
+
+    return response;
+  } catch (error) {
+    if (diagnosticsEnabled) {
+      const errorType = error instanceof Error ? error.name : typeof error;
+      console.error(
+        `[W3 API trace] route.error elapsedMs=${Math.round(performance.now() - startedAt)} errorType=${errorType}`,
+      );
+    }
+
+    throw error;
+  }
 }
