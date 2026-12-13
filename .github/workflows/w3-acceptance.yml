@@ -67,11 +67,8 @@ jobs:
         run: npm run test:chat-multi-http
       - name: Run W3 regression suite
         run: npm test
-      - name: Build production Next.js application
-        run: npm run build
-      - name: Run live Next.js runtime acceptance
+      - name: Validate development Clerk test keys
         env:
-          W3_RUNTIME_DIAGNOSTICS: "1"
           CLERK_SECRET_KEY: ${{ secrets.CLERK_TEST_SECRET_KEY }}
           NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ secrets.CLERK_TEST_PUBLISHABLE_KEY }}
         run: |
@@ -79,4 +76,14 @@ jobs:
             echo "::error::Add matching development Clerk secret and publishable keys as repository Actions secrets CLERK_TEST_SECRET_KEY and CLERK_TEST_PUBLISHABLE_KEY. Do not use production keys."
             exit 1
           fi
-          npm run test:chat-multi-runtime
+      - name: Build production Next.js application with test Clerk configuration
+        env:
+          CLERK_SECRET_KEY: ${{ secrets.CLERK_TEST_SECRET_KEY }}
+          NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ secrets.CLERK_TEST_PUBLISHABLE_KEY }}
+        run: npm run build
+      - name: Run live Next.js runtime acceptance
+        env:
+          W3_RUNTIME_DIAGNOSTICS: "1"
+          CLERK_SECRET_KEY: ${{ secrets.CLERK_TEST_SECRET_KEY }}
+          NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ secrets.CLERK_TEST_PUBLISHABLE_KEY }}
+        run: npm run test:chat-multi-runtime
