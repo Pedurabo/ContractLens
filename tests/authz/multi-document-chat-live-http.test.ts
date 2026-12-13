@@ -33,7 +33,19 @@ test("live Next.js POST /api/chat/multi enforces unauthenticated no-store respon
   child.stdout.setEncoding("utf8").on("data", (chunk) => { output += chunk; });
   child.stderr.setEncoding("utf8").on("data", (chunk) => { output += chunk; });
 
-  const url = `http://127.0.0.1:${port}/api/chat/multi`;
+  const origin = `http://127.0.0.1:${port}`;
+  let bypassResponse: Response | undefined;
+  try {
+    bypassResponse = await fetch(`${origin}/favicon.ico`, {
+      signal: AbortSignal.timeout(5_000),
+    });
+  } catch (error) {
+    const detail = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+    assert.fail(`Next.js did not answer a static-path control request that bypasses Clerk middleware: ${detail}\\n${output}`);
+  }
+  assert.ok(bypassResponse, `Static-path control request returned no response.\\n${output}`);
+
+  const url = `${origin}/api/chat/multi`;
   let response: Response | undefined;
   let lastRequestError = "No request attempt completed.";
   const deadline = Date.now() + 45_000;
