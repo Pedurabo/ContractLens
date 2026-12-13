@@ -71,10 +71,10 @@ jobs:
       - name: Run live Next.js runtime acceptance
         env:
           CLERK_SECRET_KEY: ${{ secrets.CLERK_TEST_SECRET_KEY }}
+          NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ secrets.CLERK_TEST_PUBLISHABLE_KEY }}
         run: |
-          if [ -z "$CLERK_SECRET_KEY" ]; then
-            echo "::error::Add the development Clerk secret key as the repository Actions secret CLERK_TEST_SECRET_KEY. Do not use a production key."
+          if [ -z "$CLERK_SECRET_KEY" ] || [ -z "$NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY" ]; then
+            echo "::error::Add matching development Clerk secret and publishable keys as repository Actions secrets CLERK_TEST_SECRET_KEY and CLERK_TEST_PUBLISHABLE_KEY. Do not use production keys."
             exit 1
           fi
-          export NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY="$(printf '%s' 'cGtfdGVzdF9jblZzYVc1bkxYRjFaWFI2WVd3dE16TXhOUzVqYkdWeWF5NWhZMk52ZFc1MGN5NWtaWFlr' | base64 --decode)"
           npm run test:chat-multi-runtime
