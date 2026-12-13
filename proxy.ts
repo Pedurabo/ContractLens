@@ -1,6 +1,9 @@
 import { clerkMiddleware } from "@clerk/nextjs/server";
 
-export default clerkMiddleware();
+export default clerkMiddleware(
+  (_auth, _req) => undefined,
+  { debug: process.env.W3_RUNTIME_DIAGNOSTICS === "1" },
+);
 
 export const config = {
   matcher: [
