@@ -44,7 +44,7 @@ All results below are from the exact application source head listed above and th
 
 The live Next.js runtime smoke test attempted an unauthenticated POST to `/api/chat/multi`. The Next.js server logged that it was ready, but the POST did not complete within the 45-second test deadline. The test failed with no HTTP status observed.
 
-The CI runtime harness currently supplies a disposable Clerk test configuration. The Clerk middleware/FAPI runtime dependency has not been isolated sufficiently to obtain a deterministic live response. This result is **not** evidence of a successful live 401 check, and it is not sufficient to accept W3.
+The CI runtime harness initially used a disposable Clerk configuration, but the middleware/FAPI request still did not complete. The workflow is now configured to read the real **development-only** Clerk secret from the protected GitHub Actions secret `CLERK_TEST_SECRET_KEY`, while using the public development publishable key already associated with the app. That secret has not been supplied to this repository in this session, so the next run cannot complete the live route check until the product owner adds it in repository Actions secrets. Do not paste the secret into chat and do not use a production key. This result is **not** evidence of a successful live 401 check, and it is not sufficient to accept W3.
 
 Required closure evidence:
 
@@ -68,5 +68,5 @@ The initial `npm ci` step failed because `package.json` and `package-lock.json` 
 
 ## 6. Next authorised activity
 
-Resolve the live Clerk middleware/runtime test dependency without weakening production authentication. Capture the actual live HTTP status and no-store header for both unauthenticated and authenticated requests. Then update this record with the exact passing run and commit, and request the separate W3 acceptance/enablement decision.
+Add the development Clerk secret as the protected repository Actions secret `CLERK_TEST_SECRET_KEY` (do not share it in chat; do not use a production key), rerun the workflow, and capture the actual live HTTP status/no-store header for unauthenticated and authenticated requests. Then update this record with the exact passing run and commit, and request the separate W3 acceptance/enablement decision.
 
