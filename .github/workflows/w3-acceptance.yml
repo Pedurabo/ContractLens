@@ -9,6 +9,7 @@ on:
       - "app/**"
       - "lib/**"
       - "prisma/**"
+      - "proxy.ts"
       - "src/generated/prisma/**"
       - "tests/**"
       - "package.json"
