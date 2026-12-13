@@ -35,6 +35,7 @@ test("live Next.js POST /api/chat/multi enforces unauthenticated no-store respon
 
   const url = `http://127.0.0.1:${port}/api/chat/multi`;
   let response: Response | undefined;
+  let lastRequestError = "No request attempt completed.";
   const deadline = Date.now() + 45_000;
   try {
     while (Date.now() < deadline) {
@@ -47,12 +48,13 @@ test("live Next.js POST /api/chat/multi enforces unauthenticated no-store respon
           signal: AbortSignal.timeout(3_000),
         });
         break;
-      } catch {
+      } catch (error) {
+        lastRequestError = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
         await new Promise((resolve) => setTimeout(resolve, 250));
       }
     }
 
-    assert.ok(response, "Next.js server did not become ready within 45 seconds.\\n" + output);
+    assert.ok(response, `Next.js server did not return an HTTP response within 45 seconds. Last request error: ${lastRequestError}\\n${output}`);
     assert.equal(response.status, 401, "Unauthenticated live route must stop before resource access.\\n" + output);
     assert.equal(response.headers.get("cache-control"), "no-store");
     const body = await response.json() as { error?: string };
