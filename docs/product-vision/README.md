@@ -16,9 +16,11 @@ This directory is the durable source of truth for the agreed long-term direction
 8. [Current-State Baseline](CURRENT_STATE_BASELINE.md) — detailed source findings and open verification items.
 9. [P1-F3 Workflow Integration Detailed Baseline](P1_F3_WORKFLOW_INTEGRATION_DETAILED_BASELINE.md) — approved F3 scope, architecture principles, sequence and acceptance criteria.
 10. [W1 Document Ingestion Acceptance Record](W1_ACCEPTANCE_RECORD.md) — formal W1 acceptance decision and reconciled evidence.
-11. [Progress Tracker](PROGRESS_TRACKER.md) — current programme state, completed decisions, blockers and next authorised action.
-12. [Decision Log](DECISION_LOG.md) — durable record of strategic decisions.
-13. [Working Rules](WORKING_RULES.md) — rules for protecting the existing product and controlling implementation.
+11. [W2 Single-Document Chat Acceptance Record](W2_ACCEPTANCE_RECORD.md) — formal W2 acceptance decision and evidence.
+12. [W3 Multi-Document Chat Acceptance Record](W3_ACCEPTANCE_RECORD.md) — W3 evidence, pending live-runtime criterion and acceptance disposition.
+13. [Progress Tracker](PROGRESS_TRACKER.md) — current programme state, completed decisions, blockers and next authorised action.
+14. [Decision Log](DECISION_LOG.md) — durable record of strategic decisions.
+15. [Working Rules](WORKING_RULES.md) — rules for protecting the existing product and controlling implementation.
 
 ## Non-negotiable interpretation
 
@@ -33,6 +35,6 @@ This directory is the durable source of truth for the agreed long-term direction
 
 **Stage:** P1 enterprise foundations; P1-F1 and P1-F2 accepted; P1-F3 implementation in progress.
 
-**Current milestone:** P1-F3 — Workflow Integration. W1 Document Ingestion is ACCEPTED (2026-12-12), including implementation, migration, test and live private-storage provider verification as confirmed by the product owner. W2–W6 remain the subsequent workflow work packages; W7 deletion remains deferred. Acceptance does not authorize production deployment or opening the public upload route. See the 2026-12-12 programme checkpoint in the status and progress documents.
+**Current milestone:** P1-F3 — Workflow Integration. W1 and W2 are ACCEPTED. W3 core automated evidence passed on 2026-12-13 (PostgreSQL 7/7, HTTP handler 3/3, regression 132/132 and production build), but FORMAL ACCEPTANCE remains PENDING because the live Next.js POST smoke test did not complete within its deadline. The W3 record documents the outstanding criterion. W4–W6 remain subsequent packages; W7 deletion remains deferred. Acceptance does not authorize production deployment or opening any public workflow gate.
 
 See [Programme Roadmap Status](PROGRAMME_ROADMAP_STATUS.md) and [Progress Tracker](PROGRESS_TRACKER.md) for the operational status.
