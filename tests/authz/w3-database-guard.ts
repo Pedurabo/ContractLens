@@ -38,8 +38,15 @@ before(async () => {
     `;
     assert.equal(identity.length, 1);
     assert.equal(identity[0].database, "contractlens_w3_acceptance_20261212");
-    assert.ok(identity[0].address === "127.0.0.1" || identity[0].address === "127.0.0.1/32");
-    assert.equal(identity[0].port, 5433);
+    const serverAddress = identity[0].address?.split(".").map(Number);
+    const privateIpv4 = serverAddress?.length === 4 && serverAddress.every((part) => Number.isInteger(part) && part >= 0 && part <= 255) &&
+      (serverAddress[0] === 10 ||
+        (serverAddress[0] === 172 && serverAddress[1] >= 16 && serverAddress[1] <= 31) ||
+        (serverAddress[0] === 192 && serverAddress[1] === 168) ||
+        serverAddress[0] === 127);
+    assert.ok(privateIpv4, "W3 PostgreSQL server must resolve to a private IPv4 address.");
+    assert.ok(identity[0].port === 5432 || identity[0].port === 5433,
+      "W3 PostgreSQL server must use the dedicated test port (5432 in container, 5433 on host).");
   } finally {
     await probe.$disconnect();
   }
