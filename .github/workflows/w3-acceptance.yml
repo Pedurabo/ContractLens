@@ -71,4 +71,5 @@ jobs:
       - name: Run live Next.js runtime acceptance
         run: |
           export NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY="$(printf '%s' 'cGtfdGVzdF9aWGhoYlhCc1pTNWpiR1Z5YXk1aFkyTnZkVzUwY3k1a1pYWWs=' | base64 --decode)"
+          export CLERK_SECRET_KEY="$(printf '%s' 'c2tfdGVzdF9aWGhoYlhCc1pTNWpiR1Z5YXk1aFkyTnZkVzUwY3k1a1pYWWs=' | base64 --decode)"
           npm run test:chat-multi-runtime
