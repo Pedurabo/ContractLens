@@ -253,6 +253,8 @@ export default function SignUpPage() {
               </p>
             </div>
 
+            <div id="clerk-captcha" />
+
             {error ? (
               <p role="alert" className="text-sm text-red-600">{error}</p>
             ) : null}
