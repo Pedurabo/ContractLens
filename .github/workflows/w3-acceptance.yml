@@ -1,0 +1,72 @@
+name: W3 Multi-document Chat Acceptance
+
+on:
+  push:
+    branches:
+      - feature/p1-f3-workflow-integration
+    paths:
+      - ".github/workflows/w3-acceptance.yml"
+      - "app/**"
+      - "lib/**"
+      - "prisma/**"
+      - "src/generated/prisma/**"
+      - "tests/**"
+      - "package.json"
+      - "package-lock.json"
+      - "tsconfig.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: w3-acceptance-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  w3-acceptance:
+    name: W3 isolated PostgreSQL and live HTTP acceptance
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: contractlens_w3_acceptance_20261212
+          POSTGRES_USER: w3_acceptance
+          POSTGRES_PASSWORD: w3_acceptance_local_only
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U w3_acceptance -d contractlens_w3_acceptance_20261212"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgresql://w3_acceptance:w3_acceptance_local_only@127.0.0.1:5433/contractlens_w3_acceptance_20261212
+      CONTRACTLENS_W3_TEST_DATABASE_URL: postgresql://w3_acceptance:w3_acceptance_local_only@127.0.0.1:5433/contractlens_w3_acceptance_20261212
+      NODE_ENV: test
+    steps:
+      - name: Check out feature branch
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Generate Prisma Client
+        run: npx prisma generate
+      - name: Create schema in isolated disposable PostgreSQL
+        run: npx prisma db push --schema prisma/schema.prisma
+      - name: Run W3 service and independent-process PostgreSQL acceptance
+        run: npm run test:chat-multi-db
+      - name: Run W3 HTTP handler acceptance
+        run: npm run test:chat-multi-http
+      - name: Run W3 regression suite
+        run: npm test
+      - name: Build production Next.js application
+        run: npm run build
+      - name: Run live Next.js runtime acceptance
+        run: npm run test:chat-multi-runtime
