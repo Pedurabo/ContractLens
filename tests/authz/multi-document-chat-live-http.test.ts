@@ -16,6 +16,17 @@ async function reservePort(): Promise<number> {
   return port;
 }
 
+function summarizeRedirect(location: string | null, origin: string): string {
+  if (!location) return "none";
+  try {
+    const target = new URL(location, origin);
+    // Keep diagnostics useful without leaking query strings, fragments, or tokens.
+    return `${target.origin}${target.pathname}`;
+  } catch {
+    return "present (destination redacted)";
+  }
+}
+
 test("live Next.js POST /api/chat/multi enforces unauthenticated no-store response", async () => {
   const port = await reservePort();
   const child = spawn(process.execPath, [
@@ -64,39 +75,46 @@ test("live Next.js POST /api/chat/multi enforces unauthenticated no-store respon
     let matchedPageOutcome = "No matched-page request attempted.";
     try {
       const matchedPage = await fetch(`${origin}/sign-in`, {
+        redirect: "manual",
         signal: AbortSignal.timeout(5_000),
       });
-      matchedPageOutcome = `HTTP ${matchedPage.status}`;
+      const pageLocation = matchedPage.headers.get("location");
+      matchedPageOutcome = `HTTP ${matchedPage.status}; redirect=${summarizeRedirect(pageLocation, origin)}`;
       await matchedPage.body?.cancel();
     } catch (error) {
       matchedPageOutcome = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
     }
     console.log(`W3 runtime diagnostic: static control=HTTP ${controlResponse.status}; Clerk-matched /sign-in=${matchedPageOutcome}`);
 
+    if (child.exitCode !== null) {
+      throw new Error("Next.js server exited before the API request:\\n" + output);
+    }
+
     let response: Response | undefined;
-    let lastRequestError = "No API request attempted.";
-    const requestDeadline = Date.now() + 45_000;
-    while (Date.now() < requestDeadline) {
-      if (child.exitCode !== null) {
-        throw new Error("Next.js server exited during the API request:\\n" + output);
-      }
-      try {
-        response = await fetch(`${origin}/api/chat/multi`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ documentIds: [], question: "runtime gate check" }),
-          signal: AbortSignal.timeout(3_000),
-        });
-        break;
-      } catch (error) {
-        lastRequestError = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
-        await new Promise((resolve) => setTimeout(resolve, 250));
-      }
+    let apiRequestError = "none";
+    try {
+      response = await fetch(`${origin}/api/chat/multi`, {
+        method: "POST",
+        redirect: "manual",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ documentIds: [], question: "runtime gate check" }),
+        signal: AbortSignal.timeout(8_000),
+      });
+    } catch (error) {
+      apiRequestError = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+    }
+
+    if (response) {
+      console.log(
+        `W3 API diagnostic: HTTP ${response.status}; redirect=${summarizeRedirect(response.headers.get("location"), origin)}`
+      );
+    } else {
+      console.log(`W3 API diagnostic: no response; requestError=${apiRequestError}`);
     }
 
     assert.ok(
       response,
-      `Next.js did not return an API response within 45 seconds. Last request error: ${lastRequestError}; Clerk-matched /sign-in outcome: ${matchedPageOutcome}\\n${output}`,
+      `Next.js did not return an API response within the bounded 8-second request. Error: ${apiRequestError}; Clerk-matched /sign-in outcome: ${matchedPageOutcome}\\n${output}`,
     );
     assert.equal(response.status, 401, "Unauthenticated live route must stop before resource access.\\n" + output);
     assert.equal(response.headers.get("cache-control"), "no-store");
