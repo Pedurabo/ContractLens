@@ -10,11 +10,18 @@ function getClerkFrontendApiOrigin(): string | null {
   if (!encodedHost) return null;
 
   try {
-    const hostname = Buffer.from(encodedHost, "base64")
-      .toString("utf8")
-      .replace(/\\$$/, "");
+    const decodedHost = Buffer.from(encodedHost, "base64").toString("utf8");
+    const hostname = decodedHost.endsWith("$")
+      ? decodedHost.slice(0, -1)
+      : decodedHost;
 
-    if (!/^(?:[a-z0-9-]+\\.)+[a-z0-9-]+$/i.test(hostname)) {
+    if (
+      !hostname ||
+      !/^[a-z0-9.-]+$/i.test(hostname) ||
+      hostname.startsWith(".") ||
+      hostname.endsWith(".") ||
+      hostname.includes("..")
+    ) {
       return null;
     }
 
