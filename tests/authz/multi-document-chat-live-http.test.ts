@@ -59,6 +59,20 @@ test("live Next.js POST /api/chat/multi enforces unauthenticated no-store respon
       `Next.js did not become reachable on its reserved port within 30 seconds. Last control-request error: ${lastControlError}\\n${output}`,
     );
 
+    // /sign-in is matched by the Clerk proxy but does not enter the API handler.
+    // Its response distinguishes proxy/middleware hangs from API-handler hangs.
+    let matchedPageOutcome = "No matched-page request attempted.";
+    try {
+      const matchedPage = await fetch(`${origin}/sign-in`, {
+        signal: AbortSignal.timeout(5_000),
+      });
+      matchedPageOutcome = `HTTP ${matchedPage.status}`;
+      await matchedPage.body?.cancel();
+    } catch (error) {
+      matchedPageOutcome = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+    }
+    console.log(`W3 runtime diagnostic: static control=HTTP ${controlResponse.status}; Clerk-matched /sign-in=${matchedPageOutcome}`);
+
     let response: Response | undefined;
     let lastRequestError = "No API request attempted.";
     const requestDeadline = Date.now() + 45_000;
@@ -82,7 +96,7 @@ test("live Next.js POST /api/chat/multi enforces unauthenticated no-store respon
 
     assert.ok(
       response,
-      `Next.js did not return an API response within 45 seconds. Last request error: ${lastRequestError}\\n${output}`,
+      `Next.js did not return an API response within 45 seconds. Last request error: ${lastRequestError}; Clerk-matched /sign-in outcome: ${matchedPageOutcome}\\n${output}`,
     );
     assert.equal(response.status, 401, "Unauthenticated live route must stop before resource access.\\n" + output);
     assert.equal(response.headers.get("cache-control"), "no-store");
