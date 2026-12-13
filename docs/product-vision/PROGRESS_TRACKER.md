@@ -1,7 +1,7 @@
 # ContractLens Enterprise Programme — Progress Tracker
 
-**Last updated:** 2026-12-12  
-**Status (2026-12-12):** P0 is ADMINISTRATIVELY COMPLETE and INDEFINITELY FROZEN; P1-A Design 1.0 is APPROVED / CLOSED; F0 is COMPLETE / CLOSED; P1-F1 is COMPLETE within scope; P1-F2 is COMPLETE / ACCEPTED; P1-F3 is ACTIVE under its approved detailed baseline, with W1 and W2 ACCEPTED / COMPLETE, W3 IMPLEMENTED with PostgreSQL (6/6), HTTP handler/gate (3/3), full regression (123/123), TypeScript and build checks passed; FORMAL ACCEPTANCE PENDING, W4–W6 remaining and W7 deletion deferred. P1-F4 Security and Operational Hardening and P1-F5 Release and Deployment Readiness remain planned.
+**Last updated:** 2026-12-13  
+**Status (2026-12-13):** P0 is ADMINISTRATIVELY COMPLETE and INDEFINITELY FROZEN; P1-A Design 1.0 is APPROVED / CLOSED; F0 is COMPLETE / CLOSED; P1-F1 is COMPLETE within scope; P1-F2 is COMPLETE / ACCEPTED; P1-F3 is ACTIVE under its approved detailed baseline, with W1 and W2 ACCEPTED / COMPLETE. W3's isolated PostgreSQL suite passed 7/7 (including separate-OS-process revocation), HTTP handler/gate tests passed 3/3, full regression passed 132/132, and the production build/TypeScript passed. **W3 FORMAL ACCEPTANCE REMAINS PENDING** because the live Next.js POST smoke test did not return within 45 seconds in CI; no live HTTP status was observed. W4–W6 remain subsequent packages and W7 deletion remains deferred. P1-F4 Security and Operational Hardening and P1-F5 Release and Deployment Readiness remain planned.
 
 > This file is the persistent hand-off point between work sessions. Read it before proposing or starting the next ContractLens task. Update it whenever status changes.
 
@@ -11,13 +11,32 @@
 |---|---|
 | Programme | ContractLens Enterprise Platform |
 | Strategic decision | Expand into a full enterprise platform |
-| Current phase | P1 — Enterprise foundations; P1-A, F0, P1-F1 and P1-F2 closed/accepted; P1-F3 active, W1–W2 accepted; W3 implementation and PostgreSQL service evidence recorded |
-| Current milestone | P1-F3 — Workflow Integration: approved baseline; W1–W2 accepted; W3 PostgreSQL (6/6), HTTP handler/gate (3/3), regression (123/123), TypeScript and build checks passed; live-server and separate-process acceptance remains; W4–W6 remain; W7 deletion deferred. |
+| Current phase | P1 — Enterprise foundations; P1-A, F0, P1-F1 and P1-F2 closed/accepted; P1-F3 active, W1–W2 accepted; W3 core automated acceptance evidence passed, formal acceptance pending |
+| Current milestone | P1-F3 — Workflow Integration: approved baseline; W1–W2 accepted; W3 PostgreSQL (7/7), HTTP handler/gate (3/3), regression (132/132), TypeScript and build passed; live Next.js POST smoke remains unverified; W4–W6 remain; W7 deletion deferred. |
 | Overall completion | Not estimated; baseline evidence is insufficient |
-| Current blocker | W3 local PostgreSQL tests pass 6/6; isolated HTTP handler/gate tests pass 3/3; full regression passes 123/123; TypeScript and build pass; lint has 0 errors and 3 unused-variable warnings. Remaining: live Next.js HTTP smoke test and separate-process/deployed-instance revocation consistency. Independent service instances in the DB test use separate Prisma clients within one test process. The service-instance test is not a separate-process/deployed-instance test. Unsupported operations remain behind operation-specific no-store HTTP 503 gates until individually accepted and explicitly authorized. P0 is frozen. |
-| Next authorised activity | Review and close the remaining W3 live-server HTTP and separate-process/deployed-instance revocation acceptance criteria; do not wire the service into the public route or change its 503 gate. Do not repeat accepted W1/W2 checks. Preserve operation-specific 503 gates and do not reopen P0. |
+| Current blocker | W3 PostgreSQL acceptance passes 7/7, including a separate operating-system process; HTTP handler/gate passes 3/3; full regression passes 132/132; TypeScript and production build pass. The live Next.js POST smoke test fails to complete within 45 seconds in CI even though Next.js logs that the server is ready; no 401 response is observed. The runtime harness uses a disposable Clerk test configuration, so isolate the Clerk middleware/FAPI runtime dependency before calling this a route defect or accepting W3. Separately, `npm ci` exposed package.json/package-lock.json drift; CI currently uses `npm install` in its disposable runner, so lockfile reconciliation remains outstanding. Unsupported operations remain behind operation-specific no-store HTTP 503 gates until individually accepted and explicitly authorized. P0 is frozen. |
+| Next authorised activity | Resolve the isolated live Next.js POST smoke test with a valid non-production Clerk runtime/test configuration or a deterministic networkless test harness; verify the unauthenticated 401 and authenticated closed-gate 503 on the live route. Reconcile the package lock separately. Then update the W3 acceptance record. Do not wire the service into the public route or change its 503 gate. Do not repeat accepted W1/W2 checks. Preserve operation-specific 503 gates and do not reopen P0. |
 | Production changes authorised by this roadmap | No |
 
+
+## Latest session checkpoint — 2026-12-13
+
+### P1-F3 W3 acceptance execution — 2026-12-13
+
+- Added an isolated GitHub Actions workflow on `feature/p1-f3-workflow-integration`: `.github/workflows/w3-acceptance.yml`. It provisions a disposable PostgreSQL 16 service using the dedicated test database name and never connects to the Vercel/production database.
+- Exact application source head tested: `dfeffb1bf147aa64d2782498273eb1995d0d3cd7`.
+- GitHub Actions [W3 acceptance run #10](https://github.com/Pedurabo/ContractLens/actions/runs/49084682664): the following steps passed:
+  - `npm run test:chat-multi-db`: **7 passed, 0 failed**. Scenarios cover complete source lineage/citations/completion audit; atomic rejection of mixed authorized/unauthorized source sets before provider/persistence; committed grant revocation observed by independent service instances; separate operating-system process observes revocation before provider access; citation-persistence failure rolls back workflow persistence; provider failure records FAILURE without creating a completed chat; audit-persistence failure fails closed and rolls back workflow persistence.
+  - `npm run test:chat-multi-http`: **3 passed, 0 failed**. Unauthenticated 401/no-store; authenticated closed-gate 503/no-store unchanged; request body is not inspected before the closed gate.
+  - `npm test`: **132 passed, 0 failed**.
+  - `npm run build`: **passed**, including Next.js production build and TypeScript.
+- The live Next.js runtime smoke test **FAILED / NOT VERIFIED**. The Next.js server logged that it was ready, but the test POST to `/api/chat/multi` did not complete within the 45-second test deadline. No live 401 response was observed. The disposable Clerk configuration and middleware/FAPI handshake remain an unresolved test-environment dependency; do not classify this as a successful live route check.
+- `npm ci` initially failed because `package.json` and `package-lock.json` are out of sync. To complete the isolated test execution, the CI runner currently uses `npm install --no-audit --no-fund`; no lockfile was regenerated or committed. Lockfile reconciliation remains a separate outstanding task.
+- Two stale MFA source-shape assertions were updated to match the current extracted route-service signature and the dedicated resource-gate module. This restored the full regression suite to 132/132.
+- W3 remains **FORMAL ACCEPTANCE PENDING** until the live route runtime check is deterministically verified. The public `POST /api/chat/multi` route remains closed; no public-route wiring, gate removal, production deployment/configuration, production/shared database operation, infrastructure change or migration-history change was performed or authorized.
+- W4–W6 remain subsequent packages; W7 deletion remains deferred. Do not repeat accepted W1/W2 checks.
+
+**Next authorised activity:** isolate the Clerk middleware/FAPI dependency in the live Next.js runtime smoke test without weakening the production authentication path; obtain live unauthenticated 401 and authenticated 503 evidence, then update the W3 acceptance decision. Reconcile the package lock separately.
 
 ## Latest session checkpoint — 2026-12-12
 
