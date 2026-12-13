@@ -70,6 +70,7 @@ jobs:
         run: npm run build
       - name: Run live Next.js runtime acceptance
         env:
+          W3_RUNTIME_DIAGNOSTICS: "1"
           CLERK_SECRET_KEY: ${{ secrets.CLERK_TEST_SECRET_KEY }}
           NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ secrets.CLERK_TEST_PUBLISHABLE_KEY }}
         run: |
