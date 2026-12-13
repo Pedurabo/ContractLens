@@ -12,6 +12,7 @@ const mfaRouteFiles = {
   disable: "app/api/auth/mfa/disable/route.ts",
 };
 const session = read("lib/auth/session.ts");
+const resourceGate = read("lib/auth/resource-authorization-gate.ts");
 const sessionPolicy = read("lib/auth/session-policy.js");
 const routes = read("lib/auth/mfa-routes.ts");
 const mfa = read("lib/auth/mfa-totp.mjs");
@@ -187,11 +188,11 @@ test("MFA responses are non-cacheable and request bodies are bounded", () => {
 
 test("MFA routes rate-limit each operation by authenticated principal", () => {
   assert.match(routes, /createHash\(["']sha256["']\)/);
-  assert.match(routes, /limited\(auth\.principal\.id,\s*["']enroll["']\)/);
-  assert.match(routes, /limited\(auth\.principal\.id,\s*["']confirm["']\)/);
-  assert.match(routes, /limited\(auth\.principal\.id,\s*["']challenge["']\)/);
-  assert.match(routes, /limited\(auth\.principal\.id,\s*["']verify["']\)/);
-  assert.match(routes, /limited\(auth\.principal\.id,\s*["']disable["']\)/);
+  assert.match(routes, /limited\\(database,\\s*auth\\.principal\\.id,\s*["']enroll["']\)/);
+  assert.match(routes, /limited\\(database,\\s*auth\\.principal\\.id,\s*["']confirm["']\)/);
+  assert.match(routes, /limited\\(database,\\s*auth\\.principal\\.id,\s*["']challenge["']\)/);
+  assert.match(routes, /limited\\(database,\\s*auth\\.principal\\.id,\s*["']verify["']\)/);
+  assert.match(routes, /limited\\(database,\\s*auth\\.principal\\.id,\s*["']disable["']\)/);
   assert.match(routes, /response\(\{ error: "Try again later\." \},\s*429\)/);
 });
 
@@ -280,7 +281,7 @@ test("factor revocation removes A1 evidence and changes factor status/version", 
 
 test("public resource authorization gate remains closed", () => {
   const gate = section(
-    session,
+    resourceGate,
     "export function resourceAuthorizationGate",
   );
 
