@@ -188,11 +188,11 @@ test("MFA responses are non-cacheable and request bodies are bounded", () => {
 
 test("MFA routes rate-limit each operation by authenticated principal", () => {
   assert.match(routes, /createHash\(["']sha256["']\)/);
-  assert.match(routes, /limited\\(database,\\s*auth\\.principal\\.id,\s*["']enroll["']\)/);
-  assert.match(routes, /limited\\(database,\\s*auth\\.principal\\.id,\s*["']confirm["']\)/);
-  assert.match(routes, /limited\\(database,\\s*auth\\.principal\\.id,\s*["']challenge["']\)/);
-  assert.match(routes, /limited\\(database,\\s*auth\\.principal\\.id,\s*["']verify["']\)/);
-  assert.match(routes, /limited\\(database,\\s*auth\\.principal\\.id,\s*["']disable["']\)/);
+  assert.match(routes, /limited\(database,\s*auth\.principal\.id,\s*["']enroll["']\)/);
+  assert.match(routes, /limited\(database,\s*auth\.principal\.id,\s*["']confirm["']\)/);
+  assert.match(routes, /limited\(database,\s*auth\.principal\.id,\s*["']challenge["']\)/);
+  assert.match(routes, /limited\(database,\s*auth\.principal\.id,\s*["']verify["']\)/);
+  assert.match(routes, /limited\(database,\s*auth\.principal\.id,\s*["']disable["']\)/);
   assert.match(routes, /response\(\{ error: "Try again later\." \},\s*429\)/);
 });
 
