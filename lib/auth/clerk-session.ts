@@ -28,7 +28,33 @@ function getCorrelationToken(clerkSessionId: string): string {
 
 export async function getClerkAuthenticatedPrincipal():
   Promise<ClerkAuthenticatedPrincipal | null> {
-  const clerkAuth = await auth();
+  const diagnosticsEnabled = process.env.W3_RUNTIME_DIAGNOSTICS === "1";
+  const authStartedAt = performance.now();
+
+  if (diagnosticsEnabled) {
+    console.info("[W3 Auth trace] clerk-auth.start");
+  }
+
+  let clerkAuth: Awaited<ReturnType<typeof auth>>;
+
+  try {
+    clerkAuth = await auth();
+  } catch (error) {
+    if (diagnosticsEnabled) {
+      const errorType = error instanceof Error ? error.name : typeof error;
+      console.error(
+        `[W3 Auth trace] clerk-auth.error elapsedMs=${Math.round(performance.now() - authStartedAt)} errorType=${errorType}`,
+      );
+    }
+
+    throw error;
+  }
+
+  if (diagnosticsEnabled) {
+    console.info(
+      `[W3 Auth trace] clerk-auth.complete elapsedMs=${Math.round(performance.now() - authStartedAt)} authenticated=${Boolean(clerkAuth.userId && clerkAuth.sessionId)}`,
+    );
+  }
 
   if (!clerkAuth.userId || !clerkAuth.sessionId) return null;
 
@@ -213,5 +239,3 @@ export async function getClerkAuthenticatedPrincipal():
     sessionId: internalSession.id,
   };
 }
-
-
